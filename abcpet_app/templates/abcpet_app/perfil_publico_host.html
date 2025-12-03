@@ -1,0 +1,996 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}{{ host.user.first_name }} {{ host.user.last_name|default:"" }} - Host ABCPet | {{ host.titular_atractivo|default:"Cuidado de Mascotas" }}{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .abcpet-red { color: #dc2626; }
+    .abcpet-red-bg { background-color: #dc2626; }
+    .gallery-main {
+        aspect-ratio: 4/3;
+        border-radius: 12px 0 0 12px;
+    }
+    .gallery-side {
+        aspect-ratio: 1/1;
+    }
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 8px;
+        height: 400px;
+    }
+    .side-images {
+        display: grid;
+        grid-template-rows: 1fr 1fr;
+        gap: 8px;
+    }
+    .image-overlay {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 6px 0 12px 0;
+        font-size: 14px;
+    }
+    .calendar-day {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #f3f4f6;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .calendar-day.available:hover {
+        background-color: #fef2f2;
+        border: 2px solid #dc2626;
+    }
+    .calendar-day.selected {
+        background-color: #dc2626;
+        color: white;
+    }
+    .calendar-day.unavailable {
+        color: #d1d5db;
+        cursor: not-allowed;
+    }
+    .floating-book-button {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1000;
+        box-shadow: 0 4px 20px rgba(220, 38, 38, 0.3);
+    }
+    .sticky-header {
+        position: sticky;
+        top: 0;
+        background: white;
+        z-index: 50;
+        border-bottom: 1px solid #e5e7eb;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50">
+    <!-- Header Navigation -->
+    <div class="sticky-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <!-- Logo removido según solicitud -->
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/" class="text-gray-600 hover:text-gray-900">← Volver a búsqueda</a>
+                    <button class="p-2 border rounded-full hover:shadow-md">
+                        <i class="fas fa-share-alt"></i>
+                    </button>
+                    <button class="p-2 border rounded-full hover:shadow-md">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Title Section -->
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                {% if host.titular_atractivo %}
+                    {{ host.titular_atractivo }} en {{ host.get_comuna_host_display|default:"Santiago" }}
+                {% else %}
+                    Servicios de Cuidado de Mascotas en {{ host.get_comuna_host_display|default:"Santiago" }}
+                {% endif %}
+            </h1>
+            <div class="flex items-center space-x-4 text-gray-600">
+                <div class="flex items-center">
+                    <i class="fas fa-star text-yellow-400 mr-1"></i>
+                    <span class="font-semibold">4.9</span>
+                    <span class="mx-1">·</span>
+                    {% if host.anos_experiencia %}
+                        <span class="underline">{{ host.anos_experiencia }} año{{ host.anos_experiencia|pluralize:",s" }} de experiencia</span>
+                    {% else %}
+                        <span class="underline">{{ experiencia_anos|default:"1" }} año{{ experiencia_anos|pluralize:",s" }} de experiencia</span>
+                    {% endif %}
+                </div>
+                <span class="mx-1">·</span>
+                <span class="underline">{{ host.get_comuna_host_display|default:"Santiago" }}, Chile</span>
+            </div>
+        </div>
+
+        <!-- Photo Gallery -->
+        <div class="mb-8">
+            {% if album_fotos %}
+            <div class="gallery-grid rounded-xl overflow-hidden">
+                <!-- Main Image -->
+                <div class="relative">
+                    <img src="{{ album_fotos.0.image.url }}" alt="Foto principal" 
+                         class="w-full h-full object-cover gallery-main">
+                </div>
+                
+                <!-- Side Images -->
+                <div class="side-images">
+                    {% for foto in album_fotos|slice:"1:3" %}
+                    <div class="relative">
+                        <img src="{{ foto.image.url }}" alt="Foto {{ forloop.counter }}" 
+                             class="w-full h-full object-cover gallery-side {% if forloop.last %}rounded-tr-xl{% endif %}">
+                    </div>
+                    {% endfor %}
+                    
+                    {% if album_fotos|length > 3 %}
+                    <div class="relative">
+                        {% if album_fotos.2 %}
+                        <img src="{{ album_fotos.2.image.url }}" alt="Más fotos" 
+                             class="w-full h-full object-cover gallery-side rounded-br-xl">
+                        <div class="image-overlay">
+                            <i class="fas fa-th mr-2"></i>
+                            Ver todas las fotos ({{ album_fotos|length }})
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="gallery-grid rounded-xl overflow-hidden bg-gray-200">
+                <div class="flex items-center justify-center h-full">
+                    <div class="text-center text-gray-500">
+                        <i class="fas fa-camera text-6xl mb-4"></i>
+                        <p>Sin fotos disponibles</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Column - Main Info -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- Host Info -->
+                <div class="border-b pb-8">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h2 class="text-2xl font-semibold mb-2">
+                                Servicios ofrecidos por {{ host.user.first_name }}
+                            </h2>
+                            <div class="flex items-center space-x-4 text-gray-600 mb-4">
+                                <span>{{ total_servicios|default:"4" }} servicio{{ total_servicios|default:"4"|pluralize }}s</span>
+                                <span>·</span>
+                                <span>{{ experiencia_anos|default:"1" }} año{{ experiencia_anos|default:"1"|pluralize:",s" }} como anfitrión</span>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 ml-6">
+                            {% if host.foto_perfil_1 %}
+                                <img src="{{ host.foto_perfil_1.url }}" alt="{{ host.user.first_name }}" 
+                                     class="w-16 h-16 rounded-full object-cover">
+                            {% elif host.foto_perfil %}
+                                <img src="{{ host.foto_perfil.url }}" alt="{{ host.user.first_name }}" 
+                                     class="w-16 h-16 rounded-full object-cover">
+                            {% else %}
+                                <div class="w-16 h-16 rounded-full bg-gray-300 flex items-center justify-center">
+                                    <i class="fas fa-user text-gray-600 text-2xl"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="font-semibold text-lg mb-2">{{ host.user.first_name }}</h3>
+                        {% if host.user.date_joined %}
+                        <p class="text-gray-600">Se unió en {{ host.user.date_joined|date:"Y" }}</p>
+                        {% endif %}
+                        <div class="flex items-center mt-2 flex-wrap gap-2">
+                            <div class="flex items-center">
+                                <i class="fas fa-star text-gray-400 mr-1"></i>
+                                <span class="font-semibold text-gray-500">0 reseñas</span>
+                            </div>
+                            
+                            {% if host.estado_verificacion == 'si' %}
+                            <span class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-3 py-1 rounded-full text-xs font-medium flex items-center shadow-sm">
+                                <i class="fas fa-shield-check mr-1"></i>
+                                <span class="font-semibold">Identidad Verificada</span>
+                            </span>
+                            <span class="bg-gradient-to-r from-blue-500 to-cyan-600 text-white px-3 py-1 rounded-full text-xs font-medium flex items-center shadow-sm">
+                                <i class="fas fa-eye mr-1"></i>
+                                <span class="font-semibold">Validación Biométrica</span>
+                            </span>
+                            {% endif %}
+                            
+                            {% if host.aprobado %}
+                            <span class="bg-gradient-to-r from-purple-500 to-indigo-600 text-white px-3 py-1 rounded-full text-xs font-medium flex items-center shadow-sm">
+                                <i class="fas fa-certificate mr-1"></i>
+                                <span class="font-semibold">Host Aprobado</span>
+                            </span>
+                            {% endif %}
+                            
+                            {% if host.desea_verificacion %}
+                            <span class="bg-gradient-to-r from-red-500 to-pink-600 text-white px-3 py-1 rounded-full text-xs font-medium flex items-center shadow-sm">
+                                <i class="fas fa-star mr-1"></i>
+                                <span class="font-semibold">Superanfitrión</span>
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if host.experiencia_cuidado_mascotas %}
+                        <div class="mt-3 p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                            <p class="text-gray-700 text-sm">
+                                <i class="fas fa-quote-left text-blue-400 mr-1"></i>
+                                {{ host.experiencia_cuidado_mascotas }}
+                                <i class="fas fa-quote-right text-blue-400 ml-1"></i>
+                            </p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if host.rutina_diaria %}
+                        <div class="mt-2 p-2 bg-gray-50 rounded-lg">
+                            <p class="text-gray-600 text-sm">
+                                <i class="fas fa-clock text-gray-500 mr-1"></i>
+                                <strong>Mi rutina diaria:</strong> {{ host.rutina_diaria }}
+                            </p>
+                        </div>
+                        {% endif %}
+                        
+                        {% if host.anos_experiencia %}
+                        <div class="mt-2 flex items-center text-sm text-gray-600">
+                            <i class="fas fa-medal text-amber-500 mr-2"></i>
+                            <span><strong>{{ host.anos_experiencia }} años</strong> de experiencia profesional cuidando mascotas</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column - Booking Card -->
+            <div class="lg:col-span-1">
+                <div class="sticky top-24">
+                    <div class="border rounded-xl shadow-lg p-6 bg-white">
+                        <div class="mb-6">
+                            <div class="flex items-baseline space-x-1 mb-2">
+                                <span class="text-2xl font-bold">Desde ${{ precio_base|default:"15000"|floatformat:0 }}</span>
+                                <span class="text-gray-600">por servicio</span>
+                            </div>
+                            <div class="flex items-center space-x-1 text-sm">
+                                <i class="fas fa-star text-gray-400"></i>
+                                <span class="text-gray-500">0 reseñas</span>
+                            </div>
+                        </div>
+
+                        <!-- Booking Form -->
+                        <form class="space-y-4" id="bookingForm">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="border rounded-lg p-3">
+                                    <label class="block text-xs font-medium text-gray-700 mb-1">LLEGADA</label>
+                                    <input type="date" id="fechaLlegada" class="w-full border-0 p-0 text-sm focus:ring-0 mb-2" 
+                                           min="{{ "now"|date:"Y-m-d" }}" onchange="calcularTotal()">
+                                    <input type="time" id="horaLlegada" class="w-full border-0 p-0 text-sm focus:ring-0" 
+                                           onchange="calcularTotal()">
+                                </div>
+                                <div class="border rounded-lg p-3">
+                                    <label class="block text-xs font-medium text-gray-700 mb-1">SALIDA</label>
+                                    <input type="date" id="fechaSalida" class="w-full border-0 p-0 text-sm focus:ring-0 mb-2"
+                                           onchange="calcularTotal()">
+                                    <input type="time" id="horaSalida" class="w-full border-0 p-0 text-sm focus:ring-0"
+                                           onchange="calcularTotal()">
+                                </div>
+                            </div>
+                            
+                            <div class="border rounded-lg p-3">
+                                <label class="block text-xs font-medium text-gray-700 mb-2">SERVICIOS DISPONIBLES</label>
+                                <div class="space-y-2">
+                                    {% if host.servicio_hotel %}
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" name="servicios" value="hotel" 
+                                               data-precio="{{ host.hotel_precio_lunes|default:'15000' }}" 
+                                               class="text-red-600" onchange="calcularTotal()">
+                                        <span class="text-sm">Hotel de Mascotas - ${{ host.hotel_precio_lunes|default:"15000"|floatformat:0 }}/noche</span>
+                                    </label>
+                                    {% endif %}
+                                    {% if host.servicio_paseo_mascota %}
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" name="servicios" value="paseo" 
+                                               data-precio="{{ host.paseo_tarifa_manana|default:'8000' }}" 
+                                               class="text-red-600" onchange="calcularTotal()">
+                                        <span class="text-sm">Paseo de Mascotas - ${{ host.paseo_tarifa_manana|default:"8000"|floatformat:0 }}/paseo</span>
+                                    </label>
+                                    {% endif %}
+                                    {% if host.servicio_en_casa_mascota %}
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" name="servicios" value="casa" 
+                                               data-precio="{{ host.casa_tarifa_manana|default:'12000' }}" 
+                                               class="text-red-600" onchange="calcularTotal()">
+                                        <span class="text-sm">Cuidado en Casa - ${{ host.casa_tarifa_manana|default:"12000"|floatformat:0 }}/día</span>
+                                    </label>
+                                    {% endif %}
+                                    {% if host.servicio_guarderia %}
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" name="servicios" value="guarderia" 
+                                               data-precio="{{ host.guarderia_tarifa_manana|default:'10000' }}" 
+                                               class="text-red-600" onchange="calcularTotal()">
+                                        <span class="text-sm">Guardería - ${{ host.guarderia_tarifa_manana|default:"10000"|floatformat:0 }}/día</span>
+                                    </label>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="border rounded-lg p-3">
+                                <label class="block text-xs font-medium text-gray-700 mb-1">MASCOTAS</label>
+                                <select id="numeroMascotas" class="w-full border-0 p-0 text-sm focus:ring-0" onchange="calcularTotal()">
+                                    <option value="1">1 mascota</option>
+                                    <option value="2">2 mascotas</option>
+                                    <option value="3">3 mascotas</option>
+                                    <option value="4">4 mascotas</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="w-full abcpet-red-bg text-white py-3 rounded-lg font-medium hover:bg-red-700 transition-colors">
+                                Consultar disponibilidad
+                            </button>
+                        </form>
+
+                        <p class="text-center text-sm text-gray-500 mt-4">
+                            No se te cobrará nada por el momento
+                        </p>
+
+                        <!-- Price Breakdown -->
+                        <div class="mt-6 pt-6 border-t space-y-3" id="priceBreakdown">
+                            <div class="flex justify-between">
+                                <span class="underline" id="servicioDescripcion">Selecciona servicio y fechas</span>
+                                <span id="subtotal">$0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="underline">Tarifa por servicio de ABCPet (15%)</span>
+                                <span id="tarifaAbcpet">$0</span>
+                            </div>
+                            <div class="border-t pt-3">
+                                <div class="flex justify-between font-medium">
+                                    <span>Total estimado</span>
+                                    <span id="totalFinal">$0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report Listing -->
+                    <div class="mt-6 text-center">
+                        <button class="text-gray-600 underline hover:no-underline text-sm">
+                            <i class="fas fa-flag mr-1"></i>
+                            Denunciar este anuncio
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- Second grid section for remaining content -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:max-w-4xl">
+
+                <!-- Services -->
+                <div class="border-b pb-8">
+                    <h3 class="text-xl font-semibold mb-6">Servicios disponibles</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {% if host.servicio_hotel %}
+                        <div class="border border-gray-200 rounded-xl p-5 hover:shadow-md transition-all duration-200 bg-white">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-home text-red-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Hotel de Mascotas</h4>
+                                    <p class="text-sm text-gray-600">Hospedaje completo 24/7</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xl font-bold text-red-600">${{ host.hotel_precio_lunes|default:"24990"|floatformat:0 }}</p>
+                                <p class="text-xs text-gray-500">por día completo</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if host.servicio_paseo_mascota %}
+                        <div class="border border-gray-200 rounded-xl p-5 hover:shadow-md transition-all duration-200 bg-white">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-walking text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Paseos</h4>
+                                    <p class="text-sm text-gray-600">Ejercicio personalizado</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xl font-bold text-blue-600">${{ host.paseo_tarifa_manana|default:"15000"|floatformat:0 }}</p>
+                                <p class="text-xs text-gray-500">por hora</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if host.servicio_en_casa_mascota %}
+                        <div class="border border-gray-200 rounded-xl p-5 hover:shadow-md transition-all duration-200 bg-white">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-map-marker-alt text-green-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Cuidado en Casa</h4>
+                                    <p class="text-sm text-gray-600">Domicilio del cliente</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xl font-bold text-green-600">${{ host.casa_tarifa_manana|default:"20000"|floatformat:0 }}</p>
+                                <p class="text-xs text-gray-500">por hora</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if host.servicio_guarderia %}
+                        <div class="border border-gray-200 rounded-xl p-5 hover:shadow-md transition-all duration-200 bg-white">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-building text-purple-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Guardería</h4>
+                                    <p class="text-sm text-gray-600">Cuidado diario</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xl font-bold text-purple-600">${{ host.guarderia_tarifa_manana|default:"24990"|floatformat:0 }}</p>
+                                <p class="text-xs text-gray-500">por hora</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Pricing Note -->
+                    <div class="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                        <div class="flex items-center">
+                            <i class="fas fa-info-circle text-amber-600 mr-2"></i>
+                            <p class="text-sm text-amber-800">
+                                <strong>Importante:</strong> Todos los precios son por hora de servicio, excepto Hotel que es por día completo.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                        
+                        {% if host.servicio_paseo_mascota %}
+                        <div class="flex items-start space-x-4 p-4 rounded-lg border hover:shadow-md transition-shadow bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-walking text-white text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="font-semibold text-lg text-gray-900">Paseo de Mascotas</h4>
+                                <p class="text-gray-600 mb-2">Paseos personalizados para tu mascota en horarios flexibles</p>
+                                <div class="flex items-center space-x-2 mb-3">
+                                    {% if host.paseo_tarifa_manana %}
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
+                                            <i class="fas fa-sun mr-1"></i>Mañana: ${{ host.paseo_tarifa_manana|floatformat:0 }}/h
+                                        </span>
+                                    {% endif %}
+                                    {% if host.paseo_tarifa_tarde %}
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
+                                            <i class="fas fa-moon mr-1"></i>Tarde: ${{ host.paseo_tarifa_tarde|floatformat:0 }}/h
+                                        </span>
+                                    {% endif %}
+                                    {% if host.paseo_tarifa_noche %}
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
+                                            <i class="fas fa-moon mr-1"></i>Noche: ${{ host.paseo_tarifa_noche|floatformat:0 }}/h
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <p class="font-semibold text-green-600 text-lg">
+                                    Desde ${{ host.paseo_tarifa_manana|default:"15000"|floatformat:0 }} por día
+                                </p>
+                                {% if host.radio_servicio_paseos %}
+                                <div class="mt-2">
+                                    <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+                                        <i class="fas fa-map-marker-alt mr-1"></i>Radio: {{ host.radio_servicio_paseos }} km
+                                    </span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if host.servicio_en_casa_mascota %}
+                        <div class="flex items-start space-x-4 p-4 rounded-lg border hover:shadow-md transition-shadow bg-gradient-to-r from-purple-50 to-violet-50 border-purple-200">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-violet-600 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-home-heart text-white text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="font-semibold text-lg text-gray-900">Cuidado en Casa del Dueño</h4>
+                                <p class="text-gray-600 mb-2">Cuidado personalizado en el hogar de tu mascota</p>
+                                <div class="flex items-center space-x-2 mb-2">
+                                    {% if host.casa_tarifa_manana %}
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">
+                                            <i class="fas fa-sun mr-1"></i>Mañana: ${{ host.casa_tarifa_manana|floatformat:0 }}/h
+                                        </span>
+                                    {% endif %}
+                                    {% if host.casa_tarifa_mediodia %}
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">
+                                            <i class="fas fa-sun mr-1"></i>Mediodía: ${{ host.casa_tarifa_mediodia|floatformat:0 }}/h
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-center space-x-2 mb-3">
+                                    {% if host.casa_tarifa_tarde %}
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">
+                                            <i class="fas fa-moon mr-1"></i>Tarde: ${{ host.casa_tarifa_tarde|floatformat:0 }}/h
+                                        </span>
+                                    {% endif %}
+                                    {% if host.casa_tarifa_noche %}
+                                        <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs">
+                                            <i class="fas fa-bed mr-1"></i>Nocturna: ${{ host.casa_tarifa_noche|floatformat:0 }}/noche
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <p class="font-semibold text-purple-600 text-lg">
+                                    Desde ${{ host.casa_tarifa_manana|default:"20000"|floatformat:0 }} por día
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if host.servicio_guarderia %}
+                        <div class="flex items-start space-x-4 p-4 rounded-lg border hover:shadow-md transition-shadow bg-gradient-to-r from-orange-50 to-amber-50 border-orange-200">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-amber-600 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-building text-white text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <h4 class="font-semibold text-lg text-gray-900">Guardería Diaria</h4>
+                                <p class="text-gray-600 mb-2">Cuidado diario profesional en ambiente controlado</p>
+                                <div class="flex items-center space-x-2 mb-3">
+                                    {% if host.guarderia_tarifa_manana %}
+                                        <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs">
+                                            <i class="fas fa-sun mr-1"></i>Mañana: ${{ host.guarderia_tarifa_manana|floatformat:0 }}/h
+                                        </span>
+                                    {% endif %}
+                                    {% if host.guarderia_tarifa_mediodia %}
+                                        <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs">
+                                            <i class="fas fa-sun mr-1"></i>Mediodía: ${{ host.guarderia_tarifa_mediodia|floatformat:0 }}/h
+                                        </span>
+                                    {% endif %}
+                                    {% if host.guarderia_tarifa_tarde %}
+                                        <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs">
+                                            <i class="fas fa-moon mr-1"></i>Tarde: ${{ host.guarderia_tarifa_tarde|floatformat:0 }}/h
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <p class="font-semibold text-orange-600 text-lg">
+                                    Desde ${{ host.guarderia_tarifa_manana|default:"24990"|floatformat:0 }} por día
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="border-b pb-8">
+                    <h3 class="text-xl font-semibold mb-4">Acerca de este lugar</h3>
+                    {% if host.experiencia_cuidado_mascotas %}
+                    <p class="text-gray-700 leading-relaxed mb-4">{{ host.experiencia_cuidado_mascotas }}</p>
+                    {% endif %}
+                    
+                    <p class="text-gray-700 leading-relaxed">
+                        Bienvenido a nuestro servicio de cuidado de mascotas en {{ host.get_comuna_host_display|default:"Santiago" }}. 
+                        Ofrecemos servicios profesionales y personalizados para el cuidado de tu mascota con todo el amor y atención que se merece.
+                        {% if host.anos_experiencia %}
+                        Contamos con {{ host.anos_experiencia }} años de experiencia en el cuidado de diferentes tipos de mascotas.
+                        {% else %}
+                        Contamos con experiencia profesional en el cuidado de diferentes tipos de mascotas.
+                        {% endif %}
+                        Nos aseguramos de que tu compañero peludo se sienta como en casa.
+                    </p>
+                    
+                    {% if host.expectativas_casa %}
+                    <div class="mt-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                        <h4 class="font-semibold text-gray-900 mb-2">
+                            <i class="fas fa-home text-blue-500 mr-2"></i>Sobre mi propiedad
+                        </h4>
+                        <p class="text-gray-700">{{ host.expectativas_casa }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if host.rutina_diaria %}
+                    <div class="mt-4 p-4 bg-green-50 rounded-lg border-l-4 border-green-400">
+                        <h4 class="font-semibold text-gray-900 mb-2">
+                            <i class="fas fa-clock text-green-500 mr-2"></i>Mi rutina diaria
+                        </h4>
+                        <p class="text-gray-700">{{ host.rutina_diaria }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Pet Types Accepted -->
+                    {% if tipos_mascotas_list %}
+                    <div class="mt-4">
+                        <h4 class="font-semibold text-gray-900 mb-3">
+                            <i class="fas fa-paw text-amber-500 mr-2"></i>Tipos de mascotas que acepto
+                        </h4>
+                        <div class="flex flex-wrap gap-2">
+                            {% for tipo in tipos_mascotas_list %}
+                            <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-sm font-medium">
+                                <i class="fas fa-dog mr-1"></i>{{ tipo }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Location -->
+                <div class="border-b pb-8">
+                    <h3 class="text-xl font-semibold mb-4">Ubicación</h3>
+                    <div class="bg-gray-100 rounded-lg p-6">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <i class="fas fa-map-marker-alt abcpet-red"></i>
+                            <span class="font-medium">{{ host.get_comuna_host_display|default:"Santiago" }}, {{ host.get_region_display|default:"Región Metropolitana" }}</span>
+                        </div>
+                        
+                        {% if host.direccion %}
+                        <div class="flex items-center space-x-2 mb-3 text-gray-600">
+                            <i class="fas fa-map text-gray-400"></i>
+                            <span class="text-sm">{{ host.direccion }}</span>
+                        </div>
+                        {% endif %}
+                        
+                        <p class="text-gray-600 mb-4">
+                            {% if host.expectativas_casa %}
+                                {{ host.expectativas_casa }}
+                            {% else %}
+                                El servicio se encuentra en una zona tranquila y segura de {{ host.get_comuna_host_display|default:"Santiago" }}, 
+                                con fácil acceso y en un ambiente ideal para el bienestar de las mascotas.
+                            {% endif %}
+                        </p>
+                        
+                        <!-- Property Features -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {% if host.tipo_vivienda %}
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-home text-blue-500"></i>
+                                <span class="text-sm font-medium">{{ host.get_tipo_vivienda_display }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if host.tipo_jardin %}
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-leaf text-green-500"></i>
+                                <span class="text-sm font-medium">{{ host.get_tipo_jardin_display }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if host.en_casa_tiempo_completo %}
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-clock text-amber-500"></i>
+                                <span class="text-sm font-medium">En casa tiempo completo</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if host.aviso_previo %}
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-bell text-purple-500"></i>
+                                <span class="text-sm font-medium">Aviso previo: {{ host.aviso_previo }} horas</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if host.maximo_clientes_por_dia %}
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-users text-orange-500"></i>
+                                <span class="text-sm font-medium">Máximo {{ host.maximo_clientes_por_dia }} mascota{{ host.maximo_clientes_por_dia|pluralize }} por día</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if host.radio_servicio_paseos %}
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-route text-cyan-500"></i>
+                                <span class="text-sm font-medium">Radio paseos: {{ host.radio_servicio_paseos }} km</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="border-b pb-8">
+                    <div class="flex items-center space-x-2 mb-6">
+                        <i class="fas fa-star text-gray-400"></i>
+                        <h3 class="text-xl font-semibold text-gray-600">0 reseñas</h3>
+                    </div>
+                    
+                    <div class="text-center py-8">
+                        <div class="mb-4">
+                            <i class="fas fa-comment-dots text-6xl text-gray-300 mb-4"></i>
+                        </div>
+                        <p class="text-gray-500 text-lg">Aún no hay reseñas</p>
+                        <p class="text-gray-400 text-sm mt-2">Las reseñas aparecerán aquí después de completar una reserva</p>
+                    </div>
+                </div>
+
+                <!-- Host Info -->
+                <div>
+                    <div class="flex items-start space-x-4 mb-6">
+                        {% if host.foto_perfil_1 %}
+                            <img src="{{ host.foto_perfil_1.url }}" alt="{{ host.user.first_name }}" 
+                                 class="w-16 h-16 rounded-full object-cover">
+                        {% elif host.foto_perfil %}
+                            <img src="{{ host.foto_perfil.url }}" alt="{{ host.user.first_name }}" 
+                                 class="w-16 h-16 rounded-full object-cover">
+                        {% else %}
+                            <div class="w-16 h-16 rounded-full bg-gray-300 flex items-center justify-center">
+                                <i class="fas fa-user text-gray-600 text-2xl"></i>
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h3 class="text-xl font-semibold">Anfitrión: {{ host.user.first_name }}</h3>
+                            <p class="text-gray-600">Se unió en {{ host.user.date_joined|date:"Y"|default:"2023" }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-star text-gray-400"></i>
+                            <span class="text-gray-500">0 reseñas</span>
+                        </div>
+                        
+                        {% if host.estado_verificacion == 'si' %}
+                        <div class="flex items-center space-x-2">
+                            <div class="flex items-center bg-gradient-to-r from-green-500 to-emerald-600 text-white px-3 py-1 rounded-full">
+                                <i class="fas fa-shield-check mr-2"></i>
+                                <span class="font-semibold text-sm">Verificación Biométrica</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if host.aprobado %}
+                        <div class="flex items-center space-x-2">
+                            <div class="flex items-center bg-gradient-to-r from-blue-500 to-cyan-600 text-white px-3 py-1 rounded-full">
+                                <i class="fas fa-certificate mr-2"></i>
+                                <span class="font-semibold text-sm">Host Certificado</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if host.desea_verificacion %}
+                        <div class="flex items-center space-x-2">
+                            <div class="flex items-center bg-gradient-to-r from-red-500 to-pink-600 text-white px-3 py-1 rounded-full">
+                                <i class="fas fa-star mr-2"></i>
+                                <span class="font-semibold text-sm">Superanfitrión</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if host.estado_verificacion == 'si' %}
+                    <div class="mb-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200">
+                        <div class="flex items-center mb-2">
+                            <i class="fas fa-eye text-blue-600 mr-2"></i>
+                            <h4 class="font-semibold text-gray-900">Verificación Biométrica Completada</h4>
+                        </div>
+                        <p class="text-gray-700 text-sm">
+                            La identidad de {{ host.user.first_name }} ha sido validada mediante tecnología OCR avanzada 
+                            y verificación biométrica de cédula chilena, garantizando máxima seguridad y confianza.
+                        </p>
+                        <div class="flex items-center mt-2 text-xs text-green-700">
+                            <i class="fas fa-shield-check mr-1"></i>
+                            <span class="font-medium">Documento verificado • Identidad confirmada • Sistema OCR validado</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <p class="text-gray-700 mb-6">
+                        {% if host.experiencia_cuidado_mascotas %}
+                            {{ host.experiencia_cuidado_mascotas }}
+                        {% else %}
+                            Hola! Soy {{ host.user.first_name }} y me encantan los animales. 
+                            Tengo experiencia cuidando mascotas y me dedico a brindar el mejor servicio 
+                            para que tanto las mascotas como sus dueños se sientan tranquilos y felices.
+                        {% endif %}
+                        
+                        {% if host.rutina_diaria %}
+                        <br><br><strong>Mi rutina diaria:</strong> {{ host.rutina_diaria }}
+                        {% endif %}
+                    </p>
+                    
+                    <button class="text-gray-900 font-medium underline hover:no-underline">
+                        Contactar a {{ host.user.first_name }}
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Mobile Booking Button -->
+    <div class="floating-book-button lg:hidden">
+        <button class="abcpet-red-bg text-white px-8 py-4 rounded-full font-medium shadow-lg">
+            <span class="flex items-center space-x-2">
+                <span>Consultar desde</span>
+                <span class="font-bold">${{ precio_base|default:"15000"|floatformat:0 }}</span>
+            </span>
+        </button>
+    </div>
+
+    <script>
+        function calcularTotal() {
+            const fechaLlegada = document.getElementById('fechaLlegada').value;
+            const horaLlegada = document.getElementById('horaLlegada').value;
+            const fechaSalida = document.getElementById('fechaSalida').value;
+            const horaSalida = document.getElementById('horaSalida').value;
+            const numeroMascotas = parseInt(document.getElementById('numeroMascotas').value);
+            
+            // Verificar que todas las fechas y horas estén completas
+            if (!fechaLlegada || !horaLlegada || !fechaSalida || !horaSalida) {
+                resetearCalculos();
+                return;
+            }
+
+            // Calcular tiempo total
+            const llegada = new Date(`${fechaLlegada}T${horaLlegada}`);
+            const salida = new Date(`${fechaSalida}T${horaSalida}`);
+            
+            if (salida <= llegada) {
+                resetearCalculos();
+                return;
+            }
+
+            const horasTotales = Math.ceil((salida - llegada) / (1000 * 60 * 60));
+            const diasTotales = Math.ceil(horasTotales / 24); // Para servicios por día
+            const nochesTotales = Math.max(1, Math.floor(horasTotales / 24)); // Para hotel (mínimo 1 noche)
+
+            // Obtener servicios seleccionados
+            const serviciosSeleccionados = document.querySelectorAll('input[name="servicios"]:checked');
+            
+            if (serviciosSeleccionados.length === 0) {
+                resetearCalculos();
+                return;
+            }
+
+            let subtotal = 0;
+            let descripcionServicios = [];
+
+            serviciosSeleccionados.forEach(servicio => {
+                const precio = parseFloat(servicio.dataset.precio);
+                const tipoServicio = servicio.value;
+                let costoServicio = 0;
+                let descripcionUnidad = '';
+
+                switch(tipoServicio) {
+                    case 'hotel':
+                        // Hotel se cobra por noche (no por hora continua)
+                        costoServicio = precio * nochesTotales * numeroMascotas;
+                        descripcionUnidad = `${nochesTotales} noche${nochesTotales > 1 ? 's' : ''}`;
+                        break;
+                    
+                    case 'paseo':
+                        // Paseo se estima 2-3 paseos por día
+                        const paseosEstimados = Math.max(1, diasTotales * 2);
+                        costoServicio = precio * paseosEstimados * numeroMascotas;
+                        descripcionUnidad = `${paseosEstimados} paseo${paseosEstimados > 1 ? 's' : ''}`;
+                        break;
+                    
+                    case 'casa':
+                        // Cuidado en casa se cobra por día
+                        costoServicio = precio * diasTotales * numeroMascotas;
+                        descripcionUnidad = `${diasTotales} día${diasTotales > 1 ? 's' : ''}`;
+                        break;
+                    
+                    case 'guarderia':
+                        // Guardería se cobra por día
+                        costoServicio = precio * diasTotales * numeroMascotas;
+                        descripcionUnidad = `${diasTotales} día${diasTotales > 1 ? 's' : ''}`;
+                        break;
+                    
+                    default:
+                        // Por defecto, por hora
+                        costoServicio = precio * horasTotales * numeroMascotas;
+                        descripcionUnidad = `${horasTotales}h`;
+                }
+
+                subtotal += costoServicio;
+                
+                const nombreServicio = servicio.nextElementSibling.textContent.split(' - ')[0];
+                descripcionServicios.push(`${nombreServicio} (${descripcionUnidad} × ${numeroMascotas} mascota${numeroMascotas > 1 ? 's' : ''})`);
+            });
+
+            // Calcular tarifa ABCPet (15%)
+            const tarifaAbcpet = Math.round(subtotal * 0.15);
+            const totalFinal = subtotal + tarifaAbcpet;
+
+            // Actualizar la interfaz
+            document.getElementById('servicioDescripcion').textContent = descripcionServicios.join(', ');
+            document.getElementById('subtotal').textContent = `$${subtotal.toLocaleString()}`;
+            document.getElementById('tarifaAbcpet').textContent = `$${tarifaAbcpet.toLocaleString()}`;
+            document.getElementById('totalFinal').textContent = `$${totalFinal.toLocaleString()}`;
+        }
+
+        function resetearCalculos() {
+            document.getElementById('servicioDescripcion').textContent = 'Selecciona servicio y fechas';
+            document.getElementById('subtotal').textContent = '$0';
+            document.getElementById('tarifaAbcpet').textContent = '$0';
+            document.getElementById('totalFinal').textContent = '$0';
+        }
+
+        // Calendar functionality and form validation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar cálculos
+            resetearCalculos();
+            
+            // Validar que la fecha de salida sea posterior a la de llegada
+            document.getElementById('fechaLlegada').addEventListener('change', function() {
+                const fechaLlegada = this.value;
+                const fechaSalidaInput = document.getElementById('fechaSalida');
+                fechaSalidaInput.min = fechaLlegada;
+                
+                if (fechaSalidaInput.value && fechaSalidaInput.value < fechaLlegada) {
+                    fechaSalidaInput.value = '';
+                }
+                calcularTotal();
+            });
+
+            // Calendar days functionality
+            const calendarDays = document.querySelectorAll('.calendar-day');
+            
+            calendarDays.forEach(day => {
+                if (day.classList.contains('available')) {
+                    day.addEventListener('click', function() {
+                        // Remove selected from all days
+                        calendarDays.forEach(d => d.classList.remove('selected'));
+                        // Add selected to clicked day
+                        this.classList.add('selected');
+                    });
+                }
+            });
+        });
+    </script>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Additional JavaScript for the profile page can go here
+</script>
+{% endblock %}

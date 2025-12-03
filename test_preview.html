@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba Preview Álbum de Fotos - ABCPet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #FF385C;
+            --primary-dark: #E31C5F;
+            --secondary-color: #00A699;
+            --text-primary: #222222;
+            --text-secondary: #717171;
+            --text-muted: #B0B0B0;
+            --border-color: #DDDDDD;
+            --border-light: #EBEBEB;
+            --background-light: #F7F7F7;
+            --background-white: #FFFFFF;
+            --success-color: #00A699;
+            --warning-color: #FFB400;
+            --error-color: #D93025;
+            --shadow-light: 0 1px 2px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 2px 4px rgba(0, 0, 0, 0.12);
+            --shadow-strong: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --border-radius: 12px;
+            --border-radius-large: 16px;
+            --transition-fast: all 0.15s ease;
+            --transition-medium: all 0.25s ease;
+            --card-background: #ffffff;
+        }
+
+        body {
+            font-family: 'Circular', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.5;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: var(--border-radius-large);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .album-section {
+            margin: 40px 0;
+        }
+
+        .field-label {
+            margin-bottom: 24px;
+        }
+
+        .field-label h4 {
+            color: var(--text-primary);
+            font-size: 22px;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .field-description {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.4;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .field-description i {
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+
+        .photo-upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .photo-upload-item {
+            position: relative;
+        }
+
+        .photo-upload-item input[type="file"] {
+            display: none;
+        }
+
+        .photo-upload-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius);
+            background: var(--card-background);
+            cursor: pointer;
+            transition: var(--transition-medium);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .photo-upload-card:hover {
+            border-color: var(--primary-color);
+            background: rgba(255, 56, 92, 0.02);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .upload-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--background-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            transition: var(--transition-medium);
+        }
+
+        .upload-icon i {
+            font-size: 24px;
+            color: var(--text-secondary);
+            transition: var(--transition-medium);
+        }
+
+        .photo-upload-card:hover .upload-icon {
+            background: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        .photo-upload-card:hover .upload-icon i {
+            color: white;
+            transform: rotate(5deg);
+        }
+
+        .upload-content {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .upload-content h5 {
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 4px 0;
+        }
+
+        .upload-content p {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .required {
+            color: var(--error-color);
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .upload-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(34, 34, 34, 0.8));
+            color: white;
+            padding: 16px 12px 12px;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            transform: translateY(100%);
+            transition: var(--transition-medium);
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .photo-upload-card:hover .upload-overlay {
+            transform: translateY(0);
+        }
+
+        .upload-overlay i {
+            font-size: 16px;
+        }
+
+        /* Estado cuando hay archivo seleccionado */
+        .photo-upload-item.has-file .photo-upload-card {
+            border-color: var(--success-color);
+            background: rgba(0, 166, 153, 0.05);
+            overflow: hidden;
+        }
+
+        .photo-upload-item.has-file .upload-icon {
+            background: var(--success-color);
+        }
+
+        .photo-upload-item.has-file .upload-icon i {
+            color: white;
+        }
+
+        .photo-upload-item.has-file .upload-overlay {
+            background: var(--success-color);
+            transform: translateY(0);
+        }
+
+        /* Estilos para imagen de preview */
+        .photo-upload-card .preview-image {
+            transition: var(--transition-medium);
+        }
+
+        .photo-upload-card:hover .preview-image {
+            transform: scale(1.02);
+        }
+
+        /* Overlay mejorado para cards con preview */
+        .photo-upload-card:hover .upload-overlay {
+            backdrop-filter: blur(2px);
+        }
+
+        .test-info {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .test-info h3 {
+            color: #1976d2;
+            margin-top: 0;
+        }
+
+        .test-info ul {
+            margin: 10px 0;
+        }
+
+        .test-info li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="test-info">
+            <h3><i class="fas fa-info-circle"></i> Prueba de Preview de Imágenes</h3>
+            <p>Esta es una versión de prueba del álbum de fotos con preview implementado. Al subir imágenes deberías ver:</p>
+            <ul>
+                <li>✓ Preview inmediato de la imagen</li>
+                <li>✓ Nombre del archivo en la parte inferior</li>
+                <li>✓ Icono de check verde</li>
+                <li>✓ Efectos hover mejorados</li>
+            </ul>
+        </div>
+
+        <div class="album-section">
+            <div class="field-label">
+                <h4>
+                    <i class="fas fa-images"></i>
+                    Álbum de Fotos de tu Propiedad
+                </h4>
+                <p class="field-description">
+                    <i class="fas fa-images"></i>
+                    Sube al menos 4 fotos de tu hogar para que los dueños conozcan el espacio donde cuidarás a sus mascotas.
+                </p>
+            </div>
+            
+            <div class="photo-upload-grid">
+                <div class="photo-upload-item">
+                    <label class="photo-upload-card" for="album_foto_1">
+                        <div class="upload-icon">
+                            <i class="fas fa-camera-retro"></i>
+                        </div>
+                        <div class="upload-content">
+                            <h5>Foto Principal</h5>
+                            <p>Espacio donde estarán las mascotas</p>
+                            <span class="required">*</span>
+                        </div>
+                        <div class="upload-overlay">
+                            <i class="fas fa-plus"></i>
+                            <span>Subir foto</span>
+                        </div>
+                    </label>
+                    <input type="file" id="album_foto_1" name="album_foto_1" accept="image/*">
+                </div>
+                
+                <div class="photo-upload-item">
+                    <label class="photo-upload-card" for="album_foto_2">
+                        <div class="upload-icon">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <div class="upload-content">
+                            <h5>Entrada/Recibidor</h5>
+                            <p>Vista del acceso principal</p>
+                            <span class="required">*</span>
+                        </div>
+                        <div class="upload-overlay">
+                            <i class="fas fa-plus"></i>
+                            <span>Subir foto</span>
+                        </div>
+                    </label>
+                    <input type="file" id="album_foto_2" name="album_foto_2" accept="image/*">
+                </div>
+                
+                <div class="photo-upload-item">
+                    <label class="photo-upload-card" for="album_foto_3">
+                        <div class="upload-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <div class="upload-content">
+                            <h5>Patio/Jardín</h5>
+                            <p>Área exterior disponible</p>
+                            <span class="required">*</span>
+                        </div>
+                        <div class="upload-overlay">
+                            <i class="fas fa-plus"></i>
+                            <span>Subir foto</span>
+                        </div>
+                    </label>
+                    <input type="file" id="album_foto_3" name="album_foto_3" accept="image/*">
+                </div>
+                
+                <div class="photo-upload-item">
+                    <label class="photo-upload-card" for="album_foto_4">
+                        <div class="upload-icon">
+                            <i class="fas fa-bed"></i>
+                        </div>
+                        <div class="upload-content">
+                            <h5>Área de Descanso</h5>
+                            <p>Donde dormirán las mascotas</p>
+                            <span class="required">*</span>
+                        </div>
+                        <div class="upload-overlay">
+                            <i class="fas fa-plus"></i>
+                            <span>Subir foto</span>
+                        </div>
+                    </label>
+                    <input type="file" id="album_foto_4" name="album_foto_4" accept="image/*">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para manejar preview de imágenes - MISMA IMPLEMENTACIÓN QUE EN EL SISTEMA
+        function initializePhotoUpload() {
+            const photoInputs = document.querySelectorAll('.photo-upload-item input[type="file"]');
+            
+            photoInputs.forEach(input => {
+                const uploadItem = input.closest('.photo-upload-item');
+                const uploadCard = uploadItem.querySelector('.photo-upload-card');
+                const uploadIcon = uploadCard.querySelector('.upload-icon i');
+                const uploadTitle = uploadCard.querySelector('h5');
+                const uploadOverlay = uploadCard.querySelector('.upload-overlay span');
+                
+                input.addEventListener('change', function() {
+                    if (this.files && this.files[0]) {
+                        const file = this.files[0];
+                        const fileName = file.name;
+                        
+                        // Marcar como archivo seleccionado
+                        uploadItem.classList.add('has-file');
+                        
+                        // Cambiar icono y texto
+                        uploadIcon.className = 'fas fa-check-circle';
+                        uploadTitle.textContent = 'Archivo seleccionado';
+                        uploadOverlay.textContent = fileName.length > 20 ? fileName.substring(0, 20) + '...' : fileName;
+                        
+                        // Validar archivo
+                        if (file.size > 5 * 1024 * 1024) { // 5MB
+                            showPhotoError(uploadItem, 'El archivo es muy grande (máximo 5MB)');
+                            return;
+                        }
+                        
+                        if (!file.type.startsWith('image/')) {
+                            showPhotoError(uploadItem, 'Solo se permiten archivos de imagen');
+                            return;
+                        }
+                        
+                        // Crear previsualización de la imagen
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            // Crear elemento de imagen de preview
+                            let previewImg = uploadCard.querySelector('.preview-image');
+                            if (!previewImg) {
+                                previewImg = document.createElement('img');
+                                previewImg.className = 'preview-image';
+                                previewImg.style.cssText = `
+                                    position: absolute;
+                                    top: 0;
+                                    left: 0;
+                                    width: 100%;
+                                    height: 100%;
+                                    object-fit: cover;
+                                    border-radius: var(--border-radius);
+                                    z-index: 1;
+                                `;
+                                uploadCard.style.position = 'relative';
+                                uploadCard.appendChild(previewImg);
+                            }
+                            
+                            previewImg.src = e.target.result;
+                            
+                            // Ocultar el contenido original y mostrar overlay con nombre
+                            const uploadIcon = uploadCard.querySelector('.upload-icon');
+                            const uploadContent = uploadCard.querySelector('.upload-content');
+                            const uploadOverlay = uploadCard.querySelector('.upload-overlay');
+                            
+                            if (uploadIcon) uploadIcon.style.display = 'none';
+                            if (uploadContent) uploadContent.style.display = 'none';
+                            
+                            // Modificar overlay para mostrarlo sobre la imagen
+                            if (uploadOverlay) {
+                                uploadOverlay.style.cssText = `
+                                    position: absolute;
+                                    bottom: 0;
+                                    left: 0;
+                                    right: 0;
+                                    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+                                    color: white;
+                                    padding: 20px 10px 10px;
+                                    border-radius: 0 0 var(--border-radius) var(--border-radius);
+                                    z-index: 2;
+                                    text-align: center;
+                                    font-size: 12px;
+                                `;
+                                uploadOverlay.innerHTML = `
+                                    <i class="fas fa-check-circle" style="color: #4CAF50; margin-bottom: 4px; display: block;"></i>
+                                    <span style="display: block; font-weight: 600;">${fileName.length > 25 ? fileName.substring(0, 25) + '...' : fileName}</span>
+                                `;
+                            }
+                            
+                            console.log('Preview creado para:', fileName);
+                        };
+                        reader.readAsDataURL(file);
+                        
+                    } else {
+                        // Resetear estado
+                        resetPhotoUpload(uploadItem);
+                    }
+                });
+                
+                // Drag & Drop
+                uploadCard.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--primary-color)';
+                    this.style.background = 'rgba(255, 56, 92, 0.1)';
+                });
+                
+                uploadCard.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = '';
+                    this.style.background = '';
+                });
+                
+                uploadCard.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = '';
+                    this.style.background = '';
+                    
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        input.files = files;
+                        input.dispatchEvent(new Event('change'));
+                    }
+                });
+            });
+        }
+        
+        function showPhotoError(uploadItem, message) {
+            uploadItem.classList.remove('has-file');
+            uploadItem.classList.add('has-error');
+            
+            const uploadCard = uploadItem.querySelector('.photo-upload-card');
+            const originalBorder = uploadCard.style.borderColor;
+            
+            uploadCard.style.borderColor = 'var(--error-color)';
+            
+            // Mostrar mensaje temporal
+            const errorMsg = document.createElement('div');
+            errorMsg.className = 'upload-error-message';
+            errorMsg.style.cssText = `
+                position: absolute;
+                top: -30px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--error-color);
+                color: white;
+                padding: 8px 12px;
+                border-radius: 6px;
+                font-size: 12px;
+                white-space: nowrap;
+                z-index: 1000;
+            `;
+            errorMsg.textContent = message;
+            
+            uploadItem.style.position = 'relative';
+            uploadItem.appendChild(errorMsg);
+            
+            setTimeout(() => {
+                uploadCard.style.borderColor = originalBorder;
+                uploadItem.classList.remove('has-error');
+                if (errorMsg.parentNode) {
+                    errorMsg.remove();
+                }
+            }, 3000);
+        }
+        
+        function resetPhotoUpload(uploadItem) {
+            uploadItem.classList.remove('has-file');
+            
+            const uploadCard = uploadItem.querySelector('.photo-upload-card');
+            const uploadIcon = uploadCard.querySelector('.upload-icon');
+            const uploadContent = uploadCard.querySelector('.upload-content');
+            const uploadOverlay = uploadCard.querySelector('.upload-overlay');
+            const previewImg = uploadCard.querySelector('.preview-image');
+            
+            // Remover imagen de preview si existe
+            if (previewImg) {
+                previewImg.remove();
+            }
+            
+            // Restaurar visibilidad de elementos originales
+            if (uploadIcon) {
+                uploadIcon.style.display = '';
+                const uploadIconI = uploadIcon.querySelector('i');
+                if (uploadIconI) {
+                    // Restaurar iconos originales
+                    const originalData = {
+                        'album_foto_1': 'fas fa-camera-retro',
+                        'album_foto_2': 'fas fa-door-open',
+                        'album_foto_3': 'fas fa-seedling',
+                        'album_foto_4': 'fas fa-bed'
+                    };
+                    
+                    const input = uploadItem.querySelector('input[type="file"]');
+                    const inputName = input ? input.name : '';
+                    uploadIconI.className = originalData[inputName] || 'fas fa-camera';
+                }
+            }
+            
+            if (uploadContent) {
+                uploadContent.style.display = '';
+                const uploadTitle = uploadContent.querySelector('h5');
+                if (uploadTitle) {
+                    // Restaurar títulos originales
+                    const originalTitles = {
+                        'album_foto_1': 'Foto Principal',
+                        'album_foto_2': 'Entrada/Recibidor',
+                        'album_foto_3': 'Patio/Jardín',
+                        'album_foto_4': 'Área de Descanso'
+                    };
+                    
+                    const input = uploadItem.querySelector('input[type="file"]');
+                    const inputName = input ? input.name : '';
+                    uploadTitle.textContent = originalTitles[inputName] || 'Foto';
+                }
+            }
+            
+            if (uploadOverlay) {
+                uploadOverlay.style.cssText = '';
+                uploadOverlay.innerHTML = `
+                    <i class="fas fa-plus"></i>
+                    <span>Subir foto</span>
+                `;
+            }
+            
+            // Resetear posición del card
+            uploadCard.style.position = '';
+        }
+        
+        // Inicializar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePhotoUpload();
+        });
+    </script>
+</body>
+</html>

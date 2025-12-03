@@ -1,0 +1,496 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Registro Host ABCPet{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'host_registration/css/host_registration.css' %}" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="host-registration-container">
+    <!-- Header -->
+    <div class="registration-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-5 fw-bold text-primary">
+                        <i class="fas fa-home me-3"></i>
+                        Conviértete en Host ABCPet
+                    </h1>
+                    <p class="lead text-muted">
+                        Comparte tu hogar con mascotas increíbles y genera ingresos extra
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="progress-badge">
+                        <div class="circular-progress">
+                            <svg class="progress-ring" width="80" height="80">
+                                <circle class="progress-ring-background" cx="40" cy="40" r="30" />
+                                <circle class="progress-ring-circle" cx="40" cy="40" r="30" 
+                                        style="stroke-dasharray: 188.4 188.4; stroke-dashoffset: {{ 188.4 - (188.4 * progress / 100) }};" />
+                            </svg>
+                            <div class="progress-text">{{ progress|default:0 }}%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulario Principal -->
+    <div class="container py-5">
+        <!-- Mensajes -->
+        {% if messages %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show modern-alert" role="alert">
+                            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" id="hostRegistrationForm" class="modern-form">
+            {% csrf_token %}
+            
+            <!-- Información Básica -->
+            <div class="form-section mb-5">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i class="fas fa-user-circle text-primary me-2"></i>
+                        Información Básica
+                    </h3>
+                    <p class="section-description">Cuéntanos sobre ti y tu ubicación</p>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            {{ form.nombre_host }}
+                            <label for="{{ form.nombre_host.id_for_label }}">
+                                <i class="fas fa-user me-2"></i>Nombre Completo
+                            </label>
+                            {% if form.nombre_host.help_text %}
+                                <div class="form-text">{{ form.nombre_host.help_text }}</div>
+                            {% endif %}
+                            {% if form.nombre_host.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.nombre_host.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            {{ form.email_host }}
+                            <label for="{{ form.email_host.id_for_label }}">
+                                <i class="fas fa-envelope me-2"></i>Email
+                            </label>
+                            {% if form.email_host.help_text %}
+                                <div class="form-text">{{ form.email_host.help_text }}</div>
+                            {% endif %}
+                            {% if form.email_host.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.email_host.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            {{ form.telefono_host }}
+                            <label for="{{ form.telefono_host.id_for_label }}">
+                                <i class="fas fa-phone me-2"></i>Teléfono
+                            </label>
+                            {% if form.telefono_host.help_text %}
+                                <div class="form-text">{{ form.telefono_host.help_text }}</div>
+                            {% endif %}
+                            {% if form.telefono_host.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.telefono_host.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            {{ form.comuna_host }}
+                            <label for="{{ form.comuna_host.id_for_label }}">
+                                <i class="fas fa-map-marker-alt me-2"></i>Comuna
+                            </label>
+                            {% if form.comuna_host.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.comuna_host.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="form-floating">
+                            {{ form.direccion }}
+                            <label for="{{ form.direccion.id_for_label }}">
+                                <i class="fas fa-home me-2"></i>Dirección Completa
+                            </label>
+                            {% if form.direccion.help_text %}
+                                <div class="form-text">{{ form.direccion.help_text }}</div>
+                            {% endif %}
+                            {% if form.direccion.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.direccion.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Servicios y Precios -->
+            <div class="form-section mb-5">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i class="fas fa-paw text-primary me-2"></i>
+                        Servicios y Precios
+                    </h3>
+                    <p class="section-description">Selecciona los servicios que ofreces y define tus tarifas</p>
+                </div>
+
+                <!-- Hotel de Mascotas -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="form-check form-switch">
+                            {{ form.servicios_hotel }}
+                            <label class="form-check-label service-label" for="{{ form.servicios_hotel.id_for_label }}">
+                                <i class="fas fa-bed text-primary me-2"></i>
+                                <span class="service-title">Hotel de Mascotas</span>
+                                <span class="service-subtitle">Hospedaje nocturno en tu hogar</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="pricing-section" id="hotel-pricing" style="display: none;">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="pricing-card">
+                                    <label class="pricing-label">Tarifa por Noche</label>
+                                    {{ form.hotel_tarifa_noche }}
+                                    <div class="pricing-suggestion">Sugerido: $30.000</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Días disponibles -->
+                        <div class="availability-section mt-4">
+                            <h5 class="mb-3">Disponibilidad Semanal</h5>
+                            <div class="row g-2">
+                                <div class="col-md-3">
+                                    <div class="day-card">
+                                        {{ form.hotel_lunes }}
+                                        <label for="{{ form.hotel_lunes.id_for_label }}">Lunes</label>
+                                        {{ form.hotel_precio_lunes }}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="day-card">
+                                        {{ form.hotel_martes }}
+                                        <label for="{{ form.hotel_martes.id_for_label }}">Martes</label>
+                                        {{ form.hotel_precio_martes }}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="day-card">
+                                        {{ form.hotel_miercoles }}
+                                        <label for="{{ form.hotel_miercoles.id_for_label }}">Miércoles</label>
+                                        {{ form.hotel_precio_miercoles }}
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="day-card">
+                                        {{ form.hotel_jueves }}
+                                        <label for="{{ form.hotel_jueves.id_for_label }}">Jueves</label>
+                                        {{ form.hotel_precio_jueves }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row g-2 mt-2">
+                                <div class="col-md-4">
+                                    <div class="day-card weekend">
+                                        {{ form.hotel_viernes }}
+                                        <label for="{{ form.hotel_viernes.id_for_label }}">Viernes</label>
+                                        {{ form.hotel_precio_viernes }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="day-card weekend">
+                                        {{ form.hotel_sabado }}
+                                        <label for="{{ form.hotel_sabado.id_for_label }}">Sábado</label>
+                                        {{ form.hotel_precio_sabado }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="day-card weekend">
+                                        {{ form.hotel_domingo }}
+                                        <label for="{{ form.hotel_domingo.id_for_label }}">Domingo</label>
+                                        {{ form.hotel_precio_domingo }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paseos -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="form-check form-switch">
+                            {{ form.servicios_paseo }}
+                            <label class="form-check-label service-label" for="{{ form.servicios_paseo.id_for_label }}">
+                                <i class="fas fa-walking text-success me-2"></i>
+                                <span class="service-title">Paseos</span>
+                                <span class="service-subtitle">Paseos individuales o grupales</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="pricing-section" id="paseo-pricing" style="display: none;">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="pricing-card">
+                                    <label class="pricing-label">Mañana (8-12h)</label>
+                                    {{ form.paseo_tarifa_manana }}
+                                    <div class="pricing-suggestion">Sugerido: $6.000</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="pricing-card">
+                                    <label class="pricing-label">Tarde (12-18h)</label>
+                                    {{ form.paseo_tarifa_tarde }}
+                                    <div class="pricing-suggestion">Sugerido: $6.000</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="pricing-card">
+                                    <label class="pricing-label">Noche (18-22h)</label>
+                                    {{ form.paseo_tarifa_noche }}
+                                    <div class="pricing-suggestion">Sugerido: $6.000</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cuidado en Casa -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="form-check form-switch">
+                            {{ form.servicios_casa }}
+                            <label class="form-check-label service-label" for="{{ form.servicios_casa.id_for_label }}">
+                                <i class="fas fa-house-user text-warning me-2"></i>
+                                <span class="service-title">Cuidado en Casa</span>
+                                <span class="service-subtitle">Cuidado en el hogar del dueño</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="pricing-section" id="casa-pricing" style="display: none;">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="pricing-card">
+                                    <label class="pricing-label">Visita Corta (1-2h)</label>
+                                    {{ form.casa_tarifa_visita_corta }}
+                                    <div class="pricing-suggestion">Sugerido: $8.000</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="pricing-card">
+                                    <label class="pricing-label">Bloque de Tiempo (4-6h)</label>
+                                    {{ form.casa_tarifa_bloque_tiempo }}
+                                    <div class="pricing-suggestion">Sugerido: $15.000</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="pricing-card">
+                                    <label class="pricing-label">Noche Completa</label>
+                                    {{ form.casa_tarifa_noche_completa }}
+                                    <div class="pricing-suggestion">Sugerido: $32.000</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guardería -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="form-check form-switch">
+                            {{ form.servicios_guarderia }}
+                            <label class="form-check-label service-label" for="{{ form.servicios_guarderia.id_for_label }}">
+                                <i class="fas fa-clock text-info me-2"></i>
+                                <span class="service-title">Guardería</span>
+                                <span class="service-subtitle">Cuidado durante el día</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="pricing-section" id="guarderia-pricing" style="display: none;">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="pricing-card">
+                                    <label class="pricing-label">Día Completo (8h)</label>
+                                    {{ form.guarderia_dia_completo }}
+                                    <div class="pricing-suggestion">Sugerido: $25.000</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="pricing-card">
+                                    <label class="pricing-label">Medio Día (4h)</label>
+                                    {{ form.guarderia_medio_dia }}
+                                    <div class="pricing-suggestion">Sugerido: $15.000</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fotos -->
+            <div class="form-section mb-5">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i class="fas fa-camera text-primary me-2"></i>
+                        Fotos de tu Espacio
+                    </h3>
+                    <p class="section-description">Muestra tu hogar y genera confianza</p>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="photo-upload-card">
+                            <div class="photo-preview" id="preview-perfil">
+                                <i class="fas fa-user-circle"></i>
+                                <span>Foto de Perfil</span>
+                            </div>
+                            {{ form.foto_perfil_host }}
+                            <div class="upload-text">Opcional</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="photo-upload-card">
+                            <div class="photo-preview" id="preview-casa1">
+                                <i class="fas fa-home"></i>
+                                <span>Foto Principal</span>
+                            </div>
+                            {{ form.foto_casa_1 }}
+                            <div class="upload-text">Opcional</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="photo-upload-card">
+                            <div class="photo-preview" id="preview-casa2">
+                                <i class="fas fa-images"></i>
+                                <span>Foto Adicional</span>
+                            </div>
+                            {{ form.foto_casa_2 }}
+                            <div class="upload-text">Opcional</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Descripción -->
+            <div class="form-section mb-5">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i class="fas fa-edit text-primary me-2"></i>
+                        Cuéntanos sobre Ti
+                    </h3>
+                    <p class="section-description">Comparte tu experiencia y personalidad</p>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="form-floating">
+                            {{ form.descripcion_host }}
+                            <label for="{{ form.descripcion_host.id_for_label }}">Descripción Personal</label>
+                            {% if form.descripcion_host.help_text %}
+                                <div class="form-text">{{ form.descripcion_host.help_text }}</div>
+                            {% endif %}
+                            {% if form.descripcion_host.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.descripcion_host.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            {{ form.anos_experiencia }}
+                            <label for="{{ form.anos_experiencia.id_for_label }}">Años de Experiencia</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            {{ form.titular_atractivo }}
+                            <label for="{{ form.titular_atractivo.id_for_label }}">Título Atractivo</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verificación -->
+            <div class="form-section mb-5">
+                <div class="verification-card">
+                    <div class="verification-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="verification-content">
+                        <h4>Verificación Profesional</h4>
+                        <p>Destaca tu perfil con una verificación por veterinario en terreno</p>
+                    </div>
+                    <div class="verification-switch">
+                        <div class="form-check form-switch">
+                            {{ form.desea_verificacion }}
+                            <label class="form-check-label" for="{{ form.desea_verificacion.id_for_label }}">
+                                $50.000 - Verificación Premium
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="form-actions">
+                <div class="row">
+                    <div class="col-md-6">
+                        <button type="button" class="btn btn-outline-secondary btn-lg w-100" onclick="history.back()">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Volver
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="submitBtn">
+                            <i class="fas fa-check me-2"></i>
+                            Registrarse como Host
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'host_registration/js/host_registration.js' %}"></script>
+{% endblock %}

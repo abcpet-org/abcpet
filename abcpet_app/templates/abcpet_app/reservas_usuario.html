@@ -1,0 +1,260 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Mis Reservas - ABC Pet{% endblock %}
+
+{% block extra_css %}
+<style>
+    .main {
+        max-width: 1000px !important;
+        padding: 40px 24px !important;
+    }
+
+    body {
+        background: #fafafa;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    }
+
+    .page-header {
+        margin-bottom: 32px;
+    }
+
+    .page-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #000;
+        margin: 0 0 8px 0;
+    }
+
+    .page-subtitle {
+        font-size: 15px;
+        color: #666;
+        margin: 0;
+    }
+
+    .reserva-card {
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .reserva-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border-color: #000;
+    }
+
+    .reserva-header {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 16px;
+    }
+
+    .reserva-foto {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .reserva-foto-placeholder {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        flex-shrink: 0;
+    }
+
+    .reserva-info {
+        flex: 1;
+    }
+
+    .reserva-superamigo {
+        font-size: 18px;
+        font-weight: 600;
+        color: #000;
+        margin: 0 0 4px 0;
+    }
+
+    .reserva-servicio {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 8px;
+    }
+
+    .reserva-fechas {
+        font-size: 14px;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .reserva-estado {
+        flex-shrink: 0;
+        text-align: right;
+    }
+
+    .estado-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .estado-pendiente {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .estado-aceptada {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .estado-rechazada {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .estado-completada {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .mensaje-badge {
+        background: #3b82f6;
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-left: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        animation: pulse-badge 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-badge {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    .reserva-precio {
+        font-size: 20px;
+        font-weight: 700;
+        color: #000;
+    }
+
+    .empty-state {
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        font-size: 64px;
+        opacity: 0.2;
+        margin-bottom: 16px;
+    }
+
+    .empty-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #000;
+        margin: 0 0 8px 0;
+    }
+
+    .empty-description {
+        font-size: 14px;
+        color: #666;
+        margin: 0 0 20px 0;
+    }
+
+    .btn-primary {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #000;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+        background: #333;
+        color: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Mis Reservas</h1>
+    <p class="page-subtitle">Gestiona todas tus solicitudes de cuidado de mascotas</p>
+</div>
+
+{% if solicitudes %}
+    {% for item in solicitudes %}
+    <div class="reserva-card" onclick="window.location.href='{% url 'detalle_reserva' item.solicitud.id %}'">
+        <div class="reserva-header">
+            {% if item.foto_url %}
+            <img src="{{ item.foto_url }}" alt="Foto" class="reserva-foto">
+            {% else %}
+            <div class="reserva-foto-placeholder">🐾</div>
+            {% endif %}
+            
+            <div class="reserva-info">
+                <h3 class="reserva-superamigo">
+                    {{ item.solicitud.superamigo.get_full_name }}
+                    {% if item.mensajes_no_leidos > 0 %}
+                    <span class="mensaje-badge">💬 {{ item.mensajes_no_leidos }}</span>
+                    {% endif %}
+                </h3>
+                <p class="reserva-servicio">{{ item.solicitud.get_servicio_tipo_display }}</p>
+                <div class="reserva-fechas">
+                    <span>📅 {{ item.solicitud.fecha_inicio|date:"d M" }} - {{ item.solicitud.fecha_fin|date:"d M Y" }}</span>
+                    <span>• {{ item.dias }} día{{ item.dias|pluralize }}</span>
+                    <span>• {{ item.solicitud.numero_mascotas }} mascota{{ item.solicitud.numero_mascotas|pluralize }}</span>
+                    {% if item.mensajes_no_leidos > 0 %}
+                    <span style="color: #3b82f6; font-weight: 600;">• {{ item.mensajes_no_leidos }} mensaje{{ item.mensajes_no_leidos|pluralize }} sin leer</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="reserva-estado">
+                <span class="estado-badge estado-{{ item.solicitud.estado }}">
+                    {% if item.solicitud.estado == 'pendiente' %}⏳ Pendiente
+                    {% elif item.solicitud.estado == 'aceptada' %}✓ Aceptada
+                    {% elif item.solicitud.estado == 'rechazada' %}✗ Rechazada
+                    {% elif item.solicitud.estado == 'completada' %}★ Completada
+                    {% endif %}
+                </span>
+                <div class="reserva-precio">${{ item.solicitud.precio_total|floatformat:0 }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h2 class="empty-title">No tienes reservas</h2>
+        <p class="empty-description">Encuentra un SuperAmigo perfecto para cuidar a tu mascota</p>
+        <a href="{% url 'resultados_busqueda' %}" class="btn-primary">Buscar SuperAmigos</a>
+    </div>
+{% endif %}
+{% endblock %}

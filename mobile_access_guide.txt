@@ -1,0 +1,77 @@
+📱 GUÍA PARA ACCESO MÓVIL - ABCPet Hotel en Casa
+============================================================
+
+🌐 URL PARA TU TELÉFONO:
+http://192.168.100.17:8002/
+
+📍 URLs ESPECÍFICAS PARA PROBAR:
+• Página principal: http://192.168.100.17:8002/
+• Registro de Host: http://192.168.100.17:8002/register_host/
+
+📋 PASOS PARA ACCEDER DESDE TU TELÉFONO:
+
+1. 📶 VERIFICAR CONEXIÓN
+   - Asegúrate de que tu teléfono esté conectado a la MISMA red WiFi que tu Mac
+   - Ambos dispositivos deben estar en la red: 192.168.100.x
+
+2. 🌐 ABRIR NAVEGADOR
+   - Abre Safari, Chrome o cualquier navegador en tu teléfono
+   - Ingresa la URL: http://192.168.100.17:8002/
+
+3. 🏨 PROBAR FUNCIONALIDAD HOTEL EN CASA
+   - Navega a: http://192.168.100.17:8002/register_host/
+   - Activa el toggle "Hotel en casa (recibir mascotas en mi casa)"
+   - Selecciona días disponibles (Lunes, Martes, etc.)
+   - Verifica que aparezcan los campos de precio dinámicos
+   - Prueba las animaciones y formato de placeholders ($30.000)
+
+4. 📱 OPTIMIZACIÓN MÓVIL
+   - El formulario debería ser responsive
+   - Los toggles y checkboxes deberían funcionar al tocar
+   - Las animaciones CSS deberían ser suaves
+
+🔧 TROUBLESHOOTING:
+
+❌ Si NO funciona:
+• Verifica que ambos dispositivos estén en la misma red WiFi
+• Intenta reiniciar el WiFi en tu teléfono
+• Verifica que no haya firewall bloqueando la conexión
+
+❌ Si aparece "This site can't be reached":
+• Confirma que el servidor sigue corriendo en tu Mac
+• Verifica la IP con: ifconfig | grep "inet " | grep -v 127.0.0.1
+
+❌ Si las animaciones no funcionan:
+• Refresca la página (pull down to refresh)
+• Limpia la caché del navegador móvil
+
+🚀 CARACTERÍSTICAS A PROBAR EN MÓVIL:
+
+✅ Toggle principal "Hotel en casa"
+✅ Checkboxes de días de la semana  
+✅ Aparición dinámica de campos de precio
+✅ Animaciones CSS suaves
+✅ Formato de placeholders chilenos ($30.000)
+✅ Validación de rangos de precio
+✅ Servicios adicionales (Paseos, Baño)
+✅ Configuración de capacidad máxima
+✅ Preferencias de mascotas
+✅ Verificación premium
+
+📊 INFORMACIÓN TÉCNICA:
+• IP del servidor: 192.168.100.17
+• Puerto: 8002
+• Django version: 5.2
+• ALLOWED_HOSTS: ["*"] (configurado para permitir todas las conexiones)
+
+⚡ COMANDOS ÚTILES:
+• Para detener el servidor: Ctrl+C en la terminal
+• Para reiniciar: python3 manage.py runserver 192.168.100.17:8002
+• Para cambiar puerto: python3 manage.py runserver 192.168.100.17:8003
+
+🎯 OBJETIVO DE LA PRUEBA MÓVIL:
+Verificar que la funcionalidad de precios dinámicos por día funcione 
+correctamente en dispositivos móviles con touch interface.
+
+============================================================
+✨ ¡LISTO PARA PROBAR DESDE TU TELÉFONO! ✨

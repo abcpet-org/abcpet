@@ -1,0 +1,1515 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Mis Tickets | ABCPet{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="tickets-container">
+    <!-- Header -->
+    <div class="tickets-header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="tickets-title">
+                    <i class="fas fa-ticket-alt"></i>
+                    Mis Tickets de Soporte
+                </h1>
+                <p class="tickets-subtitle">Gestiona y da seguimiento a todas tus solicitudes de soporte</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="window.location.href='/soporte/'">
+                    <i class="fas fa-plus"></i>
+                    Nuevo Ticket
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon open">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.abiertos|default:0 }}</h3>
+                    <p>Tickets Abiertos</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon in-progress">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ stats.en_proceso|default:0 }}</h3>
+                    <p>En Proceso</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon resolved">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>12</h3>
+                    <p>Resueltos</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon avg-time">
+                    <i class="fas fa-stopwatch"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>2.5h</h3>
+                    <p>Tiempo Promedio</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="filters-section">
+        <div class="filters-container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchTickets" placeholder="Buscar tickets por asunto o descripción..." 
+                       onkeyup="filterTickets()">
+            </div>
+            
+            <div class="filter-controls">
+                <select id="statusFilter" onchange="filterTickets()">
+                    <option value="">Todos los estados</option>
+                    <option value="abierto">Abierto</option>
+                    <option value="en_proceso">En Proceso</option>
+                    <option value="esperando_respuesta">Esperando Respuesta</option>
+                    <option value="resuelto">Resuelto</option>
+                    <option value="cerrado">Cerrado</option>
+                </select>
+                
+                <select id="categoryFilter" onchange="filterTickets()">
+                    <option value="">Todas las categorías</option>
+                    <option value="reservas">Reservas y Pagos</option>
+                    <option value="cuenta">Cuenta y Perfil</option>
+                    <option value="mascota">Cuidado de Mascotas</option>
+                    <option value="plataforma">Problemas Técnicos</option>
+                    <option value="sugerencia">Sugerencias</option>
+                    <option value="emergencia">Emergencia</option>
+                </select>
+                
+                <select id="priorityFilter" onchange="filterTickets()">
+                    <option value="">Todas las prioridades</option>
+                    <option value="baja">Baja</option>
+                    <option value="media">Media</option>
+                    <option value="alta">Alta</option>
+                    <option value="urgente">Urgente</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tickets List -->
+    <div class="tickets-section">
+        <div id="ticketsList" class="tickets-list">
+            <!-- Ticket Example 1 -->
+            <div class="ticket-card" data-status="abierto" data-category="reservas" data-priority="alta">
+                <div class="ticket-header">
+                    <div class="ticket-id">#TK-2024-001</div>
+                    <div class="ticket-status abierto">
+                        <i class="fas fa-clock"></i>
+                        Abierto
+                    </div>
+                </div>
+                
+                <div class="ticket-content">
+                    <h3 class="ticket-subject">Problema con el pago de mi reserva</h3>
+                    <p class="ticket-description">
+                        No se procesó el pago de mi reserva para el 15 de diciembre. La tarjeta fue rechazada pero no recibí notificación...
+                    </p>
+                    
+                    <div class="ticket-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-folder"></i>
+                            <span class="category reservas">Reservas y Pagos</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="priority alta">Alta</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Creado: 10 Dic 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Última actualización: Hace 2 horas</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ticket-actions">
+                    <button class="btn btn-outline" onclick="viewTicketDetails('TK-2024-001')">
+                        <i class="fas fa-eye"></i>
+                        Ver Detalles
+                    </button>
+                    <button class="btn btn-secondary" onclick="addResponse('TK-2024-001')">
+                        <i class="fas fa-reply"></i>
+                        Responder
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ticket Example 2 -->
+            <div class="ticket-card" data-status="en_proceso" data-category="plataforma" data-priority="media">
+                <div class="ticket-header">
+                    <div class="ticket-id">#TK-2024-002</div>
+                    <div class="ticket-status en_proceso">
+                        <i class="fas fa-cogs"></i>
+                        En Proceso
+                    </div>
+                </div>
+                
+                <div class="ticket-content">
+                    <h3 class="ticket-subject">La aplicación se cierra inesperadamente</h3>
+                    <p class="ticket-description">
+                        Cuando intento subir fotos de mi mascota, la aplicación móvil se cierra automáticamente. Ocurre en iOS...
+                    </p>
+                    
+                    <div class="ticket-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-folder"></i>
+                            <span class="category plataforma">Problemas Técnicos</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="priority media">Media</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Creado: 8 Dic 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Última actualización: Hace 1 día</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ticket-actions">
+                    <button class="btn btn-outline" onclick="viewTicketDetails('TK-2024-002')">
+                        <i class="fas fa-eye"></i>
+                        Ver Detalles
+                    </button>
+                    <button class="btn btn-secondary" onclick="addResponse('TK-2024-002')">
+                        <i class="fas fa-reply"></i>
+                        Responder
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ticket Example 3 -->
+            <div class="ticket-card" data-status="esperando_respuesta" data-category="mascota" data-priority="urgente">
+                <div class="ticket-header">
+                    <div class="ticket-id">#TK-2024-003</div>
+                    <div class="ticket-status esperando_respuesta">
+                        <i class="fas fa-hourglass-half"></i>
+                        Esperando Respuesta
+                    </div>
+                </div>
+                
+                <div class="ticket-content">
+                    <h3 class="ticket-subject">Mi perro está enfermo durante el cuidado</h3>
+                    <p class="ticket-description">
+                        El cuidador me informó que mi perro Max no está comiendo bien y parece decaído. Necesito orientación urgente...
+                    </p>
+                    
+                    <div class="ticket-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-folder"></i>
+                            <span class="category mascota">Cuidado de Mascotas</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="priority urgente">Urgente</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Creado: 11 Dic 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Última actualización: Hace 30 min</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ticket-actions">
+                    <button class="btn btn-outline" onclick="viewTicketDetails('TK-2024-003')">
+                        <i class="fas fa-eye"></i>
+                        Ver Detalles
+                    </button>
+                    <button class="btn btn-primary" onclick="addResponse('TK-2024-003')">
+                        <i class="fas fa-reply"></i>
+                        Responder
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ticket Example 4 - Resuelto -->
+            <div class="ticket-card" data-status="resuelto" data-category="cuenta" data-priority="baja">
+                <div class="ticket-header">
+                    <div class="ticket-id">#TK-2024-004</div>
+                    <div class="ticket-status resuelto">
+                        <i class="fas fa-check-circle"></i>
+                        Resuelto
+                    </div>
+                </div>
+                
+                <div class="ticket-content">
+                    <h3 class="ticket-subject">¿Cómo cambio mi foto de perfil?</h3>
+                    <p class="ticket-description">
+                        No encuentro la opción para cambiar mi foto de perfil en la configuración de mi cuenta...
+                    </p>
+                    
+                    <div class="ticket-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-folder"></i>
+                            <span class="category cuenta">Cuenta y Perfil</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="priority baja">Baja</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Creado: 5 Dic 2024</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Resuelto: 6 Dic 2024</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="ticket-actions">
+                    <button class="btn btn-outline" onclick="viewTicketDetails('TK-2024-004')">
+                        <i class="fas fa-eye"></i>
+                        Ver Detalles
+                    </button>
+                    <button class="btn btn-success" onclick="rateSupport('TK-2024-004')">
+                        <i class="fas fa-star"></i>
+                        Calificar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <h3>No se encontraron tickets</h3>
+            <p>No tienes tickets que coincidan con los filtros seleccionados.</p>
+            <button class="btn btn-primary" onclick="clearFilters()">
+                <i class="fas fa-filter"></i>
+                Limpiar Filtros
+            </button>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-section">
+        <div class="pagination-info">
+            Mostrando 4 de 17 tickets
+        </div>
+        <div class="pagination-controls">
+            <button class="btn btn-outline" disabled>
+                <i class="fas fa-chevron-left"></i>
+                Anterior
+            </button>
+            <span class="page-numbers">
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <span class="page-dots">...</span>
+                <button class="page-btn">5</button>
+            </span>
+            <button class="btn btn-outline">
+                Siguiente
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para ver detalles del ticket -->
+<div id="ticketDetailsModal" class="modal-overlay">
+    <div class="modal-content large">
+        <div class="modal-header">
+            <h3 id="modalTicketTitle">
+                <i class="fas fa-ticket-alt"></i>
+                Detalles del Ticket #TK-2024-001
+            </h3>
+            <button class="modal-close" onclick="closeTicketDetails()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div class="ticket-details-content">
+                <!-- Ticket Info -->
+                <div class="ticket-info-section">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Estado:</label>
+                            <span id="modalTicketStatus" class="ticket-status abierto">
+                                <i class="fas fa-clock"></i>
+                                Abierto
+                            </span>
+                        </div>
+                        <div class="info-item">
+                            <label>Prioridad:</label>
+                            <span id="modalTicketPriority" class="priority alta">Alta</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Categoría:</label>
+                            <span id="modalTicketCategory" class="category reservas">Reservas y Pagos</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Creado:</label>
+                            <span id="modalTicketDate">10 Dic 2024, 14:30</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ticket Description -->
+                <div class="ticket-description-section">
+                    <h4>Descripción del Problema</h4>
+                    <div id="modalTicketDescription" class="description-content">
+                        <p>No se procesó el pago de mi reserva para el 15 de diciembre. La tarjeta fue rechazada pero no recibí ninguna notificación al respecto. Cuando intenté volver a hacer el pago, me apareció un error que decía "Reserva no disponible".</p>
+                        <p>He intentado contactar al cuidador pero no he recibido respuesta. Necesito que se resuelva esto lo antes posible ya que mi viaje es en 3 días.</p>
+                    </div>
+                </div>
+
+                <!-- Conversation Timeline -->
+                <div class="conversation-section">
+                    <h4>Historial de Conversación</h4>
+                    <div class="conversation-timeline">
+                        <div class="timeline-item user">
+                            <div class="timeline-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <strong>Tú</strong>
+                                    <span class="timeline-time">10 Dic 2024, 14:30</span>
+                                </div>
+                                <div class="timeline-message">
+                                    Ticket creado: "Problema con el pago de mi reserva"
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item agent">
+                            <div class="timeline-avatar">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <strong>Carlos - Soporte ABCPet</strong>
+                                    <span class="timeline-time">10 Dic 2024, 15:45</span>
+                                </div>
+                                <div class="timeline-message">
+                                    Hola! He revisado tu reserva y veo el problema con el pago. Estoy contactando al equipo de facturación para resolver esto. Te mantengo informado.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item system">
+                            <div class="timeline-avatar">
+                                <i class="fas fa-cog"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <strong>Sistema ABCPet</strong>
+                                    <span class="timeline-time">10 Dic 2024, 16:20</span>
+                                </div>
+                                <div class="timeline-message">
+                                    El ticket ha sido escalado al departamento de facturación.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Response Form -->
+                <div class="response-section">
+                    <h4>Agregar Respuesta</h4>
+                    <form onsubmit="submitResponse(event)">
+                        <div class="form-group">
+                            <textarea id="responseText" placeholder="Escribe tu respuesta aquí..." 
+                                      rows="4" maxlength="1000" required></textarea>
+                            <small class="char-counter">0/1000 caracteres</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="file" multiple accept="image/*,.pdf,.doc,.docx">
+                                <i class="fas fa-paperclip"></i>
+                                Adjuntar archivos (opcional)
+                            </label>
+                        </div>
+                        
+                        <div class="response-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i>
+                                Enviar Respuesta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para calificar soporte -->
+<div id="ratingModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>
+                <i class="fas fa-star"></i>
+                Calificar Atención al Cliente
+            </h3>
+            <button class="modal-close" onclick="closeRatingModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div class="rating-section">
+                <p>¿Cómo calificarías la atención recibida para el ticket <strong id="ratingTicketId">#TK-2024-004</strong>?</p>
+                
+                <div class="star-rating">
+                    <span class="star" data-rating="1" onclick="setRating(1)">★</span>
+                    <span class="star" data-rating="2" onclick="setRating(2)">★</span>
+                    <span class="star" data-rating="3" onclick="setRating(3)">★</span>
+                    <span class="star" data-rating="4" onclick="setRating(4)">★</span>
+                    <span class="star" data-rating="5" onclick="setRating(5)">★</span>
+                </div>
+                <p class="rating-text" id="ratingText">Selecciona una calificación</p>
+                
+                <div class="form-group">
+                    <label for="ratingComment">Comentarios adicionales (opcional):</label>
+                    <textarea id="ratingComment" rows="3" 
+                              placeholder="Comparte tu experiencia para ayudarnos a mejorar..."></textarea>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeRatingModal()">
+                Cancelar
+            </button>
+            <button type="button" class="btn btn-primary" onclick="submitRating()" id="submitRatingBtn" disabled>
+                <i class="fas fa-star"></i>
+                Enviar Calificación
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Tickets Container */
+.tickets-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+    padding-top: calc(var(--header-height) + 24px);
+}
+
+/* Header */
+.tickets-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 32px;
+    color: white;
+    box-shadow: var(--shadow-lg);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tickets-title {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tickets-subtitle {
+    font-size: 16px;
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* Stats Section */
+.stats-section {
+    margin-bottom: 32px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow);
+    border: 2px solid var(--neutral-200);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: white;
+}
+
+.stat-icon.open { background: linear-gradient(135deg, #F59E0B, #D97706); }
+.stat-icon.in-progress { background: linear-gradient(135deg, #3B82F6, #1D4ED8); }
+.stat-icon.resolved { background: linear-gradient(135deg, #10B981, #059669); }
+.stat-icon.avg-time { background: linear-gradient(135deg, #8B5CF6, #7C3AED); }
+
+.stat-content h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    color: var(--neutral-900);
+}
+
+.stat-content p {
+    font-size: 14px;
+    color: var(--neutral-600);
+    margin: 0;
+}
+
+/* Filters Section */
+.filters-section {
+    margin-bottom: 24px;
+}
+
+.filters-container {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 2px solid var(--neutral-200);
+}
+
+.search-box {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.search-box i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--neutral-400);
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 16px 12px 48px;
+    border: 2px solid var(--neutral-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.filter-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.filter-controls select {
+    padding: 12px;
+    border: 2px solid var(--neutral-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+    background: white;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+}
+
+.filter-controls select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* Tickets List */
+.tickets-section {
+    margin-bottom: 32px;
+}
+
+.tickets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ticket-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--neutral-200);
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.ticket-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary-light);
+}
+
+.ticket-header {
+    padding: 20px 24px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ticket-id {
+    font-weight: 600;
+    color: var(--neutral-700);
+    font-size: 14px;
+}
+
+.ticket-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ticket-status.abierto { background: var(--warning-light); color: var(--warning); }
+.ticket-status.en_proceso { background: var(--info-light); color: var(--info); }
+.ticket-status.esperando_respuesta { background: var(--primary-light); color: var(--primary); }
+.ticket-status.resuelto { background: var(--success-light); color: var(--success); }
+.ticket-status.cerrado { background: var(--neutral-200); color: var(--neutral-600); }
+
+.ticket-content {
+    padding: 16px 24px;
+}
+
+.ticket-subject {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    color: var(--neutral-900);
+    line-height: 1.3;
+}
+
+.ticket-description {
+    color: var(--neutral-700);
+    line-height: 1.5;
+    margin: 0 0 16px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.ticket-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 12px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--neutral-600);
+}
+
+.meta-item i {
+    color: var(--neutral-400);
+}
+
+.category {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.category.reservas { background: var(--success-light); color: var(--success); }
+.category.cuenta { background: var(--info-light); color: var(--info); }
+.category.mascota { background: var(--warning-light); color: var(--warning); }
+.category.plataforma { background: var(--error-light); color: var(--error); }
+.category.sugerencia { background: var(--primary-light); color: var(--primary); }
+.category.emergencia { background: var(--error-light); color: var(--error); }
+
+.priority {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.priority.baja { background: var(--neutral-200); color: var(--neutral-600); }
+.priority.media { background: var(--info-light); color: var(--info); }
+.priority.alta { background: var(--warning-light); color: var(--warning); }
+.priority.urgente { background: var(--error-light); color: var(--error); }
+
+.ticket-actions {
+    padding: 0 24px 20px;
+    display: flex;
+    gap: 12px;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 64px 24px;
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.empty-icon {
+    font-size: 64px;
+    color: var(--neutral-300);
+    margin-bottom: 24px;
+}
+
+.empty-state h3 {
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    color: var(--neutral-700);
+}
+
+.empty-state p {
+    color: var(--neutral-500);
+    margin: 0 0 24px 0;
+}
+
+/* Pagination */
+.pagination-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 0;
+}
+
+.pagination-info {
+    color: var(--neutral-600);
+    font-size: 14px;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.page-numbers {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-btn {
+    background: none;
+    border: 2px solid var(--neutral-200);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.page-btn:hover:not(.active) {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.page-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.page-dots {
+    color: var(--neutral-400);
+    padding: 0 8px;
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: var(--z-modal);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(4px);
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-content {
+    background: white;
+    border-radius: var(--radius-lg);
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-xl);
+    transform: scale(0.9) translateY(20px);
+    transition: all 0.3s ease;
+}
+
+.modal-content.large {
+    max-width: 900px;
+}
+
+.modal-overlay.active .modal-content {
+    transform: scale(1) translateY(0);
+}
+
+.modal-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--neutral-200);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--neutral-900);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--neutral-400);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.modal-close:hover {
+    background: var(--neutral-100);
+    color: var(--neutral-600);
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-footer {
+    padding: 16px 24px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* Ticket Details Content */
+.ticket-details-content {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.ticket-info-section {
+    background: var(--neutral-50);
+    border-radius: var(--radius);
+    padding: 20px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.info-item label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--neutral-600);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.ticket-description-section h4,
+.conversation-section h4,
+.response-section h4 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    color: var(--neutral-900);
+}
+
+.description-content {
+    background: var(--neutral-50);
+    border-radius: var(--radius);
+    padding: 20px;
+}
+
+.description-content p {
+    margin: 0 0 12px 0;
+    line-height: 1.6;
+    color: var(--neutral-700);
+}
+
+.description-content p:last-child {
+    margin-bottom: 0;
+}
+
+/* Conversation Timeline */
+.conversation-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.timeline-item {
+    display: flex;
+    gap: 12px;
+}
+
+.timeline-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: white;
+    flex-shrink: 0;
+}
+
+.timeline-item.user .timeline-avatar {
+    background: var(--primary);
+}
+
+.timeline-item.agent .timeline-avatar {
+    background: var(--success);
+}
+
+.timeline-item.system .timeline-avatar {
+    background: var(--neutral-400);
+}
+
+.timeline-content {
+    flex: 1;
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    border: 1px solid var(--neutral-200);
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.timeline-header strong {
+    color: var(--neutral-900);
+    font-size: 14px;
+}
+
+.timeline-time {
+    font-size: 12px;
+    color: var(--neutral-500);
+}
+
+.timeline-message {
+    color: var(--neutral-700);
+    line-height: 1.5;
+}
+
+/* Response Section */
+.response-section {
+    background: var(--neutral-50);
+    border-radius: var(--radius);
+    padding: 20px;
+}
+
+.response-actions {
+    text-align: right;
+    margin-top: 16px;
+}
+
+/* Rating Modal */
+.rating-section {
+    text-align: center;
+}
+
+.star-rating {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 24px 0;
+}
+
+.star {
+    font-size: 32px;
+    color: var(--neutral-300);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+}
+
+.star:hover,
+.star.active {
+    color: var(--warning);
+    transform: scale(1.1);
+}
+
+.rating-text {
+    margin: 16px 0 24px;
+    font-weight: 500;
+    color: var(--neutral-700);
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--neutral-900);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--neutral-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.char-counter {
+    display: block;
+    text-align: right;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--neutral-500);
+}
+
+/* Buttons */
+.btn {
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    font-size: 14px;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: var(--neutral-200);
+    color: var(--neutral-700);
+}
+
+.btn-secondary:hover {
+    background: var(--neutral-300);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid var(--neutral-200);
+    color: var(--neutral-700);
+}
+
+.btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-success:hover {
+    background: var(--success-dark);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .tickets-container {
+        padding: 16px;
+    }
+    
+    .tickets-header {
+        padding: 24px 16px;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .tickets-title {
+        font-size: 24px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .filter-controls {
+        grid-template-columns: 1fr;
+    }
+    
+    .ticket-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+    
+    .ticket-meta {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .ticket-actions {
+        flex-direction: column;
+    }
+    
+    .pagination-section {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 16px;
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    initializeTickets();
+    setupCharacterCounter();
+});
+
+let currentRating = 0;
+
+function initializeTickets() {
+    console.log('Tickets page initialized');
+}
+
+// Filter Functions
+function filterTickets() {
+    const searchTerm = document.getElementById('searchTickets').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    const priorityFilter = document.getElementById('priorityFilter').value;
+    
+    const tickets = document.querySelectorAll('.ticket-card');
+    let visibleCount = 0;
+    
+    tickets.forEach(ticket => {
+        const subject = ticket.querySelector('.ticket-subject').textContent.toLowerCase();
+        const description = ticket.querySelector('.ticket-description').textContent.toLowerCase();
+        const status = ticket.dataset.status;
+        const category = ticket.dataset.category;
+        const priority = ticket.dataset.priority;
+        
+        const matchesSearch = !searchTerm || subject.includes(searchTerm) || description.includes(searchTerm);
+        const matchesStatus = !statusFilter || status === statusFilter;
+        const matchesCategory = !categoryFilter || category === categoryFilter;
+        const matchesPriority = !priorityFilter || priority === priorityFilter;
+        
+        const isVisible = matchesSearch && matchesStatus && matchesCategory && matchesPriority;
+        
+        ticket.style.display = isVisible ? 'block' : 'none';
+        if (isVisible) visibleCount++;
+    });
+    
+    // Show/hide empty state
+    const emptyState = document.getElementById('emptyState');
+    const ticketsList = document.getElementById('ticketsList');
+    
+    if (visibleCount === 0) {
+        emptyState.style.display = 'block';
+        ticketsList.style.display = 'none';
+    } else {
+        emptyState.style.display = 'none';
+        ticketsList.style.display = 'flex';
+    }
+}
+
+function clearFilters() {
+    document.getElementById('searchTickets').value = '';
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('categoryFilter').value = '';
+    document.getElementById('priorityFilter').value = '';
+    filterTickets();
+}
+
+// Ticket Details Modal
+function viewTicketDetails(ticketId) {
+    const modal = document.getElementById('ticketDetailsModal');
+    document.getElementById('modalTicketTitle').innerHTML = `
+        <i class="fas fa-ticket-alt"></i>
+        Detalles del Ticket ${ticketId}
+    `;
+    
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeTicketDetails() {
+    const modal = document.getElementById('ticketDetailsModal');
+    modal.classList.remove('active');
+    document.body.style.overflow = 'auto';
+}
+
+function addResponse(ticketId) {
+    viewTicketDetails(ticketId);
+    // Scroll to response section
+    setTimeout(() => {
+        document.querySelector('.response-section').scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'center' 
+        });
+    }, 300);
+}
+
+function submitResponse(event) {
+    event.preventDefault();
+    
+    const responseText = document.getElementById('responseText').value;
+    if (!responseText.trim()) return;
+    
+    // Add response to timeline
+    const timeline = document.querySelector('.conversation-timeline');
+    const newResponse = document.createElement('div');
+    newResponse.className = 'timeline-item user';
+    newResponse.innerHTML = `
+        <div class="timeline-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <div class="timeline-content">
+            <div class="timeline-header">
+                <strong>Tú</strong>
+                <span class="timeline-time">Ahora</span>
+            </div>
+            <div class="timeline-message">
+                ${responseText}
+            </div>
+        </div>
+    `;
+    
+    timeline.appendChild(newResponse);
+    
+    // Clear form
+    document.getElementById('responseText').value = '';
+    
+    // Show success message
+    alert('Respuesta enviada exitosamente');
+    
+    // Scroll to new response
+    newResponse.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Rating Modal
+function rateSupport(ticketId) {
+    const modal = document.getElementById('ratingModal');
+    document.getElementById('ratingTicketId').textContent = ticketId;
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeRatingModal() {
+    const modal = document.getElementById('ratingModal');
+    modal.classList.remove('active');
+    document.body.style.overflow = 'auto';
+    
+    // Reset rating
+    currentRating = 0;
+    updateStarRating();
+    document.getElementById('ratingComment').value = '';
+}
+
+function setRating(rating) {
+    currentRating = rating;
+    updateStarRating();
+    
+    const ratingTexts = {
+        1: 'Muy insatisfecho',
+        2: 'Insatisfecho',
+        3: 'Neutral',
+        4: 'Satisfecho',
+        5: 'Muy satisfecho'
+    };
+    
+    document.getElementById('ratingText').textContent = ratingTexts[rating];
+    document.getElementById('submitRatingBtn').disabled = false;
+}
+
+function updateStarRating() {
+    const stars = document.querySelectorAll('.star');
+    stars.forEach((star, index) => {
+        star.classList.toggle('active', index < currentRating);
+    });
+}
+
+function submitRating() {
+    if (currentRating === 0) return;
+    
+    const comment = document.getElementById('ratingComment').value;
+    
+    // Simulate API call
+    alert(`¡Gracias por tu calificación de ${currentRating} estrellas!`);
+    closeRatingModal();
+}
+
+// Character Counter
+function setupCharacterCounter() {
+    const textarea = document.getElementById('responseText');
+    if (!textarea) return;
+    
+    const counter = document.querySelector('.response-section .char-counter');
+    
+    textarea.addEventListener('input', () => {
+        const current = textarea.value.length;
+        const max = textarea.getAttribute('maxlength');
+        counter.textContent = `${current}/${max} caracteres`;
+        
+        if (current > max * 0.9) {
+            counter.style.color = 'var(--warning)';
+        } else {
+            counter.style.color = 'var(--neutral-500)';
+        }
+    });
+}
+
+// Close modals with Escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeTicketDetails();
+        closeRatingModal();
+    }
+});
+
+// Close modals when clicking outside
+document.querySelectorAll('.modal-overlay').forEach(modal => {
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    });
+});
+</script>
+{% endblock %}

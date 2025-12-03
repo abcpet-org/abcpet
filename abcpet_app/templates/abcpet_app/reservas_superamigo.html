@@ -1,0 +1,326 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Solicitudes Recibidas - SuperAmigo - ABC Pet{% endblock %}
+
+{% block extra_css %}
+<style>
+    .main {
+        max-width: 1000px !important;
+        padding: 40px 24px !important;
+    }
+
+    body {
+        background: #fafafa;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    }
+
+    .page-header {
+        margin-bottom: 32px;
+    }
+
+    .page-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #000;
+        margin: 0 0 8px 0;
+    }
+
+    .page-subtitle {
+        font-size: 15px;
+        color: #666;
+        margin: 0;
+    }
+
+    .solicitud-card {
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .solicitud-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border-color: #000;
+    }
+
+    .solicitud-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+
+    .solicitud-cliente {
+        font-size: 18px;
+        font-weight: 600;
+        color: #000;
+        margin: 0 0 4px 0;
+    }
+
+    .solicitud-servicio {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 8px;
+    }
+
+    .solicitud-fechas {
+        font-size: 14px;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .estado-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .estado-pendiente {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .estado-aceptada {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .estado-rechazada {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .estado-completada {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .solicitud-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #e5e5e5;
+    }
+
+    .solicitud-precio {
+        font-size: 20px;
+        font-weight: 700;
+        color: #000;
+    }
+
+    .nueva-badge {
+        background: #ef4444;
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-left: 8px;
+    }
+
+    .mensaje-badge {
+        background: #3b82f6;
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-left: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        animation: pulse-badge 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-badge {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .btn-rechazar {
+        padding: 8px 16px;
+        background: #fff;
+        color: #ef4444;
+        border: 1px solid #ef4444;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-rechazar:hover {
+        background: #ef4444;
+        color: #fff;
+    }
+
+    .btn-chat {
+        padding: 8px 16px;
+        background: #000;
+        color: #fff;
+        border: 1px solid #000;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.2s;
+    }
+
+    .btn-chat:hover {
+        background: #333;
+        color: #fff;
+    }
+
+    .empty-state {
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        font-size: 64px;
+        opacity: 0.2;
+        margin-bottom: 16px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Solicitudes Recibidas</h1>
+    <p class="page-subtitle">Revisa y responde las solicitudes de tus clientes</p>
+</div>
+
+{% if solicitudes %}
+    {% for item in solicitudes %}
+    <div class="solicitud-card" id="solicitud-{{ item.solicitud.id }}">
+        <div class="solicitud-header">
+            <div style="flex: 1;">
+                <h3 class="solicitud-cliente">
+                    {{ item.cliente_nombre }}
+                    {% if item.solicitud.estado == 'pendiente' %}
+                    <span class="nueva-badge">NUEVA</span>
+                    {% endif %}
+                    {% if item.mensajes_no_leidos > 0 %}
+                    <span class="mensaje-badge">💬 {{ item.mensajes_no_leidos }} mensaje{{ item.mensajes_no_leidos|pluralize }}</span>
+                    {% endif %}
+                </h3>
+                <p class="solicitud-servicio">{{ item.solicitud.get_servicio_tipo_display }}</p>
+                <div class="solicitud-fechas">
+                    <span>📅 {{ item.solicitud.fecha_inicio|date:"d M" }} - {{ item.solicitud.fecha_fin|date:"d M Y" }}</span>
+                    <span>• {{ item.dias }} día{{ item.dias|pluralize }}</span>
+                    <span>• {{ item.solicitud.numero_mascotas }} mascota{{ item.solicitud.numero_mascotas|pluralize }}</span>
+                    {% if item.mensajes_no_leidos > 0 %}
+                    <span style="color: #3b82f6; font-weight: 600;">• Tiene mensajes sin leer</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Botones de acción -->
+                {% if item.solicitud.estado == 'pendiente' or item.solicitud.estado == 'aceptada' %}
+                <div class="action-buttons">
+                    {% if not item.tiene_cotizacion_pagada %}
+                    <button class="btn-rechazar" onclick="rechazarSolicitud({{ item.solicitud.id }}, event)" id="btn-rechazar-{{ item.solicitud.id }}">
+                        ✕ Rechazar solicitud
+                    </button>
+                    {% else %}
+                    <span style="color: #059669; font-size: 13px; font-weight: 600;">💰 Reserva pagada - No se puede rechazar</span>
+                    {% endif %}
+                    <a href="{% url 'detalle_reserva' item.solicitud.id %}" class="btn-chat" onclick="event.stopPropagation()">
+                        💬 Ver chat
+                    </a>
+                </div>
+                {% elif item.solicitud.estado == 'rechazada' %}
+                <div class="action-buttons">
+                    <span style="color: #991b1b; font-size: 13px; font-weight: 600;">Solicitud rechazada - Fechas liberadas</span>
+                </div>
+                {% elif item.solicitud.estado == 'completada' %}
+                <div class="action-buttons">
+                    <span style="color: #059669; font-size: 13px; font-weight: 600;">✓ Reserva completada</span>
+                    <a href="{% url 'detalle_reserva' item.solicitud.id %}" class="btn-chat" onclick="event.stopPropagation()">
+                        💬 Ver historial
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            
+            <span class="estado-badge estado-{{ item.solicitud.estado }}">
+                {% if item.solicitud.estado == 'pendiente' %}⏳ Pendiente
+                {% elif item.solicitud.estado == 'aceptada' %}✓ Aceptada
+                {% elif item.solicitud.estado == 'rechazada' %}✕ Rechazada
+                {% elif item.solicitud.estado == 'completada' %}✓ Completada
+                {% endif %}
+            </span>
+        </div>
+        
+        <div class="solicitud-footer">
+            <div class="solicitud-precio">${{ item.solicitud.precio_total|floatformat:0 }}</div>
+            <div style="font-size: 13px; color: #666;">
+                Enviada {{ item.solicitud.fecha_creacion|timesince }} atrás
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📬</div>
+        <h2 style="font-size: 20px; font-weight: 600; margin: 0 0 8px 0;">No tienes solicitudes</h2>
+        <p style="font-size: 14px; color: #666; margin: 0;">Las solicitudes de tus clientes aparecerán aquí</p>
+    </div>
+{% endif %}
+
+<script>
+function rechazarSolicitud(solicitudId, event) {
+    event.stopPropagation();
+    
+    if (!confirm('¿Estás seguro de rechazar esta solicitud?\n\nEsto liberará las fechas bloqueadas y el cliente será notificado.')) {
+        return;
+    }
+    
+    // Obtener el token CSRF
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                      document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+    
+    fetch(`/reserva/${solicitudId}/rechazar/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('✓ Solicitud rechazada correctamente\n\nLas fechas han sido liberadas y están disponibles nuevamente.');
+            // Recargar la página para actualizar la lista
+            window.location.reload();
+        } else {
+            alert('Error: ' + (data.error || 'No se pudo rechazar la solicitud'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al rechazar la solicitud. Por favor, intenta nuevamente.');
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,1370 @@
+{% extends "abcpet_app/base.html" %}
+{% load static %}
+
+{% block title %}Configuración del Perfil - ABCPet{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        background: #F7F7F7;
+        color: #222;
+        line-height: 1.6;
+    }
+    
+    .config-wrapper {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 40px 80px;
+    }
+    
+    .config-header {
+        margin-bottom: 48px;
+    }
+    
+    .config-header h1 {
+        font-size: 32px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #222;
+    }
+    
+    .breadcrumb {
+        font-size: 14px;
+        color: #717171;
+    }
+    
+    .profile-overview {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #DDDDDD;
+        padding: 32px;
+        margin-bottom: 24px;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 24px;
+        align-items: center;
+    }
+    
+    .profile-avatar {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #DDDDDD;
+        position: relative;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .profile-avatar:hover {
+        opacity: 0.8;
+    }
+    
+    .avatar-container {
+        position: relative;
+        width: 96px;
+        height: 96px;
+    }
+    
+    .avatar-upload-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s;
+        cursor: pointer;
+    }
+    
+    .avatar-container:hover .avatar-upload-overlay {
+        opacity: 1;
+    }
+    
+    .avatar-upload-overlay i {
+        color: white;
+        font-size: 32px;
+    }
+    
+    .avatar-placeholder {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        border: 2px dashed #B0B0B0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #F7F7F7;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .avatar-placeholder:hover {
+        border-color: #222;
+        background: #EBEBEB;
+    }
+    
+    .avatar-placeholder i {
+        font-size: 48px;
+        color: #B0B0B0;
+    }
+    
+    .profile-info h2 {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+    
+    .profile-meta {
+        display: flex;
+        gap: 16px;
+        font-size: 14px;
+        color: #717171;
+        margin-top: 8px;
+    }
+    
+    .profile-meta span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .verified-badge {
+        background: #E7F5FF;
+        color: #0073E6;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .section-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #DDDDDD;
+        padding: 0;
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+    
+    .section-header {
+        padding: 24px 32px;
+        border-bottom: 1px solid #EBEBEB;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .section-header h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #222;
+    }
+    
+    .btn-edit {
+        background: transparent;
+        border: 1px solid #222;
+        color: #222;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-edit:hover {
+        background: #F7F7F7;
+    }
+    
+    .btn-primary {
+        background: #222;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .btn-primary:hover {
+        background: #000;
+        transform: scale(1.02);
+    }
+    
+    .section-content {
+        padding: 32px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+    }
+    
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .info-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #717171;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    
+    .info-value {
+        font-size: 15px;
+        color: #222;
+    }
+    
+    .info-value input,
+    .info-value textarea,
+    .info-value select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #B0B0B0;
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: inherit;
+        transition: border-color 0.2s;
+    }
+    
+    .info-value input:focus,
+    .info-value textarea:focus,
+    .info-value select:focus {
+        outline: none;
+        border-color: #222;
+        border-width: 2px;
+    }
+    
+    .services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    
+    .service-card {
+        border: 1px solid #EBEBEB;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.2s;
+    }
+    
+    .service-card:hover {
+        border-color: #222;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    
+    .service-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+    
+    .service-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #222;
+    }
+    
+    .service-price {
+        font-size: 18px;
+        font-weight: 600;
+        color: #222;
+    }
+    
+    .service-details {
+        font-size: 14px;
+        color: #717171;
+        line-height: 1.6;
+    }
+    
+    .service-details div {
+        margin-bottom: 8px;
+    }
+    
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 16px;
+    }
+    
+    .gallery-item {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .gallery-item:hover {
+        transform: scale(1.05);
+    }
+    
+    .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .btn-delete-photo {
+        background: rgba(0, 0, 0, 0.7);
+        border: none;
+        color: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        opacity: 0;
+    }
+    
+    .gallery-item:hover .btn-delete-photo {
+        opacity: 1;
+    }
+    
+    .btn-delete-photo:hover {
+        background: #E41E1E;
+        transform: scale(1.1);
+    }
+    
+    .btn-delete-photo i {
+        font-size: 16px;
+    }
+    
+    .upload-zone {
+        border: 2px dashed #B0B0B0;
+        border-radius: 12px;
+        padding: 40px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .upload-zone:hover {
+        border-color: #222;
+        background: #F7F7F7;
+    }
+    
+    .upload-zone i {
+        font-size: 48px;
+        color: #B0B0B0;
+        margin-bottom: 16px;
+    }
+    
+    .upload-text {
+        font-size: 16px;
+        color: #222;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+    
+    .upload-hint {
+        font-size: 14px;
+        color: #717171;
+    }
+    
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        padding: 24px 32px;
+        border-bottom: 1px solid #EBEBEB;
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 24px;
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 4px;
+    }
+    
+    .stat-label {
+        font-size: 13px;
+        color: #717171;
+    }
+    
+    .alert {
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+    
+    .alert-success {
+        background: #D4EDDA;
+        color: #155724;
+        border: 1px solid #C3E6CB;
+    }
+    
+    /* Calendario de disponibilidad */
+    .calendar-container {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+    
+    .calendar-month {
+        background: white;
+        border: 1px solid #EBEBEB;
+        border-radius: 12px;
+        padding: 20px;
+    }
+    
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #EBEBEB;
+    }
+    
+    .calendar-month-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #222;
+    }
+    
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+    }
+    
+    .calendar-day-header {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+        color: #717171;
+        padding: 6px;
+        text-transform: uppercase;
+    }
+    
+    .calendar-day {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 2px solid transparent;
+        position: relative;
+        min-height: 36px;
+    }
+    
+    .calendar-day.available {
+        background: #00A699;
+        color: white;
+    }
+    
+    .calendar-day.blocked {
+        background: #E41E1E;
+        color: white;
+    }
+    
+    .calendar-day.blocked-reservation {
+        background: #9CA3AF;
+        color: white;
+        cursor: not-allowed !important;
+        position: relative;
+    }
+    
+    .calendar-day.blocked-reservation::after {
+        content: '🔒';
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        font-size: 10px;
+    }
+    
+    .calendar-day.empty {
+        cursor: default;
+        background: transparent;
+    }
+    
+    .calendar-day.past {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+    
+    .calendar-day:not(.empty):not(.past):hover {
+        transform: scale(1.05);
+        border-color: #222;
+    }
+    
+    .calendar-month.hidden {
+        display: none;
+    }
+    
+    .btn-expand-calendar {
+        background: white;
+        border: 1px solid #EBEBEB;
+        color: #222;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-expand-calendar:hover {
+        background: #F7F7F7;
+        border-color: #222;
+    }
+    
+    .btn-expand-calendar i {
+        transition: transform 0.2s;
+    }
+    
+    .btn-expand-calendar.expanded i {
+        transform: rotate(180deg);
+    }
+    
+    @media (max-width: 768px) {
+        .config-wrapper {
+            padding: 24px 20px;
+        }
+        
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .profile-overview {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+        
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .calendar-day {
+            font-size: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="config-wrapper">
+    <div class="config-header">
+        <div class="breadcrumb">Perfil › Configuración</div>
+        <h1>Configuración del perfil</h1>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <i class="fas fa-check-circle"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="profile-overview">
+        <form method="post" enctype="multipart/form-data" id="form-avatar" style="display: inline;">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="avatar">
+            <div class="avatar-container" onclick="document.getElementById('avatar-input').click()">
+                {% if user_profile.profile_picture %}
+                <img src="{{ user_profile.profile_picture.url }}" alt="Foto de perfil" class="profile-avatar">
+                <div class="avatar-upload-overlay">
+                    <i class="fas fa-camera"></i>
+                </div>
+                {% else %}
+                <div class="avatar-placeholder">
+                    <i class="fas fa-plus"></i>
+                </div>
+                {% endif %}
+            </div>
+            <input type="file" id="avatar-input" name="profile_picture" accept="image/*" style="display: none;" onchange="this.form.submit()">
+        </form>
+        
+        <div class="profile-info">
+            <h2>{{ user.first_name }} {{ user.last_name }}</h2>
+            <div class="profile-meta">
+                <span><i class="fas fa-envelope"></i> {{ user.email }}</span>
+                <span><i class="fas fa-calendar"></i> Miembro desde {{ user.date_joined|date:"M Y" }}</span>
+            </div>
+        </div>
+        
+        {% if superamigo.verificado %}
+        <div class="verified-badge">
+            <i class="fas fa-check-circle"></i> Verificado
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="section-card">
+        <div class="stats-row">
+            <div class="stat-item">
+                <div class="stat-value">{{ total_reservas }}</div>
+                <div class="stat-label">Reservas completadas</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ mascotas_cuidadas }}</div>
+                <div class="stat-label">Mascotas cuidadas</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ servicios_activos }}</div>
+                <div class="stat-label">Servicios activos</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-header">
+            <h3>Información personal</h3>
+            <button type="button" class="btn-edit" onclick="toggleEdit('personal')">Editar</button>
+        </div>
+        <div class="section-content">
+            <form method="post" id="form-personal" style="display: none;">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="personal_info">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label class="info-label">Nombre</label>
+                        <div class="info-value">
+                            <input type="text" name="first_name" value="{{ user.first_name }}">
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Apellido</label>
+                        <div class="info-value">
+                            <input type="text" name="last_name" value="{{ user.last_name }}">
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Teléfono</label>
+                        <div class="info-value">
+                            <input type="tel" name="telefono" value="{{ superamigo.telefono }}">
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Email</label>
+                        <div class="info-value">
+                            <input type="email" name="email" value="{{ user.email }}" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 24px; display: flex; gap: 12px;">
+                    <button type="submit" class="btn-primary">Guardar cambios</button>
+                    <button type="button" class="btn-edit" onclick="toggleEdit('personal')">Cancelar</button>
+                </div>
+            </form>
+            <div id="display-personal">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label class="info-label">Nombre</label>
+                        <div class="info-value">{{ user.first_name }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Apellido</label>
+                        <div class="info-value">{{ user.last_name }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Teléfono</label>
+                        <div class="info-value">{{ superamigo.telefono|default:"No especificado" }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Email</label>
+                        <div class="info-value">{{ user.email }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <!-- Ubicación y Disponibilidad -->
+    <div class="section-card">
+        <div class="section-header">
+            <h3>Ubicación y disponibilidad</h3>
+            <button type="button" class="btn-edit" onclick="toggleEdit('location')">Editar</button>
+        </div>
+        <div class="section-content">
+            <form method="post" id="form-location" style="display: none;">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="location_info">
+                <div class="info-grid">
+                    <div class="info-item" style="grid-column: 1 / -1;">
+                        <label class="info-label">Dirección</label>
+                        <div class="info-value">
+                            <input type="text" name="direccion" value="{{ superamigo.direccion }}">
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Región</label>
+                        <div class="info-value">
+                            <select name="region" class="form-control">
+                                {% for key, value in regiones %}
+                                <option value="{{ key }}" {% if superamigo.region == key %}selected{% endif %}>{{ value }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Comuna</label>
+                        <div class="info-value">
+                            <select name="comuna" class="form-control">
+                                {% for key, value in comunas %}
+                                <option value="{{ key }}" {% if superamigo.comuna == key %}selected{% endif %}>{{ value }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Disponible fines de semana</label>
+                        <div class="info-value">
+                            <input type="checkbox" name="disponible_fines_semana" {% if superamigo.disponible_fines_semana %}checked{% endif %} style="width: auto;">
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Disponible festivos</label>
+                        <div class="info-value">
+                            <input type="checkbox" name="disponible_festivos" {% if superamigo.disponible_festivos %}checked{% endif %} style="width: auto;">
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 24px; display: flex; gap: 12px;">
+                    <button type="submit" class="btn-primary">Guardar cambios</button>
+                    <button type="button" class="btn-edit" onclick="toggleEdit('location')">Cancelar</button>
+                </div>
+            </form>
+            <div id="display-location">
+                <div class="info-grid">
+                    <div class="info-item" style="grid-column: 1 / -1;">
+                        <label class="info-label">Dirección</label>
+                        <div class="info-value">{{ superamigo.direccion|default:"No especificada" }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Región</label>
+                        <div class="info-value">{{ superamigo.region|default:"No especificada" }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Comuna</label>
+                        <div class="info-value">{{ superamigo.comuna|default:"No especificada" }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Disponibilidad</label>
+                        <div class="info-value">
+                            {% if superamigo.disponible_fines_semana %}✓ Fines de semana{% endif %}
+                            {% if superamigo.disponible_festivos %}✓ Festivos{% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Calendario de Disponibilidad -->
+                <div style="margin-top: 32px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h4 style="font-size: 16px; font-weight: 600; color: #222; margin: 0;">Calendario de disponibilidad</h4>
+                        <div style="display: flex; gap: 16px; font-size: 13px;">
+                            <span><span style="display: inline-block; width: 12px; height: 12px; background: #00A699; border-radius: 2px; margin-right: 6px;"></span>Disponible</span>
+                            <span><span style="display: inline-block; width: 12px; height: 12px; background: #E41E1E; border-radius: 2px; margin-right: 6px;"></span>Bloqueado</span>
+                        </div>
+                    </div>
+                    <p style="font-size: 14px; color: #717171; margin-bottom: 16px;">Haz clic en los días que NO estás disponible para bloquearlos.</p>
+                    <div id="availability-calendar"></div>
+                    <button type="button" class="btn-expand-calendar" id="btn-expand-months" style="display: none;">
+                        <span>Expandir próximos meses</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contacto de Emergencia -->
+    <div class="section-card">
+        <div class="section-header">
+            <h3>Contacto de emergencia</h3>
+            <button type="button" class="btn-edit" onclick="toggleEdit('emergency')">Editar</button>
+        </div>
+        <div class="section-content">
+            <form method="post" id="form-emergency" style="display: none;">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="emergency_info">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label class="info-label">Nombre del contacto</label>
+                        <div class="info-value">
+                            <input type="text" name="contacto_emergencia_nombre" value="{{ superamigo.contacto_emergencia_nombre }}">
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Teléfono de emergencia</label>
+                        <div class="info-value">
+                            <input type="tel" name="telefono_emergencia" value="{{ superamigo.telefono_emergencia }}">
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 24px; display: flex; gap: 12px;">
+                    <button type="submit" class="btn-primary">Guardar cambios</button>
+                    <button type="button" class="btn-edit" onclick="toggleEdit('emergency')">Cancelar</button>
+                </div>
+            </form>
+            <div id="display-emergency">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label class="info-label">Nombre del contacto</label>
+                        <div class="info-value">{{ superamigo.contacto_emergencia_nombre|default:"No especificado" }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Teléfono de emergencia</label>
+                        <div class="info-value">{{ superamigo.telefono_emergencia|default:"No especificado" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="section-card">
+        <div class="section-header">
+            <h3>Sobre ti como SuperAmigo</h3>
+            <button type="button" class="btn-edit" onclick="toggleEdit('professional')">Editar</button>
+        </div>
+        <div class="section-content">
+            <form method="post" id="form-professional" style="display: none;">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="professional_info">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label class="info-label">Título del perfil</label>
+                        <div class="info-value">
+                            <input type="text" name="titulo_perfil" value="{{ superamigo.titulo_perfil }}" placeholder="Ej: Experto en cuidado canino">
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Años de experiencia</label>
+                        <div class="info-value">
+                            <input type="number" name="experiencia_anos" value="{{ superamigo.anos_experiencia|default:0 }}" min="0">
+                        </div>
+                    </div>
+                    <div class="info-item" style="grid-column: 1 / -1;">
+                        <label class="info-label">Descripción</label>
+                        <div class="info-value">
+                            <textarea name="descripcion" rows="6" placeholder="Cuéntanos sobre tu experiencia cuidando mascotas...">{{ superamigo.descripcion }}</textarea>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 24px; display: flex; gap: 12px;">
+                    <button type="submit" class="btn-primary">Guardar cambios</button>
+                    <button type="button" class="btn-edit" onclick="toggleEdit('professional')">Cancelar</button>
+                </div>
+            </form>
+            <div id="display-professional">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label class="info-label">Título del perfil</label>
+                        <div class="info-value">{{ superamigo.titulo_perfil|default:"No especificado" }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label class="info-label">Años de experiencia</label>
+                        <div class="info-value">{{ superamigo.anos_experiencia|default:0 }} años</div>
+                    </div>
+                    <div class="info-item" style="grid-column: 1 / -1;">
+                        <label class="info-label">Descripción</label>
+                        <div class="info-value">{{ superamigo.descripcion|default:"No especificada" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if servicios_config %}
+    <div class="section-card">
+        <div class="section-header">
+            <h3>Servicios y tarifas</h3>
+            <a href="{% url 'host_registration:centro_progreso' %}" class="btn-edit">Gestionar servicios</a>
+        </div>
+        <div class="section-content">
+            <div class="services-grid">
+                {% if servicios_config.hospedaje %}
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-title">Hospedaje</div>
+                        <div class="service-price">${{ servicios_config.hospedaje.tarifa_base_noche|floatformat:0 }}</div>
+                    </div>
+                    <div class="service-details">
+                        <div><strong>Por noche</strong></div>
+                        <div>Máx. {{ servicios_config.hospedaje.max_mascotas }} mascotas</div>
+                        <div>Adicional: ${{ servicios_config.hospedaje.tarifa_mascota_adicional|floatformat:0 }}</div>
+                        <div>
+                            Tamaños: 
+                            {% if servicios_config.hospedaje.tamano_aceptado_pequeno %}Pequeño {% endif %}
+                            {% if servicios_config.hospedaje.tamano_aceptado_mediano %}Mediano {% endif %}
+                            {% if servicios_config.hospedaje.tamano_aceptado_grande %}Grande {% endif %}
+                        </div>
+                        {% if servicios_config.hospedaje.tiene_jardin_patio %}
+                        <div>✓ Con jardín/patio</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if servicios_config.cuidado_casa %}
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-title">Cuidado en casa</div>
+                        <div class="service-price">${{ servicios_config.cuidado_casa.tarifa_base_noche|floatformat:0 }}</div>
+                    </div>
+                    <div class="service-details">
+                        <div><strong>Por noche</strong></div>
+                        <div>Máx. {{ servicios_config.cuidado_casa.max_mascotas }} mascotas</div>
+                        <div>
+                            Tamaños: 
+                            {% if servicios_config.cuidado_casa.tamano_aceptado_pequeno %}Pequeño {% endif %}
+                            {% if servicios_config.cuidado_casa.tamano_aceptado_mediano %}Mediano {% endif %}
+                            {% if servicios_config.cuidado_casa.tamano_aceptado_grande %}Grande {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if servicios_config.paseos %}
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-title">Paseos</div>
+                        <div class="service-price">${{ servicios_config.paseos.tarifa_base_paseo|floatformat:0 }}</div>
+                    </div>
+                    <div class="service-details">
+                        <div><strong>Por paseo</strong></div>
+                        <div>Duración: {{ servicios_config.paseos.duracion_paseo }} min</div>
+                        <div>Máx. {{ servicios_config.paseos.max_perros_paseo }} perros</div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if servicios_config.guarderia %}
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-title">Guardería</div>
+                        <div class="service-price">${{ servicios_config.guarderia.tarifa_base_dia|floatformat:0 }}</div>
+                    </div>
+                    <div class="service-details">
+                        <div><strong>Por día</strong></div>
+                        <div>Horario: {{ servicios_config.guarderia.horario_inicio }} - {{ servicios_config.guarderia.horario_fin }}</div>
+                        <div>Máx. {{ servicios_config.guarderia.max_mascotas }} mascotas</div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if servicios_config.visitas %}
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-title">Visitas</div>
+                        <div class="service-price">${{ servicios_config.visitas.tarifa_por_visita|floatformat:0 }}</div>
+                    </div>
+                    <div class="service-details">
+                        <div><strong>Por visita</strong></div>
+                        <div>Duración: {{ servicios_config.visitas.duracion_visita }} min</div>
+                        <div>Máx. {{ servicios_config.visitas.max_visitas_dia }} visitas/día</div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if servicios_config.entrenamiento %}
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-title">Entrenamiento</div>
+                        <div class="service-price">${{ servicios_config.entrenamiento.tarifa_base_sesion|floatformat:0 }}</div>
+                    </div>
+                    <div class="service-details">
+                        <div><strong>Por sesión</strong></div>
+                        <div>Duración: {{ servicios_config.entrenamiento.duracion_sesion }} min</div>
+                        <div>{{ servicios_config.entrenamiento.anos_experiencia }} años experiencia</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="section-card">
+        <div class="section-header">
+            <h3>Galería de fotos</h3>
+        </div>
+        <div class="section-content">
+            <div class="gallery-grid">
+                {% for foto in fotos_galeria %}
+                <div class="gallery-item">
+                    <img src="{{ foto.imagen.url }}" alt="Foto de galería">
+                    <form method="post" class="delete-photo-form" style="position: absolute; top: 8px; right: 8px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="delete_photo">
+                        <input type="hidden" name="foto_id" value="{{ foto.id }}">
+                        <button type="submit" class="btn-delete-photo" onclick="return confirm('¿Estás seguro de eliminar esta foto?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+                
+                <form method="post" enctype="multipart/form-data" id="form-gallery">
+                    {% csrf_token %}
+                    <input type="hidden" name="form_type" value="gallery">
+                    <div class="upload-zone" onclick="document.getElementById('gallery-input').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <div class="upload-text">Subir fotos</div>
+                        <div class="upload-hint">JPG, PNG hasta 10MB</div>
+                        <input type="file" id="gallery-input" name="gallery_images" accept="image/*" multiple style="display: none;" onchange="this.form.submit()">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if mascotas %}
+    <div class="section-card">
+        <div class="section-header">
+            <h3>Mis mascotas</h3>
+            <a href="{% url 'host_registration:mis_mascotas' %}" class="btn-edit">Gestionar</a>
+        </div>
+        <div class="section-content">
+            <div class="services-grid">
+                {% for mascota in mascotas %}
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-title">{{ mascota.nombre }}</div>
+                    </div>
+                    <div class="service-details">
+                        <div><strong>{{ mascota.tipo|title }}</strong> - {{ mascota.raza }}</div>
+                        <div>{{ mascota.edad }} años - {{ mascota.tamano|title }} ({{ mascota.peso }} kg)</div>
+                        {% if mascota.descripcion %}
+                        <div style="margin-top: 8px;">{{ mascota.descripcion }}</div>
+                        {% endif %}
+                        <div style="margin-top: 8px; font-size: 13px;">
+                            {% if mascota.es_sociable_perros %}<span style="background: #E7F5FF; color: #0073E6; padding: 2px 8px; border-radius: 4px; margin-right: 4px;">Sociable con perros</span>{% endif %}
+                            {% if mascota.es_sociable_gatos %}<span style="background: #E7F5FF; color: #0073E6; padding: 2px 8px; border-radius: 4px; margin-right: 4px;">Sociable con gatos</span>{% endif %}
+                            {% if mascota.es_sociable_ninos %}<span style="background: #E7F5FF; color: #0073E6; padding: 2px 8px; border-radius: 4px;">Sociable con niños</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+
+    <!-- Referencias y Testimonios -->
+    {% if testimonios %}
+    <div class="section-card">
+        <div class="section-header">
+            <h3>Referencias y testimonios</h3>
+            <a href="{% url 'host_registration:testimonios' %}" class="btn-edit">Gestionar</a>
+        </div>
+        <div class="section-content">
+            <div class="services-grid">
+                {% for testimonio in testimonios %}
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-title">{{ testimonio.nombre_referencia }}</div>
+                        {% if testimonio.verificado %}
+                        <span style="color: #10B981; font-size: 13px;">✓ Verificado</span>
+                        {% endif %}
+                    </div>
+                    <div class="service-details">
+                        <div><strong>Relación:</strong> {{ testimonio.relacion }}</div>
+                        <div><strong>Contacto:</strong> {{ testimonio.telefono_referencia }}</div>
+                        <div style="margin-top: 12px; font-style: italic; color: #484848;">"{{ testimonio.testimonio }}"</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Estado de Verificación -->
+    {% if verificacion %}
+    <div class="section-card">
+        <div class="section-header">
+            <h3>Estado de verificación</h3>
+        </div>
+        <div class="section-content">
+            <div class="info-grid">
+                <div class="info-item">
+                    <label class="info-label">Verificación de identidad</label>
+                    <div class="info-value">
+                        {% if verificacion.verificacion_identidad_completada %}
+                        <span style="color: #10B981;">✓ Completada</span>
+                        {% else %}
+                        <span style="color: #F59E0B;">Pendiente</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <label class="info-label">Antecedentes penales</label>
+                    <div class="info-value">
+                        {% if verificacion.verificacion_antecedentes_completada %}
+                        <span style="color: #10B981;">✓ Completado</span>
+                        {% else %}
+                        <span style="color: #F59E0B;">Pendiente</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <label class="info-label">Pago de registro</label>
+                    <div class="info-value">
+                        {% if verificacion.fee_pagado %}
+                        <span style="color: #10B981;">✓ Pagado</span>
+                        {% else %}
+                        <span style="color: #F59E0B;">Pendiente</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <label class="info-label">Estado general</label>
+                    <div class="info-value">
+                        {% if verificacion.verificacion_identidad_completada and verificacion.fee_pagado %}
+                        <span style="padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; background: #D1FAE5; color: #065F46;">
+                            Aprobado
+                        </span>
+                        {% elif verificacion.verificacion_identidad_completada or verificacion.fee_pagado %}
+                        <span style="padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; background: #DBEAFE; color: #1E40AF;">
+                            En proceso
+                        </span>
+                        {% else %}
+                        <span style="padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; background: #FEF3C7; color: #92400E;">
+                            Pendiente
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+function toggleEdit(section) {
+    const form = document.getElementById('form-' + section);
+    const display = document.getElementById('display-' + section);
+    
+    if (form.style.display === 'none') {
+        form.style.display = 'block';
+        display.style.display = 'none';
+    } else {
+        form.style.display = 'none';
+        display.style.display = 'block';
+    }
+}
+
+// Calendario de disponibilidad
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarContainer = document.getElementById('availability-calendar');
+    if (!calendarContainer) return;
+    
+    // Obtener fechas bloqueadas del backend
+    const blockedDatesManual = new Set({{ fechas_manual_json|safe }});
+    const blockedDatesReservas = new Set({{ fechas_reservas_json|safe }});
+    const allBlockedDates = new Set({{ fechas_bloqueadas_json|safe }});
+    
+    // Generar calendario para los próximos 3 meses
+    const today = new Date();
+    const monthsToShow = 3;
+    const monthElements = [];
+    
+    for (let i = 0; i < monthsToShow; i++) {
+        const currentDate = new Date(today.getFullYear(), today.getMonth() + i, 1);
+        const monthDiv = createMonthCalendar(currentDate, blockedDatesManual, blockedDatesReservas);
+        
+        // Ocultar meses adicionales por defecto (solo mostrar el actual)
+        if (i > 0) {
+            monthDiv.classList.add('hidden');
+        }
+        
+        calendarContainer.appendChild(monthDiv);
+        monthElements.push(monthDiv);
+    }
+    
+    // Botón para expandir meses
+    const expandBtn = document.getElementById('btn-expand-months');
+    if (expandBtn) {
+        expandBtn.style.display = 'inline-flex';
+        
+        expandBtn.addEventListener('click', function() {
+            const isExpanded = this.classList.contains('expanded');
+            
+            if (isExpanded) {
+                // Colapsar - mostrar solo mes actual
+                monthElements.forEach((el, index) => {
+                    if (index > 0) el.classList.add('hidden');
+                });
+                this.classList.remove('expanded');
+                this.querySelector('span').textContent = 'Expandir próximos meses';
+            } else {
+                // Expandir - mostrar todos los meses
+                monthElements.forEach(el => el.classList.remove('hidden'));
+                this.classList.add('expanded');
+                this.querySelector('span').textContent = 'Ocultar próximos meses';
+            }
+        });
+    }
+});
+
+function createMonthCalendar(date, blockedDatesManual, blockedDatesReservas) {
+    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                       'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    // Contenedor del mes
+    const monthDiv = document.createElement('div');
+    monthDiv.className = 'calendar-month';
+    
+    // Header
+    const headerDiv = document.createElement('div');
+    headerDiv.className = 'calendar-header';
+    headerDiv.innerHTML = `<div class="calendar-month-name">${monthNames[month]} ${year}</div>`;
+    monthDiv.appendChild(headerDiv);
+    
+    // Grid
+    const gridDiv = document.createElement('div');
+    gridDiv.className = 'calendar-grid';
+    
+    // Nombres de días
+    dayNames.forEach(dayName => {
+        const dayHeader = document.createElement('div');
+        dayHeader.className = 'calendar-day-header';
+        dayHeader.textContent = dayName;
+        gridDiv.appendChild(dayHeader);
+    });
+    
+    // Días vacíos antes del primer día
+    for (let i = 0; i < firstDay; i++) {
+        const emptyDay = document.createElement('div');
+        emptyDay.className = 'calendar-day empty';
+        gridDiv.appendChild(emptyDay);
+    }
+    
+    // Días del mes
+    for (let day = 1; day <= daysInMonth; day++) {
+        const currentDate = new Date(year, month, day);
+        const dateString = formatDate(currentDate);
+        const isPast = currentDate < today;
+        const isBlockedManual = blockedDatesManual.has(dateString);
+        const isBlockedReserva = blockedDatesReservas.has(dateString);
+        
+        const dayDiv = document.createElement('div');
+        dayDiv.className = 'calendar-day';
+        dayDiv.textContent = day;
+        
+        if (isPast) {
+            dayDiv.classList.add('past');
+        } else if (isBlockedReserva) {
+            // Bloqueado por reserva - no se puede desbloquear, con color diferente
+            dayDiv.classList.add('blocked-reservation');
+            dayDiv.title = 'Bloqueado por reserva';
+        } else if (isBlockedManual) {
+            // Bloqueado manualmente - se puede desbloquear
+            dayDiv.classList.add('blocked');
+            dayDiv.title = 'Bloqueado manualmente - click para desbloquear';
+            dayDiv.onclick = () => toggleDateAvailability(dateString, dayDiv);
+        } else {
+            // Disponible
+            dayDiv.classList.add('available');
+            dayDiv.title = 'Disponible - click para bloquear';
+            dayDiv.onclick = () => toggleDateAvailability(dateString, dayDiv);
+        }
+        
+        gridDiv.appendChild(dayDiv);
+    }
+    
+    monthDiv.appendChild(gridDiv);
+    return monthDiv;
+}
+
+function formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+function toggleDateAvailability(dateString, dayElement) {
+    // Enviar petición AJAX para cambiar disponibilidad
+    fetch('{% url "superamigo:configuracion" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: `form_type=toggle_disponibilidad&fecha=${dateString}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'available') {
+            dayElement.classList.remove('blocked');
+            dayElement.classList.add('available');
+        } else if (data.status === 'blocked') {
+            dayElement.classList.remove('available');
+            dayElement.classList.add('blocked');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error al actualizar la disponibilidad');
+    });
+}
+</script>
+{% endblock %}

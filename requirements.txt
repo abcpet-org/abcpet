@@ -1,0 +1,34 @@
+# Core Django Dependencies
+asgiref==3.8.1
+Django==4.2.7
+sqlparse==0.5.3
+
+# Django Extensions
+django-mathfilters==1.0.0
+django-multiselectfield==0.1.13
+django-multiupload==0.6.1
+djangorestframework==3.16.0
+
+# Image Processing & OCR
+pillow==11.2.1
+pytesseract==0.3.10
+opencv-python==4.10.0.84
+numpy==1.26.4
+
+# HTTP & Security
+requests==2.32.3
+certifi==2025.4.26
+charset-normalizer==3.4.2
+idna==3.10
+urllib3==2.4.0
+
+# Payment Processing
+transbank-sdk==4.0.0
+
+# Database
+dj-database-url==2.1.0
+psycopg==3.2.3
+
+# Production Server
+gunicorn==21.2.0
+whitenoise==6.9.0

@@ -1,0 +1,105 @@
+{% extends "host_registration/base.html" %}
+
+{% block title %}Configurar Servicios - ABCPet{% endblock %}
+
+{% block content %}
+<style>
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        color: #007bff;
+        text-decoration: none;
+        margin-bottom: 2rem;
+        font-size: 0.9rem;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #2c3e50;
+    }
+    
+    .page-subtitle {
+        font-size: 1rem;
+        color: #6c757d;
+        margin-bottom: 2rem;
+    }
+    
+    .services-list {
+        display: grid;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .service-item {
+        background: white;
+        padding: 1.5rem 2rem;
+        border-radius: 12px;
+        border: 2px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.2s;
+    }
+    
+    .service-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .service-item.completado {
+        border-color: #28a745;
+        background: #f0fff4;
+    }
+    
+    .service-info {
+        display: flex;
+        align-items: center;
+    }
+    
+    .service-status {
+        font-size: 1.5rem;
+        margin-right: 1rem;
+    }
+    
+    .service-name {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .btn-small {
+        padding: 0.5rem 1.5rem;
+        font-size: 0.9rem;
+    }
+</style>
+
+<a href="{% url 'host_registration:centro_progreso' %}" class="back-link">← Volver al centro de progreso</a>
+
+<h1 class="page-title">Configuración de Servicios</h1>
+<p class="page-subtitle">Configura cada servicio que ofrecerás</p>
+
+<div class="services-list">
+    {% for servicio in servicios %}
+    <div class="service-item {% if servicio.completado %}completado{% endif %}">
+        <div class="service-info">
+            <div class="service-status">
+                {% if servicio.completado %}✓{% else %}○{% endif %}
+            </div>
+            <div class="service-name">{{ servicio.nombre }}</div>
+        </div>
+        
+        <a href="{% url servicio.url %}" class="btn {% if servicio.completado %}btn-secondary{% else %}btn-primary{% endif %} btn-small">
+            {% if servicio.completado %}Editar{% else %}Configurar{% endif %}
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+{% if todos_completados %}
+<div class="actions" style="display: flex; justify-content: flex-end;">
+    <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-primary">Continuar</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'abcpet_app/servicios/hospedaje.html' %}
+
+{% block title %}Paseo de Perros | ABCPet{% endblock %}
+
+{% block content %}
+<style>
+.service-hero { background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%); }
+.feature-icon { background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%); }
+.pricing-card:hover { border-color: #4CAF50; }
+.pricing-card h3 { color: #4CAF50; }
+.requirements-section { background: #f1f8f4; border-left-color: #4CAF50; }
+.requirements-section li:before { color: #4CAF50; }
+.cta-button { background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%); }
+</style>
+
+<div class="service-page">
+    <div class="service-hero">
+        <div class="service-container">
+            <h1><i class="fas fa-dog"></i> Paseo de Perros</h1>
+            <p>Ejercicio, diversión y socialización para tu mejor amigo peludo</p>
+        </div>
+    </div>
+
+    <div class="service-container">
+        <div class="service-intro">
+            <h2>¿Qué es el servicio de paseo?</h2>
+            <p>
+                Nuestro servicio de paseo de perros conecta a tu mascota con paseadores verificados y amantes 
+                de los animales. Ideal para dueños ocupados que desean mantener a sus perros activos, saludables 
+                y felices. Cada paseo está diseñado para proporcionar ejercicio físico, estimulación mental y 
+                socialización en un ambiente seguro y controlado.
+            </p>
+        </div>
+
+        <h2 style="text-align: center; color: #222; font-size: 36px; margin-bottom: 40px;">
+            ¿Qué incluye el servicio?
+        </h2>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-route"></i></div>
+                <h3>Paseos Personalizados</h3>
+                <p>Rutas adaptadas a la edad, energía y necesidades de tu perro. Parques, plazas o tu ruta favorita.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                <h3>Horarios Flexibles</h3>
+                <p>Disponibilidad en mañana, tarde o noche. Paseos de 30 minutos, 1 hora o más según necesites.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-users"></i></div>
+                <h3>Socialización</h3>
+                <p>Interacción controlada con otros perros (opcional). Ambiente seguro para mejorar habilidades sociales.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+                <h3>Seguimiento GPS</h3>
+                <p>Rastrea el paseo en tiempo real. Recibe notificaciones de inicio, durante y finalización del paseo.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-first-aid"></i></div>
+                <h3>Seguridad Primero</h3>
+                <p>Paseadores capacitados en primeros auxilios. Kit de emergencia en cada paseo.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-water"></i></div>
+                <h3>Hidratación</h3>
+                <p>Agua fresca disponible durante el paseo. Descansos según la condición física de tu perro.</p>
+            </div>
+        </div>
+
+        <div class="pricing-section">
+            <h2>Tarifas por Horario</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 40px;">
+                Precios competitivos según el horario y duración del paseo
+            </p>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Mañana (7am - 12pm)</h3>
+                    <div class="price">Desde $5.000</div>
+                    <div class="period">por paseo</div>
+                </div>
+                <div class="pricing-card">
+                    <h3>Tarde (12pm - 7pm)</h3>
+                    <div class="price">Desde $6.000</div>
+                    <div class="period">por paseo</div>
+                </div>
+                <div class="pricing-card">
+                    <h3>Noche (7pm - 10pm)</h3>
+                    <div class="price">Desde $7.000</div>
+                    <div class="period">por paseo</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="requirements-section">
+            <h2>Requisitos para el servicio</h2>
+            <ul>
+                <li>Collar o arnés en buen estado</li>
+                <li>Correa resistente y segura</li>
+                <li>Vacunas antirrábicas al día</li>
+                <li>Placa de identificación con datos de contacto</li>
+                <li>Información sobre temperamento y comportamiento</li>
+                <li>Autorización para emergencias veterinarias</li>
+            </ul>
+        </div>
+
+        <div class="cta-section">
+            <h2 style="color: #222; margin-bottom: 20px;">¿Tu perro necesita ejercicio?</h2>
+            <p style="color: #666; font-size: 18px; margin-bottom: 30px;">
+                Encuentra paseadores confiables cerca de ti
+            </p>
+            <a href="{% url 'resultados_busqueda' %}" class="cta-button">
+                Buscar Paseadores <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

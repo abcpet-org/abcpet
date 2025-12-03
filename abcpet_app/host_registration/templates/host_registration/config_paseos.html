@@ -1,0 +1,84 @@
+{% extends "host_registration/base.html" %}
+
+{% block title %}Configurar Paseos - ABCPet{% endblock %}
+
+{% block content %}
+<style>
+    .back-link { display: inline-flex; align-items: center; color: #007bff; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; }
+    .form-title { font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem; color: #2c3e50; }
+    .form-section { background: white; padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem; }
+    .section-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem; color: #2c3e50; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label { display: block; font-weight: 500; margin-bottom: 0.5rem; color: #2c3e50; }
+    .form-control { width: 100%; padding: 0.75rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem; }
+    .form-control:focus { outline: none; border-color: #007bff; }
+    .checkbox-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+    .checkbox-label { display: flex; align-items: center; cursor: pointer; }
+    .checkbox-label input { margin-right: 0.5rem; width: 20px; height: 20px; cursor: pointer; }
+    .actions { display: flex; justify-content: space-between; gap: 1rem; }
+</style>
+
+<a href="{% url 'host_registration:configuracion_servicios' %}" class="back-link">← Volver</a>
+<h1 class="form-title">Configuración de Paseos</h1>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="form-section">
+        <h2 class="section-title">Tarifas</h2>
+        
+        <div class="form-group">
+            <label class="form-label">Tarifa base por paseo (CLP)</label>
+            <input type="number" name="tarifa_base_paseo" class="form-control" value="{{ config.tarifa_base_paseo }}" min="0" step="1000" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Duración del paseo (minutos)</label>
+            <input type="number" name="duracion_paseo" class="form-control" value="{{ config.duracion_paseo }}" min="15" max="120" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Máximo de perros por paseo</label>
+            <input type="number" name="max_perros_paseo" class="form-control" value="{{ config.max_perros_paseo }}" min="1" max="5" required>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <h2 class="section-title">Tamaños Aceptados</h2>
+        
+        <div class="checkbox-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="pequeno" {% if config.tamano_aceptado_pequeno %}checked{% endif %}>
+                Pequeño
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" name="mediano" {% if config.tamano_aceptado_mediano %}checked{% endif %}>
+                Mediano
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" name="grande" {% if config.tamano_aceptado_grande %}checked{% endif %}>
+                Grande
+            </label>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <h2 class="section-title">Zonas y Horarios</h2>
+        
+        <div class="form-group">
+            <label class="form-label">Zonas de cobertura</label>
+            <textarea name="zonas_cobertura" class="form-control" rows="2" placeholder="Ej: Providencia, Las Condes">{{ config.zonas_cobertura }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Horarios disponibles</label>
+            <textarea name="horarios_disponibles" class="form-control" rows="2" placeholder="Ej: Lunes a viernes 9:00-18:00">{{ config.horarios_disponibles }}</textarea>
+        </div>
+    </div>
+    
+    <div class="actions">
+        <a href="{% url 'host_registration:configuracion_servicios' %}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+    </div>
+</form>
+{% endblock %}

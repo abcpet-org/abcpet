@@ -1,0 +1,530 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    }
+
+    .superamigo-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+    }
+
+    /* Header */
+    .page-header {
+        margin-bottom: 48px;
+        border-bottom: 1px solid #e5e5e5;
+        padding-bottom: 32px;
+    }
+
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+
+    .header-title {
+        font-size: 36px;
+        font-weight: 600;
+        color: #000;
+        margin: 0;
+        letter-spacing: -0.5px;
+        line-height: 1.2;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        background: #000;
+        color: #fff;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: -0.2px;
+    }
+
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        background: #0b17;
+        border-radius: 50%;
+        animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    .header-subtitle {
+        font-size: 16px;
+        color: #666;
+        margin: 0;
+        font-weight: 400;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 64px;
+    }
+
+    .stat-card {
+        background: #fafafa;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 24px;
+        transition: all 0.2s ease;
+    }
+
+    .stat-card:hover {
+        border-color: #000;
+        background: #fff;
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+
+    .stat-label {
+        font-size: 13px;
+        color: #666;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 0;
+    }
+
+    .stat-icon {
+        width: 32px;
+        height: 32px;
+        background: #000;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .stat-value {
+        font-size: 32px;
+        font-weight: 600;
+        color: #000;
+        margin: 0 0 4px 0;
+        letter-spacing: -1px;
+    }
+
+    .stat-change {
+        font-size: 13px;
+        color: #666;
+        margin: 0;
+    }
+
+    .stat-change.positive {
+        color: #0b1b17;
+    }
+
+    /* Section */
+    .section {
+        margin-bottom: 64px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .section-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #000;
+        margin: 0;
+        letter-spacing: -0.3px;
+    }
+
+    .view-all {
+        font-size: 14px;
+        color: #666;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s ease;
+    }
+
+    .view-all:hover {
+        color: #000;
+    }
+
+    /* Actions Grid */
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+    }
+
+    .action-card {
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 24px;
+        text-decoration: none;
+        color: #000;
+        transition: all 0.2s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .action-card:hover {
+        border-color: #000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .action-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .action-icon {
+        width: 40px;
+        height: 40px;
+        background: #fafafa;
+        border: 1px solid #e5e5e5;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all 0.2s ease;
+    }
+
+    .action-card:hover .action-icon {
+        background: #000;
+        border-color: #000;
+        color: #fff;
+    }
+
+    .action-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #000;
+        margin: 0;
+        letter-spacing: -0.2px;
+    }
+
+    .action-description {
+        font-size: 14px;
+        color: #666;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .action-arrow {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: #666;
+        margin-top: auto;
+        font-weight: 500;
+        opacity: 0;
+        transform: translateX(-4px);
+        transition: all 0.2s ease;
+    }
+
+    .action-card:hover .action-arrow {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    /* Activity List */
+    .activity-list {
+        background: #fafafa;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 16px;
+        padding: 20px 24px;
+        border-bottom: 1px solid #e5e5e5;
+        transition: background 0.2s ease;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-item:hover {
+        background: #fff;
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        background: #000;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #000;
+        margin: 0 0 4px 0;
+        letter-spacing: -0.2px;
+    }
+
+    .activity-description {
+        font-size: 13px;
+        color: #666;
+        margin: 0;
+    }
+
+    .activity-time {
+        font-size: 12px;
+        color: #999;
+        white-space: nowrap;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 80px 24px;
+    }
+
+    .empty-icon {
+        font-size: 48px;
+        opacity: 0.3;
+        margin-bottom: 16px;
+    }
+
+    .empty-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #000;
+        margin: 0 0 8px 0;
+        letter-spacing: -0.2px;
+    }
+
+    .empty-description {
+        font-size: 14px;
+        color: #666;
+        margin: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .superamigo-container {
+            padding: 32px 16px 64px;
+        }
+
+        .header-title {
+            font-size: 28px;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .actions-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .header-top {
+            flex-direction: column;
+            gap: 12px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="superamigo-container">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-top">
+            <h1 class="header-title">Dashboard</h1>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>Activo</span>
+            </div>
+        </div>
+        <p class="header-subtitle">Gestiona tu perfil y servicios de cuidado profesional</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-header">
+                <p class="stat-label">Reservas</p>
+                <div class="stat-icon">📅</div>
+            </div>
+            <p class="stat-value">{{ reservas_activas }}</p>
+            <p class="stat-change">Activas</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <p class="stat-label">Solicitudes</p>
+                <div class="stat-icon">⏳</div>
+            </div>
+            <p class="stat-value">{{ solicitudes_pendientes }}</p>
+            <p class="stat-change">Pendientes</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <p class="stat-label">Calificación</p>
+                <div class="stat-icon">⭐</div>
+            </div>
+            <p class="stat-value">5.0</p>
+            <p class="stat-change positive">Excelente</p>
+        </div>
+
+        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='{% url 'reservas_superamigo' %}'">
+            <div class="stat-header">
+                <p class="stat-label">Mensajes</p>
+                <div class="stat-icon">💬</div>
+            </div>
+            <p class="stat-value" style="{% if mensajes_no_leidos > 0 %}color: #ef4444;{% endif %}">{{ mensajes_no_leidos }}</p>
+            <p class="stat-change" style="{% if mensajes_no_leidos > 0 %}color: #ef4444; font-weight: 600;{% endif %}">
+                {% if mensajes_no_leidos > 0 %}Sin leer{% else %}Al día{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section">
+        <div class="section-header">
+            <h2 class="section-title">Acceso rápido</h2>
+        </div>
+        <div class="actions-grid">
+            <a href="{% url 'reservas_superamigo' %}" class="action-card">
+                <div class="action-header">
+                    <div class="action-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3 class="action-title">
+                        Solicitudes de Reserva
+                        {% if solicitudes_no_leidas > 0 %}
+                        <span style="background: #ef4444; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 11px; margin-left: 8px;">{{ solicitudes_no_leidas }} nueva{{ solicitudes_no_leidas|pluralize }}</span>
+                        {% endif %}
+                    </h3>
+                </div>
+                <p class="action-description">Gestiona tus solicitudes de reserva y próximas citas</p>
+                <div class="action-arrow">
+                    Ver todas →
+                </div>
+            </a>
+
+            <a href="{% url 'reservas_superamigo' %}" class="action-card">
+                <div class="action-header">
+                    <div class="action-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3 class="action-title">
+                        Mensajes
+                        {% if mensajes_no_leidos > 0 %}
+                        <span style="background: #ef4444; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 11px; margin-left: 8px;">{{ mensajes_no_leidos }}</span>
+                        {% endif %}
+                    </h3>
+                </div>
+                <p class="action-description">Comunicación directa con tus clientes</p>
+                <div class="action-arrow">
+                    Abrir →
+                </div>
+            </a>
+
+            <a href="{% url 'superamigo:finanzas' %}" class="action-card">
+                <div class="action-header">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="action-title">Finanzas</h3>
+                </div>
+                <p class="action-description">Análisis de ingresos y transacciones</p>
+                <div class="action-arrow">
+                    Ver detalles →
+                </div>
+            </a>
+
+            <a href="{% url 'superamigo:configuracion' %}" class="action-card">
+                <div class="action-header">
+                    <div class="action-icon">
+                        <i class="fas fa-sliders-h"></i>
+                    </div>
+                    <h3 class="action-title">Configuración</h3>
+                </div>
+                <p class="action-description">Actualiza tu perfil y servicios</p>
+                <div class="action-arrow">
+                    Configurar →
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="section">
+        <div class="section-header">
+            <h2 class="section-title">Actividad reciente</h2>
+        </div>
+        <div class="activity-list">
+            <div class="activity-item">
+                <div class="activity-icon">✓</div>
+                <div class="activity-content">
+                    <p class="activity-title">Perfil aprobado</p>
+                    <p class="activity-description">Tu perfil ha sido verificado y está activo</p>
+                </div>
+                <span class="activity-time">Hoy</span>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon">✓</div>
+                <div class="activity-content">
+                    <p class="activity-title">Configuración completa</p>
+                    <p class="activity-description">Has completado el 100% de tu perfil</p>
+                </div>
+                <span class="activity-time">Hoy</span>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon">✓</div>
+                <div class="activity-content">
+                    <p class="activity-title">Listo para recibir reservas</p>
+                    <p class="activity-description">Tu perfil es visible para clientes</p>
+                </div>
+                <span class="activity-time">Hoy</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

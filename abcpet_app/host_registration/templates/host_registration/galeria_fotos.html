@@ -1,0 +1,105 @@
+{% extends "host_registration/base.html" %}
+
+{% block title %}Galería de Fotos - ABCPet{% endblock %}
+
+{% block content %}
+<style>
+    .back-link { display: inline-flex; align-items: center; color: #007bff; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; }
+    .page-title { font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem; color: #2c3e50; }
+    .page-subtitle { font-size: 1rem; color: #6c757d; margin-bottom: 2rem; }
+    .upload-section { background: white; padding: 2rem; border-radius: 12px; margin-bottom: 2rem; }
+    .photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .photo-card { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 2px solid #e9ecef; }
+    .photo-card img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-card.principal { border-color: #28a745; }
+    .photo-badge { position: absolute; top: 0.5rem; right: 0.5rem; background: #28a745; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+    .photo-actions { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); padding: 0.5rem; display: flex; gap: 0.5rem; justify-content: center; }
+    .btn-icon { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label { display: block; font-weight: 500; margin-bottom: 0.5rem; color: #2c3e50; }
+    .form-control { width: 100%; padding: 0.75rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; }
+    .actions { display: flex; justify-content: space-between; gap: 1rem; }
+</style>
+
+<a href="{% url 'host_registration:centro_progreso' %}" class="back-link">← Volver</a>
+<h1 class="page-title">Galería de Fotos</h1>
+<p class="page-subtitle">Sube al menos 3 fotos de tu espacio y entorno (mínimo 3 fotos)</p>
+
+{% if not tiene_minimo %}
+<div class="alert alert-error">Necesitas subir al menos 3 fotos para continuar</div>
+{% endif %}
+
+<div class="upload-section">
+    <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Subir Nueva Foto</h2>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label class="form-label">Selecciona una imagen</label>
+            <input type="file" name="imagen" class="form-control" accept="image/*" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Título (opcional)</label>
+            <input type="text" name="titulo" class="form-control" placeholder="Ej: Mi jardín">
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Descripción (opcional)</label>
+            <input type="text" name="descripcion" class="form-control" placeholder="Breve descripción">
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+            <label style="display: flex; align-items: center; cursor: pointer;">
+                <input type="checkbox" name="es_principal" style="margin-right: 0.5rem; width: 20px; height: 20px;">
+                Marcar como foto principal
+            </label>
+        </div>
+        
+        <button type="submit" name="agregar_foto" class="btn btn-primary">Subir Foto</button>
+    </form>
+</div>
+
+{% if fotos %}
+<h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;">Tus Fotos ({{ fotos.count }})</h2>
+
+<div class="photos-grid">
+    {% for foto in fotos %}
+    <div class="photo-card {% if foto.es_foto_principal %}principal{% endif %}">
+        <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}">
+        {% if foto.es_foto_principal %}
+        <div class="photo-badge">Principal</div>
+        {% endif %}
+        
+        <div class="photo-actions">
+            {% if not foto.es_foto_principal %}
+            <form method="post" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="foto_id" value="{{ foto.id }}">
+                <button type="submit" name="marcar_principal" class="btn btn-primary btn-icon">⭐ Principal</button>
+            </form>
+            {% endif %}
+            
+            <form method="post" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="foto_id" value="{{ foto.id }}">
+                <button type="submit" name="eliminar_foto" class="btn btn-secondary btn-icon" onclick="return confirm('¿Eliminar esta foto?')">🗑️</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="actions">
+    <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-secondary">Volver</a>
+    
+    {% if tiene_minimo %}
+    <form method="post" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" name="completar_galeria" class="btn btn-primary">Completar Galería</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

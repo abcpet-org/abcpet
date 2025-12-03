@@ -1,0 +1,321 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados de Búsqueda - ABCPet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Circular:wght@300;400;500;600;700&family=Cereal:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        airbnb: {
+                            red: '#FF385C',
+                            'red-dark': '#E31C5F',
+                            'red-light': '#FF5A6E',
+                            black: '#222222',
+                            'black-light': '#484848',
+                            gray: '#717171',
+                            'gray-light': '#B0B0B0',
+                            'gray-border': '#DDDDDD',
+                            'gray-bg': '#F7F7F7',
+                            'blue': '#008489',
+                            'yellow': '#FFB400',
+                            'green': '#00A699'
+                        }
+                    },
+                    fontFamily: {
+                        circular: ['Circular', 'Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            font-family: 'Circular', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        .navigation-blur {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid rgba(221, 221, 221, 0.5);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
+        }
+        
+        .image-hover {
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        .card-hover:hover .image-hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-white text-airbnb-black antialiased">
+    <!-- Navigation Header (Same as home) -->
+    <header class="navigation-blur sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center group">
+                        <img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-12 w-auto group-hover:scale-105 transition-transform duration-200">
+                    </a>
+                </div>
+                
+                <!-- Search Bar Mini -->
+                <div class="hidden md:flex items-center border border-airbnb-gray-border rounded-full shadow-md hover:shadow-lg transition-all duration-200 px-4 py-2">
+                    <div class="px-4 border-r border-airbnb-gray-border">
+                        <span class="text-sm font-semibold">{{ comuna|default:"Cualquier lugar" }}</span>
+                    </div>
+                    <div class="px-4 border-r border-airbnb-gray-border">
+                        <span class="text-sm font-semibold">{{ fecha_inicio|default:"Fecha flexible" }}</span>
+                    </div>
+                    <div class="px-4">
+                        <span class="text-sm text-airbnb-gray">Editar</span>
+                    </div>
+                    <button class="bg-airbnb-red text-white rounded-full p-2 ml-2">
+                        <i class="fas fa-search text-xs"></i>
+                    </button>
+                </div>
+                
+                <!-- Right Navigation -->
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'register_host1' %}" class="hidden md:block text-sm font-semibold text-airbnb-black hover:bg-airbnb-gray-bg px-4 py-3 rounded-full transition-all duration-200">
+                        Conviértete en anfitrión ABCPet
+                    </a>
+                    
+                    <!-- User Menu -->
+                    <div class="relative">
+                        <button class="flex items-center space-x-3 border border-airbnb-gray-border rounded-full py-2 px-4 hover:shadow-md transition-all duration-200 bg-white">
+                            <i class="fas fa-bars text-airbnb-gray"></i>
+                            <div class="w-8 h-8 bg-gradient-to-br from-airbnb-red to-airbnb-red-dark rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-white text-sm"></i>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 lg:px-8 py-8">
+        <!-- Header with Results Count -->
+        <div class="mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-airbnb-black mb-2">
+                {% if resultados %}
+                    {{ resultados|length }} alojamiento{{ resultados|length|pluralize:"s" }} en tu área
+                {% else %}
+                    Cuidadores para tu mascota
+                {% endif %}
+            </h1>
+            <p class="text-airbnb-gray">
+                {% if comuna %}
+                    en {{ comuna }}
+                {% else %}
+                    Encuentra el cuidador perfecto para tu mejor amigo
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="flex gap-3 mb-8 overflow-x-auto pb-4 border-b border-airbnb-gray-border">
+            <button class="whitespace-nowrap px-6 py-3 rounded-full border border-airbnb-gray-border hover:border-airbnb-black transition-all duration-200 text-sm font-semibold flex items-center gap-2">
+                <i class="fas fa-sliders-h"></i>
+                Filtros
+            </button>
+            <button class="whitespace-nowrap px-6 py-3 rounded-full border border-airbnb-gray-border hover:border-airbnb-black transition-all duration-200 text-sm font-semibold">
+                🏠 Hotel
+            </button>
+            <button class="whitespace-nowrap px-6 py-3 rounded-full border border-airbnb-gray-border hover:border-airbnb-black transition-all duration-200 text-sm font-semibold">
+                🏡 En casa
+            </button>
+            <button class="whitespace-nowrap px-6 py-3 rounded-full border border-airbnb-gray-border hover:border-airbnb-black transition-all duration-200 text-sm font-semibold">
+                🐕 Paseo
+            </button>
+            <button class="whitespace-nowrap px-6 py-3 rounded-full border border-airbnb-gray-border hover:border-airbnb-black transition-all duration-200 text-sm font-semibold">
+                ☀️ Guardería
+            </button>
+            <button class="whitespace-nowrap px-6 py-3 rounded-full border border-airbnb-gray-border hover:border-airbnb-black transition-all duration-200 text-sm font-semibold">
+                🌳 Con jardín
+            </button>
+        </div>
+
+        <!-- Results Grid -->
+        {% if resultados %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for host in resultados %}
+            <a href="{% url 'perfil_publico_host' host.id %}" class="card-hover group">
+                <div class="bg-white rounded-2xl overflow-hidden border border-airbnb-gray-border">
+                    <!-- Image -->
+                    <div class="relative overflow-hidden aspect-square">
+                        {% if host.album_foto_1 %}
+                            <img src="{{ host.album_foto_1.url }}" alt="{{ host.user.first_name }}" class="image-hover w-full h-full object-cover">
+                        {% elif host.user.userprofile.profile_picture %}
+                            <img src="{{ host.user.userprofile.profile_picture.url }}" alt="{{ host.user.first_name }}" class="image-hover w-full h-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full bg-gradient-to-br from-airbnb-red to-airbnb-red-dark flex items-center justify-center">
+                                <i class="fas fa-home text-white text-6xl opacity-50"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Badge -->
+                        {% if host.estado_verificacion == 'si' %}
+                        <div class="absolute top-3 right-3 bg-white rounded-full px-3 py-1 shadow-lg flex items-center gap-1">
+                            <i class="fas fa-check-circle text-airbnb-green text-xs"></i>
+                            <span class="text-xs font-semibold">Verificado</span>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Heart Icon -->
+                        <button class="absolute top-3 left-3 bg-white bg-opacity-90 hover:bg-opacity-100 rounded-full p-2 transition-all duration-200">
+                            <i class="far fa-heart text-airbnb-black"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Content -->
+                    <div class="p-4">
+                        <!-- Location & Rating -->
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex-1">
+                                <h3 class="text-base font-semibold text-airbnb-black truncate">
+                                    {{ host.comuna_host|default:"Santiago" }}
+                                </h3>
+                                <p class="text-sm text-airbnb-gray truncate">
+                                    {{ host.user.first_name|default:"Anfitrión" }} {{ host.user.last_name|slice:":1"|default:"" }}.
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <i class="fas fa-star text-xs text-airbnb-black"></i>
+                                <span class="text-sm font-semibold">4.9</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Services -->
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            {% if host.servicio_hotel %}
+                                <span class="text-xs bg-airbnb-gray-bg text-airbnb-black px-2 py-1 rounded-full">Hotel</span>
+                            {% endif %}
+                            {% if host.servicio_en_casa_mascota %}
+                                <span class="text-xs bg-airbnb-gray-bg text-airbnb-black px-2 py-1 rounded-full">En casa</span>
+                            {% endif %}
+                            {% if host.servicio_paseo_mascota %}
+                                <span class="text-xs bg-airbnb-gray-bg text-airbnb-black px-2 py-1 rounded-full">Paseo</span>
+                            {% endif %}
+                            {% if host.servicio_guarderia %}
+                                <span class="text-xs bg-airbnb-gray-bg text-airbnb-black px-2 py-1 rounded-full">Guardería</span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Price -->
+                        <div class="pt-2 border-t border-airbnb-gray-border">
+                            <p class="text-sm">
+                                <span class="font-bold text-airbnb-black">
+                                    {% if host.servicio_hotel and host.hotel_precio_lunes %}
+                                        ${{ host.hotel_precio_lunes|floatformat:0 }}
+                                    {% elif host.servicio_paseo_mascota and host.paseo_tarifa_manana %}
+                                        ${{ host.paseo_tarifa_manana|floatformat:0 }}
+                                    {% else %}
+                                        $25.000
+                                    {% endif %}
+                                </span>
+                                <span class="text-airbnb-gray">/ noche</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-20">
+            <div class="max-w-md mx-auto">
+                <div class="w-32 h-32 mx-auto mb-6 bg-airbnb-gray-bg rounded-full flex items-center justify-center">
+                    <i class="fas fa-search text-5xl text-airbnb-gray"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-airbnb-black mb-4">
+                    No hay resultados
+                </h2>
+                <p class="text-lg text-airbnb-gray mb-8">
+                    No encontramos cuidadores disponibles con estos criterios. Intenta ajustar tus filtros o fechas.
+                </p>
+                <a href="/" class="inline-block bg-airbnb-red text-white px-8 py-4 rounded-full font-semibold hover:bg-airbnb-red-dark transition-all duration-200">
+                    Volver al inicio
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+
+    <!-- Footer (Same as home) -->
+    <footer class="bg-airbnb-gray-bg border-t border-airbnb-gray-border mt-20">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 py-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <!-- Soporte -->
+                <div>
+                    <h3 class="font-bold text-airbnb-black mb-4">Soporte</h3>
+                    <ul class="space-y-3">
+                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Centro de ayuda</a></li>
+                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">ABCPet Protect</a></li>
+                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Recursos contra discriminación</a></li>
+                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Opciones de cancelación</a></li>
+                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Reportar problema</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Anfitriones -->
+                <div>
+                    <h3 class="font-bold text-airbnb-black mb-4">Anfitriones</h3>
+                    <ul class="space-y-3">
+                        <li><a href="{% url 'register_host1' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Conviértete en anfitrión</a></li>
+                        <li><a href="{% url 'register_host1' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">ABCPet para Anfitriones</a></li>
+                    </ul>
+                </div>
+                
+                <!-- ABCPet -->
+                <div>
+                    <h3 class="font-bold text-airbnb-black mb-4">ABCPet</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Acerca de</a></li>
+                        <li><a href="#" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Careers</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Bottom Footer -->
+            <div class="pt-8 border-t border-airbnb-gray-border flex flex-col md:flex-row justify-between items-center">
+                <p class="text-sm text-airbnb-gray mb-4 md:mb-0">
+                    © 2025 ABCPet, Inc. · <a href="#" class="hover:underline">Privacidad</a> · <a href="#" class="hover:underline">Términos</a>
+                </p>
+                <div class="flex items-center space-x-6">
+                    <a href="#" class="text-airbnb-gray hover:text-airbnb-black transition-colors">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </a>
+                    <a href="#" class="text-airbnb-gray hover:text-airbnb-black transition-colors">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </a>
+                    <a href="#" class="text-airbnb-gray hover:text-airbnb-black transition-colors">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

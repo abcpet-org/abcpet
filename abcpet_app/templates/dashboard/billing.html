@@ -1,0 +1,547 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Billing & Payment | ABCPet{% endblock %}
+
+{% block content %}
+<style>
+:root {
+    --primary-color: #FF385C;
+    --primary-dark: #E31C5F;
+    --text-primary: #222222;
+    --text-secondary: #717171;
+    --border-color: #DDDDDD;
+    --bg-light: #F7F7F7;
+}
+
+.billing-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.billing-header {
+    margin-bottom: 40px;
+}
+
+.billing-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.billing-header p {
+    color: var(--text-secondary);
+    font-size: 16px;
+}
+
+.billing-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.billing-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.billing-card h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.billing-card h2 i {
+    color: var(--primary-color);
+}
+
+.verified-badge {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 48px;
+    color: #ddd;
+    margin-bottom: 15px;
+}
+
+.empty-state p {
+    margin-bottom: 20px;
+}
+
+.payment-method-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+}
+
+.payment-method-item:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 12px rgba(255, 56, 92, 0.15);
+}
+
+.payment-method-item.default {
+    border-color: var(--primary-color);
+    background: #fff5f7;
+}
+
+.payment-method-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.card-icon {
+    width: 50px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    border-radius: 8px;
+    color: white;
+    font-size: 20px;
+}
+
+.card-details h4 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.card-details p {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.payment-method-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 56, 92, 0.3);
+    color: white;
+}
+
+.btn-secondary {
+    background: white;
+    color: var(--text-primary);
+    border: 2px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.btn-danger {
+    background: white;
+    color: #dc3545;
+    border: 2px solid #dc3545;
+}
+
+.btn-danger:hover {
+    background: #dc3545;
+    color: white;
+}
+
+.invoice-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.invoice-item:last-child {
+    border-bottom: none;
+}
+
+.invoice-info h4 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 5px;
+}
+
+.invoice-info p {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.invoice-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.invoice-status.paid {
+    background: #d4edda;
+    color: #155724;
+}
+
+.invoice-status.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.invoice-status.failed {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.info-value {
+    color: var(--text-secondary);
+}
+
+.info-value.empty {
+    color: #ccc;
+    font-style: italic;
+}
+
+.charges-summary {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.charge-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+}
+
+.charge-row.total {
+    border-top: 2px solid var(--border-color);
+    margin-top: 10px;
+    padding-top: 15px;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.charge-amount {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.plan-card {
+    border: 3px solid var(--primary-color);
+    background: linear-gradient(135deg, #fff5f7 0%, #ffffff 100%);
+}
+
+.plan-badge {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.plan-price {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 15px 0;
+}
+
+.plan-features {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.plan-features li {
+    padding: 10px 0;
+    padding-left: 30px;
+    position: relative;
+    color: var(--text-secondary);
+}
+
+.plan-features li:before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #10b981;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+@media (max-width: 768px) {
+    .billing-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .payment-method-item {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+    
+    .invoice-item {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+}
+</style>
+
+<div class="billing-page">
+    <!-- Header -->
+    <div class="billing-header">
+        <h1><i class="fas fa-credit-card"></i> Billing & Payment</h1>
+        <p>Manage your payment methods, invoices, and billing information</p>
+        {% if payment_verified %}
+            <span class="verified-badge">
+                <i class="fas fa-check-circle"></i> Payment Verified
+            </span>
+        {% endif %}
+    </div>
+
+    <div class="billing-grid">
+        <!-- Payment Methods -->
+        <div>
+            <div class="billing-card">
+                <h2><i class="fas fa-wallet"></i> Payment Methods</h2>
+                
+                {% if payment_methods %}
+                    {% for method in payment_methods %}
+                    <div class="payment-method-item {% if method.is_default %}default{% endif %}">
+                        <div class="payment-method-info">
+                            <div class="card-icon">
+                                <i class="fab fa-cc-{{ method.card_type }}"></i>
+                            </div>
+                            <div class="card-details">
+                                <h4>
+                                    {{ method.get_card_type_display }} ****{{ method.last_four }}
+                                    {% if method.is_default %}
+                                        <span style="color: var(--primary-color); font-size: 12px;">(Default)</span>
+                                    {% endif %}
+                                </h4>
+                                <p>Expires {{ method.expiry_month }}/{{ method.expiry_year }}</p>
+                            </div>
+                        </div>
+                        <div class="payment-method-actions">
+                            {% if not method.is_default %}
+                                <button class="btn btn-secondary btn-sm">Set Default</button>
+                            {% endif %}
+                            <button class="btn btn-danger btn-sm">Remove</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <button class="btn btn-primary" style="margin-top: 15px;">
+                        <i class="fas fa-plus"></i> Add Payment Method
+                    </button>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-credit-card"></i>
+                        <p>No payment methods registered</p>
+                        <button class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Payment Method
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Invoice History -->
+            <div class="billing-card" style="margin-top: 30px;">
+                <h2><i class="fas fa-file-invoice"></i> Invoice History</h2>
+                
+                {% if invoices %}
+                    {% for invoice in invoices %}
+                    <div class="invoice-item">
+                        <div class="invoice-info">
+                            <h4>{{ invoice.invoice_number }}</h4>
+                            <p>{{ invoice.description }}</p>
+                            <p style="font-size: 12px;">Issued: {{ invoice.issued_date|date:"d M Y" }}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="invoice-status {{ invoice.status }}">
+                                {{ invoice.get_status_display }}
+                            </div>
+                            <p style="font-size: 18px; font-weight: 600; margin-top: 10px; color: var(--text-primary);">
+                                ${{ invoice.total|floatformat:0 }} CLP
+                            </p>
+                            <a href="#" class="btn btn-secondary btn-sm" style="margin-top: 10px;">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-file-invoice"></i>
+                        <p>No invoices yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+            <!-- Current Plan -->
+            <div class="billing-card plan-card">
+                <h2><i class="fas fa-crown"></i> Current Plan</h2>
+                
+                {% if subscription %}
+                    <span class="plan-badge">{{ subscription.get_plan_display }}</span>
+                    <div class="plan-price">
+                        ${{ subscription.monthly_price|floatformat:0 }} CLP
+                        <span style="font-size: 16px; font-weight: 400; color: var(--text-secondary);">/month</span>
+                    </div>
+                    
+                    <ul class="plan-features">
+                        {% if subscription.plan == 'free' %}
+                            <li>Up to 3 pets</li>
+                            <li>Basic support</li>
+                            <li>5% platform fee</li>
+                        {% elif subscription.plan == 'basic' %}
+                            <li>Up to 10 pets</li>
+                            <li>Priority support</li>
+                            <li>3% platform fee</li>
+                            <li>Featured listing</li>
+                        {% elif subscription.plan == 'premium' %}
+                            <li>Unlimited pets</li>
+                            <li>24/7 priority support</li>
+                            <li>1% platform fee</li>
+                            <li>Top featured listing</li>
+                            <li>Advanced analytics</li>
+                        {% endif %}
+                    </ul>
+                    
+                    <button class="btn btn-primary" style="width: 100%;">
+                        Upgrade Plan
+                    </button>
+                {% else %}
+                    <span class="plan-badge">Free</span>
+                    <div class="plan-price">
+                        $0 CLP
+                        <span style="font-size: 16px; font-weight: 400; color: var(--text-secondary);">/month</span>
+                    </div>
+                    
+                    <ul class="plan-features">
+                        <li>Up to 3 pets</li>
+                        <li>Basic support</li>
+                        <li>5% platform fee</li>
+                    </ul>
+                    
+                    <button class="btn btn-primary" style="width: 100%;">
+                        Upgrade Plan
+                    </button>
+                {% endif %}
+            </div>
+
+            <!-- Billing Information -->
+            <div class="billing-card" style="margin-top: 20px;">
+                <h2><i class="fas fa-info-circle"></i> Billing Information</h2>
+                
+                <div class="info-row">
+                    <span class="info-label">Billing Email</span>
+                    <span class="info-value {% if not billing_info.billing_email %}empty{% endif %}">
+                        {{ billing_info.billing_email|default:"Not provided" }}
+                    </span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">Company</span>
+                    <span class="info-value {% if not billing_info.company_name %}empty{% endif %}">
+                        {{ billing_info.company_name|default:"Not provided" }}
+                    </span>
+                </div>
+                
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 15px;">
+                    <i class="fas fa-edit"></i> Edit Billing Info
+                </button>
+            </div>
+
+            <!-- Current Month Charges -->
+            <div class="billing-card" style="margin-top: 20px;">
+                <h2><i class="fas fa-receipt"></i> Current Month Charges</h2>
+                
+                <div class="charges-summary">
+                    <div class="charge-row">
+                        <span>Subtotal</span>
+                        <span class="charge-amount">${{ current_month_subtotal|floatformat:2 }} USD</span>
+                    </div>
+                    <div class="charge-row total">
+                        <span>Monthly Total</span>
+                        <span class="charge-amount">${{ current_month_total|floatformat:2 }} USD</span>
+                    </div>
+                </div>
+                
+                <p style="font-size: 12px; color: var(--text-secondary); margin-top: 15px; text-align: center;">
+                    <i class="fas fa-sync-alt"></i> Amounts update in real-time
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

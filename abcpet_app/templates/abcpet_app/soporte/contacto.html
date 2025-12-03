@@ -1,0 +1,352 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Contacto | ABCPet{% endblock %}
+
+{% block extra_css %}
+<style>
+    .contacto-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 20px;
+        text-align: center;
+    }
+    
+    .contacto-hero h1 {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+    
+    .contacto-container {
+        max-width: 1200px;
+        margin: 80px auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+    }
+    
+    .contacto-info {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+    
+    .info-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        display: flex;
+        gap: 20px;
+        align-items: start;
+    }
+    
+    .info-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+    
+    .info-content h3 {
+        margin: 0 0 10px 0;
+        font-size: 1.3rem;
+        color: #2d3748;
+    }
+    
+    .info-content p {
+        margin: 0;
+        color: #4a5568;
+        line-height: 1.6;
+    }
+    
+    .info-content a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    
+    .contacto-form-container {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    
+    .form-titulo {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        color: #2d3748;
+    }
+    
+    .form-subtitulo {
+        color: #718096;
+        margin-bottom: 30px;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .form-input, .form-textarea {
+        width: 100%;
+        padding: 12px 20px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+    }
+    
+    .form-input:focus, .form-textarea:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+    
+    .form-textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+    
+    .form-submit {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .form-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .horario-atencion {
+        background: #f7fafc;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 30px;
+    }
+    
+    .horario-atencion h4 {
+        margin: 0 0 15px 0;
+        color: #2d3748;
+    }
+    
+    .horario-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .horario-item:last-child {
+        border-bottom: none;
+    }
+    
+    .redes-sociales {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+    }
+    
+    .red-social {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-decoration: none;
+        font-size: 1.2rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .red-social:hover {
+        transform: translateY(-3px);
+    }
+    
+    @media (max-width: 968px) {
+        .contacto-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .contacto-hero h1 {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="contacto-hero">
+    <h1>📞 Contáctanos</h1>
+    <p style="font-size: 1.3rem; max-width: 800px; margin: 20px auto; opacity: 0.95;">
+        Estamos aquí para ayudarte. Envíanos tu mensaje y te responderemos pronto.
+    </p>
+</div>
+
+<div class="contacto-container">
+    <div class="contacto-info">
+        <div class="info-card">
+            <div class="info-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="info-content">
+                <h3>Email</h3>
+                <p>Escríbenos a:</p>
+                <a href="mailto:soporte@abcpet.cl">soporte@abcpet.cl</a>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <div class="info-icon">
+                <i class="fas fa-phone"></i>
+            </div>
+            <div class="info-content">
+                <h3>Teléfono</h3>
+                <p>Llámanos al:</p>
+                <a href="tel:+56912345678">+56 9 1234 5678</a>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <div class="info-icon">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="info-content">
+                <h3>Ubicación</h3>
+                <p>Santiago, Chile<br>Av. Providencia 1234</p>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <div class="info-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="info-content">
+                <h3>Horario de Atención</h3>
+                <div class="horario-atencion">
+                    <div class="horario-item">
+                        <span>Lunes - Viernes</span>
+                        <strong>9:00 - 20:00</strong>
+                    </div>
+                    <div class="horario-item">
+                        <span>Sábado</span>
+                        <strong>10:00 - 18:00</strong>
+                    </div>
+                    <div class="horario-item">
+                        <span>Domingo</span>
+                        <strong>10:00 - 14:00</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <div class="info-icon">
+                <i class="fas fa-share-alt"></i>
+            </div>
+            <div class="info-content">
+                <h3>Síguenos</h3>
+                <p>Conéctate con nosotros en redes sociales</p>
+                <div class="redes-sociales">
+                    <a href="#" class="red-social" title="Facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="red-social" title="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="red-social" title="Twitter">
+                        <i class="fab fa-x-twitter"></i>
+                    </a>
+                    <a href="#" class="red-social" title="WhatsApp">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="contacto-form-container">
+        <h2 class="form-titulo">Envíanos un Mensaje</h2>
+        <p class="form-subtitulo">Completa el formulario y te responderemos en menos de 24 horas</p>
+        
+        <form method="POST" action="{% url 'contacto' %}">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label" for="nombre">Nombre Completo *</label>
+                <input 
+                    type="text" 
+                    id="nombre" 
+                    name="nombre" 
+                    class="form-input" 
+                    required
+                    placeholder="Tu nombre"
+                >
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="email">Email *</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    class="form-input" 
+                    required
+                    placeholder="tu@email.com"
+                >
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="asunto">Asunto *</label>
+                <input 
+                    type="text" 
+                    id="asunto" 
+                    name="asunto" 
+                    class="form-input" 
+                    required
+                    placeholder="¿En qué podemos ayudarte?"
+                >
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="mensaje">Mensaje *</label>
+                <textarea 
+                    id="mensaje" 
+                    name="mensaje" 
+                    class="form-textarea" 
+                    required
+                    placeholder="Cuéntanos más detalles..."
+                ></textarea>
+            </div>
+            
+            <button type="submit" class="form-submit">
+                <i class="fas fa-paper-plane"></i> Enviar Mensaje
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

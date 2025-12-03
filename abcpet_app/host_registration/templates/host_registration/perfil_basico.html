@@ -1,0 +1,102 @@
+{% extends "host_registration/base.html" %}
+
+{% block title %}Perfil Básico - ABCPet{% endblock %}
+
+{% block content %}
+<style>
+    .back-link { display: inline-flex; align-items: center; color: #007bff; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; }
+    .form-title { font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem; color: #2c3e50; }
+    .form-section { background: white; padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem; }
+    .section-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem; color: #2c3e50; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label { display: block; font-weight: 500; margin-bottom: 0.5rem; color: #2c3e50; }
+    .form-control { width: 100%; padding: 0.75rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem; }
+    .form-control:focus { outline: none; border-color: #007bff; }
+    .checkbox-label { display: flex; align-items: center; cursor: pointer; margin-bottom: 0.5rem; }
+    .checkbox-label input { margin-right: 0.5rem; width: 20px; height: 20px; }
+    .actions { display: flex; justify-content: space-between; gap: 1rem; }
+</style>
+
+<a href="{% url 'host_registration:centro_progreso' %}" class="back-link">← Volver al centro de progreso</a>
+<h1 class="form-title">Tu Perfil como SuperAmigo</h1>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="form-section">
+        <h2 class="section-title">Información Básica</h2>
+        
+        <div class="form-group">
+            <label class="form-label">Título de tu perfil</label>
+            <input type="text" name="titulo_perfil" class="form-control" value="{{ info_basica.titulo_perfil }}" placeholder="Ej: Cuidador amante de perros en Providencia" required maxlength="100">
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Descripción</label>
+            <textarea name="descripcion" class="form-control" rows="5" placeholder="Cuéntanos sobre ti, tu experiencia con mascotas y por qué quieres ser SuperAmigo..." required>{{ info_basica.descripcion }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Años de experiencia con mascotas</label>
+            <input type="number" name="anos_experiencia" class="form-control" value="{{ info_basica.anos_experiencia }}" min="0" max="50" required>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <h2 class="section-title">Ubicación</h2>
+        
+        <div class="form-group">
+            <label class="form-label">Dirección</label>
+            <input type="text" name="direccion" class="form-control" value="{{ info_basica.direccion }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Comuna</label>
+            <input type="text" name="comuna" class="form-control" value="{{ info_basica.comuna }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Región</label>
+            <input type="text" name="region" class="form-control" value="{{ info_basica.region }}" required>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <h2 class="section-title">Contacto de Emergencia</h2>
+        
+        <div class="form-group">
+            <label class="form-label">Tu teléfono</label>
+            <input type="tel" name="telefono" class="form-control" value="{{ info_basica.telefono }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Nombre contacto de emergencia</label>
+            <input type="text" name="contacto_emergencia_nombre" class="form-control" value="{{ info_basica.contacto_emergencia_nombre }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Teléfono de emergencia</label>
+            <input type="tel" name="telefono_emergencia" class="form-control" value="{{ info_basica.telefono_emergencia }}" required>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <h2 class="section-title">Disponibilidad</h2>
+        
+        <label class="checkbox-label">
+            <input type="checkbox" name="disponible_fines_semana" {% if info_basica.disponible_fines_semana %}checked{% endif %}>
+            Disponible fines de semana
+        </label>
+        
+        <label class="checkbox-label">
+            <input type="checkbox" name="disponible_festivos" {% if info_basica.disponible_festivos %}checked{% endif %}>
+            Disponible festivos
+        </label>
+    </div>
+    
+    <div class="actions">
+        <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Guardar y Continuar</button>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,244 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - ABCPet{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 0;
+        margin-bottom: 40px;
+    }
+
+    .dashboard-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .dashboard-icon {
+        font-size: 3rem;
+        color: #4a90e2;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        height: 100%;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        display: block;
+    }
+
+    .stat-label {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .host-card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .host-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .host-img {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .rating {
+        color: #ffc107;
+    }
+
+    .btn-primary {
+        background: #4a90e2;
+        border-color: #4a90e2;
+        border-radius: 25px;
+        padding: 8px 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background: #357abd;
+        border-color: #357abd;
+        transform: translateY(-1px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Dashboard Hero -->
+<section class="dashboard-hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3">¡Bienvenido de vuelta!</h1>
+                <p class="lead">Encuentra el cuidador perfecto para tu mascota o gestiona tus servicios como cuidador</p>
+            </div>
+            <div class="col-lg-4 text-end">
+                <i class="fas fa-paw fa-5x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Actions -->
+<div class="container mb-5">
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card text-center p-4">
+                <div class="dashboard-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Buscar Cuidadores</h5>
+                <p class="text-muted mb-4">Encuentra el cuidador perfecto para tu mascota</p>
+                <a href="#" class="btn btn-primary">Buscar Ahora</a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card text-center p-4">
+                <div class="dashboard-icon">
+                    <i class="fas fa-calendar"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Mis Reservas</h5>
+                <p class="text-muted mb-4">Gestiona tus reservas activas y futuras</p>
+                <a href="#" class="btn btn-primary">Ver Reservas</a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card text-center p-4">
+                <div class="dashboard-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Mi Perfil</h5>
+                <p class="text-muted mb-4">Actualiza tu información y preferencias</p>
+                <a href="/mi_perfil/" class="btn btn-primary">Ver Perfil</a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card text-center p-4">
+                <div class="dashboard-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h5 class="fw-bold mb-3">Mensajes</h5>
+                <p class="text-muted mb-4">Comunicarte con otros usuarios</p>
+                <a href="#" class="btn btn-primary">Ver Mensajes</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="container mb-5">
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card">
+                <span class="stat-number">{{ aprobados.count }}</span>
+                <span class="stat-label">Cuidadores Activos</span>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card">
+                <span class="stat-number">150+</span>
+                <span class="stat-label">Mascotas Felices</span>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card">
+                <span class="stat-number">98%</span>
+                <span class="stat-label">Satisfacción</span>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card">
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">Soporte</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Hosts -->
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold text-center mb-5">Cuidadores Destacados</h2>
+        </div>
+    </div>
+    <div class="row g-4">
+        {% for usuario in aprobados %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card host-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        {% if usuario.foto_perfil %}
+                            <img src="{{ usuario.foto_perfil.url }}" alt="{{ usuario.first_name }}" class="host-img me-3">
+                        {% else %}
+                            <div class="host-img me-3 bg-secondary d-flex align-items-center justify-content-center">
+                                <i class="fas fa-user text-white"></i>
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h5 class="mb-1 fw-bold">{{ usuario.first_name }} {{ usuario.last_name|slice:":1" }}.</h5>
+                            <div class="rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <small class="text-muted ms-1">(4.9)</small>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        {% if usuario.ciudad %}{{ usuario.ciudad }}, {% endif %}{{ usuario.pais|default:"Colombia" }}
+                    </p>
+                    <p class="mb-3">Cuidador experimentado con amor por los animales. Disponible para hospedaje y paseos.</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-primary">Desde $25.000/día</span>
+                        <a href="/perfil_publico_host/{{ usuario.id }}/" class="btn btn-primary btn-sm">
+                            Ver Perfil
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <div class="card dashboard-card p-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No hay cuidadores disponibles en este momento</h5>
+                <p class="text-muted">¡Regresa pronto para ver nuevos cuidadores!</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

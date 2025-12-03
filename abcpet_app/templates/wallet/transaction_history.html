@@ -1,0 +1,576 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | ABCPET{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Wallet specific styles - simplified to avoid conflicts with base.html */
+.wallet-dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+/* Filter Card */
+.filter-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    border: 1px solid #E0E0E0;
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+
+.filter-header {
+    padding: 20px 24px;
+    background: #F8F9FA;
+    border-bottom: 1px solid #E0E0E0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.filter-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #2196F3, #1976D2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: white;
+}
+
+.filter-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    color: #212121;
+}
+
+.filter-content {
+    padding: 24px;
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    align-items: end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filter-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #616161;
+}
+
+.filter-input, .filter-select {
+    padding: 10px 14px;
+    border: 2px solid #E0E0E0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.filter-input:focus, .filter-select:focus {
+    outline: none;
+    border-color: #E53935;
+    box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.1);
+}
+
+.filter-btn {
+    background: #E53935;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+}
+
+.filter-btn:hover {
+    background: #B71C1C;
+    transform: translateY(-2px);
+}
+
+/* Transactions Card */
+.transactions-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    border: 1px solid #E0E0E0;
+    overflow: hidden;
+}
+
+.transactions-header {
+    padding: 20px 24px;
+    background: #F8F9FA;
+    border-bottom: 1px solid #E0E0E0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.transactions-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    color: #212121;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.transactions-count {
+    background: #E53935;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Transactions Table */
+.transactions-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.transactions-table thead th {
+    background: #F5F5F5;
+    padding: 16px 20px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: #616161;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #E0E0E0;
+}
+
+.transactions-table tbody tr {
+    border-bottom: 1px solid #F5F5F5;
+    transition: all 0.3s ease;
+}
+
+.transactions-table tbody tr:hover {
+    background: #F8F9FA;
+}
+
+.transactions-table tbody td {
+    padding: 16px 20px;
+    vertical-align: middle;
+}
+
+.transaction-id {
+    font-family: 'Monaco', 'Consolas', monospace;
+    font-size: 13px;
+    color: #757575;
+    background: #F5F5F5;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.transaction-amount.positive {
+    color: #4CAF50;
+}
+
+.transaction-amount.negative {
+    color: #F44336;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-completed {
+    background: #E8F5E8;
+    color: #2E7D32;
+}
+
+.status-processing {
+    background: #FFF3E0;
+    color: #F57C00;
+}
+
+.status-failed {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.action-btn {
+    background: #E53935;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.action-btn:hover {
+    background: #B71C1C;
+    transform: translateY(-1px);
+    color: white;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: #9E9E9E;
+}
+
+.empty-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.3;
+    color: #BDBDBD;
+}
+
+.empty-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #616161;
+}
+
+.empty-description {
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 400px;
+    margin: 0 auto 24px auto;
+}
+
+.btn-primary {
+    background: #E53935;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: #B71C1C;
+    transform: translateY(-2px);
+    color: white;
+    text-decoration: none;
+}
+
+/* Pagination */
+.pagination-wrapper {
+    padding: 20px 24px;
+    background: #F8F9FA;
+    border-top: 1px solid #E0E0E0;
+    display: flex;
+    justify-content: center;
+}
+
+.pagination {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.pagination a, .pagination span {
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.pagination a {
+    background: white;
+    color: #616161;
+    border: 1px solid #E0E0E0;
+}
+
+.pagination a:hover {
+    background: #E53935;
+    color: white;
+    border-color: #E53935;
+}
+
+.pagination .current {
+    background: #E53935;
+    color: white;
+    border: 1px solid #E53935;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .wallet-dashboard {
+        padding: 16px;
+    }
+    
+    .filter-form {
+        grid-template-columns: 1fr;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .transactions-table {
+        min-width: 600px;
+    }
+    
+    .transactions-table thead th,
+    .transactions-table tbody td {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+    
+    .transaction-id {
+        font-size: 11px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Wallet Dashboard Container -->
+<div class="wallet-dashboard">
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <div class="filter-header">
+            <div class="filter-icon">
+                <i class="fas fa-filter"></i>
+            </div>
+            <h3 class="filter-title">Filtros de Búsqueda</h3>
+        </div>
+        <div class="filter-content">
+            <form method="GET" class="filter-form">
+                <div class="filter-group">
+                    <label for="date_from" class="filter-label">Fecha Desde</label>
+                    <input type="date" id="date_from" name="date_from" value="{{ request.GET.date_from }}" class="filter-input">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="date_to" class="filter-label">Fecha Hasta</label>
+                    <input type="date" id="date_to" name="date_to" value="{{ request.GET.date_to }}" class="filter-input">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="transaction_type" class="filter-label">Tipo</label>
+                    <select id="transaction_type" name="transaction_type" class="filter-select">
+                        <option value="">Todos los tipos</option>
+                        <option value="credit_purchase" {% if request.GET.transaction_type == 'credit_purchase' %}selected{% endif %}>Compra de Créditos</option>
+                        <option value="booking_payment" {% if request.GET.transaction_type == 'booking_payment' %}selected{% endif %}>Pago de Reserva</option>
+                        <option value="refund" {% if request.GET.transaction_type == 'refund' %}selected{% endif %}>Reembolso</option>
+                        <option value="admin_adjustment" {% if request.GET.transaction_type == 'admin_adjustment' %}selected{% endif %}>Ajuste Admin</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="status" class="filter-label">Estado</label>
+                    <select id="status" name="status" class="filter-select">
+                        <option value="">Todos los estados</option>
+                        <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Completada</option>
+                        <option value="processing" {% if request.GET.status == 'processing' %}selected{% endif %}>Procesando</option>
+                        <option value="failed" {% if request.GET.status == 'failed' %}selected{% endif %}>Fallida</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <button type="submit" class="filter-btn">
+                        <i class="fas fa-search"></i>
+                        Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transactions Card -->
+    <div class="transactions-card">
+        <div class="transactions-header">
+            <h3 class="transactions-title">
+                <i class="fas fa-list"></i>
+                Transacciones
+                {% if transactions %}
+                    <span class="transactions-count">{{ transactions|length }}</span>
+                {% endif %}
+            </h3>
+        </div>
+
+        {% if transactions %}
+            <div class="table-responsive">
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>ID Transacción</th>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Monto</th>
+                            <th>Créditos</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td>
+                                    <span class="transaction-id">{{ transaction.transaction_id }}</span>
+                                </td>
+                                <td>
+                                    <div class="transaction-date">
+                                        {{ transaction.created_at|date:"d/m/Y H:i" }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="transaction-type">
+                                        {% if transaction.transaction_type == 'credit_purchase' %}
+                                            Compra de Créditos
+                                        {% elif transaction.transaction_type == 'booking_payment' %}
+                                            Pago de Reserva
+                                        {% elif transaction.transaction_type == 'refund' %}
+                                            Reembolso
+                                        {% elif transaction.transaction_type == 'admin_adjustment' %}
+                                            Ajuste Administrativo
+                                        {% else %}
+                                            {{ transaction.get_transaction_type_display }}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if transaction.amount_clp > 0 %}
+                                        <div class="transaction-amount positive">
+                                            ${{ transaction.amount_clp|floatformat:0 }}
+                                        </div>
+                                        <div class="transaction-clp">CLP</div>
+                                    {% else %}
+                                        <div class="transaction-amount">-</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="transaction-amount {% if transaction.credits_amount > 0 %}positive{% elif transaction.credits_amount < 0 %}negative{% endif %}">
+                                        {% if transaction.credits_amount > 0 %}+{% endif %}{{ transaction.credits_amount|floatformat:0 }} créditos
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ transaction.status }}">
+                                        {% if transaction.status == 'completed' %}
+                                            Completada
+                                        {% elif transaction.status == 'processing' %}
+                                            Procesando
+                                        {% elif transaction.status == 'failed' %}
+                                            Fallida
+                                        {% else %}
+                                            {{ transaction.get_status_display }}
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'transaction_detail' transaction.transaction_id %}" class="action-btn">
+                                        <i class="fas fa-eye"></i>
+                                        Ver
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+                <div class="pagination-wrapper">
+                    <div class="pagination">
+                        {% if page_obj.has_previous %}
+                            <a href="?{% if request.GET.date_from %}date_from={{ request.GET.date_from }}&{% endif %}{% if request.GET.date_to %}date_to={{ request.GET.date_to }}&{% endif %}{% if request.GET.transaction_type %}transaction_type={{ request.GET.transaction_type }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <span class="current">{{ num }}</span>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <a href="?{% if request.GET.date_from %}date_from={{ request.GET.date_from }}&{% endif %}{% if request.GET.date_to %}date_to={{ request.GET.date_to }}&{% endif %}{% if request.GET.transaction_type %}transaction_type={{ request.GET.transaction_type }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}page={{ num }}">{{ num }}</a>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <a href="?{% if request.GET.date_from %}date_from={{ request.GET.date_from }}&{% endif %}{% if request.GET.date_to %}date_to={{ request.GET.date_to }}&{% endif %}{% if request.GET.transaction_type %}transaction_type={{ request.GET.transaction_type }}&{% endif %}{% if request.GET.status %}status={{ request.GET.status }}&{% endif %}page={{ page_obj.next_page_number }}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <h3 class="empty-title">No hay transacciones</h3>
+                <p class="empty-description">
+                    {% if request.GET.date_from or request.GET.date_to or request.GET.transaction_type or request.GET.status %}
+                        No se encontraron transacciones que coincidan con los filtros seleccionados.
+                        <br>Intenta ajustar los criterios de búsqueda.
+                    {% else %}
+                        Aún no tienes transacciones en tu historial.
+                        <br>¡Compra tus primeros créditos para comenzar!
+                    {% endif %}
+                </p>
+                <a href="{% url 'purchase_credits' %}" class="btn-primary" style="margin-top: 16px;">
+                    <i class="fas fa-plus"></i>
+                    Comprar Créditos
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

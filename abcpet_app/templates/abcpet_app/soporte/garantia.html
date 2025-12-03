@@ -1,0 +1,475 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Garantía ABCPet | Tu Tranquilidad es Nuestra Prioridad{% endblock %}
+
+{% block extra_css %}
+<style>
+    .garantia-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 100px 20px;
+        text-align: center;
+    }
+    
+    .garantia-hero h1 {
+        font-size: 3.5rem;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+    
+    .garantia-hero .subtitulo {
+        font-size: 1.5rem;
+        max-width: 800px;
+        margin: 0 auto;
+        opacity: 0.95;
+    }
+    
+    .garantia-badge {
+        display: inline-block;
+        margin-top: 30px;
+        padding: 15px 40px;
+        background: rgba(255,255,255,0.2);
+        border: 2px solid white;
+        border-radius: 50px;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+    
+    .garantia-container {
+        max-width: 1200px;
+        margin: 80px auto;
+        padding: 0 20px;
+    }
+    
+    .intro-section {
+        text-align: center;
+        margin-bottom: 80px;
+    }
+    
+    .intro-section h2 {
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+        color: #2d3748;
+    }
+    
+    .intro-section p {
+        font-size: 1.2rem;
+        color: #4a5568;
+        line-height: 1.8;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .garantias-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 40px;
+        margin-bottom: 80px;
+    }
+    
+    .garantia-card {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .garantia-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+    
+    .garantia-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2.5rem;
+        margin-bottom: 25px;
+    }
+    
+    .garantia-card h3 {
+        font-size: 1.8rem;
+        margin-bottom: 15px;
+        color: #2d3748;
+    }
+    
+    .garantia-card p {
+        color: #4a5568;
+        line-height: 1.8;
+        font-size: 1.05rem;
+    }
+    
+    .proceso-reclamacion {
+        background: #f7fafc;
+        padding: 80px 20px;
+        margin: 80px 0;
+    }
+    
+    .proceso-content {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .proceso-titulo {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 60px;
+        color: #2d3748;
+    }
+    
+    .pasos-timeline {
+        position: relative;
+        padding-left: 60px;
+    }
+    
+    .pasos-timeline::before {
+        content: '';
+        position: absolute;
+        left: 20px;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .paso-item {
+        position: relative;
+        margin-bottom: 50px;
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    
+    .paso-number {
+        position: absolute;
+        left: -60px;
+        top: 30px;
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1.2rem;
+    }
+    
+    .paso-item h4 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        color: #2d3748;
+    }
+    
+    .paso-item p {
+        color: #4a5568;
+        line-height: 1.8;
+    }
+    
+    .cobertura-section {
+        margin-bottom: 80px;
+    }
+    
+    .section-titulo {
+        font-size: 2.5rem;
+        margin-bottom: 40px;
+        color: #2d3748;
+        text-align: center;
+    }
+    
+    .cobertura-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+    }
+    
+    .cobertura-item {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+    
+    .cobertura-check {
+        font-size: 3rem;
+        color: #48bb78;
+        margin-bottom: 15px;
+    }
+    
+    .cobertura-item h4 {
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+        color: #2d3748;
+    }
+    
+    .cobertura-item p {
+        color: #718096;
+        font-size: 0.95rem;
+    }
+    
+    .cta-garantia {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 30px;
+        border-radius: 20px;
+        text-align: center;
+    }
+    
+    .cta-garantia h3 {
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+    }
+    
+    .cta-garantia p {
+        font-size: 1.2rem;
+        opacity: 0.95;
+        margin-bottom: 30px;
+    }
+    
+    .cta-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .cta-btn {
+        padding: 15px 40px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .cta-btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .cta-btn-primary {
+        background: white;
+        color: #667eea;
+    }
+    
+    .cta-btn-secondary {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        border: 2px solid white;
+    }
+    
+    @media (max-width: 768px) {
+        .garantia-hero h1 {
+            font-size: 2rem;
+        }
+        
+        .garantias-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .pasos-timeline {
+            padding-left: 40px;
+        }
+        
+        .paso-number {
+            left: -50px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="garantia-hero">
+    <h1>🛡️ Garantía ABCPet</h1>
+    <p class="subtitulo">
+        Tu tranquilidad y la seguridad de tu mascota son nuestra máxima prioridad
+    </p>
+    <span class="garantia-badge">
+        ✓ 100% Protegido
+    </span>
+</div>
+
+<div class="garantia-container">
+    <div class="intro-section">
+        <h2>Compromiso de Excelencia</h2>
+        <p>
+            En ABCPet, entendemos que tu mascota es parte de tu familia. Por eso, hemos desarrollado 
+            un sistema integral de garantías que protege cada aspecto de tu experiencia con nosotros.
+            Desde la verificación de cuidadores hasta el seguro veterinario, estamos contigo en cada paso.
+        </p>
+    </div>
+    
+    <div class="garantias-grid">
+        <div class="garantia-card">
+            <div class="garantia-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3>Cuidadores Verificados</h3>
+            <p>
+                Todos nuestros cuidadores pasan por un riguroso proceso de verificación que incluye 
+                antecedentes penales, referencias, entrevistas personales y capacitación obligatoria.
+            </p>
+        </div>
+        
+        <div class="garantia-card">
+            <div class="garantia-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h3>Seguro Veterinario</h3>
+            <p>
+                Cobertura completa en caso de emergencias veterinarias durante el servicio. 
+                Incluye consultas, tratamientos y medicamentos hasta $500.000 por incidente.
+            </p>
+        </div>
+        
+        <div class="garantia-card">
+            <div class="garantia-icon">
+                <i class="fas fa-money-check-alt"></i>
+            </div>
+            <h3>Reembolso Garantizado</h3>
+            <p>
+                Si no estás satisfecho con el servicio, te devolvemos el 100% de tu dinero 
+                en las primeras 24 horas. Sin preguntas, sin complicaciones.
+            </p>
+        </div>
+        
+        <div class="garantia-card">
+            <div class="garantia-icon">
+                <i class="fas fa-headset"></i>
+            </div>
+            <h3>Soporte 24/7</h3>
+            <p>
+                Equipo de soporte disponible las 24 horas del día, 7 días a la semana. 
+                Respuesta inmediata a cualquier emergencia o consulta durante el servicio.
+            </p>
+        </div>
+        
+        <div class="garantia-card">
+            <div class="garantia-icon">
+                <i class="fas fa-camera"></i>
+            </div>
+            <h3>Actualizaciones Diarias</h3>
+            <p>
+                Fotos y videos de tu mascota todos los días. Mantente conectado y tranquilo 
+                sabiendo que tu compañero está feliz y bien cuidado.
+            </p>
+        </div>
+        
+        <div class="garantia-card">
+            <div class="garantia-icon">
+                <i class="fas fa-home"></i>
+            </div>
+            <h3>Ambientes Seguros</h3>
+            <p>
+                Todos los espacios son inspeccionados y aprobados. Verificamos que cumplan 
+                con estándares de seguridad, limpieza y comodidad para tu mascota.
+            </p>
+        </div>
+    </div>
+    
+    <div class="cobertura-section">
+        <h2 class="section-titulo">¿Qué Cubre Nuestra Garantía?</h2>
+        <div class="cobertura-grid">
+            <div class="cobertura-item">
+                <div class="cobertura-check">✓</div>
+                <h4>Emergencias Médicas</h4>
+                <p>Cobertura completa veterinaria</p>
+            </div>
+            
+            <div class="cobertura-item">
+                <div class="cobertura-check">✓</div>
+                <h4>Cancelación Flexible</h4>
+                <p>Reembolso hasta 48hrs antes</p>
+            </div>
+            
+            <div class="cobertura-item">
+                <div class="cobertura-check">✓</div>
+                <h4>Daños a Propiedad</h4>
+                <p>Hasta $1.000.000 de cobertura</p>
+            </div>
+            
+            <div class="cobertura-item">
+                <div class="cobertura-check">✓</div>
+                <h4>Pérdida de Pertenencias</h4>
+                <p>Reemplazo de items dañados</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="proceso-reclamacion">
+    <div class="proceso-content">
+        <h2 class="proceso-titulo">Proceso de Reclamación</h2>
+        
+        <div class="pasos-timeline">
+            <div class="paso-item">
+                <div class="paso-number">1</div>
+                <h4>Reporta el Incidente</h4>
+                <p>
+                    Contacta a nuestro equipo de soporte inmediatamente a través de la app, 
+                    email o teléfono. Disponible 24/7 para emergencias.
+                </p>
+            </div>
+            
+            <div class="paso-item">
+                <div class="paso-number">2</div>
+                <h4>Evaluación Inicial</h4>
+                <p>
+                    Nuestro equipo evaluará la situación en menos de 2 horas. Para emergencias 
+                    médicas, coordinamos atención veterinaria inmediata.
+                </p>
+            </div>
+            
+            <div class="paso-item">
+                <div class="paso-number">3</div>
+                <h4>Documentación</h4>
+                <p>
+                    Proporciona fotos, facturas médicas o cualquier evidencia relevante. 
+                    Te guiamos en cada paso del proceso de documentación.
+                </p>
+            </div>
+            
+            <div class="paso-item">
+                <div class="paso-number">4</div>
+                <h4>Resolución</h4>
+                <p>
+                    Resolución en máximo 5 días hábiles. Reembolso, compensación o solución 
+                    según el caso. Mantenemos comunicación constante durante el proceso.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="garantia-container">
+    <div class="cta-garantia">
+        <h3>¿Listo Para Experimentar el Cuidado con Garantía?</h3>
+        <p>
+            Únete a miles de dueños que confían en ABCPet para el cuidado de sus mascotas
+        </p>
+        <div class="cta-buttons">
+            {% if user.is_authenticated %}
+                <a href="{% url 'resultados_busqueda' %}" class="cta-btn cta-btn-primary">
+                    <i class="fas fa-search"></i> Buscar Cuidadores
+                </a>
+            {% else %}
+                <a href="{% url 'signup' %}" class="cta-btn cta-btn-primary">
+                    <i class="fas fa-user-plus"></i> Crear Cuenta Gratis
+                </a>
+            {% endif %}
+            <a href="{% url 'centro_ayuda' %}" class="cta-btn cta-btn-secondary">
+                <i class="fas fa-question-circle"></i> Preguntas Frecuentes
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

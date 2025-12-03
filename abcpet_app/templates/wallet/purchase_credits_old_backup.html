@@ -1,0 +1,1558 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Recargar Saldo | ABCPET{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: #fafafa;
+        font-family: 'Inter', -apple-system, sans-serif;
+        color: #1a1a1a;
+        line-height: 1.5;
+    }
+    
+    .container {
+        max-width: 900px;
+        margin: 3rem auto;
+        padding: 0 1.5rem;
+    }
+    
+    /* Header */
+    .header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    
+    .header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin: 0 0 0.5rem 0;
+    }
+    
+    .header p {
+        font-size: 1rem;
+        color: #666;
+        margin: 0;
+    }
+    
+    /* Packages Grid */
+    .packages {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+    
+    /* Package Card */
+    .package {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 2rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+    
+    .package:hover {
+        border-color: #E53935;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    
+    .package.selected {
+        border-color: #E53935;
+        border-width: 2px;
+        padding: calc(2rem - 1px);
+    }
+    
+    .package.popular {
+        border-color: #E53935;
+    }
+    
+    .package.popular::before {
+        content: 'Más elegido';
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #E53935;
+        color: white;
+        padding: 4px 16px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    
+    .package input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+    }
+    
+    .package-amount {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 0.5rem;
+    }
+    
+    .package-receives {
+        font-size: 1rem;
+        color: #666;
+        margin-bottom: 1.5rem;
+    }
+    
+    .package-bonus {
+        display: inline-block;
+        background: #f0fdf4;
+        color: #166534;
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+    
+    .package-features {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .package-features li {
+        font-size: 0.875rem;
+        color: #666;
+        padding: 0.5rem 0;
+        border-top: 1px solid #f5f5f5;
+    }
+    
+    .package-features li:first-child {
+        border-top: none;
+    }
+    
+    /* Promo Code */
+    .promo-section {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .promo-section h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin: 0 0 1rem 0;
+    }
+    
+    .promo-form {
+        display: flex;
+        gap: 0.75rem;
+    }
+    
+    .promo-input {
+        flex: 1;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        font-family: inherit;
+    }
+    
+    .promo-input:focus {
+        outline: none;
+        border-color: #E53935;
+    }
+    
+    .btn-promo {
+        background: #1a1a1a;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    
+    .btn-promo:hover {
+        background: #333;
+    }
+    
+    /* Summary */
+    .summary {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .summary h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin: 0 0 1.5rem 0;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .summary-row strong {
+        color: #1a1a1a;
+    }
+    
+    .summary-row.total {
+        border-top: 1px solid #e5e5e5;
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+    
+    /* Submit Button */
+    .btn-submit {
+        width: 100%;
+        background: #E53935;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 1rem 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.2s ease;
+    }
+    
+    .btn-submit:hover {
+        background: #d32f2f;
+    }
+    
+    .btn-submit:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+    
+    /* Security Note */
+    .security-note {
+        text-align: center;
+        font-size: 0.875rem;
+        color: #999;
+        margin-top: 1.5rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .container {
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .header h1 {
+            font-size: 1.75rem;
+        }
+        
+        .packages {
+            grid-template-columns: 1fr;
+        }
+        
+        .package-amount {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>Recargar Saldo</h1>
+        <p>Elige el monto que necesitas para tus reservas</p>
+    </div>
+
+    <form method="post" id="purchaseForm">
+        {% csrf_token %}
+        
+        <!-- Packages Grid -->
+        <div class="packages">
+            {% for package in credit_packages %}
+            <label class="package {% if package.is_popular %}popular{% endif %}" data-package-id="{{ package.id }}">
+                <input type="radio" name="credit_package" value="{{ package.id }}" 
+                       {% if forloop.first %}checked{% endif %}
+                       data-price="{{ package.price_clp }}"
+                       data-total="{{ package.total_credits }}"
+                       data-base="{{ package.credits_amount }}"
+                       data-bonus="{{ package.bonus_credits }}">
+                
+                <div class="package-amount">${{ package.price_clp|floatformat:0 }}</div>
+                <div class="package-receives">Recibes ${{ package.total_credits|floatformat:0 }}</div>
+                
+                {% if package.bonus_credits > 0 %}
+                <div class="package-bonus">+ ${{ package.bonus_credits|floatformat:0 }} bonus</div>
+                {% endif %}
+                
+                <ul class="package-features">
+                    <li>Disponible de inmediato</li>
+                    <li>Sin fecha de expiración</li>
+                    {% if package.bonus_credits > 0 %}
+                    <li>Incluye bonus del {{ package.bonus_credits|floatformat:0|add:package.credits_amount|floatformat:0 }}%</li>
+                    {% endif %}
+                </ul>
+            </label>
+            {% endfor %}
+        </div>
+
+        <!-- Promo Code -->
+        <div class="promo-section">
+            <h3>¿Tienes un código promocional?</h3>
+            <div class="promo-form">
+                <input type="text" name="promo_code" class="promo-input" placeholder="Ingresa tu código">
+                <button type="button" class="btn-promo" id="applyPromoBtn">Aplicar</button>
+            </div>
+            <div id="promoResult"></div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary">
+            <h3>Resumen</h3>
+            <div class="summary-row">
+                <span>Monto a pagar</span>
+                <strong id="amountToPay">-</strong>
+            </div>
+            <div class="summary-row">
+                <span>Saldo base</span>
+                <span id="baseAmount">-</span>
+            </div>
+            {% comment %}
+            <div class="summary-row" id="bonusRow" style="display: none;">
+                <span>Bonus</span>
+                <span id="bonusAmount">-</span>
+            </div>
+            {% endcomment %}
+            <div class="summary-row total">
+                <span>Recibirás</span>
+                <strong id="totalToReceive">-</strong>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit">Continuar al pago</button>
+        
+        <div class="security-note">
+            Pago seguro procesado por Transbank Webpay Plus
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('purchaseForm');
+    const packages = document.querySelectorAll('.package');
+    const amountToPay = document.getElementById('amountToPay');
+    const baseAmount = document.getElementById('baseAmount');
+    const totalToReceive = document.getElementById('totalToReceive');
+    
+    function updateSummary() {
+        const selected = document.querySelector('input[name="credit_package"]:checked');
+        if (selected) {
+            const price = parseInt(selected.dataset.price);
+            const total = parseInt(selected.dataset.total);
+            const base = parseInt(selected.dataset.base);
+            
+            amountToPay.textContent = '$' + price.toLocaleString('es-CL');
+            baseAmount.textContent = '$' + base.toLocaleString('es-CL');
+            totalToReceive.textContent = '$' + total.toLocaleString('es-CL');
+        }
+    }
+    
+    packages.forEach(pkg => {
+        pkg.addEventListener('click', function() {
+            packages.forEach(p => p.classList.remove('selected'));
+            this.classList.add('selected');
+            updateSummary();
+        });
+    });
+    
+    // Initialize
+    updateSummary();
+    if (packages.length > 0) {
+        packages[0].classList.add('selected');
+    }
+});
+</script>
+{% endblock %}
+    
+    /* Packages Grid */
+    .packages-section {
+        margin-bottom: 3rem;
+    }
+    
+    .packages-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .package-card {
+        background: var(--surface);
+        border: 2px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 0;
+        position: relative;
+        cursor: pointer;
+        transition: var(--transition);
+        overflow: hidden;
+    }
+    
+    .package-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-light);
+    }
+    
+    .package-card.selected {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgb(229 57 53 / 0.1);
+        transform: translateY(-4px);
+    }
+    
+    .package-card.popular {
+        border-color: var(--primary-color);
+        position: relative;
+    }
+    
+    .package-card.popular::before {
+        content: 'MÁS POPULAR';
+        position: absolute;
+        top: 1rem;
+        right: -1.5rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        padding: 0.25rem 2rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transform: rotate(45deg);
+        z-index: 10;
+        text-transform: uppercase;
+    }
+    
+    /* Estilos especiales para producto de prueba Transbank */
+    .package-card.test-transbank {
+        border: 3px solid #00A86B;
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        box-shadow: 0 0 20px rgba(0, 168, 107, 0.2);
+        animation: pulse-test 2s infinite;
+    }
+    
+    .package-card.test-transbank::before {
+        content: '🧪 PRUEBA OFICIAL TRANSBANK';
+        position: absolute;
+        top: 1rem;
+        right: -2rem;
+        background: linear-gradient(135deg, #00A86B, #059669);
+        color: white;
+        padding: 0.4rem 2.5rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        transform: rotate(45deg);
+        z-index: 10;
+        text-transform: uppercase;
+        box-shadow: 0 2px 10px rgba(0, 168, 107, 0.3);
+    }
+    
+    @keyframes pulse-test {
+        0%, 100% { 
+            box-shadow: 0 0 20px rgba(0, 168, 107, 0.2);
+        }
+        50% { 
+            box-shadow: 0 0 30px rgba(0, 168, 107, 0.4);
+        }
+    }
+    
+    .package-card.test-transbank .package-name {
+        color: #065f46;
+        font-weight: 700;
+    }
+    
+    .package-card.test-transbank .package-description {
+        color: #047857;
+        font-weight: 500;
+    }
+    
+    .package-card.test-transbank .package-price {
+        background: linear-gradient(135deg, #00A86B, #059669);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-shadow: none;
+    }
+    
+    .package-header {
+        padding: 2rem 1.5rem 1rem;
+        text-align: center;
+        background: linear-gradient(135deg, var(--surface), var(--border-light));
+        border-bottom: 1px solid var(--border);
+    }
+    
+    .package-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .package-description {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+    }
+    
+    .package-price {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 0.25rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .price-currency {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    
+    .price-amount {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        line-height: 1;
+    }
+    
+    .package-credits {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+    
+    .bonus-credits {
+        color: var(--success-color);
+        font-weight: 600;
+    }
+    
+    .package-body {
+        padding: 1.5rem;
+    }
+    
+    .bonus-badge {
+        background: linear-gradient(135deg, var(--success-color), #16a34a);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius);
+        text-align: center;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .value-per-credit {
+        background: var(--border-light);
+        border-radius: var(--radius);
+        padding: 0.75rem;
+        text-align: center;
+        margin-bottom: 1rem;
+    }
+    
+    .value-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.25rem;
+    }
+    
+    .value-amount {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+    
+    .package-features {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .package-features li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+    
+    .package-features i {
+        color: var(--success-color);
+        width: 16px;
+        flex-shrink: 0;
+    }
+    
+    .package-radio {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+    
+    .selection-indicator {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        width: 24px;
+        height: 24px;
+        border: 2px solid var(--border);
+        border-radius: 50%;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        z-index: 5;
+    }
+    
+    .package-card.selected .selection-indicator {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+        color: white;
+    }
+    
+    /* Promo Section */
+    .promo-section {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .promo-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .promo-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--secondary-color), #6d28d9);
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+    }
+    
+    .promo-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+    
+    .promo-subtitle {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+    
+    .promo-form {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+    
+    .promo-input {
+        flex: 1;
+        border: 2px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        transition: var(--transition);
+        background: var(--surface);
+    }
+    
+    .promo-input:focus {
+        outline: none;
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 0 3px rgb(75 0 130 / 0.1);
+    }
+    
+    .btn-promo {
+        background: linear-gradient(135deg, var(--secondary-color), #6d28d9);
+        border: none;
+        border-radius: var(--radius);
+        padding: 0.75rem 1.5rem;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: var(--transition);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+    }
+    
+    .btn-promo:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .promo-result {
+        margin-top: 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    /* Summary Section */
+    .summary-section {
+        background: var(--surface);
+        border: 2px solid var(--primary-light);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .summary-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border-light);
+        font-size: 0.9rem;
+    }
+    
+    .summary-row:last-child {
+        border-bottom: none;
+        font-weight: 600;
+        font-size: 1rem;
+        color: var(--primary-color);
+        padding-top: 1rem;
+        border-top: 2px solid var(--border);
+    }
+    
+    .summary-label {
+        color: var(--text-secondary);
+    }
+    
+    .summary-value {
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+    
+    .summary-value.success {
+        color: var(--success-color);
+    }
+    
+    .summary-value.primary {
+        color: var(--primary-color);
+    }
+    
+    /* Purchase Actions */
+    .purchase-actions {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .btn-purchase {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        border: none;
+        border-radius: var(--radius);
+        padding: 1rem 2.5rem;
+        color: white;
+        font-size: 1.125rem;
+        font-weight: 600;
+        transition: var(--transition);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        min-width: 280px;
+        justify-content: center;
+    }
+    
+    .btn-purchase:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgb(229 57 53 / 0.25);
+        color: white;
+    }
+    
+    .btn-purchase:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    /* Security Info */
+    .security-info {
+        background: linear-gradient(135deg, var(--border-light), var(--surface));
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+    
+    .security-icon {
+        color: var(--success-color);
+        font-size: 2rem;
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+    
+    /* Messages */
+    .messages {
+        margin-bottom: 2rem;
+    }
+    
+    .alert {
+        border-radius: var(--radius);
+        padding: 1rem 1.5rem;
+        border: none;
+        font-weight: 500;
+        margin-bottom: 1rem;
+    }
+    
+    .alert-success {
+        background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+        color: #166534;
+        border-left: 4px solid var(--success-color);
+    }
+    
+    .alert-error {
+        background: linear-gradient(135deg, #fef2f2, #fecaca);
+        color: #dc2626;
+        border-left: 4px solid var(--danger-color);
+    }
+    
+    /* Loading Spinner */
+    .spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top: 2px solid white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .packages-grid {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .purchase-container {
+            padding: 1rem;
+        }
+        
+        .page-title {
+            font-size: 2rem;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .packages-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .package-card.popular::before {
+            font-size: 0.7rem;
+            padding: 0.2rem 1.5rem;
+        }
+        
+        .price-amount {
+            font-size: 2rem;
+        }
+        
+        .promo-form {
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .promo-input {
+            width: 100%;
+        }
+        
+        .btn-promo,
+        .btn-purchase {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .summary-row {
+            font-size: 0.875rem;
+        }
+        
+        .breadcrumb {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .purchase-container {
+            padding: 0.75rem;
+        }
+        
+        .page-title {
+            font-size: 1.75rem;
+        }
+        
+        .package-header {
+            padding: 1.5rem 1rem 1rem;
+        }
+        
+        .package-body {
+            padding: 1rem;
+        }
+        
+        .price-amount {
+            font-size: 1.75rem;
+        }
+        
+        .promo-section,
+        .summary-section {
+            padding: 1rem;
+        }
+        
+        .btn-purchase {
+            padding: 0.875rem 2rem;
+            font-size: 1rem;
+            min-width: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="purchase-container">
+    <!-- Header Section -->
+    <div class="header-section">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="{% url 'wallet_dashboard' %}">
+                <i class="fas fa-wallet"></i>
+                Mi Monedero
+            </a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Recargar Saldo</span>
+        </nav>
+
+        <!-- Page Title -->
+        <h1 class="page-title">
+            <i class="fas fa-credit-card" style="color: var(--primary-color);"></i>
+            Recargar Saldo
+        </h1>
+        <p class="page-subtitle">
+            Elige el monto perfecto para tus necesidades y paga tus reservas fácilmente
+        </p>
+        
+        <!-- Banner Webpay Plus -->
+        <div style="max-width: 800px; margin: 2rem auto; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 2px solid #0284c7; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.1);">
+            <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+                <!-- Logo Webpay Plus -->
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #0066CC, #004C99); border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3); flex-shrink: 0;">
+                    <div style="text-align: center;">
+                        <div style="color: white; font-weight: 900; font-size: 18px; letter-spacing: -0.5px; line-height: 1;">Webpay</div>
+                        <div style="color: #FDD835; font-weight: 900; font-size: 14px; letter-spacing: 0.5px;">PLUS</div>
+                    </div>
+                </div>
+                
+                <!-- Información -->
+                <div style="flex: 1; min-width: 250px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.25rem; font-weight: 700; color: #0c4a6e; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-shield-alt" style="color: #22c55e;"></i>
+                        Pago 100% Seguro con Transbank
+                    </h3>
+                    <p style="margin: 0; color: #0369a1; font-size: 0.95rem; line-height: 1.5;">
+                        Procesamos tus pagos con <strong>Webpay Plus de Transbank</strong>, la plataforma de pagos más confiable de Chile. Tus datos están protegidos con encriptación de nivel bancario.
+                    </p>
+                </div>
+                
+                <!-- Badges de confianza -->
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <div style="text-align: center; padding: 0.75rem 1rem; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                        <i class="fas fa-lock" style="font-size: 20px; color: #22c55e; display: block; margin-bottom: 4px;"></i>
+                        <div style="font-size: 11px; font-weight: 600; color: #065f46;">Encriptado</div>
+                    </div>
+                    <div style="text-align: center; padding: 0.75rem 1rem; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                        <i class="fas fa-bolt" style="font-size: 20px; color: #f59e0b; display: block; margin-bottom: 4px;"></i>
+                        <div style="font-size: 11px; font-weight: 600; color: #92400e;">Instantáneo</div>
+                    </div>
+                    <div style="text-align: center; padding: 0.75rem 1rem; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                        <i class="fas fa-check-circle" style="font-size: 20px; color: #3b82f6; display: block; margin-bottom: 4px;"></i>
+                        <div style="font-size: 11px; font-weight: 600; color: #1e40af;">Verificado</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Métodos de pago aceptados -->
+            <div style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #bae6fd;">
+                <div style="font-size: 0.85rem; color: #0369a1; font-weight: 600; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 6px;">
+                    <i class="fas fa-credit-card"></i>
+                    Métodos de pago aceptados:
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                    <div style="padding: 6px 14px; background: white; border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: #0c4a6e; border: 1px solid #e0f2fe;">
+                        <i class="fab fa-cc-visa" style="color: #1a1f71;"></i> Visa
+                    </div>
+                    <div style="padding: 6px 14px; background: white; border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: #0c4a6e; border: 1px solid #e0f2fe;">
+                        <i class="fab fa-cc-mastercard" style="color: #eb001b;"></i> Mastercard
+                    </div>
+                    <div style="padding: 6px 14px; background: white; border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: #0c4a6e; border: 1px solid #e0f2fe;">
+                        <i class="fas fa-university" style="color: #0369a1;"></i> Redcompra
+                    </div>
+                    <div style="padding: 6px 14px; background: white; border-radius: 8px; font-size: 0.8rem; font-weight: 600; color: #0c4a6e; border: 1px solid #e0f2fe;">
+                        <i class="fab fa-cc-amex" style="color: #006fcf;"></i> American Express
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" id="purchaseForm">
+        {% csrf_token %}
+        
+        <!-- Credit Packages Section -->
+        <div class="packages-section">
+            <div class="packages-grid">
+                {% for package in credit_packages %}
+                    <div class="package-card {% if package.is_popular %}popular{% endif %}{% if package.price_clp == 50 %} test-transbank{% endif %}" 
+                         data-package-id="{{ package.id }}"
+                         data-price="{{ package.price_clp }}"
+                         data-credits="{{ package.total_credits }}"
+                         data-base-credits="{{ package.credits_amount }}"
+                         data-bonus-credits="{{ package.bonus_credits }}"
+                         data-package-name="{{ package.name }}">
+                        
+                        <input type="radio" 
+                               name="credit_package" 
+                               value="{{ package.id }}" 
+                               class="package-radio"
+                               id="package_{{ package.id }}"
+                               {% if forloop.first %}checked{% endif %}>
+                        
+                        <div class="selection-indicator">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        
+                        <div class="package-header">
+                            <h3 class="package-name">{{ package.name }}</h3>
+                            <p class="package-description">{{ package.description }}</p>
+                            
+                            <div class="package-price">
+                                <span class="price-currency">$</span>
+                                <span class="price-amount">{{ package.price_clp|floatformat:0 }}</span>
+                            </div>
+                            
+                            <div class="package-credits">
+                                Recibes: ${{ package.total_credits|floatformat:0 }}
+                                {% if package.bonus_credits > 0 %}
+                                    <span class="bonus-credits">(+${{ package.bonus_credits|floatformat:0 }} bonus)</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="package-body">
+                            {% if package.bonus_credits > 0 %}
+                                <div class="bonus-badge">
+                                    <i class="fas fa-gift"></i>
+                                    ¡+${{ package.bonus_credits|floatformat:0 }} bonus gratis!
+                                </div>
+                            {% endif %}
+                            
+                            <div class="value-per-credit">
+                                <div class="value-label">Saldo que recibes</div>
+                                <div class="value-amount">${{ package.total_credits|floatformat:0 }}</div>
+                            </div>
+                            
+                            <ul class="package-features">
+                                <li>
+                                    <i class="fas fa-check"></i>
+                                    Saldo nunca expira
+                                </li>
+                                <li>
+                                    <i class="fas fa-check"></i>
+                                    Uso en todas las reservas
+                                </li>
+                                <li>
+                                    <i class="fas fa-check"></i>
+                                    Recarga instantánea
+                                </li>
+                                {% if package.is_popular %}
+                                <li>
+                                    <i class="fas fa-star"></i>
+                                    <strong>Más elegido</strong>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Cómo Funciona Section - NUEVO -->
+        <div style="background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%); border: 2px solid #facc15; border-radius: 16px; padding: 2rem; margin-bottom: 2rem; box-shadow: 0 4px 16px rgba(250, 204, 21, 0.1);">
+            <h3 style="font-size: 1.5rem; font-weight: 700; color: #713f12; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 12px;">
+                <i class="fas fa-info-circle" style="color: #f59e0b;"></i>
+                ¿Cómo funciona el proceso de compra?
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <!-- Paso 1 -->
+                <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: relative;">
+                    <div style="position: absolute; top: -12px; left: 20px; width: 32px; height: 32px; background: linear-gradient(135deg, #f59e0b, #d97706); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 14px; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);">
+                        1
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <h4 style="font-size: 1rem; font-weight: 600; color: #78350f; margin-bottom: 0.5rem;">
+                            <i class="fas fa-check-square" style="color: #f59e0b; margin-right: 6px;"></i>
+                            Selecciona tu monto
+                        </h4>
+                        <p style="font-size: 0.875rem; color: #92400e; margin: 0; line-height: 1.6;">
+                            Elige el monto de recarga que mejor se ajuste a tus necesidades. ¡Los montos mayores incluyen bonus adicional!
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Paso 2 -->
+                <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: relative;">
+                    <div style="position: absolute; top: -12px; left: 20px; width: 32px; height: 32px; background: linear-gradient(135deg, #0284c7, #0369a1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 14px; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);">
+                        2
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <h4 style="font-size: 1rem; font-weight: 600; color: #0c4a6e; margin-bottom: 0.5rem;">
+                            <i class="fas fa-credit-card" style="color: #0284c7; margin-right: 6px;"></i>
+                            Paga con Webpay Plus
+                        </h4>
+                        <p style="font-size: 0.875rem; color: #075985; margin: 0; line-height: 1.6;">
+                            Serás redirigido a Transbank Webpay Plus para realizar el pago de forma 100% segura con tu tarjeta de crédito, débito o Redcompra.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Paso 3 -->
+                <div style="background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); position: relative;">
+                    <div style="position: absolute; top: -12px; left: 20px; width: 32px; height: 32px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 14px; box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);">
+                        3
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <h4 style="font-size: 1rem; font-weight: 600; color: #14532d; margin-bottom: 0.5rem;">
+                            <i class="fas fa-rocket" style="color: #22c55e; margin-right: 6px;"></i>
+                            ¡Saldo instantáneo!
+                        </h4>
+                        <p style="font-size: 0.875rem; color: #166534; margin: 0; line-height: 1.6;">
+                            Una vez confirmado el pago, tu saldo estará disponible de inmediato en tu monedero. ¡Listo para usar en tus reservas!
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer con nota -->
+            <div style="margin-top: 1.5rem; padding: 1rem; background: white; border-radius: 10px; border-left: 4px solid #f59e0b;">
+                <div style="display: flex; align-items: start; gap: 12px;">
+                    <i class="fas fa-lightbulb" style="color: #f59e0b; font-size: 20px; margin-top: 2px; flex-shrink: 0;"></i>
+                    <div>
+                        <strong style="color: #78350f; font-size: 0.875rem;">Tip:</strong>
+                        <span style="color: #92400e; font-size: 0.875rem;"> Tu saldo nunca expira y puedes usarlo en cualquier momento para pagar tus reservas. Mientras mayor el monto de recarga, más bonus recibes gratis. 🎁</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Promo Code Section -->
+        <div class="promo-section">
+            <div class="promo-header">
+                <div class="promo-icon">
+                    <i class="fas fa-percent"></i>
+                </div>
+                <div>
+                    <h3 class="promo-title">Código Promocional</h3>
+                    <p class="promo-subtitle">¿Tienes un código de descuento? Aplícalo aquí</p>
+                </div>
+            </div>
+            
+            <div class="promo-form">
+                <input type="text" 
+                       name="promo_code" 
+                       class="promo-input" 
+                       placeholder="Ingresa tu código promocional"
+                       autocomplete="off">
+                <button type="button" class="btn-promo" id="applyPromoBtn">
+                    <i class="fas fa-check"></i>
+                    Aplicar
+                </button>
+            </div>
+            
+            <div id="promoResult" class="promo-result"></div>
+        </div>
+
+        <!-- Purchase Summary -->
+        <div class="summary-section" id="purchaseSummary">
+            <h3 class="summary-title">
+                <i class="fas fa-receipt"></i>
+                Resumen de Compra
+            </h3>
+            
+            <div class="summary-row">
+                <span class="summary-label">Paquete seleccionado:</span>
+                <span class="summary-value" id="selectedPackageName">-</span>
+            </div>
+            
+            <div class="summary-row">
+                <span class="summary-label">Créditos base:</span>
+                <span class="summary-value" id="baseCredits">-</span>
+            </div>
+            
+            <div class="summary-row" id="bonusRow" style="display: none;">
+                <span class="summary-label">Créditos bonus:</span>
+                <span class="summary-value success" id="bonusCredits">-</span>
+            </div>
+            
+            <div class="summary-row">
+                <span class="summary-label">Subtotal:</span>
+                <span class="summary-value" id="subtotal">-</span>
+            </div>
+            
+            <div class="summary-row" id="discountRow" style="display: none;">
+                <span class="summary-label">Descuento:</span>
+                <span class="summary-value success" id="discount">-</span>
+            </div>
+            
+            <div class="summary-row">
+                <span class="summary-label">Total a pagar:</span>
+                <span class="summary-value primary" id="total">-</span>
+            </div>
+            
+            <div class="summary-row">
+                <span class="summary-label">Total créditos a recibir:</span>
+                <span class="summary-value primary" id="totalCredits">-</span>
+            </div>
+        </div>
+
+        <!-- Purchase Actions -->
+        <div class="purchase-actions">
+            <button type="submit" class="btn-purchase" id="purchaseBtn">
+                <i class="fas fa-shield-alt"></i>
+                Proceder al Pago Seguro
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+
+    <!-- Security Info -->
+    <div class="security-info">
+        <i class="fas fa-lock security-icon"></i>
+        <strong>Pago 100% Seguro</strong><br>
+        Procesado por Transbank con encriptación SSL de 256 bits.<br>
+        Aceptamos todas las tarjetas de crédito y débito.
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const packageCards = document.querySelectorAll('.package-card');
+    const purchaseForm = document.getElementById('purchaseForm');
+    const applyPromoBtn = document.getElementById('applyPromoBtn');
+    const promoResult = document.getElementById('promoResult');
+    
+    let selectedPackage = null;
+    let appliedPromo = null;
+    
+    // Initialize with first package
+    if (packageCards.length > 0) {
+        selectPackage(packageCards[0]);
+    }
+    
+    // Package selection handlers
+    packageCards.forEach(card => {
+        card.addEventListener('click', function() {
+            selectPackage(this);
+        });
+    });
+    
+    function selectPackage(card) {
+        // Remove previous selection
+        packageCards.forEach(c => c.classList.remove('selected'));
+        
+        // Add selection to clicked card
+        card.classList.add('selected');
+        
+        // Update radio button
+        const radio = card.querySelector('input[type="radio"]');
+        radio.checked = true;
+        
+        // Get package data from data attributes
+        selectedPackage = {
+            id: card.dataset.packageId,
+            name: card.dataset.packageName,
+            price: parseInt(card.dataset.price),
+            credits: parseInt(card.dataset.credits),
+            baseCredits: parseInt(card.dataset.baseCredits),
+            bonusCredits: parseInt(card.dataset.bonusCredits) || 0
+        };
+        
+        updateSummary();
+        
+        // Add smooth visual feedback
+        card.style.transform = 'translateY(-6px)';
+        setTimeout(() => {
+            card.style.transform = '';
+        }, 200);
+    }
+    
+    // Promo code application
+    applyPromoBtn.addEventListener('click', function() {
+        const promoInput = document.querySelector('input[name="promo_code"]');
+        const promoCode = promoInput.value.trim();
+        
+        if (!promoCode) {
+            showPromoResult('Por favor ingresa un código promocional', 'error');
+            return;
+        }
+        
+        // Show loading state
+        const originalContent = applyPromoBtn.innerHTML;
+        applyPromoBtn.innerHTML = '<span class="spinner"></span> Verificando...';
+        applyPromoBtn.disabled = true;
+        
+        const formData = new FormData();
+        formData.append('promo_code', promoCode);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        fetch('{% url "apply_promo_code" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                appliedPromo = data.promo_code;
+                showPromoResult(`✓ Código aplicado: ${data.promo_code.description}`, 'success');
+                updateSummary();
+            } else {
+                appliedPromo = null;
+                showPromoResult(`✗ ${data.error}`, 'error');
+                updateSummary();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            appliedPromo = null;
+            showPromoResult('✗ Error al verificar el código', 'error');
+            updateSummary();
+        })
+        .finally(() => {
+            applyPromoBtn.innerHTML = originalContent;
+            applyPromoBtn.disabled = false;
+        });
+    });
+    
+    function showPromoResult(message, type) {
+        const color = type === 'success' ? 'var(--success-color)' : 'var(--danger-color)';
+        const icon = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+        promoResult.innerHTML = `
+            <div style="color: ${color}; font-weight: 500; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="${icon}"></i>
+                ${message}
+            </div>
+        `;
+        
+        // Add fade-in animation
+        promoResult.style.opacity = '0';
+        promoResult.style.transform = 'translateY(-10px)';
+        setTimeout(() => {
+            promoResult.style.transition = 'all 0.3s ease';
+            promoResult.style.opacity = '1';
+            promoResult.style.transform = 'translateY(0)';
+        }, 100);
+    }
+    
+    function updateSummary() {
+        if (!selectedPackage) return;
+        
+        // Update package info
+        document.getElementById('selectedPackageName').textContent = selectedPackage.name;
+        document.getElementById('baseCredits').textContent = `${selectedPackage.baseCredits.toLocaleString()} créditos`;
+        
+        // Show/hide bonus credits row
+        const bonusRow = document.getElementById('bonusRow');
+        if (selectedPackage.bonusCredits > 0) {
+            document.getElementById('bonusCredits').textContent = `+${selectedPackage.bonusCredits.toLocaleString()} créditos`;
+            bonusRow.style.display = 'flex';
+        } else {
+            bonusRow.style.display = 'none';
+        }
+        
+        // Calculate pricing
+        let subtotal = selectedPackage.price;
+        let discount = 0;
+        
+        if (appliedPromo) {
+            if (appliedPromo.discount_type === 'Porcentaje') {
+                discount = Math.round(subtotal * (appliedPromo.discount_value / 100));
+            } else if (appliedPromo.discount_type === 'Monto Fijo') {
+                discount = appliedPromo.discount_value;
+            }
+        }
+        
+        const total = Math.max(subtotal - discount, 100); // Minimum $100
+        const totalCredits = selectedPackage.credits + (appliedPromo && appliedPromo.discount_type === 'Créditos Bonus' ? appliedPromo.discount_value : 0);
+        
+        // Update summary display
+        document.getElementById('subtotal').textContent = `$${subtotal.toLocaleString()}`;
+        document.getElementById('total').textContent = `$${total.toLocaleString()}`;
+        document.getElementById('totalCredits').textContent = `${totalCredits.toLocaleString()} créditos`;
+        
+        // Show/hide discount row
+        const discountRow = document.getElementById('discountRow');
+        if (discount > 0) {
+            document.getElementById('discount').textContent = `-$${discount.toLocaleString()}`;
+            discountRow.style.display = 'flex';
+        } else {
+            discountRow.style.display = 'none';
+        }
+        
+        // Add subtle animation to updated values
+        const elementsToAnimate = ['subtotal', 'total', 'totalCredits'];
+        elementsToAnimate.forEach(id => {
+            const element = document.getElementById(id);
+            element.style.transform = 'scale(1.05)';
+            element.style.color = 'var(--primary-color)';
+            setTimeout(() => {
+                element.style.transform = 'scale(1)';
+                element.style.color = '';
+            }, 300);
+        });
+    }
+    
+    // Form submission handler
+    purchaseForm.addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('purchaseBtn');
+        const originalContent = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<span class="spinner"></span> Procesando pago...';
+        submitBtn.disabled = true;
+        
+        // Re-enable if form validation fails
+        setTimeout(() => {
+            if (submitBtn.disabled) {
+                submitBtn.innerHTML = originalContent;
+                submitBtn.disabled = false;
+            }
+        }, 5000);
+    });
+    
+    // Add keyboard navigation for package selection
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            const currentSelected = document.querySelector('.package-card.selected');
+            if (!currentSelected) return;
+            
+            const allCards = Array.from(packageCards);
+            const currentIndex = allCards.indexOf(currentSelected);
+            let nextIndex;
+            
+            if (e.key === 'ArrowLeft') {
+                nextIndex = currentIndex > 0 ? currentIndex - 1 : allCards.length - 1;
+            } else {
+                nextIndex = currentIndex < allCards.length - 1 ? currentIndex + 1 : 0;
+            }
+            
+            selectPackage(allCards[nextIndex]);
+            allCards[nextIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+    
+    // Add smooth scroll behavior to form sections
+    const sections = document.querySelectorAll('.promo-section, .summary-section');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+    
+    sections.forEach(section => {
+        section.style.opacity = '0';
+        section.style.transform = 'translateY(20px)';
+        section.style.transition = 'all 0.6s ease';
+        observer.observe(section);
+    });
+});
+</script>
+{% endblock %}

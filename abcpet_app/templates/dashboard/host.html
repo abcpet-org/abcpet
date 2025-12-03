@@ -1,0 +1,1658 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Conviértete en ABCPet Amigo | ABCPet{% endblock %}
+
+{% block extra_css %}
+<style>
+    .host-page {
+        padding: 0;
+        margin: 0;
+    }
+    
+    .hero {
+        min-height: 100vh;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 50%, var(--secondary) 100%);
+        display: flex;
+        align-items: center;
+        position: relative;
+        padding: 2rem 0;
+        color: white;
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+    }
+    
+    .hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    }
+    
+    .container-custom {
+        max-width: var(--content-max-width);
+        margin: 0 auto;
+        position: relative;
+        z-index: 2;
+        padding: 0 1rem;
+    }
+    
+    .hero-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: center;
+    }
+    
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 0.5rem 1.5rem;
+        border-radius: var(--radius-xxl);
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .hero-badge i {
+        color: white;
+    }
+    
+    .hero-title {
+        font-family: var(--font-primary);
+        font-size: 3.5rem;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+        color: white;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.25rem;
+        line-height: 1.6;
+        margin-bottom: 3rem;
+        opacity: 0.9;
+    }
+    
+    .btn-primary-custom {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: white;
+        color: var(--primary);
+        padding: 1rem 2rem;
+        border-radius: var(--radius-lg);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: var(--transition-standard);
+        box-shadow: var(--shadow-lg);
+        margin-bottom: 3rem;
+        border: none;
+    }
+    
+    .btn-primary-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-xl);
+        background: var(--neutral-100);
+        color: var(--primary);
+        text-decoration: none;
+    }
+    
+    .hero-stats {
+        display: flex;
+        gap: 3rem;
+    }
+    
+    .stat {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        color: white;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        opacity: 0.8;
+        margin-top: 0.25rem;
+    }
+    
+    .hero-visual {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .hero-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        padding: 3rem;
+        border-radius: var(--radius-xxl);
+        box-shadow: var(--shadow-xl);
+        text-align: center;
+        transform: rotate(2deg);
+        animation: float 3s ease-in-out infinite;
+        color: var(--secondary);
+    }
+    
+    .earnings-preview {
+        font-size: 0.875rem;
+        color: var(--neutral-600);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .earnings-preview i {
+        color: var(--primary);
+        font-size: 1rem;
+    }
+    
+    .earnings-amount {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+    }
+    
+    .earnings-period {
+        font-size: 1rem;
+        color: var(--neutral-500);
+    }
+    
+    /* Nuevos estilos para el desglose de ganancias */
+    .earnings-breakdown {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--neutral-200);
+        text-align: left;
+    }
+    
+    .earnings-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        font-size: 0.875rem;
+    }
+    
+    .service-name {
+        color: var(--neutral-600);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .service-name i {
+        color: var(--primary);
+        font-size: 1rem;
+    }
+    
+    .service-earnings {
+        color: var(--primary);
+        font-weight: 700;
+    }
+    
+    .earnings-note {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--neutral-200);
+        font-size: 0.75rem;
+        color: var(--neutral-500);
+        text-align: center;
+        font-style: italic;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(2deg); }
+        50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    
+    .benefits {
+        padding: 4rem 1rem;
+        background: var(--neutral-50);
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+    }
+    
+    .section-header {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+    
+    .section-badge {
+        display: inline-block;
+        background: var(--primary);
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: var(--radius-xxl);
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+    }
+    
+    .section-title {
+        font-family: var(--font-primary);
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--secondary);
+    }
+    
+    .section-subtitle {
+        font-size: 1.125rem;
+        color: var(--neutral-600);
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+    
+    .benefits-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 3rem;
+    }
+    
+    .benefit-card {
+        background: white;
+        padding: 3rem;
+        border-radius: var(--radius-xl);
+        text-align: center;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition-standard);
+        border: 1px solid var(--neutral-200);
+    }
+    
+    .benefit-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+    }
+    
+    .benefit-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 2rem;
+        color: white;
+    }
+    
+    .benefit-title {
+        font-family: var(--font-primary);
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--secondary);
+    }
+    
+    .benefit-description {
+        color: var(--neutral-600);
+        line-height: 1.6;
+    }
+    
+    /* Estilos para la sección de servicios */
+    .services-section {
+        padding: 4rem 1rem;
+        background: linear-gradient(135deg, var(--primary-50) 0%, white 50%, var(--neutral-50) 100%);
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+    }
+    
+    .services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    .service-card {
+        background: white;
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        transition: all var(--transition-standard);
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .service-card.featured {
+        border: 2px solid var(--primary);
+        transform: scale(1.02);
+    }
+    
+    .service-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--primary-light);
+    }
+    
+    .service-card.featured:hover {
+        transform: translateY(-8px) scale(1.04);
+    }
+    
+    .service-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    
+    .service-icon {
+        font-size: 2.5rem;
+        line-height: 1;
+        color: var(--primary);
+        background: linear-gradient(135deg, var(--primary-50) 0%, var(--primary-100) 100%);
+        padding: 1rem;
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        transition: all var(--transition-standard);
+    }
+    
+    .service-card:hover .service-icon {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        transform: scale(1.1);
+    }
+    
+    .service-badge {
+        background: var(--primary);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: var(--radius-md);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .service-title {
+        font-family: var(--font-primary);
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: var(--secondary);
+    }
+    
+    .service-description {
+        color: var(--neutral-600);
+        line-height: 1.5;
+        margin-bottom: 1.5rem;
+    }
+    
+    .service-earnings {
+        text-align: center;
+        padding: 1rem;
+        background: var(--primary-50);
+        border-radius: var(--radius-md);
+        margin-bottom: 1.5rem;
+    }
+    
+    .earnings-range {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary);
+        line-height: 1;
+    }
+    
+    .earnings-unit {
+        font-size: 0.875rem;
+        color: var(--neutral-600);
+        margin-top: 0.25rem;
+    }
+    
+    .service-features {
+        margin-bottom: 1.5rem;
+    }
+    
+    .feature {
+        padding: 0.5rem 0;
+        color: var(--neutral-700);
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .feature::before {
+        content: '';
+        width: 4px;
+        height: 4px;
+        background: var(--primary);
+        border-radius: 50%;
+        margin-right: 0.5rem;
+    }
+    
+    .monthly-potential {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: var(--secondary-50);
+        border-radius: var(--radius-md);
+        border-left: 4px solid var(--secondary);
+    }
+    
+    .potential-label {
+        font-size: 0.875rem;
+        color: var(--neutral-600);
+        font-weight: 500;
+    }
+    
+    .potential-amount {
+        font-size: 1.125rem;
+        font-weight: 800;
+        color: var(--secondary);
+    }
+    
+    .services-cta {
+        text-align: center;
+        padding: 2rem;
+        background: white;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
+        border: 2px solid var(--primary-light);
+    }
+    
+    .total-potential {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .total-label {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--secondary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .total-label i {
+        color: var(--primary);
+        font-size: 1.25rem;
+    }
+    
+    .total-amount {
+        font-size: 2rem;
+        font-weight: 900;
+        color: var(--primary);
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .cta-note {
+        color: var(--neutral-500);
+        font-size: 0.875rem;
+        margin: 0;
+    }
+    
+    .how-it-works {
+        padding: 4rem 1rem;
+        background: white;
+    }
+    
+    .steps-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 3rem;
+    }
+    
+    .step-card {
+        text-align: center;
+        padding: 3rem;
+    }
+    
+    .step-number {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0 auto 1.5rem;
+    }
+    
+    .step-title {
+        font-family: var(--font-primary);
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--secondary);
+    }
+    
+    .step-description {
+        color: var(--neutral-600);
+        line-height: 1.6;
+    }
+    
+    .testimonials {
+        padding: 4rem 1rem;
+        background: var(--neutral-50);
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+    }
+    
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 3rem;
+    }
+    
+    .testimonial-card {
+        background: white;
+        padding: 3rem;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        transition: var(--transition-standard);
+        border: 1px solid var(--neutral-200);
+    }
+    
+    .testimonial-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+    }
+    
+    .testimonial-quote {
+        font-size: 1.125rem;
+        line-height: 1.7;
+        color: var(--secondary);
+        margin-bottom: 2rem;
+        font-style: italic;
+    }
+    
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .testimonial-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1.1rem;
+        border: 3px solid var(--primary-light);
+    }
+    
+    .testimonial-info h4 {
+        font-weight: 600;
+        color: var(--secondary);
+        margin-bottom: 0.25rem;
+    }
+    
+    .testimonial-info p {
+        color: var(--neutral-600);
+        font-size: 0.875rem;
+    }
+    
+    .cta-section {
+        padding: 6rem 1rem;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 50%, #8B0000 100%);
+        color: white;
+        text-align: center;
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(
+            ellipse at center,
+            rgba(255, 255, 255, 0.1) 0%,
+            transparent 70%
+        );
+        pointer-events: none;
+    }
+    
+    .cta-section::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M50 25L65 40L50 55L35 40Z'/%3E%3C/g%3E%3C/svg%3E") repeat;
+        animation: float-pattern 20s linear infinite;
+        pointer-events: none;
+    }
+    
+    @keyframes float-pattern {
+        0% { transform: translateX(-100px) translateY(-100px); }
+        100% { transform: translateX(100px) translateY(100px); }
+    }
+    
+    .cta-content {
+        max-width: 900px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 3;
+    }
+    
+    .cta-title {
+        font-family: var(--font-primary);
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 2rem;
+        color: white;
+        text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        line-height: 1.2;
+    }
+    
+    .cta-text {
+        font-size: 1.4rem;
+        line-height: 1.7;
+        margin-bottom: 3rem;
+        opacity: 0.95;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    
+    .cta-buttons {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 3rem;
+    }
+    
+    .btn-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: white;
+        color: var(--primary);
+        padding: 1.25rem 2.5rem;
+        border-radius: var(--radius-xl);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 1.2rem;
+        transition: all 0.4s ease;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        border: 3px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-cta::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.6s ease;
+    }
+    
+    .btn-cta:hover::before {
+        left: 100%;
+    }
+    
+    .btn-cta:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        background: var(--neutral-50);
+        color: var(--primary-dark);
+        text-decoration: none;
+        border-color: white;
+    }
+    
+    .btn-secondary-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: transparent;
+        color: white;
+        padding: 1.25rem 2.5rem;
+        border: 3px solid rgba(255,255,255,0.3);
+        border-radius: var(--radius-xl);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.4s ease;
+        backdrop-filter: blur(10px);
+    }
+    
+    .btn-secondary-cta:hover {
+        background: rgba(255,255,255,0.1);
+        border-color: white;
+        transform: translateY(-3px);
+        color: white;
+        text-decoration: none;
+        box-shadow: 0 10px 30px rgba(255,255,255,0.1);
+    }
+    
+    .cta-features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 4rem;
+        text-align: left;
+    }
+    
+    .cta-feature {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: rgba(255,255,255,0.1);
+        padding: 1.5rem;
+        border-radius: var(--radius-lg);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .cta-feature:hover {
+        background: rgba(255,255,255,0.15);
+        transform: translateY(-3px);
+    }
+    
+    .cta-feature-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        flex-shrink: 0;
+    }
+    
+    .cta-feature-text h4 {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+    
+    .cta-feature-text p {
+        opacity: 0.8;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        margin: 0;
+    }
+    
+    /* Waiting Pets Section */
+    .waiting-pets-section {
+        padding: 6rem 0;
+        background: linear-gradient(135deg, 
+            rgba(228, 30, 38, 0.02) 0%, 
+            rgba(255, 255, 255, 1) 30%, 
+            rgba(255, 255, 255, 1) 70%, 
+            rgba(228, 30, 38, 0.02) 100%
+        );
+        width: 100vw;
+        margin-left: calc(-50vw + 50%);
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .waiting-pets-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(
+            ellipse at center,
+            rgba(228, 30, 38, 0.03) 0%,
+            transparent 70%
+        );
+        pointer-events: none;
+    }
+    
+    .pets-carousel {
+        margin-top: 4rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 600px;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .carousel-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        padding: 0.75rem 1.5rem;
+        background: rgba(228, 30, 38, 0.1);
+        border-radius: var(--radius-xxl);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(228, 30, 38, 0.2);
+    }
+    
+    .indicator-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--primary);
+        animation: pulse 2s infinite;
+    }
+    
+    .indicator-text {
+        font-size: 0.875rem;
+        color: var(--primary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { 
+            transform: scale(1);
+            opacity: 1;
+        }
+        50% { 
+            transform: scale(1.5);
+            opacity: 0.7;
+        }
+    }
+    
+    .pets-fan-container {
+        position: relative;
+        width: 100%;
+        height: 480px;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        mask: linear-gradient(90deg, transparent 0%, black 6%, black 94%, transparent 100%);
+        -webkit-mask: linear-gradient(90deg, transparent 0%, black 6%, black 94%, transparent 100%);
+    }
+    
+    .pets-slider {
+        display: flex;
+        gap: 2rem;
+        animation: slideLeft 30s infinite linear;
+        width: calc(340px * 20 + 2rem * 19); /* Espacio para todas las tarjetas duplicadas */
+    }
+    
+    .pet-card-fan {
+        flex: 0 0 340px;
+        width: 340px;
+        height: 420px;
+        background: linear-gradient(145deg, white 0%, #fafafa 100%);
+        border-radius: var(--radius-xl);
+        box-shadow: 0 8px 32px rgba(228, 30, 38, 0.1);
+        padding: 2rem 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 2px solid rgba(228, 30, 38, 0.1);
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+    }
+    
+    @keyframes slideLeft {
+        0% {
+            transform: translateX(0);
+        }
+        100% {
+            transform: translateX(calc(-340px * 10 - 2rem * 10));
+        }
+    }
+    
+    .pet-card-fan:hover {
+        transform: translateY(-10px) scale(1.05);
+        z-index: 1000;
+        box-shadow: 0 20px 60px rgba(228, 30, 38, 0.25);
+        background: linear-gradient(145deg, #fff 0%, #fef2f2 100%);
+        border-color: var(--primary);
+    }
+    
+    .pets-slider:hover {
+        animation-play-state: paused;
+    }
+    
+    .pet-image-container {
+        width: 110px;
+        height: 110px;
+        margin: 0 auto 1.5rem;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 3px solid var(--primary);
+        position: relative;
+        background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+        box-shadow: 0 4px 16px rgba(228, 30, 38, 0.2);
+    }
+    
+    .pet-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: var(--transition-standard);
+    }
+    
+    .pet-image:hover {
+        transform: scale(1.1);
+    }
+    
+    .pet-placeholder {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .pet-info {
+        text-align: center;
+    }
+    
+    .pet-name {
+        font-family: var(--font-primary);
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .pet-details {
+        color: var(--secondary);
+        font-size: 1rem;
+        margin-bottom: 1rem;
+        font-weight: 500;
+        opacity: 0.8;
+    }
+    
+    .pet-age, .pet-type {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--neutral-700);
+        margin-bottom: 0.5rem;
+        background: rgba(228, 30, 38, 0.05);
+        padding: 0.4rem 1rem;
+        border-radius: var(--radius-lg);
+        font-weight: 500;
+    }
+    
+    .pet-age i, .pet-type i {
+        color: var(--primary);
+        font-size: 1rem;
+    }
+    
+    .pet-card-fan:hover .pet-name {
+        color: var(--primary-dark);
+        transform: scale(1.05);
+    }
+    
+    .pet-card-fan:hover .pet-age,
+    .pet-card-fan:hover .pet-type {
+        background: rgba(228, 30, 38, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    @media (max-width: 768px) {
+        .hero-content {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            text-align: center;
+        }
+        
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .hero-stats {
+            justify-content: center;
+            gap: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+        }
+        
+        .benefits-grid,
+        .steps-container,
+        .testimonials-grid,
+        .services-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .testimonials-grid {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        
+        .cta-title {
+            font-size: 2.2rem;
+        }
+        
+        .cta-text {
+            font-size: 1.2rem;
+        }
+        
+        .cta-buttons {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .btn-cta, .btn-secondary-cta {
+            width: 100%;
+            max-width: 300px;
+            justify-content: center;
+        }
+        
+        .cta-features {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+        
+        /* Waiting Pets Mobile */
+        .pets-fan-container {
+            height: 440px;
+        }
+        
+        .pet-card-fan {
+            flex: 0 0 270px;
+            width: 270px;
+            height: 360px;
+            padding: 1.5rem 1rem;
+        }
+        
+        .pets-slider {
+            width: calc(270px * 20 + 2rem * 19);
+        }
+        
+        @keyframes slideLeft {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(calc(-270px * 10 - 2rem * 10));
+            }
+        }
+        
+        .pet-image-container {
+            width: 90px;
+            height: 90px;
+            margin-bottom: 1.25rem;
+        }
+        
+        .pet-name {
+            font-size: 1.1rem;
+        }
+        
+        .pet-details {
+            font-size: 0.9rem;
+        }
+        
+        .pet-age, .pet-type {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.7rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+        }
+        
+        .hero-card {
+            padding: 2rem;
+            transform: rotate(0deg);
+        }
+        
+        .earnings-amount {
+            font-size: 2rem;
+        }
+        
+        .total-potential {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .total-amount {
+            font-size: 1.75rem;
+        }
+        
+        .service-card {
+            padding: 1.5rem;
+        }
+        
+        .service-card.featured {
+            transform: none;
+        }
+        
+        .hero-stats {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .pets-fan-container {
+            height: 400px;
+        }
+        
+        .pet-card-fan {
+            flex: 0 0 230px;
+            width: 230px;
+            height: 320px;
+            padding: 1rem 0.75rem;
+        }
+        
+        .pets-slider {
+            width: calc(230px * 20 + 2rem * 19);
+        }
+        
+        @keyframes slideLeft {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(calc(-230px * 10 - 2rem * 10));
+            }
+        }
+        
+        .pet-image-container {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+        }
+        
+        .pet-name {
+            font-size: 1rem;
+        }
+        
+        .pet-details {
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .pet-age, .pet-type {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .pet-placeholder i {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="host-page">
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container-custom">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <div class="hero-badge">
+                        <i class="fas fa-star"></i>
+                        <span>¡Únete a miles de Amigos exitosos!</span>
+                    </div>
+                    <h1 class="hero-title">Gana dinero cuidando mascotas que amas</h1>
+                    <p class="hero-subtitle">Convierte tu amor por los animales en ingresos extras. Sé un ABCPet Amigo y brinda el mejor cuidado a mascotas mientras generas ingresos desde casa.</p>
+                    <a href="{% url 'provider_profile' %}" class="btn-primary-custom">
+                        <i class="fas fa-rocket"></i>
+                        Comenzar ahora
+                    </a>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-number">$750</span>
+                            <span class="stat-label">Ganancia promedio/mes</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">95%</span>
+                            <span class="stat-label">Satisfacción clientes</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">2500+</span>
+                            <span class="stat-label">Amigos activos</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-card">
+                        <div class="earnings-preview"><i class="fas fa-money-bill-wave"></i> Tus ganancias potenciales</div>
+                        <div class="earnings-amount">$485.000</div>
+                        <div class="earnings-period">este mes</div>
+                        <div class="earnings-breakdown">
+                            <div class="earnings-item">
+                                <span class="service-name"><i class="fas fa-home"></i> Hotel en casa:</span>
+                                <span class="service-earnings">$280.000</span>
+                            </div>
+                            <div class="earnings-item">
+                                <span class="service-name"><i class="fas fa-walking"></i> Paseos:</span>
+                                <span class="service-earnings">$96.000</span>
+                            </div>
+                            <div class="earnings-item">
+                                <span class="service-name"><i class="fas fa-house-user"></i> Cuidado a domicilio:</span>
+                                <span class="service-earnings">$72.000</span>
+                            </div>
+                            <div class="earnings-item">
+                                <span class="service-name"><i class="fas fa-baby"></i> Guardería:</span>
+                                <span class="service-earnings">$37.000</span>
+                            </div>
+                        </div>
+                        <div class="earnings-note">*Basado en precios promedio del mercado chileno</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="benefits" id="benefits">
+        <div class="container-custom">
+            <div class="section-header">
+                <div class="section-badge">Beneficios únicos</div>
+                <h2 class="section-title">¿Por qué ser un ABCPet Amigo?</h2>
+                <p class="section-subtitle">Descubre todas las ventajas de formar parte de nuestra comunidad de cuidadores profesionales</p>
+            </div>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <h3 class="benefit-title">Ingresos reales y atractivos</h3>
+                    <p class="benefit-description">Gana entre $300.000 - $800.000 mensuales ofreciendo nuestros 4 servicios. Tarifas competitivas desde $6.000 por visita hasta $35.000 por noche de hotel.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3 class="benefit-title">Haz lo que amas</h3>
+                    <p class="benefit-description">Convierte tu pasión por los animales en tu trabajo. Cada día será diferente y lleno de momentos especiales.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="benefit-title">Seguridad garantizada</h3>
+                    <p class="benefit-description">Seguro veterinario incluido, verificación de clientes y soporte 24/7 para tu tranquilidad completa.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="benefit-title">Comunidad activa</h3>
+                    <p class="benefit-description">Únete a una red de cuidadores profesionales. Comparte experiencias, consejos y construye amistades duraderas.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="benefit-title">Horarios flexibles</h3>
+                    <p class="benefit-description">Trabaja cuando quieras. Acepta servicios que se ajusten a tu agenda y estilo de vida.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h3 class="benefit-title">Reconocimiento</h3>
+                    <p class="benefit-description">Construye tu reputación con nuestro sistema de reseñas. Los mejores Amigos obtienen beneficios exclusivos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services-section">
+        <div class="container-custom">
+            <div class="section-header">
+                <div class="section-badge">4 formas de ganar</div>
+                <h2 class="section-title">Nuestros Servicios Estrella</h2>
+                <p class="section-subtitle">Elige los servicios que mejor se adapten a tu estilo de vida y comienza a generar ingresos inmediatamente</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card featured">
+                    <div class="service-header">
+                        <div class="service-icon"><i class="fas fa-home"></i></div>
+                        <div class="service-badge">Más Popular</div>
+                    </div>
+                    <h3 class="service-title">Hotel en Casa</h3>
+                    <p class="service-description">Recibe mascotas en tu hogar por una o más noches. Ideal para generar ingresos constantes.</p>
+                    <div class="service-earnings">
+                        <div class="earnings-range">$25.000 - $35.000</div>
+                        <div class="earnings-unit">por noche</div>
+                    </div>
+                    <div class="service-features">
+                        <div class="feature">✓ Mayor rentabilidad</div>
+                        <div class="feature">✓ Clientes recurrentes</div>
+                        <div class="feature">✓ Horario flexible</div>
+                    </div>
+                    <div class="monthly-potential">
+                        <span class="potential-label">Potencial mensual:</span>
+                        <span class="potential-amount">$280.000</span>
+                    </div>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon"><i class="fas fa-walking"></i></div>
+                    </div>
+                    <h3 class="service-title">Paseos</h3>
+                    <p class="service-description">Paseos diarios por tu zona. Perfecto para complementar ingresos con horarios cortos.</p>
+                    <div class="service-earnings">
+                        <div class="earnings-range">$4.000 - $8.000</div>
+                        <div class="earnings-unit">por hora</div>
+                    </div>
+                    <div class="service-features">
+                        <div class="feature">✓ Horarios cortos</div>
+                        <div class="feature">✓ Ejercicio incluido</div>
+                        <div class="feature">✓ Frecuencia diaria</div>
+                    </div>
+                    <div class="monthly-potential">
+                        <span class="potential-label">Potencial mensual:</span>
+                        <span class="potential-amount">$96.000</span>
+                    </div>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon"><i class="fas fa-house-user"></i></div>
+                    </div>
+                    <h3 class="service-title">Cuidado a Domicilio</h3>
+                    <p class="service-description">Visitas en casa del cliente. Desde visitas cortas hasta cuidado nocturno completo.</p>
+                    <div class="service-earnings">
+                        <div class="earnings-range">$6.000 - $40.000</div>
+                        <div class="earnings-unit">por servicio</div>
+                    </div>
+                    <div class="service-features">
+                        <div class="feature">✓ Servicios variados</div>
+                        <div class="feature">✓ Buenas propinas</div>
+                        <div class="feature">✓ Clientes premium</div>
+                    </div>
+                    <div class="monthly-potential">
+                        <span class="potential-label">Potencial mensual:</span>
+                        <span class="potential-amount">$72.000</span>
+                    </div>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon"><i class="fas fa-baby"></i></div>
+                    </div>
+                    <h3 class="service-title">Guardería Diaria</h3>
+                    <p class="service-description">Cuidado diario en tu casa mientras los dueños trabajan. Lunes a viernes.</p>
+                    <div class="service-earnings">
+                        <div class="earnings-range">$12.000 - $35.000</div>
+                        <div class="earnings-unit">por día</div>
+                    </div>
+                    <div class="service-features">
+                        <div class="feature">✓ Rutina estable</div>
+                        <div class="feature">✓ Ingresos predecibles</div>
+                        <div class="feature">✓ Solo días laborales</div>
+                    </div>
+                    <div class="monthly-potential">
+                        <span class="potential-label">Potencial mensual:</span>
+                        <span class="potential-amount">$37.000</span>
+                    </div>
+                </div>
+            </div>
+            <div class="services-cta">
+                <div class="total-potential">
+                    <span class="total-label"><i class="fas fa-chart-line"></i> Combinando todos los servicios:</span>
+                    <span class="total-amount">$485.000/mes</span>
+                </div>
+                <p class="cta-note">*Cálculos basados en precios promedio del mercado chileno y disponibilidad parcial</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Our Users Waiting Section -->
+    <section class="waiting-pets-section">
+        <div class="container-custom">
+            <div class="section-header">
+                <div class="section-badge">En vivo</div>
+                <h2 class="section-title">Nuestros usuarios esperan por ti</h2>
+                <p class="section-subtitle">Estas adorables mascotas necesitan el amor y cuidado que solo tú puedes brindar</p>
+            </div>
+            
+            <div class="pets-carousel">
+                <div class="carousel-indicator">
+                    <div class="indicator-dot active"></div>
+                    <div class="indicator-text">Deslizando en vivo</div>
+                </div>
+                <div class="pets-fan-container">
+                    <div class="pets-slider">
+                        {% for pet in latest_pets %}
+                        <div class="pet-card-fan" data-index="{{ forloop.counter0 }}">
+                            <div class="pet-image-container">
+                                {% if pet.foto %}
+                                    <img src="{{ pet.foto }}" alt="{{ pet.nombre }}" class="pet-image">
+                                {% else %}
+                                    <div class="pet-placeholder">
+                                        <i class="fas fa-{% if pet.tipo == 'Perro' %}dog{% else %}cat{% endif %}"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="pet-info">
+                                <h3 class="pet-name">{{ pet.nombre }}</h3>
+                                <p class="pet-details">{{ pet.raza }}</p>
+                                <div class="pet-age">
+                                    <i class="fas fa-birthday-cake"></i>
+                                    {{ pet.edad }} año{{ pet.edad|pluralize }}
+                                </div>
+                                <div class="pet-type">
+                                    <i class="fas fa-{% if pet.tipo == 'Perro' %}dog{% else %}cat{% endif %}"></i>
+                                    {{ pet.tipo }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        <!-- Duplicar las tarjetas para efecto continuo -->
+                        {% for pet in latest_pets %}
+                        <div class="pet-card-fan" data-index="{{ forloop.counter0 }}">
+                            <div class="pet-image-container">
+                                {% if pet.foto %}
+                                    <img src="{{ pet.foto }}" alt="{{ pet.nombre }}" class="pet-image">
+                                {% else %}
+                                    <div class="pet-placeholder">
+                                        <i class="fas fa-{% if pet.tipo == 'Perro' %}dog{% else %}cat{% endif %}"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="pet-info">
+                                <h3 class="pet-name">{{ pet.nombre }}</h3>
+                                <p class="pet-details">{{ pet.raza }}</p>
+                                <div class="pet-age">
+                                    <i class="fas fa-birthday-cake"></i>
+                                    {{ pet.edad }} año{{ pet.edad|pluralize }}
+                                </div>
+                                <div class="pet-type">
+                                    <i class="fas fa-{% if pet.tipo == 'Perro' %}dog{% else %}cat{% endif %}"></i>
+                                    {{ pet.tipo }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works Section -->
+    <section class="how-it-works">
+        <div class="container-custom">
+            <div class="section-header">
+                <div class="section-badge">Proceso simple</div>
+                <h2 class="section-title">¿Cómo funciona?</h2>
+                <p class="section-subtitle">En solo 3 pasos puedes comenzar a generar ingresos cuidando mascotas</p>
+            </div>
+            <div class="steps-container">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3 class="step-title">Regístrate</h3>
+                    <p class="step-description">Completa tu perfil, agrega fotos y describe tu experiencia con mascotas. Verificamos tu identidad para mayor seguridad.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3 class="step-title">Configura tus servicios</h3>
+                    <p class="step-description">Define qué servicios ofreces, tus tarifas, disponibilidad y área de cobertura. Tú tienes el control total.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3 class="step-title">Comienza a ganar</h3>
+                    <p class="step-description">Recibe solicitudes de dueños de mascotas, acepta las que te convengan y comienza a generar ingresos inmediatamente.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials">
+        <div class="container-custom">
+            <div class="section-header">
+                <div class="section-badge">Historias reales</div>
+                <h2 class="section-title">Lo que dicen nuestros Amigos</h2>
+                <p class="section-subtitle">Descubre cómo otros han transformado su amor por los animales en una fuente de ingresos</p>
+            </div>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <p class="testimonial-quote">"En 6 meses he ganado más de $4,000 cuidando mascotas en mis ratos libres. Los dueños son súper agradecidos y las mascotas me llenan de alegría cada día."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">M</div>
+                        <div class="testimonial-info">
+                            <h4>María García</h4>
+                            <p>ABCPet Amigo desde 2023</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-quote">"Lo mejor es que puedo trabajar desde casa. Cuido hasta 3 mascotas al mismo tiempo y genero ingresos constantes mientras hago lo que más me gusta."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">C</div>
+                        <div class="testimonial-info">
+                            <h4>Carlos Rodríguez</h4>
+                            <p>ABCPet Amigo desde 2022</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-quote">"La plataforma es súper fácil de usar y el soporte siempre está disponible. He construido una clientela fiel y ahora es mi trabajo de tiempo completo."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">A</div>
+                        <div class="testimonial-info">
+                            <h4>Ana López</h4>
+                            <p>ABCPet Amigo desde 2021</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p class="testimonial-quote">"Mi hijo pequeño adora a todas las mascotas que cuidamos. Es hermoso verlo crecer rodeado de tanto amor animal mientras generamos ingresos extra."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">L</div>
+                        <div class="testimonial-info">
+                            <h4>Lucía Martínez</h4>
+                            <p>ABCPet Amigo desde 2023</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container-custom">
+            <div class="cta-content">
+                <h2 class="cta-title">¿Listo para comenzar tu nueva aventura?</h2>
+                <p class="cta-text">Únete a miles de ABCPet Amigos que ya están generando ingresos mientras cuidan mascotas. Es gratis registrarse y puedes comenzar inmediatamente.</p>
+                
+                <div class="cta-buttons">
+                    <a href="{% url 'provider_profile' %}" class="btn-cta">
+                        <i class="fas fa-paw"></i>
+                        Convertirme en ABCPet Amigo
+                    </a>
+                    <a href="#benefits" class="btn-secondary-cta">
+                        <i class="fas fa-info-circle"></i>
+                        Ver más beneficios
+                    </a>
+                </div>
+                
+                <div class="cta-features">
+                    <div class="cta-feature">
+                        <div class="cta-feature-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="cta-feature-text">
+                            <h4>Registro en 5 minutos</h4>
+                            <p>Proceso rápido y sencillo para comenzar hoy mismo</p>
+                        </div>
+                    </div>
+                    <div class="cta-feature">
+                        <div class="cta-feature-icon">
+                            <i class="fas fa-shield-check"></i>
+                        </div>
+                        <div class="cta-feature-text">
+                            <h4>100% Seguro y confiable</h4>
+                            <p>Verificación completa y seguro incluido</p>
+                        </div>
+                    </div>
+                    <div class="cta-feature">
+                        <div class="cta-feature-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="cta-feature-text">
+                            <h4>Sin costos ocultos</h4>
+                            <p>Transparencia total en todas las transacciones</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

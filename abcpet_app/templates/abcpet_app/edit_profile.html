@@ -1,0 +1,4352 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Fuentes y recursos externos -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<style>
+:root {
+    /* Paleta de colores ABCPet */
+    --primary: #e53e3e;
+    --primary-dark: #c53030;
+    --primary-light: #feb2b2;
+    --secondary: #10b981;
+    --accent: #f59e0b;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --success: #10b981;
+    
+    /* Escala de grises mejorada */
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    
+    --white: #ffffff;
+    --black: #000000;
+    
+    /* Tipografía avanzada */
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.25rem;
+    --font-size-2xl: 1.5rem;
+    --font-size-3xl: 1.875rem;
+    --font-size-4xl: 2.25rem;
+    
+    /* Espaciado consistente */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    
+    /* Bordes y sombras mejoradas */
+    --radius-xs: 0.125rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --radius-3xl: 1.5rem;
+    --radius-full: 9999px;
+    
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    
+    /* Transiciones suaves */
+    --transition-fast: all 0.15s ease;
+    --transition-normal: all 0.3s ease;
+    --transition-slow: all 0.5s ease;
+    
+    /* Z-index scale */
+    --z-dropdown: 1000;
+    --z-sticky: 1020;
+    --z-fixed: 1030;
+    --z-modal-backdrop: 1040;
+    --z-modal: 1050;
+    --z-popover: 1060;
+    --z-tooltip: 1070;
+    --z-toast: 1080;
+}
+
+/* Reset y base */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-family);
+    line-height: 1.6;
+    color: var(--gray-900);
+    background: linear-gradient(135deg, var(--gray-50) 0%, var(--white) 100%);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Layout principal */
+.profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4);
+    min-height: 100vh;
+}
+
+/* Header del perfil mejorado */
+.profile-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: var(--radius-2xl);
+    padding: var(--space-8);
+    margin-bottom: var(--space-8);
+    color: var(--white);
+    box-shadow: var(--shadow-xl);
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    pointer-events: none;
+}
+
+.profile-header-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+}
+
+.profile-info {
+    flex: 1;
+}
+
+.profile-greeting {
+    font-size: var(--font-size-lg);
+    font-weight: 500;
+    opacity: 0.9;
+    margin-bottom: var(--space-2);
+}
+
+.profile-name {
+    font-size: var(--font-size-4xl);
+    font-weight: 800;
+    margin-bottom: var(--space-3);
+    background: linear-gradient(135deg, var(--white) 0%, rgba(255,255,255,0.8) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.profile-stats {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    text-align: center;
+    min-width: 110px;
+    position: relative;
+    transition: all var(--transition-normal);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.12);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.stat-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    margin-bottom: var(--space-2);
+}
+
+.stat-icon {
+    font-size: var(--font-size-base);
+    opacity: 0.8;
+}
+
+.stat-value {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    opacity: 0.9;
+    margin-bottom: var(--space-1);
+    line-height: 1.2;
+}
+
+.stat-badge {
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    position: absolute;
+    top: -6px;
+    right: -6px;
+}
+
+/* Completion Card Específico */
+.completion-card {
+    background: linear-gradient(135deg, rgba(40, 167, 69, 0.2), rgba(34, 197, 94, 0.1));
+    border-color: rgba(34, 197, 94, 0.3);
+    min-width: 120px;
+}
+
+.completion-percent {
+    font-size: var(--font-size-xl);
+    font-weight: 800;
+    color: #22c55e;
+}
+
+.progress-ring {
+    position: relative;
+    width: 45px;
+    height: 45px;
+}
+
+.progress-svg {
+    transform: rotate(-90deg);
+    width: 45px;
+    height: 45px;
+}
+
+.progress-background {
+    stroke: rgba(255, 255, 255, 0.2);
+    stroke-width: 3;
+    fill: none;
+}
+
+.progress-bar {
+    stroke: #22c55e;
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.5s ease;
+}
+
+.progress-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: var(--font-size-sm);
+    color: #22c55e;
+}
+
+.completion-details small {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+}
+
+/* Identity Card */
+.identity-card.verified {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(16, 185, 129, 0.1));
+    border-color: rgba(34, 197, 94, 0.3);
+}
+
+.identity-card.pending {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.1));
+    border-color: rgba(251, 191, 36, 0.3);
+}
+
+.identity-card.not-verified {
+    background: linear-gradient(135deg, rgba(156, 163, 175, 0.2), rgba(107, 114, 128, 0.1));
+    border-color: rgba(156, 163, 175, 0.3);
+}
+
+.verified-badge {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+}
+
+.pending-badge {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: white;
+    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+}
+
+.unverified-badge {
+    background: linear-gradient(135deg, #9ca3af, #6b7280);
+    color: white;
+    box-shadow: 0 2px 8px rgba(156, 163, 175, 0.3);
+}
+
+.verification-date small,
+.verification-action small {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+/* Member Since Card */
+.member-since-card {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(79, 70, 229, 0.1));
+    border-color: rgba(99, 102, 241, 0.3);
+}
+
+.member-duration small {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+/* Reservations Card */
+.reservations-card {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.1));
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.reservations-status small {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+/* Estados de verificación en header */
+.stat-header.verified .stat-icon {
+    color: #22c55e;
+}
+
+.stat-header.pending .stat-icon {
+    color: #fbbf24;
+}
+
+.stat-header.not-verified .stat-icon {
+    color: #9ca3af;
+}
+
+.profile-image-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.profile-image {
+    width: 120px;
+    height: 120px;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+    border: 4px solid rgba(255,255,255,0.2);
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition-normal);
+    cursor: pointer;
+}
+
+.profile-image:hover {
+    transform: scale(1.05);
+    border-color: rgba(255,255,255,0.4);
+}
+
+.image-upload-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: var(--transition-fast);
+    cursor: pointer;
+}
+
+.profile-image-wrapper:hover .image-upload-overlay {
+    opacity: 1;
+}
+
+.upload-icon {
+    color: var(--white);
+    font-size: var(--font-size-xl);
+}
+
+.upload-input {
+    display: none;
+}
+
+/* Navegación por pestañas mejorada */
+.profile-tabs {
+    display: flex;
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    padding: var(--space-1);
+    margin-bottom: var(--space-8);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-200);
+    overflow-x: auto;
+}
+
+.profile-tab {
+    flex: 1;
+    padding: var(--space-4) var(--space-6);
+    border-radius: var(--radius-lg);
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    color: var(--gray-600);
+    border: none;
+    background: none;
+    white-space: nowrap;
+    position: relative;
+}
+
+.profile-tab:hover {
+    color: var(--primary);
+    background: var(--gray-50);
+}
+
+.profile-tab.active {
+    background: var(--primary);
+    color: var(--white);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 8px;
+    background: var(--primary);
+    border-radius: var(--radius-full);
+}
+
+/* Cards mejoradas */
+.profile-section {
+    background: var(--white);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-md);
+    margin-bottom: var(--space-6);
+    overflow: hidden;
+    border: 1px solid var(--gray-100);
+    transition: var(--transition-normal);
+}
+
+.profile-section:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+}
+
+.section-header {
+    padding: var(--space-6);
+    border-bottom: 1px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, var(--gray-50) 0%, var(--white) 100%);
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    color: var(--gray-900);
+}
+
+.section-icon {
+    width: 24px;
+    height: 24px;
+    color: var(--primary);
+}
+
+.section-body {
+    padding: var(--space-6);
+}
+
+/* Grid de información mejorado */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-6);
+}
+
+.info-item {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    transition: var(--transition-fast);
+    border: 1px solid transparent;
+}
+
+.info-item:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-200);
+}
+
+.info-label {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--gray-600);
+    margin-bottom: var(--space-2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.info-value {
+    font-size: var(--font-size-base);
+    font-weight: 500;
+    color: var(--gray-900);
+    word-break: break-word;
+}
+
+/* Estilos para foto de perfil */
+.profile-photo-container {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-4);
+}
+
+.current-photo {
+    flex-shrink: 0;
+}
+
+.profile-photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--primary-light);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.profile-photo:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.no-photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--gray-100);
+    border: 4px solid var(--gray-200);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray-500);
+    transition: all 0.3s ease;
+}
+
+.no-photo i {
+    font-size: 2.5rem;
+    margin-bottom: var(--space-2);
+}
+
+.no-photo span {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+}
+
+.photo-info {
+    flex: 1;
+}
+
+.photo-upload-area {
+    border: 2px dashed var(--gray-300);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-8);
+    text-align: center;
+    background: var(--gray-50);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.photo-upload-area:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-2px);
+}
+
+.photo-upload-area.drag-over {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: scale(1.02);
+}
+
+.upload-icon {
+    font-size: 3rem;
+    color: var(--gray-400);
+    margin-bottom: var(--space-4);
+    transition: all 0.3s ease;
+}
+
+.photo-upload-area:hover .upload-icon {
+    color: var(--primary);
+    transform: scale(1.1);
+}
+
+.upload-text {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: var(--space-2);
+}
+
+.upload-hint {
+    font-size: var(--font-size-sm);
+    color: var(--gray-500);
+    margin-bottom: var(--space-4);
+}
+
+.photo-preview {
+    max-width: 200px;
+    max-height: 200px;
+    border-radius: var(--border-radius-lg);
+    margin: var(--space-4) auto;
+    display: block;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Mejoras adicionales */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--border-radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.badge-success {
+    background: var(--success);
+    color: white;
+}
+
+.badge-secondary {
+    background: var(--gray-200);
+    color: var(--gray-700);
+}
+
+.badge-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.badge-warning {
+    background: #fbbf24;
+    color: #92400e;
+}
+
+.badge-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.mt-3 {
+    margin-top: var(--space-3);
+}
+
+.btn-outline-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+}
+
+.btn-outline-danger:hover {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-sm {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-sm);
+}
+
+.info-empty {
+    color: var(--gray-400);
+    font-style: italic;
+}
+
+.info-value.has-value {
+    color: var(--gray-900);
+}
+
+/* Botones mejorados */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+    background: var(--white);
+    color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+}
+
+.btn-secondary:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+.btn-outline:hover {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.btn-sm {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-xs);
+}
+
+.btn-lg {
+    padding: var(--space-4) var(--space-8);
+    font-size: var(--font-size-lg);
+}
+
+/* Modal mejorado */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    z-index: var(--z-modal-backdrop);
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition-normal);
+}
+
+.modal-backdrop.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    background: var(--white);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-2xl);
+    z-index: var(--z-modal);
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition-normal);
+    overflow: hidden;
+}
+
+.modal.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.modal-header {
+    padding: var(--space-6);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(135deg, var(--gray-50) 0%, var(--white) 100%);
+}
+
+.modal-title {
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    color: var(--gray-900);
+}
+
+.modal-close {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    border: none;
+    background: var(--gray-100);
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close:hover {
+    background: var(--gray-200);
+    color: var(--gray-900);
+}
+
+.modal-body {
+    padding: var(--space-6);
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: var(--space-6);
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    gap: var(--space-3);
+    justify-content: flex-end;
+    background: var(--gray-50);
+}
+
+/* Formularios mejorados */
+.form-section {
+    margin-bottom: var(--space-8);
+}
+
+.form-section-title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--primary);
+    display: inline-block;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-6);
+}
+
+.form-group {
+    margin-bottom: var(--space-6);
+}
+
+.form-label {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: var(--space-2);
+}
+
+.form-label.required::after {
+    content: ' *';
+    color: var(--danger);
+}
+
+.form-control {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-base);
+    transition: var(--transition-fast);
+    background: var(--white);
+    color: var(--gray-900);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.form-control:invalid {
+    border-color: var(--danger);
+}
+
+.form-control:valid:not(:placeholder-shown) {
+    border-color: var(--success);
+}
+
+.form-control::placeholder {
+    color: var(--gray-400);
+}
+
+.form-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--space-3) center;
+    background-size: 20px;
+    padding-right: var(--space-10);
+}
+
+.input-group {
+    position: relative;
+    display: flex;
+}
+
+.input-group-prepend {
+    display: flex;
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    background: var(--gray-50);
+    border: 2px solid var(--gray-200);
+    border-right: none;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--gray-600);
+}
+
+.input-group .form-control {
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    border-left: none;
+}
+
+.input-group .form-control:focus {
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.form-error {
+    display: block;
+    color: var(--danger);
+    font-size: var(--font-size-sm);
+    margin-top: var(--space-2);
+}
+
+.form-help {
+    font-size: var(--font-size-sm);
+    color: var(--gray-500);
+    margin-top: var(--space-1);
+}
+
+.form-check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    transition: var(--transition-fast);
+    cursor: pointer;
+}
+
+.form-check:hover {
+    background: var(--gray-50);
+}
+
+.form-check-input {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--gray-300);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    position: relative;
+    appearance: none;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.form-check-input:checked {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.form-check-input:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.form-check-label {
+    flex: 1;
+    font-size: var(--font-size-sm);
+    color: var(--gray-700);
+    cursor: pointer;
+}
+
+/* Alertas mejoradas */
+.alert {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-6);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    border: 1px solid;
+    position: relative;
+    overflow: hidden;
+}
+
+.alert::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+}
+
+.alert-success {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.2);
+    color: var(--success);
+}
+
+.alert-success::before {
+    background: var(--success);
+}
+
+.alert-error {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.2);
+    color: var(--danger);
+}
+
+.alert-error::before {
+    background: var(--danger);
+}
+
+.alert-warning {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.2);
+    color: var(--warning);
+}
+
+.alert-warning::before {
+    background: var(--warning);
+}
+
+.alert-icon {
+    font-size: var(--font-size-lg);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.alert-content {
+    flex: 1;
+}
+
+.alert-title {
+    font-weight: 600;
+    margin-bottom: var(--space-1);
+}
+
+.alert-message {
+    font-size: var(--font-size-sm);
+    opacity: 0.9;
+}
+
+/* Toast mejorado */
+.toast-container {
+    position: fixed;
+    bottom: var(--space-6);
+    right: var(--space-6);
+    z-index: var(--z-toast);
+    max-width: 400px;
+}
+
+.toast {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--gray-200);
+    padding: var(--space-4);
+    margin-bottom: var(--space-3);
+    transform: translateX(400px);
+    opacity: 0;
+    transition: var(--transition-normal);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.toast.show {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.toast-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--white);
+    font-size: var(--font-size-sm);
+}
+
+.toast-success .toast-icon {
+    background: var(--success);
+}
+
+.toast-error .toast-icon {
+    background: var(--danger);
+}
+
+.toast-warning .toast-icon {
+    background: var(--warning);
+}
+
+.toast-content {
+    flex: 1;
+}
+
+.toast-title {
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: var(--space-1);
+}
+
+.toast-message {
+    font-size: var(--font-size-sm);
+    color: var(--gray-600);
+}
+
+/* Loading states */
+.loading-skeleton {
+    background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: var(--radius-md);
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--gray-200);
+    border-top: 2px solid var(--primary);
+    border-radius: var(--radius-full);
+    animation: spin 1s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Upload de imagen mejorado */
+.image-upload-area {
+    border: 2px dashed var(--gray-300);
+    border-radius: var(--radius-xl);
+    padding: var(--space-8);
+    text-align: center;
+    transition: var(--transition-fast);
+    cursor: pointer;
+    background: var(--gray-50);
+}
+
+.image-upload-area:hover {
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.image-upload-area.dragover {
+    border-color: var(--primary);
+    background: rgba(99, 102, 241, 0.1);
+    transform: scale(1.02);
+}
+
+.upload-icon-large {
+    font-size: 3rem;
+    color: var(--gray-400);
+    margin-bottom: var(--space-4);
+}
+
+.upload-text {
+    font-size: var(--font-size-lg);
+    font-weight: 500;
+    color: var(--gray-700);
+    margin-bottom: var(--space-2);
+}
+
+.upload-hint {
+    font-size: var(--font-size-sm);
+    color: var(--gray-500);
+}
+
+.image-preview {
+    margin-top: var(--space-4);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    position: relative;
+}
+
+.preview-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.remove-image {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    background: rgba(0,0,0,0.6);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-fast);
+}
+
+.remove-image:hover {
+    background: rgba(0,0,0,0.8);
+}
+
+/* Utilidades */
+.hidden {
+    display: none !important;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.font-medium { font-weight: 500; }
+
+/* Estilos para verificación de identidad */
+.identity-info {
+    margin-top: var(--space-4);
+}
+
+.info-card {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-6);
+    text-align: center;
+}
+
+.info-icon {
+    font-size: 3rem;
+    color: var(--primary);
+    margin-bottom: var(--space-4);
+}
+
+.info-card h4 {
+    color: var(--gray-800);
+    margin-bottom: var(--space-4);
+    font-weight: 600;
+}
+
+.info-card ul {
+    list-style: none;
+    padding: 0;
+    text-align: left;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+.info-card li {
+    color: var(--gray-600);
+    margin-bottom: var(--space-2);
+    padding-left: var(--space-6);
+    position: relative;
+}
+
+.info-card li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--primary);
+    font-weight: bold;
+}
+
+.identity-upload-area {
+    border: 2px dashed var(--gray-300);
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-8);
+    text-align: center;
+    background: var(--gray-50);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.identity-upload-area:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-2px);
+}
+
+.identity-upload-area.drag-over {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: scale(1.02);
+}
+
+.identity-upload-area.disabled {
+    border-color: var(--gray-200);
+    background: var(--gray-100);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.identity-upload-area.disabled:hover {
+    border-color: var(--gray-200);
+    background: var(--gray-100);
+    transform: none;
+}
+
+.identity-upload-area.disabled .upload-icon i {
+    color: var(--text-muted);
+}
+
+.identity-upload-area.disabled .upload-text {
+    color: var(--text-muted);
+}
+
+.identity-preview {
+    max-width: 300px;
+    max-height: 200px;
+    border-radius: var(--border-radius-lg);
+    margin: var(--space-4) auto;
+    display: block;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Estilos removidos - ya no usamos antecedentes penales */
+
+.file-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--gray-50);
+    border-radius: var(--border-radius);
+    margin: var(--space-4) 0;
+}
+
+.file-preview i {
+    font-size: 2rem;
+    color: var(--error);
+}
+
+.file-preview span {
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+/* Estilos para estados de verificación en el banner */
+.stat-value.verified {
+    color: var(--success);
+}
+
+.stat-value.pending {
+    color: var(--warning);
+}
+
+.stat-value.not-verified {
+    color: var(--gray-400);
+}
+
+.text-xs { font-size: var(--font-size-xs); }
+.text-sm { font-size: var(--font-size-sm); }
+.text-base { font-size: var(--font-size-base); }
+.text-lg { font-size: var(--font-size-lg); }
+.text-xl { font-size: var(--font-size-xl); }
+
+.text-gray-500 { color: var(--gray-500); }
+.text-gray-600 { color: var(--gray-600); }
+.text-gray-700 { color: var(--gray-700); }
+.text-gray-900 { color: var(--gray-900); }
+
+.mb-2 { margin-bottom: var(--space-2); }
+.mb-4 { margin-bottom: var(--space-4); }
+.mb-6 { margin-bottom: var(--space-6); }
+.mb-8 { margin-bottom: var(--space-8); }
+
+.mt-2 { margin-top: var(--space-2); }
+.mt-4 { margin-top: var(--space-4); }
+.mt-6 { margin-top: var(--space-6); }
+.mt-8 { margin-top: var(--space-8); }
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .profile-container {
+        padding: var(--space-4) var(--space-3);
+    }
+    
+    .profile-header {
+        padding: var(--space-6);
+    }
+    
+    .profile-header-content {
+        flex-direction: column;
+        text-align: center;
+        gap: var(--space-4);
+    }
+    
+    .profile-name {
+        font-size: var(--font-size-3xl);
+    }
+    
+    .profile-stats {
+        justify-content: center;
+        gap: var(--space-2);
+    }
+    
+    .stat-card {
+        min-width: 100px;
+        padding: var(--space-2);
+    }
+    
+    .stat-header {
+        gap: var(--space-1);
+        margin-bottom: var(--space-1);
+    }
+    
+    .completion-percent {
+        font-size: var(--font-size-lg);
+    }
+    
+    .progress-ring {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .progress-svg {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .progress-background,
+    .progress-bar {
+        cx: 17.5;
+        cy: 17.5;
+        r: 14;
+        stroke-width: 2.5;
+    }
+    
+    .stat-label {
+        font-size: 10px;
+    }
+    
+    .completion-details small,
+    .verification-date small,
+    .verification-action small,
+    .member-duration small,
+    .reservations-status small {
+        font-size: 9px;
+    }
+    
+    .profile-tabs {
+        padding: var(--space-1);
+        margin: 0 -var(--space-3) var(--space-6) -var(--space-3);
+        border-radius: 0;
+        box-shadow: none;
+        border: none;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .profile-tab {
+        padding: var(--space-3) var(--space-4);
+        font-size: var(--font-size-sm);
+    }
+    
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal {
+        width: 95%;
+        margin: var(--space-4);
+    }
+    
+    .modal-footer {
+        flex-direction: column-reverse;
+    }
+    
+    .modal-footer .btn {
+        width: 100%;
+    }
+    
+    .toast-container {
+        left: var(--space-4);
+        right: var(--space-4);
+        bottom: var(--space-4);
+        max-width: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-header {
+        padding: var(--space-4);
+    }
+    
+    .profile-name {
+        font-size: var(--font-size-2xl);
+    }
+    
+    .profile-stats {
+        gap: var(--space-2);
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .stat-card {
+        min-width: 85px;
+        padding: var(--space-2);
+        flex: 1 1 calc(50% - var(--space-1));
+        max-width: calc(50% - var(--space-1));
+    }
+    
+    .completion-card {
+        flex: 1 1 100%;
+        max-width: 100%;
+        min-width: 120px;
+    }
+    
+    .stat-header {
+        margin-bottom: var(--space-1);
+    }
+    
+    .stat-icon {
+        font-size: var(--font-size-sm);
+    }
+    
+    .stat-value {
+        font-size: var(--font-size-base);
+    }
+    
+    .completion-percent {
+        font-size: var(--font-size-base);
+    }
+    
+    .progress-ring {
+        width: 30px;
+        height: 30px;
+    }
+    
+    .progress-svg {
+        width: 30px;
+        height: 30px;
+    }
+    
+    .progress-background,
+    .progress-bar {
+        cx: 15;
+        cy: 15;
+        r: 12;
+        stroke-width: 2;
+    }
+    
+    .stat-badge {
+        width: 16px;
+        height: 16px;
+        top: -4px;
+        right: -4px;
+        font-size: 8px;
+    }
+    
+    .section-header {
+        padding: var(--space-4);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-3);
+    }
+    
+    .section-body {
+        padding: var(--space-4);
+    }
+    
+    .modal-header {
+        padding: var(--space-4);
+    }
+    
+    .modal-body {
+        padding: var(--space-4);
+    }
+    
+    .modal-footer {
+        padding: var(--space-4);
+    }
+}
+
+/* Animaciones adicionales */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.5s ease forwards;
+}
+
+.animate-fade-in-right {
+    animation: fadeInRight 0.5s ease forwards;
+}
+
+.animate-pulse {
+    animation: pulse 2s infinite;
+}
+
+/* Estados de hover mejorados */
+.hover-lift {
+    transition: var(--transition-normal);
+}
+
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Scrollbar personalizado */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--gray-100);
+    border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gray-300);
+    border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-400);
+}
+</style>
+
+<div class="profile-container">
+    <!-- Header del perfil -->
+    <div class="profile-header animate-fade-in-up">
+        <div class="profile-header-content">
+            <div class="profile-info">
+                <div class="profile-greeting">¡Hola!</div>
+                <h1 class="profile-name">
+                    {% if user.first_name %}
+                        {{ user.first_name }} {{ user.last_name|default:"" }}
+                    {% else %}
+                        {{ user.username }}
+                    {% endif %}
+                </h1>
+                <div class="profile-stats">
+                    <!-- Cálculo dinámico del porcentaje de perfil completo -->
+                    <div class="stat-card completion-card">
+                        <div class="stat-header">
+                            <!-- Cálculo simplificado: 4 secciones principales -->
+                            {% comment %}
+                            1. Información Personal: first_name (25%)
+                            2. Dirección: direccion (25%)
+                            3. Verificación: cedula aprobada (25%)
+                            4. Foto: profile_picture (25%)
+                            {% endcomment %}
+                            
+                            {% with sections_completed=0 %}
+                                
+                                <span class="completion-percent">
+                                    {% comment %}
+                                    DEBUG: Valores actuales
+                                    - user.first_name: {{ user.first_name|default:"VACIO" }}
+                                    - user_profile.calle_numero: {{ user_profile.calle_numero|default:"VACIO" }}
+                                    - user.cedula_chilena: {{ user.cedula_chilena|default:"NO_EXISTE" }}
+                                    - user.cedula_chilena.estado_verificacion: {{ user.cedula_chilena.estado_verificacion|default:"NO_ESTADO" }}
+                                    - user_profile.profile_picture: {{ user_profile.profile_picture|default:"VACIO" }}
+                                    {% endcomment %}
+                                    
+                                    {% if user.first_name and user_profile.calle_numero and user.cedula_chilena and user.cedula_chilena.estado_verificacion == 'aprobado' and user_profile.profile_picture %}
+                                        100%
+                                    {% elif user.first_name and user_profile.calle_numero and user_profile.profile_picture %}
+                                        75%
+                                    {% elif user.first_name and user_profile.calle_numero %}
+                                        50%
+                                    {% elif user.first_name %}
+                                        25%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </span>
+                                
+                                <div class="progress-ring">
+                                    <svg class="progress-svg" width="45" height="45">
+                                        <circle class="progress-background" cx="22.5" cy="22.5" r="18"></circle>
+                                        <circle class="progress-bar" cx="22.5" cy="22.5" r="18" 
+                                                style="stroke-dasharray: 
+                                                {% if user.first_name and user_profile.calle_numero and user.cedula_chilena and user.cedula_chilena.estado_verificacion == 'aprobado' and user_profile.profile_picture %}
+                                                    113.1 113.1
+                                                {% elif user.first_name and user_profile.calle_numero and user_profile.profile_picture %}
+                                                    84.8 113.1
+                                                {% elif user.first_name and user_profile.calle_numero %}
+                                                    56.55 113.1
+                                                {% elif user.first_name %}
+                                                    28.27 113.1
+                                                {% else %}
+                                                    0 113.1
+                                                {% endif %};"></circle>
+                                    </svg>
+                                    <i class="fas fa-user-check progress-icon"></i>
+                                </div>
+                            {% endwith %}
+                        </div>
+                        <span class="stat-label">Perfil Completo</span>
+                        <div class="completion-details">
+                            <small>
+                                {% if user.first_name and user_profile.calle_numero and user.cedula_chilena and user.cedula_chilena.estado_verificacion == 'aprobado' and user_profile.profile_picture %}
+                                    4/4 secciones
+                                {% elif user.first_name and user_profile.calle_numero and user_profile.profile_picture %}
+                                    3/4 secciones
+                                {% elif user.first_name and user_profile.calle_numero %}
+                                    2/4 secciones
+                                {% elif user.first_name %}
+                                    1/4 secciones
+                                {% else %}
+                                    0/4 secciones
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card identity-card">
+                        {% if user.cedula_chilena and user.cedula_chilena.estado_verificacion == 'aprobado' %}
+                            <div class="stat-header verified">
+                                <i class="fas fa-shield-check stat-icon"></i>
+                                <span class="stat-badge verified-badge">
+                                    <i class="fas fa-check"></i>
+                                </span>
+                            </div>
+                            <span class="stat-label">Identidad Verificada</span>
+                            <div class="verification-date">
+                                <small>Verificado {{ user.cedula_chilena.fecha_subida|date:"d/m/Y" }}</small>
+                            </div>
+                        {% elif user.cedula_chilena and user.cedula_chilena.estado_verificacion == 'pendiente' %}
+                            <div class="stat-header pending">
+                                <i class="fas fa-clock stat-icon"></i>
+                                <span class="stat-badge pending-badge">
+                                    <i class="fas fa-hourglass-half"></i>
+                                </span>
+                            </div>
+                            <span class="stat-label">En Verificación</span>
+                            <div class="verification-date">
+                                <small>Enviado {{ user.cedula_chilena.fecha_subida|date:"d/m/Y" }}</small>
+                            </div>
+                        {% else %}
+                            <div class="stat-header not-verified">
+                                <i class="fas fa-shield-alt stat-icon"></i>
+                                <span class="stat-badge unverified-badge">
+                                    <i class="fas fa-exclamation"></i>
+                                </span>
+                            </div>
+                            <span class="stat-label">Sin Verificar</span>
+                            <div class="verification-action">
+                                <small>Verifica tu identidad</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="stat-card member-since-card">
+                        <div class="stat-header">
+                            <i class="fas fa-calendar-alt stat-icon"></i>
+                            <span class="stat-value">{{ user.date_joined|date:"Y" }}</span>
+                        </div>
+                        <span class="stat-label">Miembro desde</span>
+                        <div class="member-duration">
+                            <small>{{ user.date_joined|timesince }} en ABCPet</small>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card reservations-card">
+                        <div class="stat-header">
+                            <i class="fas fa-paw stat-icon"></i>
+                            <span class="stat-value">0</span>
+                        </div>
+                        <span class="stat-label">Reservas</span>
+                        <div class="reservations-status">
+                            <small>¡Haz tu primera reserva!</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-image-wrapper">
+                {% if user_profile.profile_picture %}
+                    <img src="{{ user_profile.profile_picture.url }}" alt="Foto de perfil" class="profile-image" id="currentProfileImage">
+                {% else %}
+                    <img src="{% static 'abcpet_app/images/default_profile_picture.jpg' %}" alt="Foto de perfil predeterminada" class="profile-image" id="currentProfileImage">
+                {% endif %}
+                
+                <div class="image-upload-overlay" onclick="document.getElementById('profilePictureInput').click()">
+                    <i class="fas fa-camera upload-icon"></i>
+                </div>
+                <input type="file" id="profilePictureInput" class="upload-input" accept="image/*" onchange="handleProfileImageUpload(event)">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Navegación por pestañas -->
+    <div class="profile-tabs animate-fade-in-up" style="animation-delay: 0.1s">
+        <button class="profile-tab active" data-tab="personal" onclick="showPersonalTab()">
+            <i class="fas fa-user"></i>
+            Información Personal
+        </button>
+        <button class="profile-tab" data-tab="identity" onclick="showIdentityTab()">
+            <i class="fas fa-id-card"></i>
+            Verificación de Identidad
+        </button>
+        <button class="profile-tab" data-tab="pets" onclick="showComingSoon()">
+            <i class="fas fa-paw"></i>
+            Mascotas
+        </button>
+        <button class="profile-tab" data-tab="settings" onclick="showSettingsTab()">
+            <i class="fas fa-cog"></i>
+            Configuraciones
+        </button>
+    </div>
+    
+    <!-- Mensaje de éxito -->
+    <div id="successAlert" class="alert alert-success hidden animate-fade-in-up">
+        <i class="fas fa-check-circle alert-icon"></i>
+        <div class="alert-content">
+            <div class="alert-title">¡Información actualizada!</div>
+            <div class="alert-message">Tus cambios han sido guardados correctamente.</div>
+        </div>
+    </div>
+    
+    <!-- Contenido de pestañas -->
+    <div id="personalTab" class="tab-content">
+        <!-- Información Personal -->
+        <div class="profile-section animate-fade-in-up hover-lift" style="animation-delay: 0.2s">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-user section-icon"></i>
+                    Información Personal
+                </h2>
+                <button class="btn btn-outline" onclick="openEditModal('personal')">
+                    <i class="fas fa-edit"></i>
+                    Editar
+                </button>
+            </div>
+            <div class="section-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Nombre completo</div>
+                        <div class="info-value" id="displayFullName">
+                            {% if user.first_name %}
+                                {{ user.first_name }} {{ user.last_name|default:"" }}
+                            {% else %}
+                                <span class="info-empty">No especificado</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">Correo electrónico</div>
+                        <div class="info-value" id="displayEmail">
+                            {{ user.email|default_if_none:'' }}
+                            {% if not user.email %}<span class="info-empty">No especificado</span>{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">ID de cuenta</div>
+                        <div class="info-value">{{ user.username }}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">RUT</div>
+                        <div class="info-value" id="displayRUT">
+                            {{ profile_form.rut.value|default_if_none:'' }}
+                            {% if not profile_form.rut.value %}<span class="info-empty">No especificado</span>{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">Teléfono</div>
+                        <div class="info-value" id="displayPhone">
+                            {% if profile_form.phone_number.value %}
+                                CL (+56) {{ profile_form.phone_number.value }}
+                            {% else %}
+                                <span class="info-empty">No especificado</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">Género</div>
+                        <div class="info-value" id="displayGender">
+                            {{ profile_form.genero.value|default_if_none:'' }}
+                            {% if not profile_form.genero.value %}<span class="info-empty">No especificado</span>{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">Fecha de nacimiento</div>
+                        <div class="info-value" id="displayBirthdate">
+                            {% if profile_form.fecha_nacimiento.value %}
+                                {{ profile_form.fecha_nacimiento.value|date:"j \d\e F \d\e Y" }}
+                            {% else %}
+                                <span class="info-empty">No especificada</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Información de Dirección -->
+        <div class="profile-section animate-fade-in-up hover-lift" style="animation-delay: 0.3s">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-map-marker-alt section-icon"></i>
+                    Dirección
+                </h2>
+                <button class="btn btn-outline" onclick="openEditModal('address')">
+                    <i class="fas fa-edit"></i>
+                    Editar
+                </button>
+            </div>
+            <div class="section-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">País</div>
+                        <div class="info-value" id="displayCountry">
+                            {{ user_profile.country|default:"Chile" }}
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">Región</div>
+                        <div class="info-value" id="displayRegion">
+                            {{ user_profile.region|default_if_none:'' }}
+                            {% if not user_profile.region %}<span class="info-empty">No especificada</span>{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">Comuna</div>
+                        <div class="info-value" id="displayComuna">
+                            {{ user_profile.comuna|default_if_none:'' }}
+                            {% if not user_profile.comuna %}<span class="info-empty">No especificada</span>{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">Dirección</div>
+                        <div class="info-value" id="displayAddress">
+                            {{ user_profile.calle_numero|default_if_none:'' }}
+                            {% if not user_profile.calle_numero %}<span class="info-empty">No especificada</span>{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">Información adicional</div>
+                        <div class="info-value" id="displayAdditionalInfo">
+                            {{ user_profile.info_adicional|default_if_none:'' }}
+                            {% if not user_profile.info_adicional %}<span class="info-empty">No especificada</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Verificación de Identidad - MOVIDO A PESTAÑA SEPARADA -->
+        <div class="profile-section animate-fade-in-up hover-lift" style="animation-delay: 0.35s; display: none;">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-id-card section-icon"></i>
+                    Verificación de Identidad
+                </h2>
+                {% if user.cedula_chilena %}
+                    {% if user.cedula_chilena.estado_verificacion == 'aprobado' %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-check-circle"></i>
+                            Verificado
+                        </span>
+                    {% elif user.cedula_chilena.estado_verificacion == 'pendiente' %}
+                        <span class="badge badge-warning">
+                            <i class="fas fa-clock"></i>
+                            En revisión
+                        </span>
+                    {% else %}
+                        <button class="btn btn-outline" onclick="openEditModal('identity')">
+                            <i class="fas fa-upload"></i>
+                            Subir Cédula
+                        </button>
+                    {% endif %}
+                {% else %}
+                    <button class="btn btn-outline" onclick="openEditModal('identity')">
+                        <i class="fas fa-upload"></i>
+                        Subir Cédula
+                    </button>
+                {% endif %}
+            </div>
+            <div class="section-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Estado de verificación</div>
+                        <div class="info-value">
+                            {% if user.cedula_chilena %}
+                                {% if user.cedula_chilena.estado_verificacion == 'aprobado' %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check-circle"></i>
+                                        Identidad verificada
+                                    </span>
+                                {% elif user.cedula_chilena.estado_verificacion == 'pendiente' %}
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-clock"></i>
+                                        En proceso de revisión
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-secondary">
+                                        <i class="fas fa-times-circle"></i>
+                                        Documento rechazado
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-secondary">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Sin verificar
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if user_profile.cedula_chilena %}
+                        <div class="info-item">
+                            <div class="info-label">Documento subido</div>
+                            <div class="info-value">
+                                {{ user_profile.cedula_chilena.fecha_subida|date:"d/m/Y" }}
+                            </div>
+                        </div>
+                        
+                        {% if user_profile.cedula_chilena.estado_documento %}
+                            <div class="info-item">
+                                <div class="info-label">Estado del documento</div>
+                                <div class="info-value">
+                                    {% if user_profile.cedula_chilena.estado_documento == 'vigente' %}
+                                        <span class="badge badge-success">
+                                            <i class="fas fa-check"></i>
+                                            Vigente
+                                        </span>
+                                    {% elif user_profile.cedula_chilena.estado_documento == 'por_vencer' %}
+                                        <span class="badge badge-warning">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            Por vencer
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-danger">
+                                            <i class="fas fa-times"></i>
+                                            Vencido
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                
+                {% if not user.cedula_chilena or user.cedula_chilena.estado_verificacion != 'aprobado' %}
+                    <div class="identity-info">
+                        <div class="info-card">
+                            <i class="fas fa-shield-alt info-icon"></i>
+                            <h4>¿Por qué verificar tu identidad?</h4>
+                            <ul>
+                                <li>Aumenta la confianza de otros usuarios</li>
+                                <li>Acceso a funciones exclusivas</li>
+                                <li>Mayor visibilidad en búsquedas</li>
+                                <li>Seguridad para toda la comunidad ABCPet</li>
+                            </ul>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Foto de Perfil -->
+        <div class="profile-section animate-fade-in-up hover-lift" style="animation-delay: 0.4s">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-camera section-icon"></i>
+                    Foto de Perfil
+                </h2>
+                <button class="btn btn-outline" onclick="openEditModal('photo')">
+                    <i class="fas fa-edit"></i>
+                    Cambiar Foto
+                </button>
+            </div>
+            <div class="section-body">
+                <div class="profile-photo-container">
+                    <div class="current-photo">
+                        {% if user_profile.profile_picture %}
+                            <img src="{{ user_profile.profile_picture.url }}" alt="Foto de perfil" class="profile-photo" id="currentProfilePhoto">
+                        {% else %}
+                            <div class="no-photo" id="currentProfilePhoto">
+                                <i class="fas fa-user"></i>
+                                <span>Sin foto</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="photo-info">
+                        <div class="info-item">
+                            <div class="info-label">Estado</div>
+                            <div class="info-value">
+                                {% if user_profile.profile_picture %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check"></i>
+                                        Foto configurada
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-secondary">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        Sin foto de perfil
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Antecedentes Penales - MOVIDO A PESTAÑA SEPARADA -->
+        <div class="profile-section animate-fade-in-up hover-lift" style="animation-delay: 0.4s; display: none;">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-shield-alt section-icon"></i>
+                    Antecedentes Penales
+                </h2>
+                {% if user.antecedentes_penales %}
+                    {% if user.antecedentes_penales.estado_verificacion == 'aprobado' %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-check-circle"></i>
+                            Verificado
+                        </span>
+                    {% elif user.antecedentes_penales.estado_verificacion == 'pendiente' %}
+                        <span class="badge badge-warning">
+                            <i class="fas fa-clock"></i>
+                            En revisión
+                        </span>
+                    {% else %}
+                        <span class="badge badge-danger">
+                            <i class="fas fa-times-circle"></i>
+                            Rechazado
+                        </span>
+                    {% endif %}
+                {% else %}
+                    <span class="badge badge-secondary">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Sin verificar
+                    </span>
+                {% endif %}
+                <button class="btn btn-outline" onclick="openEditModal('antecedentes')">
+                    <i class="fas fa-upload"></i>
+                    {% if user.antecedentes_penales %}Actualizar{% else %}Subir{% endif %} Certificado
+                </button>
+            </div>
+            <div class="section-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Estado de verificación</div>
+                        <div class="info-value">
+                            {% if user.antecedentes_penales %}
+                                {% if user.antecedentes_penales.estado_verificacion == 'aprobado' %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check-circle"></i>
+                                        Aprobado - Sin antecedentes
+                                    </span>
+                                {% elif user.antecedentes_penales.estado_verificacion == 'pendiente' %}
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-clock"></i>
+                                        En proceso de verificación
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-danger">
+                                        <i class="fas fa-times-circle"></i>
+                                        Certificado rechazado
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-secondary">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Sin certificado
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if user.antecedentes_penales %}
+                        <div class="info-item">
+                            <div class="info-label">Folio del certificado</div>
+                            <div class="info-value">
+                                {{ user.antecedentes_penales.folio }}
+                            </div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-label">Fecha de emisión</div>
+                            <div class="info-value">
+                                {{ user.antecedentes_penales.fecha_emision|date:"d/m/Y" }}
+                                {% if user.antecedentes_penales.dias_desde_emision %}
+                                    <small class="text-muted">(hace {{ user.antecedentes_penales.dias_desde_emision }} días)</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-label">Validez del certificado</div>
+                            <div class="info-value">
+                                {% if user.antecedentes_penales.esta_vigente %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check"></i>
+                                        Vigente (menos de 30 días)
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-danger">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        Vencido (más de 30 días)
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if user.antecedentes_penales.estado_verificacion == 'aprobado' %}
+                            <div class="info-item">
+                                <div class="info-label">Resultado</div>
+                                <div class="info-value">
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-shield-check"></i>
+                                        {{ user.antecedentes_penales.registro_condenas|title }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="info-item">
+                            <div class="info-label">Información</div>
+                            <div class="info-value text-muted">
+                                <i class="fas fa-info-circle"></i>
+                                Para ser ABCPet Host necesitas subir tu certificado de antecedentes penales para fines especiales.
+                                <br><small>El certificado no puede tener más de 30 días de antigüedad.</small>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Preferencias de Comunicación - MOVIDO A PESTAÑA SEPARADA -->
+        <div class="profile-section animate-fade-in-up hover-lift" style="animation-delay: 0.4s; display: none;">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-bell section-icon"></i>
+                    Preferencias de Comunicación
+                </h2>
+                <button class="btn btn-outline" onclick="openEditModal('preferences')">
+                    <i class="fas fa-edit"></i>
+                    Editar
+                </button>
+            </div>
+            <div class="section-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Newsletter por email</div>
+                        <div class="info-value" id="displayEmailNewsletter">
+                            <span class="badge badge-{{ profile_form.newsletter_email.value|yesno:'success,secondary' }}">
+                                <i class="fas fa-{{ profile_form.newsletter_email.value|yesno:'check,times' }}"></i>
+                                {{ profile_form.newsletter_email.value|yesno:"Activado,Desactivado" }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">Newsletter por teléfono</div>
+                        <div class="info-value" id="displayPhoneNewsletter">
+                            <span class="badge badge-{{ profile_form.newsletter_telefono.value|yesno:'success,secondary' }}">
+                                <i class="fas fa-{{ profile_form.newsletter_telefono.value|yesno:'check,times' }}"></i>
+                                {{ profile_form.newsletter_telefono.value|yesno:"Activado,Desactivado" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pestaña Verificación de Identidad -->
+    <div id="identityTab" class="tab-content" style="display: none;">
+        <!-- Verificación de Identidad -->
+        <div class="profile-section animate-fade-in-up hover-lift" style="animation-delay: 0.2s">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-id-card section-icon"></i>
+                    Verificación de Identidad
+                </h2>
+                {% if user.cedula_chilena %}
+                    {% if user.cedula_chilena.estado_verificacion == 'aprobado' %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-check-circle"></i>
+                            Verificado
+                        </span>
+                    {% elif user.cedula_chilena.estado_verificacion == 'pendiente' %}
+                        <span class="badge badge-warning">
+                            <i class="fas fa-clock"></i>
+                            En revisión
+                        </span>
+                    {% else %}
+                        <button class="btn btn-outline" onclick="openEditModal('identity')">
+                            <i class="fas fa-upload"></i>
+                            Subir Cédula
+                        </button>
+                    {% endif %}
+                {% else %}
+                    <button class="btn btn-outline" onclick="openEditModal('identity')">
+                        <i class="fas fa-upload"></i>
+                        Subir Cédula
+                    </button>
+                {% endif %}
+            </div>
+            <div class="section-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Estado de verificación</div>
+                        <div class="info-value">
+                            {% if user.cedula_chilena %}
+                                {% if user.cedula_chilena.estado_verificacion == 'aprobado' %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check-circle"></i>
+                                        Identidad verificada
+                                    </span>
+                                {% elif user.cedula_chilena.estado_verificacion == 'pendiente' %}
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-clock"></i>
+                                        En proceso de revisión
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-secondary">
+                                        <i class="fas fa-times-circle"></i>
+                                        Documento rechazado
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-secondary">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Sin verificar
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if user_profile.cedula_chilena %}
+                        <div class="info-item">
+                            <div class="info-label">Documento subido</div>
+                            <div class="info-value">
+                                {{ user_profile.cedula_chilena.fecha_subida|date:"d/m/Y" }}
+                            </div>
+                        </div>
+                        
+                        {% if user_profile.cedula_chilena.estado_documento %}
+                            <div class="info-item">
+                                <div class="info-label">Estado del documento</div>
+                                <div class="info-value">
+                                    {% if user_profile.cedula_chilena.estado_documento == 'vigente' %}
+                                        <span class="badge badge-success">
+                                            <i class="fas fa-check"></i>
+                                            Vigente
+                                        </span>
+                                    {% elif user_profile.cedula_chilena.estado_documento == 'por_vencer' %}
+                                        <span class="badge badge-warning">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            Por vencer
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-danger">
+                                            <i class="fas fa-times"></i>
+                                            Vencido
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                
+                {% if not user.cedula_chilena or user.cedula_chilena.estado_verificacion != 'aprobado' %}
+                    <div class="identity-info">
+                        <div class="info-card">
+                            <i class="fas fa-shield-alt info-icon"></i>
+                            <h4>¿Por qué verificar tu identidad?</h4>
+                            <ul>
+                                <li>Aumenta la confianza de otros usuarios</li>
+                                <li>Acceso a funciones exclusivas</li>
+                                <li>Mayor visibilidad en búsquedas</li>
+                                <li>Seguridad para toda la comunidad ABCPet</li>
+                            </ul>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Verificación de Antecedentes Penales -->
+        <div class="profile-section animate-fade-in-up hover-lift" style="animation-delay: 0.3s">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-shield-alt section-icon"></i>
+                    Verificación de Antecedentes Penales
+                </h2>
+                {% if user.antecedentes_penales %}
+                    {% if user.antecedentes_penales.estado_verificacion == 'aprobado' %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-check-circle"></i>
+                            Verificado
+                        </span>
+                    {% elif user.antecedentes_penales.estado_verificacion == 'pendiente' %}
+                        <span class="badge badge-warning">
+                            <i class="fas fa-clock"></i>
+                            En revisión
+                        </span>
+                    {% else %}
+                        <span class="badge badge-danger">
+                            <i class="fas fa-times-circle"></i>
+                            Rechazado
+                        </span>
+                    {% endif %}
+                {% else %}
+                    <span class="badge badge-secondary">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Sin verificar
+                    </span>
+                {% endif %}
+                <button class="btn btn-outline" onclick="openEditModal('antecedentes')">
+                    <i class="fas fa-upload"></i>
+                    {% if user.antecedentes_penales %}Actualizar{% else %}Subir{% endif %} Certificado
+                </button>
+            </div>
+            <div class="section-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Estado de verificación</div>
+                        <div class="info-value">
+                            {% if user.antecedentes_penales %}
+                                {% if user.antecedentes_penales.estado_verificacion == 'aprobado' %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check-circle"></i>
+                                        Aprobado - Sin antecedentes
+                                    </span>
+                                {% elif user.antecedentes_penales.estado_verificacion == 'pendiente' %}
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-clock"></i>
+                                        En proceso de verificación
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-danger">
+                                        <i class="fas fa-times-circle"></i>
+                                        Certificado rechazado
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-secondary">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Sin certificado
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if user.antecedentes_penales %}
+                        <div class="info-item">
+                            <div class="info-label">Folio del certificado</div>
+                            <div class="info-value">
+                                {{ user.antecedentes_penales.folio }}
+                            </div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-label">Fecha de emisión</div>
+                            <div class="info-value">
+                                {{ user.antecedentes_penales.fecha_emision|date:"d/m/Y" }}
+                                {% if user.antecedentes_penales.dias_desde_emision %}
+                                    <small class="text-muted">(hace {{ user.antecedentes_penales.dias_desde_emision }} días)</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="info-item">
+                            <div class="info-label">Validez del certificado</div>
+                            <div class="info-value">
+                                {% if user.antecedentes_penales.esta_vigente %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check"></i>
+                                        Vigente (menos de 30 días)
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-danger">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        Vencido (más de 30 días)
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                {% if not user.antecedentes_penales or user.antecedentes_penales.estado_verificacion == 'rechazado' %}
+                    <div class="identity-info">
+                        <div class="info-card">
+                            <i class="fas fa-shield-check info-icon"></i>
+                            <h4>¿Por qué verificar antecedentes penales?</h4>
+                            <ul>
+                                <li>Garantiza la seguridad de las mascotas</li>
+                                <li>Aumenta la confianza de los dueños</li>
+                                <li>Requisito para ser ABCPet Host</li>
+                                <li>Certificado máximo 30 días de antigüedad</li>
+                            </ul>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pestaña Configuraciones -->
+    <div id="settingsTab" class="tab-content" style="display: none;">
+        <!-- Preferencias de Comunicación -->
+        <div class="profile-section animate-fade-in-up hover-lift" style="animation-delay: 0.2s">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-bell section-icon"></i>
+                    Preferencias de Comunicación
+                </h2>
+                <button class="btn btn-outline" onclick="openEditModal('preferences')">
+                    <i class="fas fa-edit"></i>
+                    Editar
+                </button>
+            </div>
+            <div class="section-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Newsletter por email</div>
+                        <div class="info-value" id="displayEmailNewsletter">
+                            <span class="badge badge-{{ profile_form.newsletter_email.value|yesno:'success,secondary' }}">
+                                <i class="fas fa-{{ profile_form.newsletter_email.value|yesno:'check,times' }}"></i>
+                                {{ profile_form.newsletter_email.value|yesno:"Activado,Desactivado" }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">Newsletter por teléfono</div>
+                        <div class="info-value" id="displayPhoneNewsletter">
+                            <span class="badge badge-{{ profile_form.newsletter_telefono.value|yesno:'success,secondary' }}">
+                                <i class="fas fa-{{ profile_form.newsletter_telefono.value|yesno:'check,times' }}"></i>
+                                {{ profile_form.newsletter_telefono.value|yesno:"Activado,Desactivado" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de edición -->
+<div id="editModal" class="modal">
+    <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Editar Información</h2>
+        <button class="modal-close" onclick="closeEditModal()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    
+    <form id="editForm" onsubmit="handleFormSubmit(event)">
+        <div class="modal-body">
+            <!-- Sección Personal -->
+            <div id="personalSection" class="form-section hidden">
+                <h3 class="form-section-title">Información Personal</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label required" for="firstName">Nombre</label>
+                        <input type="text" class="form-control" id="firstName" name="first_name" 
+                               placeholder="Ingresa tu nombre" 
+                               value="{{ user_form.first_name.value|default_if_none:'' }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required" for="lastName">Apellido</label>
+                        <input type="text" class="form-control" id="lastName" name="last_name" 
+                               placeholder="Ingresa tu apellido" 
+                               value="{{ user_form.last_name.value|default_if_none:'' }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="rut">RUT</label>
+                        <input type="text" class="form-control" id="rut" name="rut" 
+                               placeholder="Ej. 108938870 (números y dígito verificador)" 
+                               value="{{ profile_form.rut.value|default_if_none:'' }}"
+                               pattern="[0-9]{7,8}-[0-9kK]{1}"
+                               oninput="formatRUT(this)"
+                               maxlength="10">
+                        <span class="form-help">Ingresa los números del RUT seguidos del dígito verificador. Se formateará automáticamente con guión.</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="phoneNumber">Número de teléfono</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <i class="fas fa-flag"></i> CL (+56)
+                            </div>
+                            <input type="tel" class="form-control" id="phoneNumber" name="phone_number" 
+                                   placeholder="9 dígitos" maxlength="9" pattern="\d{9}" 
+                                   value="{{ profile_form.phone_number.value|default_if_none:'' }}"
+                                   oninput="validatePhone(this)">
+                        </div>
+                        <span class="form-error hidden" id="phoneError">Ingresa un número válido de 9 dígitos.</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="gender">Género</label>
+                        <select class="form-control form-select" id="gender" name="genero">
+                            <option value="">Selecciona tu género</option>
+                            <option value="Masculino" {% if profile_form.genero.value == 'Masculino' %}selected{% endif %}>Masculino</option>
+                            <option value="Femenino" {% if profile_form.genero.value == 'Femenino' %}selected{% endif %}>Femenino</option>
+                            <option value="Otro" {% if profile_form.genero.value == 'Otro' %}selected{% endif %}>Otro</option>
+                            <option value="Prefiero no decirlo" {% if profile_form.genero.value == 'Prefiero no decirlo' %}selected{% endif %}>Prefiero no decirlo</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="birthDate">Fecha de nacimiento</label>
+                        <input type="date" class="form-control" id="birthDate" name="fecha_nacimiento" 
+                               value="{% if profile_form.fecha_nacimiento.value %}{{ profile_form.fecha_nacimiento.value|date:'Y-m-d' }}{% endif %}"
+                               max="{{ today|date:'Y-m-d' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección Dirección -->
+            <div id="addressSection" class="form-section hidden">
+                <h3 class="form-section-title">Información de Dirección</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="country">País</label>
+                        <input type="text" class="form-control" id="country" name="country" 
+                               value="{{ user_profile.country|default:'Chile' }}" readonly>
+                        <span class="form-help">Actualmente solo disponible en Chile</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="region">Región</label>
+                        <select class="form-control form-select" id="region" name="region" onchange="updateComunas()">
+                            <option value="">Selecciona tu región</option>
+                            <option value="Región Metropolitana" {% if user_profile.region == 'Región Metropolitana' %}selected{% endif %}>Región Metropolitana</option>
+                            <option value="Otra">Otra región</option>
+                        </select>
+                        <span class="form-error hidden" id="regionError">Por el momento ABCPet solo está disponible en la Región Metropolitana.</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="comuna">Comuna</label>
+                        <select class="form-control form-select" id="comuna" name="comuna" disabled>
+                            <option value="">Selecciona tu comuna</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="address">Calle y número</label>
+                        <input type="text" class="form-control" id="address" name="calle_numero" 
+                               placeholder="Ej. Av. Providencia 1234" 
+                               value="{{ user_profile.calle_numero|default_if_none:'' }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="additionalInfo">Información adicional</label>
+                        <textarea class="form-control" id="additionalInfo" name="info_adicional" 
+                                  rows="3" placeholder="Ej. Departamento 303, Torre B">{{ user_profile.info_adicional|default_if_none:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección Foto de Perfil -->
+            <div id="photoSection" class="form-section hidden">
+                <h3 class="form-section-title">Cambiar Foto de Perfil</h3>
+                <div class="form-group">
+                    <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
+                        <input type="file" id="photoInput" accept="image/*" style="display: none;">
+                        <div class="upload-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div class="upload-text">Subir nueva foto</div>
+                        <div class="upload-hint">
+                            Haz clic aquí o arrastra una imagen<br>
+                            <small>Formatos soportados: JPG, PNG, GIF (Máx. 5MB)</small>
+                        </div>
+                    </div>
+                    <div id="photoPreviewContainer" class="hidden">
+                        <img id="photoPreview" class="photo-preview" alt="Vista previa">
+                        <div class="text-center mt-3">
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removePhotoPreview()">
+                                <i class="fas fa-trash"></i> Quitar foto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección Verificación de Identidad -->
+            <div id="identitySection" class="form-section hidden">
+                <h3 class="form-section-title">Verificación de Identidad</h3>
+                
+                {% if not user.first_name or not user.last_name %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Requisito previo:</strong> Para verificar tu identidad, primero debes completar tu nombre y apellido en la sección "Información Personal".
+                    <br><small>Esto es necesario para comparar los datos con tu cédula de identidad.</small>
+                </div>
+                {% endif %}
+                
+                <div class="form-group">
+                    <div class="identity-upload-area {% if not user.first_name or not user.last_name %}disabled{% endif %}" 
+                         onclick="{% if user.first_name and user.last_name %}document.getElementById('identityInput').click(){% else %}showToast('Primero completa tu nombre y apellido en \"Información Personal\"', 'warning'){% endif %}">
+                        <input type="file" id="identityInput" accept="image/*" style="display: none;" {% if not user.first_name or not user.last_name %}disabled{% endif %}>
+                        <div class="upload-icon">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <div class="upload-text">Subir Cédula de Identidad</div>
+                        <div class="upload-hint">
+                            {% if user.first_name and user.last_name %}
+                            Haz clic aquí o arrastra una imagen de tu cédula<br>
+                            <small>Formatos soportados: JPG, PNG (Máx. 5MB)</small><br>
+                            <small style="color: var(--primary);">📱 Nuestro sistema OCR validará automáticamente tu cédula chilena</small>
+                            {% else %}
+                            <small style="color: var(--text-muted);">Completa primero tu nombre y apellido para habilitar esta función</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div id="identityPreviewContainer" class="hidden">
+                        <img id="identityPreview" class="identity-preview" alt="Vista previa de cédula">
+                        <div class="text-center mt-3">
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeIdentityPreview()">
+                                <i class="fas fa-trash"></i> Quitar imagen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Importante:</strong> Solo se aceptan cédulas de identidad chilenas válidas. 
+                    La verificación es opcional pero te dará mayor confianza y visibilidad en la plataforma.
+                </div>
+            </div>
+            
+            <!-- Sección Antecedentes Penales -->
+            <div id="antecedentesSection" class="form-section hidden" style="display: none !important;">
+                <!-- FUNCIONALIDAD ELIMINADA - Ya no requerimos antecedentes penales -->
+            </div>
+            
+            <!-- Sección Preferencias -->
+            <div id="preferencesSection" class="form-section hidden">
+                <h3 class="form-section-title">Preferencias de Comunicación</h3>
+                <div class="form-group">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="emailNewsletter" 
+                               name="newsletter_email" {% if profile_form.newsletter_email.value %}checked{% endif %}>
+                        <label class="form-check-label" for="emailNewsletter">
+                            <strong>Recibir ofertas y novedades por email</strong>
+                            <br>
+                            <small class="text-gray-600">Te enviaremos ofertas especiales y novedades sobre ABCPet directamente a tu correo.</small>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="phoneNewsletter" 
+                               name="newsletter_telefono" {% if profile_form.newsletter_telefono.value %}checked{% endif %}>
+                        <label class="form-check-label" for="phoneNewsletter">
+                            <strong>Recibir notificaciones por teléfono</strong>
+                            <br>
+                            <small class="text-gray-600">Te enviaremos notificaciones importantes sobre tus reservas y servicios.</small>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeEditModal()">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+                <i class="fas fa-save"></i>
+                Guardar cambios
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Backdrop del modal -->
+<div id="modalBackdrop" class="modal-backdrop" onclick="closeEditModal()"></div>
+
+<!-- Container de toasts -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Estilos adicionales para badges -->
+<style>
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+}
+
+.badge-success {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.badge-secondary {
+    background: var(--gray-100);
+    color: var(--gray-600);
+    border: 1px solid var(--gray-200);
+}
+</style>
+
+<script>
+// Variables globales
+let currentEditMode = null;
+const comunasRM = [
+    "Cerrillos", "Cerro Navia", "Conchalí", "El Bosque", "Estación Central", 
+    "Huechuraba", "Independencia", "La Cisterna", "La Florida", "La Granja", 
+    "La Pintana", "La Reina", "Las Condes", "Lo Barnechea", "Lo Espejo", 
+    "Lo Prado", "Macul", "Maipú", "Ñuñoa", "Pedro Aguirre Cerda", 
+    "Peñalolén", "Providencia", "Pudahuel", "Quilicura", "Quinta Normal", 
+    "Recoleta", "Renca", "San Joaquín", "San Miguel", "San Ramón", 
+    "Santiago", "Vitacura"
+];
+
+// Inicialización cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', function() {
+    initializePage();
+});
+
+function initializePage() {
+    // Inicializar pestañas
+    initializeTabs();
+    
+    // Inicializar animaciones
+    initializeAnimations();
+    
+    // Event listeners
+    setupEventListeners();
+    
+    // Formatear RUT existente si hay uno
+    formatExistingRUT();
+    
+    // Inicializar funcionalidades de upload de documentos
+    if (typeof setupCedulaUpload === 'function') {
+        setupCedulaUpload();
+    } else {
+        console.error('❌ ERROR: Función setupCedulaUpload no encontrada');
+    }
+    
+    // Función setupAntecedentesUpload eliminada - ya no se requiere
+    console.log('⚠️ Antecedentes penales ya no requeridos - funcionalidad eliminada');
+    
+    console.log('Página inicializada correctamente');
+}
+
+function formatExistingRUT() {
+    const rutInput = document.getElementById('rut');
+    if (rutInput && rutInput.value) {
+        // Si el RUT ya tiene guión, no hacer nada
+        if (rutInput.value.includes('-')) {
+            return;
+        }
+        
+        // Si no tiene guión, aplicar formateo
+        const existingValue = rutInput.value;
+        rutInput.value = ''; // Limpiar para disparar el formateo
+        rutInput.value = existingValue;
+        formatRUT(rutInput);
+    }
+}
+
+function initializeTabs() {
+    const tabs = document.querySelectorAll('.profile-tab');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Remover clase activa de todas las pestañas
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            // Añadir clase activa a la pestaña clickeada
+            this.classList.add('active');
+            
+            // Obtener el tab objetivo
+            const tabName = this.getAttribute('data-tab');
+            
+            if (tabName === 'personal') {
+                showPersonalTab();
+            } else if (tabName === 'identity') {
+                showIdentityTab();
+            } else if (tabName === 'settings') {
+                showSettingsTab();
+            } else {
+                showComingSoon();
+            }
+        });
+    });
+}
+
+function initializeAnimations() {
+    // Observador de intersección para animaciones al hacer scroll
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-in-up');
+            }
+        });
+    }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    });
+
+    // Observar elementos que necesitan animación
+    document.querySelectorAll('.profile-section').forEach(el => {
+        observer.observe(el);
+    });
+}
+
+function setupEventListeners() {
+    // Event listener para cerrar modal con Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !document.getElementById('editModal').classList.contains('hidden')) {
+            closeEditModal();
+        }
+    });
+
+    // Event listener para validación en tiempo real del RUT
+    const rutInput = document.getElementById('rut');
+    if (rutInput) {
+        rutInput.addEventListener('blur', function() {
+            validateRUT(this.value);
+        });
+    }
+
+    // Event listener para validación en tiempo real del teléfono
+    const phoneInput = document.getElementById('phoneNumber');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function() {
+            validatePhone(this);
+        });
+    }
+
+    // Event listener para región
+    const regionSelect = document.getElementById('region');
+    if (regionSelect) {
+        regionSelect.addEventListener('change', updateComunas);
+    }
+}
+
+function showPersonalTab() {
+    // Ocultar todas las pestañas
+    hideAllTabs();
+    // Mostrar pestaña personal
+    const personalTab = document.getElementById('personalTab');
+    if (personalTab) {
+        personalTab.style.display = 'block';
+        personalTab.classList.add('animate-fade-in-up');
+    }
+    // Actualizar botones activos
+    updateActiveTab('personal');
+}
+
+function showIdentityTab() {
+    // Ocultar todas las pestañas
+    hideAllTabs();
+    // Mostrar pestaña de identidad
+    const identityTab = document.getElementById('identityTab');
+    if (identityTab) {
+        identityTab.style.display = 'block';
+        identityTab.classList.add('animate-fade-in-up');
+    }
+    // Actualizar botones activos
+    updateActiveTab('identity');
+}
+
+function showSettingsTab() {
+    // Ocultar todas las pestañas
+    hideAllTabs();
+    // Mostrar pestaña de configuraciones
+    const settingsTab = document.getElementById('settingsTab');
+    if (settingsTab) {
+        settingsTab.style.display = 'block';
+        settingsTab.classList.add('animate-fade-in-up');
+    }
+    // Actualizar botones activos
+    updateActiveTab('settings');
+}
+
+function hideAllTabs() {
+    const tabs = ['personalTab', 'identityTab', 'settingsTab'];
+    tabs.forEach(tabId => {
+        const tab = document.getElementById(tabId);
+        if (tab) {
+            tab.style.display = 'none';
+            tab.classList.remove('animate-fade-in-up');
+        }
+    });
+}
+
+function updateActiveTab(activeTabName) {
+    // Remover clase active de todos los botones
+    const tabButtons = document.querySelectorAll('.profile-tab');
+    tabButtons.forEach(button => {
+        button.classList.remove('active');
+    });
+    
+    // Agregar clase active al botón correspondiente
+    const activeButton = document.querySelector(`[data-tab="${activeTabName}"]`);
+    if (activeButton) {
+        activeButton.classList.add('active');
+    }
+}
+
+function showComingSoon() {
+    showToast('Esta sección estará disponible próximamente', 'warning');
+}
+
+// Funciones del modal
+function openEditModal(mode) {
+    currentEditMode = mode;
+    const modal = document.getElementById('editModal');
+    const backdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    
+    // Ocultar todas las secciones
+    document.getElementById('personalSection').classList.add('hidden');
+    document.getElementById('addressSection').classList.add('hidden');
+    document.getElementById('photoSection').classList.add('hidden');
+    document.getElementById('identitySection').classList.add('hidden');
+    document.getElementById('preferencesSection').classList.add('hidden');
+    
+    // Mostrar la sección correspondiente y actualizar título
+    switch(mode) {
+        case 'personal':
+            document.getElementById('personalSection').classList.remove('hidden');
+            modalTitle.textContent = 'Editar Información Personal';
+            break;
+        case 'address':
+            document.getElementById('addressSection').classList.remove('hidden');
+            modalTitle.textContent = 'Editar Información de Dirección';
+            updateComunas(); // Cargar comunas al abrir
+            break;
+        case 'photo':
+            document.getElementById('photoSection').classList.remove('hidden');
+            modalTitle.textContent = 'Cambiar Foto de Perfil';
+            setupPhotoUpload();
+            break;
+        case 'identity':
+            document.getElementById('identitySection').classList.remove('hidden');
+            modalTitle.textContent = 'Verificación de Identidad';
+            setupIdentityUpload();
+            break;
+        case 'preferences':
+            document.getElementById('preferencesSection').classList.remove('hidden');
+            modalTitle.textContent = 'Editar Preferencias de Comunicación';
+            break;
+    }
+    
+    // Mostrar modal con animación
+    modal.style.display = 'block';
+    backdrop.style.display = 'block';
+    
+    setTimeout(() => {
+        modal.classList.add('show');
+        backdrop.classList.add('show');
+    }, 10);
+    
+    // Prevenir scroll del body
+    document.body.style.overflow = 'hidden';
+}
+
+function closeEditModal() {
+    const modal = document.getElementById('editModal');
+    const backdrop = document.getElementById('modalBackdrop');
+    
+    modal.classList.remove('show');
+    backdrop.classList.remove('show');
+    
+    setTimeout(() => {
+        modal.style.display = 'none';
+        backdrop.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }, 300);
+    
+    currentEditMode = null;
+}
+
+// Funciones de validación
+function formatRUT(input) {
+    // Remover todo excepto números y K/k
+    let value = input.value.replace(/[^0-9kK]/g, '');
+    
+    // Limitar longitud máxima (8 números + 1 dígito verificador)
+    if (value.length > 9) {
+        value = value.slice(0, 9);
+    }
+    
+    // Si hay al menos 8 caracteres (7 números + 1 dígito verificador mínimo)
+    if (value.length >= 8) {
+        // Separar números del dígito verificador
+        const numbers = value.slice(0, -1);
+        const dv = value.slice(-1);
+        
+        // Formatear con guión
+        const formattedRUT = numbers + '-' + dv;
+        input.value = formattedRUT;
+        validateRUT(formattedRUT);
+    } else if (value.length > 0) {
+        // Mostrar números mientras se escribe
+        input.value = value;
+        input.classList.remove('is-invalid');
+    } else {
+        input.value = '';
+        input.classList.remove('is-invalid');
+    }
+}
+
+function validateRUT(rut) {
+    const rutInput = document.getElementById('rut');
+    
+    if (!rut) {
+        rutInput.classList.remove('is-invalid');
+        return true;
+    }
+    
+    // Formato básico del RUT chileno
+    const rutRegex = /^[0-9]{7,8}-[0-9kK]$/;
+    
+    if (!rutRegex.test(rut)) {
+        rutInput.classList.add('is-invalid');
+        return false;
+    }
+    
+    // Validación del dígito verificador usando algoritmo chileno
+    const [number, dv] = rut.split('-');
+    let suma = 0;
+    let multiplicador = 2;
+    
+    // Calcular suma ponderada
+    for (let i = number.length - 1; i >= 0; i--) {
+        suma += parseInt(number[i]) * multiplicador;
+        multiplicador = multiplicador === 7 ? 2 : multiplicador + 1;
+    }
+    
+    const resto = suma % 11;
+    const dvCalculado = 11 - resto;
+    
+    let dvEsperado;
+    if (dvCalculado === 11) {
+        dvEsperado = '0';
+    } else if (dvCalculado === 10) {
+        dvEsperado = 'k';
+    } else {
+        dvEsperado = dvCalculado.toString();
+    }
+    
+    const isValid = dv.toLowerCase() === dvEsperado.toLowerCase();
+    
+    if (isValid) {
+        rutInput.classList.remove('is-invalid');
+    } else {
+        rutInput.classList.add('is-invalid');
+    }
+    
+    return isValid;
+}
+
+function validatePhone(input) {
+    const phoneError = document.getElementById('phoneError');
+    const value = input.value.trim();
+    
+    if (!value) {
+        input.classList.remove('is-invalid');
+        phoneError.classList.add('hidden');
+        return true;
+    }
+    
+    const isValid = /^\d{9}$/.test(value);
+    
+    if (isValid) {
+        input.classList.remove('is-invalid');
+        phoneError.classList.add('hidden');
+    } else {
+        input.classList.add('is-invalid');
+        phoneError.classList.remove('hidden');
+    }
+    
+    return isValid;
+}
+
+function updateComunas() {
+    const regionSelect = document.getElementById('region');
+    const comunaSelect = document.getElementById('comuna');
+    const regionError = document.getElementById('regionError');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    const selectedRegion = regionSelect.value;
+    
+    // Limpiar comunas
+    comunaSelect.innerHTML = '<option value="">Selecciona tu comuna</option>';
+    
+    if (selectedRegion === 'Región Metropolitana') {
+        regionError.classList.add('hidden');
+        submitBtn.disabled = false;
+        comunaSelect.disabled = false;
+        
+        // Añadir comunas de la RM
+        comunasRM.forEach(comuna => {
+            const option = document.createElement('option');
+            option.value = comuna;
+            option.textContent = comuna;
+            
+            // Seleccionar la comuna actual si existe
+            if ('{{ user_profile.comuna }}' === comuna) {
+                option.selected = true;
+            }
+            
+            comunaSelect.appendChild(option);
+        });
+    } else if (selectedRegion === 'Otra') {
+        regionError.classList.remove('hidden');
+        submitBtn.disabled = true;
+        comunaSelect.disabled = true;
+        comunaSelect.innerHTML = '<option value="">No disponible</option>';
+    } else {
+        regionError.classList.add('hidden');
+        submitBtn.disabled = false;
+        comunaSelect.disabled = true;
+    }
+}
+
+// Función para manejar envío del formulario
+function handleFormSubmit(event) {
+    event.preventDefault();
+    
+    if (!validateForm()) {
+        return;
+    }
+    
+    const submitBtn = document.getElementById('submitBtn');
+    const originalText = submitBtn.innerHTML;
+    
+    // Mostrar estado de carga
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<div class="spinner"></div> Guardando...';
+    
+    // Manejar caso especial de foto de perfil
+    if (currentEditMode === 'photo') {
+        uploadProfilePhoto()
+            .then(() => {
+                showSuccessAlert();
+                closeEditModal();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Error al subir la foto. Por favor, intenta de nuevo.', 'error');
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            });
+        return;
+    }
+    
+    // Manejar caso especial de verificación de identidad
+    if (currentEditMode === 'identity') {
+        console.log('🔍 DEBUG: Iniciando upload de documento de identidad');
+        uploadIdentityDocument()
+            .then((data) => {
+                console.log('✅ SUCCESS: Upload exitoso', data);
+                showSuccessAlert();
+                closeEditModal();
+            })
+            .catch(error => {
+                console.error('❌ ERROR: Error en upload de documento:', error);
+                console.error('❌ ERROR: Detalles del error:', error.message);
+                console.error('❌ ERROR: Stack trace:', error.stack);
+                showToast('Error al subir el documento. Por favor, intenta de nuevo.', 'error');
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            });
+        return;
+    }
+    
+    // Manejar caso especial de antecedentes penales (ELIMINADO)
+    if (currentEditMode === 'antecedentes') {
+        console.log('⚠️ FUNCIONALIDAD ELIMINADA: Ya no requerimos antecedentes penales');
+        showToast('Esta funcionalidad ya no es requerida', 'info');
+        closeEditModal();
+        return;
+    }
+    
+    // Recopilar datos del formulario para otros casos
+    const formData = collectFormData();
+    
+    // Enviar datos al servidor
+    fetch('/update-user-info/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`Error del servidor: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            updateDisplayedValues(formData);
+            showToast('Información actualizada correctamente', 'success');
+            showSuccessAlert();
+            closeEditModal();
+        } else {
+            throw new Error(data.message || 'Error al guardar los cambios');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Error al guardar los cambios. Por favor, intenta de nuevo.', 'error');
+    })
+    .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    });
+}
+
+function validateForm() {
+    let isValid = true;
+    
+    // Validar según el modo actual
+    switch(currentEditMode) {
+        case 'personal':
+            // Validar campos requeridos
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            
+            if (!firstName || !lastName) {
+                showToast('Por favor completa los campos obligatorios', 'error');
+                isValid = false;
+            }
+            
+            // Validar RUT si está presente
+            const rutValue = document.getElementById('rut').value.trim();
+            if (rutValue && !validateRUT(rutValue)) {
+                showToast('Por favor ingresa un RUT válido', 'error');
+                isValid = false;
+            }
+            
+            // Validar teléfono si está presente
+            const phoneInput = document.getElementById('phoneNumber');
+            if (!validatePhone(phoneInput)) {
+                isValid = false;
+            }
+            break;
+            
+        case 'address':
+            // Validar región
+            const region = document.getElementById('region').value;
+            if (region === 'Otra') {
+                isValid = false;
+            }
+            break;
+            
+        case 'identity':
+            // Primero verificar que los datos básicos del usuario estén completos
+            const userFirstName = '{{ user.first_name|default:"" }}';
+            const userLastName = '{{ user.last_name|default:"" }}';
+            
+            if (!userFirstName || !userLastName || userFirstName.trim() === '' || userLastName.trim() === '') {
+                showToast('Para verificar tu identidad, primero debes completar tu nombre y apellido en la sección "Información Personal"', 'warning');
+                isValid = false;
+                break;
+            }
+            
+            // Validar que se haya seleccionado un archivo
+            const fileInput = document.getElementById('identityInput');
+            if (!fileInput.files || !fileInput.files[0]) {
+                showToast('Por favor selecciona una imagen de tu cédula', 'error');
+                isValid = false;
+            }
+            break;
+            
+        case 'antecedentes':
+            // Validar campos requeridos
+            const folio = document.getElementById('folio').value.trim();
+            const codigoVerificacion = document.getElementById('codigoVerificacion').value.trim();
+            const fechaEmision = document.getElementById('fechaEmision').value.trim();
+            const antecedentesFileInput = document.getElementById('antecedentesInput');
+            
+            if (!folio || !codigoVerificacion || !fechaEmision) {
+                showToast('Por favor completa todos los campos obligatorios', 'error');
+                isValid = false;
+                break;
+            }
+            
+            // Validar archivo PDF
+            if (!antecedentesFileInput.files || !antecedentesFileInput.files[0]) {
+                showToast('Por favor selecciona el archivo PDF del certificado', 'error');
+                isValid = false;
+                break;
+            }
+            
+            // Validar que la fecha no sea mayor a 30 días
+            const fechaEmisionDate = new Date(fechaEmision);
+            const hoy = new Date();
+            const diferenciaDias = Math.ceil((hoy - fechaEmisionDate) / (1000 * 60 * 60 * 24));
+            
+            if (diferenciaDias > 30) {
+                showToast('El certificado no puede tener más de 30 días de antigüedad', 'error');
+                isValid = false;
+                break;
+            }
+            
+            if (diferenciaDias < 0) {
+                showToast('La fecha de emisión no puede ser futura', 'error');
+                isValid = false;
+                break;
+            }
+            
+            break;
+    }
+    
+    return isValid;
+}
+
+function collectFormData() {
+    const data = {};
+    
+    // Recopilar datos según el modo actual
+    switch(currentEditMode) {
+        case 'personal':
+            data.first_name = document.getElementById('firstName').value.trim();
+            data.last_name = document.getElementById('lastName').value.trim();
+            
+            // Limpiar el RUT antes de enviarlo - ARREGLO AQUÍ
+            const rutValue = document.getElementById('rut').value.trim();
+            if (rutValue && rutValue !== '') {
+                data.rut = rutValue.replace(/[^0-9kK]/g, ''); // Remover guión y otros caracteres
+            }
+            // No incluir rut en data si está vacío
+            
+            const phoneValue = document.getElementById('phoneNumber').value.trim();
+            if (phoneValue && phoneValue !== '') {
+                data.phone_number = phoneValue;
+            }
+            // No incluir phone_number en data si está vacío
+            
+            const genderValue = document.getElementById('gender').value;
+            if (genderValue && genderValue !== '') {
+                data.genero = genderValue;
+            }
+            // No incluir genero en data si está vacío
+            
+            const birthDateValue = document.getElementById('birthDate').value;
+            if (birthDateValue && birthDateValue !== '') {
+                data.fecha_nacimiento = birthDateValue;
+            }
+            // No incluir fecha_nacimiento en data si está vacío
+            break;
+            
+        case 'address':
+            const countryValue = document.getElementById('country').value;
+            if (countryValue && countryValue !== '') {
+                data.country = countryValue;
+            }
+            
+            const regionValue = document.getElementById('region').value;
+            if (regionValue && regionValue !== '') {
+                data.region = regionValue;
+            }
+            
+            const comunaValue = document.getElementById('comuna').value;
+            if (comunaValue && comunaValue !== '') {
+                data.comuna = comunaValue;
+            }
+            
+            const addressValue = document.getElementById('address').value.trim();
+            if (addressValue && addressValue !== '') {
+                data.calle_numero = addressValue;
+            }
+            
+            const additionalInfoValue = document.getElementById('additionalInfo').value.trim();
+            if (additionalInfoValue && additionalInfoValue !== '') {
+                data.info_adicional = additionalInfoValue;
+            }
+            break;
+            
+        case 'preferences':
+            data.newsletter_email = document.getElementById('emailNewsletter').checked;
+            data.newsletter_telefono = document.getElementById('phoneNewsletter').checked;
+            break;
+    }
+    
+    // Agregar logs para debug
+    console.log('Datos recopilados:', data);
+    
+    return data;
+}
+
+function updateDisplayedValues(data) {
+    // Actualizar valores mostrados según el modo
+    switch(currentEditMode) {
+        case 'personal':
+            // Actualizar nombre completo
+            if (data.first_name || data.last_name) {
+                const fullName = `${data.first_name || ''} ${data.last_name || ''}`.trim();
+                updateElement('displayFullName', fullName || 'No especificado');
+            }
+            
+            // Formatear RUT para mostrar
+            if (data.rut) {
+                let displayRut = data.rut;
+                if (data.rut.length > 1) {
+                    const rutNumbers = data.rut.slice(0, -1);
+                    const rutDv = data.rut.slice(-1);
+                    displayRut = `${rutNumbers}-${rutDv}`;
+                }
+                updateElement('displayRUT', displayRut);
+            }
+            
+            // Actualizar teléfono
+            if (data.phone_number) {
+                updateElement('displayPhone', `CL (+56) ${data.phone_number}`);
+            }
+            
+            // Actualizar género
+            if (data.genero) {
+                updateElement('displayGender', data.genero);
+            }
+            
+            // Actualizar fecha de nacimiento
+            if (data.fecha_nacimiento) {
+                try {
+                    // Evitar problemas de zona horaria creando fecha directamente desde componentes
+                    const dateStr = data.fecha_nacimiento;
+                    const [year, month, day] = dateStr.split('-').map(num => parseInt(num, 10));
+                    const date = new Date(year, month - 1, day); // month es 0-indexed
+                    
+                    const formattedDate = date.toLocaleDateString('es-ES', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+                    updateElement('displayBirthdate', formattedDate);
+                } catch (e) {
+                    console.error('Error al formatear fecha:', e);
+                    // Fallback: mostrar la fecha tal como viene
+                    updateElement('displayBirthdate', data.fecha_nacimiento);
+                }
+            }
+            break;
+            
+        case 'address':
+            if (data.country) updateElement('displayCountry', data.country);
+            if (data.region) updateElement('displayRegion', data.region);
+            if (data.comuna) updateElement('displayComuna', data.comuna);
+            if (data.calle_numero) updateElement('displayAddress', data.calle_numero);
+            if (data.info_adicional) updateElement('displayAdditionalInfo', data.info_adicional);
+            break;
+            
+        case 'preferences':
+            updateBadge('displayEmailNewsletter', data.newsletter_email);
+            updateBadge('displayPhoneNewsletter', data.newsletter_telefono);
+            break;
+    }
+}
+
+
+function updateElement(elementId, value) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.innerHTML = value === 'No especificado' || value === 'No especificada' ? 
+            `<span class="info-empty">${value}</span>` : value;
+    }
+}
+
+function updateBadge(elementId, isActive) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        const badgeClass = isActive ? 'badge-success' : 'badge-secondary';
+        const icon = isActive ? 'check' : 'times';
+        const text = isActive ? 'Activado' : 'Desactivado';
+        
+        element.innerHTML = `
+            <span class="badge ${badgeClass}">
+                <i class="fas fa-${icon}"></i>
+                ${text}
+            </span>
+        `;
+    }
+}
+
+// Función para manejar subida de imagen de perfil
+function handleProfileImageUpload(event) {
+    const file = event.target.files[0];
+    
+    if (!file) return;
+    
+    // Validar tipo de archivo
+    if (!['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
+        showToast('Solo se permiten imágenes en formato JPEG, JPG o PNG.', 'error');
+        return;
+    }
+    
+    // Validar tamaño (5MB máximo)
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('El archivo es demasiado grande. El tamaño máximo permitido es 5MB.', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('profile_picture', file);
+    
+    const profileImage = document.getElementById('currentProfileImage');
+    profileImage.style.opacity = '0.6';
+    
+    fetch('/update-profile-picture/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCsrfToken()
+        },
+        body: formData
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Error en la respuesta del servidor');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            const timestamp = new Date().getTime();
+            profileImage.src = `${data.profile_picture_url}?t=${timestamp}`;
+            showToast('Foto de perfil actualizada correctamente', 'success');
+        } else {
+            throw new Error(data.message || 'Error al actualizar la foto de perfil');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('No se pudo actualizar la foto de perfil. Intenta de nuevo.', 'error');
+    })
+    .finally(() => {
+        profileImage.style.opacity = '1';
+        event.target.value = ''; // Limpiar input
+    });
+}
+
+// Sistema de toasts
+function showToast(message, type = 'info') {
+    const toastContainer = document.getElementById('toastContainer');
+    const toastId = 'toast-' + Date.now();
+    
+    const toast = document.createElement('div');
+    toast.id = toastId;
+    toast.className = `toast toast-${type}`;
+    
+    const icon = getToastIcon(type);
+    
+    toast.innerHTML = `
+        <div class="toast-icon">
+            <i class="fas fa-${icon}"></i>
+        </div>
+        <div class="toast-content">
+            <div class="toast-message">${message}</div>
+        </div>
+    `;
+    
+    toastContainer.appendChild(toast);
+    
+    // Mostrar toast
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 10);
+    
+    // Ocultar y remover toast después de 5 segundos
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 300);
+    }, 5000);
+}
+
+function getToastIcon(type) {
+    switch(type) {
+        case 'success': return 'check';
+        case 'error': return 'exclamation-triangle';
+        case 'warning': return 'exclamation-circle';
+        default: return 'info-circle';
+    }
+}
+
+function showSuccessAlert() {
+    const successAlert = document.getElementById('successAlert');
+    successAlert.classList.remove('hidden');
+    
+    setTimeout(() => {
+        successAlert.classList.add('hidden');
+    }, 5000);
+}
+
+// Función para obtener CSRF token
+function getCsrfToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+           document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           '{{ csrf_token }}';
+}
+
+// Funciones de utilidad
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Event listeners adicionales
+document.addEventListener('DOMContentLoaded', function() {
+    // Cerrar dropdown al hacer click fuera
+    document.addEventListener('click', function(event) {
+        const dropdowns = document.querySelectorAll('.dropdown.show');
+        dropdowns.forEach(dropdown => {
+            if (!dropdown.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+    });
+    
+    // Smooth scroll para enlaces internos
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+});
+
+// Función para previsualizar imagen antes de subir
+function previewImage(input, targetId) {
+    const file = input.files[0];
+    const target = document.getElementById(targetId);
+    
+    if (file && target) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            target.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// Función para formatear números
+function formatNumber(num) {
+    return new Intl.NumberFormat('es-CL').format(num);
+}
+
+// Función para formatear fechas
+function formatDate(dateString, options = {}) {
+    const defaultOptions = {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    };
+    
+    const finalOptions = { ...defaultOptions, ...options };
+    
+    try {
+        // Evitar problemas de zona horaria creando fecha directamente desde componentes
+        const [year, month, day] = dateString.split('-').map(num => parseInt(num, 10));
+        const date = new Date(year, month - 1, day); // month es 0-indexed
+        return date.toLocaleDateString('es-CL', finalOptions);
+    } catch (e) {
+        console.error('Error al formatear fecha:', e);
+        // Fallback: usar el método original
+        return new Date(dateString).toLocaleDateString('es-CL', finalOptions);
+    }
+}
+
+// Funciones para manejo de foto de perfil
+function setupPhotoUpload() {
+    const photoInput = document.getElementById('photoInput');
+    const uploadArea = photoInput.closest('.photo-upload-area');
+    
+    // Event listeners para drag & drop
+    uploadArea.addEventListener('dragover', handleDragOver);
+    uploadArea.addEventListener('dragleave', handleDragLeave);
+    uploadArea.addEventListener('drop', handleDrop);
+    
+    // Event listener para selección de archivo
+    photoInput.addEventListener('change', handleFileSelect);
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('drag-over');
+}
+
+function handleDragLeave(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        handleSelectedFile(files[0]);
+    }
+}
+
+function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) {
+        handleSelectedFile(file);
+    }
+}
+
+function handleSelectedFile(file) {
+    // Validar tipo de archivo
+    if (!file.type.startsWith('image/')) {
+        showToast('Por favor selecciona un archivo de imagen válido', 'error');
+        return;
+    }
+    
+    // Validar tamaño (5MB máx)
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('La imagen debe ser menor a 5MB', 'error');
+        return;
+    }
+    
+    // Mostrar preview
+    showPhotoPreview(file);
+}
+
+function showPhotoPreview(file) {
+    const reader = new FileReader();
+    
+    reader.onload = function(e) {
+        const preview = document.getElementById('photoPreview');
+        const container = document.getElementById('photoPreviewContainer');
+        
+        preview.src = e.target.result;
+        container.classList.remove('hidden');
+        
+        // Ocultar el área de upload
+        document.querySelector('.photo-upload-area').style.display = 'none';
+    };
+    
+    reader.readAsDataURL(file);
+}
+
+function removePhotoPreview() {
+    const preview = document.getElementById('photoPreview');
+    const container = document.getElementById('photoPreviewContainer');
+    const input = document.getElementById('photoInput');
+    
+    preview.src = '';
+    container.classList.add('hidden');
+    input.value = '';
+    
+    // Mostrar el área de upload nuevamente
+    document.querySelector('.photo-upload-area').style.display = 'block';
+}
+
+function uploadProfilePhoto() {
+    const fileInput = document.getElementById('photoInput');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        showToast('Por favor selecciona una imagen', 'error');
+        return Promise.reject('No file selected');
+    }
+    
+    const formData = new FormData();
+    formData.append('profile_picture', file);
+    
+    return fetch('/update-profile-picture/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCsrfToken()
+        },
+        body: formData
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`Error del servidor: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Actualizar la imagen en la página principal
+            updateProfilePhotoDisplay(file);
+            showToast('Foto de perfil actualizada correctamente', 'success');
+            
+            // Refrescar la página después de un breve delay para que se vea el toast
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+            
+            return data;
+        } else {
+            throw new Error(data.error || 'Error al subir la imagen');
+        }
+    });
+}
+
+function updateProfilePhotoDisplay(file) {
+    const reader = new FileReader();
+    
+    reader.onload = function(e) {
+        const currentPhoto = document.getElementById('currentProfilePhoto');
+        
+        // Si es una imagen, actualizar src
+        if (currentPhoto.tagName === 'IMG') {
+            currentPhoto.src = e.target.result;
+        } else {
+            // Si es un div "no-photo", crear una nueva imagen
+            const newImg = document.createElement('img');
+            newImg.src = e.target.result;
+            newImg.alt = 'Foto de perfil';
+            newImg.className = 'profile-photo';
+            newImg.id = 'currentProfilePhoto';
+            
+            currentPhoto.parentNode.replaceChild(newImg, currentPhoto);
+        }
+        
+        // Actualizar badge de estado
+        const statusBadge = document.querySelector('.photo-info .badge');
+        if (statusBadge) {
+            statusBadge.className = 'badge badge-success';
+            statusBadge.innerHTML = '<i class="fas fa-check"></i> Foto configurada';
+        }
+    };
+    
+    reader.readAsDataURL(file);
+}
+
+// Funciones para manejo de verificación de identidad
+function setupIdentityUpload() {
+    const identityInput = document.getElementById('identityInput');
+    const uploadArea = identityInput.closest('.identity-upload-area');
+    
+    // Event listeners para drag & drop
+    uploadArea.addEventListener('dragover', handleIdentityDragOver);
+    uploadArea.addEventListener('dragleave', handleIdentityDragLeave);
+    uploadArea.addEventListener('drop', handleIdentityDrop);
+    
+    // Event listener para selección de archivo
+    identityInput.addEventListener('change', handleIdentityFileSelect);
+}
+
+function handleIdentityDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('drag-over');
+}
+
+function handleIdentityDragLeave(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+}
+
+function handleIdentityDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        handleSelectedIdentityFile(files[0]);
+    }
+}
+
+function handleIdentityFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) {
+        handleSelectedIdentityFile(file);
+    }
+}
+
+function handleSelectedIdentityFile(file) {
+    // Validar tipo de archivo
+    if (!file.type.startsWith('image/')) {
+        showToast('Por favor selecciona un archivo de imagen válido', 'error');
+        return;
+    }
+    
+    // Validar tamaño (5MB máx)
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('La imagen debe ser menor a 5MB', 'error');
+        return;
+    }
+    
+    // Mostrar preview
+    showIdentityPreview(file);
+}
+
+function showIdentityPreview(file) {
+    const reader = new FileReader();
+    
+    reader.onload = function(e) {
+        const preview = document.getElementById('identityPreview');
+        const container = document.getElementById('identityPreviewContainer');
+        
+        preview.src = e.target.result;
+        container.classList.remove('hidden');
+        
+        // Ocultar el área de upload
+        document.querySelector('.identity-upload-area').style.display = 'none';
+    };
+    
+    reader.readAsDataURL(file);
+}
+
+function uploadIdentityDocument() {
+    console.log('🔍 DEBUG uploadIdentityDocument: Iniciando función');
+    
+    const fileInput = document.getElementById('identityInput');
+    const file = fileInput.files[0];
+    
+    console.log('🔍 DEBUG uploadIdentityDocument: FileInput encontrado:', !!fileInput);
+    console.log('🔍 DEBUG uploadIdentityDocument: File seleccionado:', !!file);
+    
+    if (!file) {
+        console.log('❌ ERROR uploadIdentityDocument: No hay archivo seleccionado');
+        showToast('Por favor selecciona una imagen de tu cédula', 'error');
+        return Promise.reject('No file selected');
+    }
+    
+    console.log('🔍 DEBUG uploadIdentityDocument: Archivo seleccionado:', {
+        name: file.name,
+        size: file.size,
+        type: file.type
+    });
+    
+    const formData = new FormData();
+    formData.append('identity_document', file);
+    
+    console.log('🔍 DEBUG uploadIdentityDocument: FormData creado, enviando fetch a /upload-identity-document/');
+    
+    return fetch('/upload-identity-document/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCsrfToken(),
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+    })
+    .then(response => {
+        console.log('🔍 DEBUG uploadIdentityDocument: Respuesta del servidor:', {
+            ok: response.ok,
+            status: response.status,
+            statusText: response.statusText
+        });
+        
+        if (!response.ok) {
+            throw new Error(`Error del servidor: ${response.status} - ${response.statusText}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('🔍 DEBUG uploadIdentityDocument: Datos JSON recibidos:', data);
+        
+        if (data.success) {
+            console.log('✅ SUCCESS uploadIdentityDocument: Upload exitoso');
+            showToast('Documento subido correctamente. En proceso de verificación.', 'success');
+            
+            // Refrescar la página después de un breve delay
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+            
+            return data;
+        } else {
+            console.log('❌ ERROR uploadIdentityDocument: Respuesta indica fallo:', data.message);
+            throw new Error(data.message || 'Error al subir el documento');
+        }
+    })
+    .catch(error => {
+        console.error('❌ ERROR uploadIdentityDocument: Catch ejecutado:', error);
+        throw error; // Re-throw para que el .catch() exterior lo maneje
+    });
+}
+
+// Funciones para manejo de cédula de identidad
+function setupCedulaUpload() {
+    const fileInput = document.getElementById('identityInput');
+    if (!fileInput) {
+        console.error('❌ ERROR setupCedulaUpload: No se encontró el input identityInput');
+        return;
+    }
+    
+    const uploadArea = fileInput.closest('.identity-upload-area');
+    if (!uploadArea) {
+        console.error('❌ ERROR setupCedulaUpload: No se encontró el área de upload .identity-upload-area');
+        return;
+    }
+    
+    // Manejar selección de archivo
+    fileInput.addEventListener('change', function() {
+        console.log('🔍 DEBUG setupCedulaUpload: Archivo seleccionado');
+        if (this.files && this.files[0]) {
+            showCedulaPreview(this.files[0]);
+        }
+    });
+    
+    console.log('✅ SUCCESS setupCedulaUpload: Inicialización completa');
+}
+
+function showCedulaPreview(file) {
+    const container = document.getElementById('identityPreviewContainer');
+    const previewImg = document.getElementById('identityPreview');
+    
+    if (!container || !previewImg) {
+        console.error('❌ ERROR showCedulaPreview: No se encontraron elementos de preview');
+        return;
+    }
+    
+    // Crear URL temporal para mostrar la imagen
+    const imageUrl = URL.createObjectURL(file);
+    previewImg.src = imageUrl;
+    container.classList.remove('hidden');
+    
+    // Ocultar el área de upload
+    const uploadArea = document.querySelector('.identity-upload-area');
+    if (uploadArea) {
+        uploadArea.style.display = 'none';
+    }
+}
+
+function removeCedulaPreview() {
+    const container = document.getElementById('identityPreviewContainer');
+    const input = document.getElementById('identityInput');
+    const previewImg = document.getElementById('identityPreview');
+    
+    if (container) {
+        container.classList.add('hidden');
+    }
+    
+    if (input) {
+        input.value = '';
+    }
+    
+    if (previewImg) {
+        URL.revokeObjectURL(previewImg.src);
+        previewImg.src = '';
+    }
+    
+    // Mostrar el área de upload nuevamente
+    const uploadArea = document.querySelector('.identity-upload-area');
+    if (uploadArea) {
+        uploadArea.style.display = 'block';
+    }
+}
+
+// Alias para compatibilidad con el HTML existente
+function removeIdentityPreview() {
+    removeCedulaPreview();
+}
+
+// Alias para la inicialización desde el modal
+function setupIdentityUpload() {
+    setupCedulaUpload();
+}
+
+// Funciones para manejo de antecedentes penales (ELIMINADAS)
+// Ya no requerimos antecedentes penales para ABCPet Hosts
+
+console.log('Script de perfil cargado correctamente');
+</script>
+{% endblock %}

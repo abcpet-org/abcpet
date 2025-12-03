@@ -1,0 +1,94 @@
+{% extends "host_registration/base.html" %}
+
+{% block title %}Confirmación - ABCPet{% endblock %}
+
+{% block content %}
+<style>
+    .confirmation-container {
+        text-align: center;
+        max-width: 600px;
+        margin: 4rem auto;
+    }
+    
+    .success-icon {
+        font-size: 4rem;
+        margin-bottom: 2rem;
+    }
+    
+    .confirmation-title {
+        font-size: 2.5rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: #28a745;
+    }
+    
+    .confirmation-text {
+        font-size: 1.125rem;
+        color: #6c757d;
+        margin-bottom: 2rem;
+        line-height: 1.8;
+    }
+    
+    .info-box {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        text-align: left;
+    }
+    
+    .info-title {
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: #2c3e50;
+    }
+    
+    .info-item {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .info-item:last-child {
+        border-bottom: none;
+    }
+</style>
+
+<div class="confirmation-container">
+    <div class="success-icon">🎉</div>
+    <h1 class="confirmation-title">¡Solicitud Enviada!</h1>
+    <p class="confirmation-text">
+        Tu solicitud para convertirte en SuperAmigo ha sido enviada exitosamente.
+        Nuestro equipo la revisará en las próximas 24-48 horas.
+    </p>
+    
+    <div class="info-box">
+        <div class="info-title">¿Qué sigue?</div>
+        
+        <div class="info-item">
+            <strong>1. Revisión</strong><br>
+            <span style="font-size: 0.9rem; color: #6c757d;">Verificaremos tu información y documentos</span>
+        </div>
+        
+        <div class="info-item">
+            <strong>2. Notificación</strong><br>
+            <span style="font-size: 0.9rem; color: #6c757d;">Te enviaremos un email con el resultado</span>
+        </div>
+        
+        <div class="info-item">
+            <strong>3. Activación</strong><br>
+            <span style="font-size: 0.9rem; color: #6c757d;">Una vez aprobado, tu perfil será visible para clientes</span>
+        </div>
+    </div>
+    
+    {% if progreso.estado_actual == 'aprobado' %}
+    <div class="info-box" style="border: 2px solid #28a745; background: #f0fff4;">
+        <div class="info-title" style="color: #28a745;">✓ Perfil Aprobado</div>
+        <p style="margin: 0; color: #155724;">
+            ¡Tu perfil ha sido aprobado! Ya puedes comenzar a recibir reservas.
+        </p>
+    </div>
+    {% endif %}
+    
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">Ir al Dashboard</a>
+</div>
+{% endblock %}

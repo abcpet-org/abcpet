@@ -1,0 +1,1005 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Solicitar Reserva - {{ superamigo.get_full_name }} - ABC Pet{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Override base */
+    .main {
+        max-width: 600px !important;
+        padding: 40px 24px !important;
+        margin: 0 auto !important;
+    }
+
+    body {
+        background: #fafafa;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    }
+
+    /* Container */
+    .request-container {
+        background: #fff;
+        border-radius: 12px;
+        padding: 32px;
+        border: 1px solid #e5e5e5;
+    }
+
+    /* Header */
+    .request-header {
+        text-align: center;
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .request-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #000;
+        margin: 0 0 8px 0;
+        letter-spacing: -0.5px;
+    }
+
+    .request-subtitle {
+        font-size: 15px;
+        color: #666;
+        margin: 0;
+    }
+
+    /* Form sections */
+    .form-section {
+        margin-bottom: 28px;
+    }
+
+    .form-label {
+        font-size: 15px;
+        font-weight: 600;
+        color: #000;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: inherit;
+        transition: border-color 0.2s;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+        outline: none;
+        border-color: #000;
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    /* Service selector */
+    .service-options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .service-option {
+        border: 2px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .service-option:hover {
+        border-color: #000;
+        background: #fafafa;
+    }
+
+    .service-option.selected {
+        border-color: #000;
+        background: #000;
+        color: #fff;
+    }
+
+    .service-option input[type="radio"] {
+        display: none;
+    }
+
+    .service-info {
+        flex: 1;
+    }
+
+    .service-name {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0 0 4px 0;
+    }
+
+    .service-desc {
+        font-size: 13px;
+        opacity: 0.7;
+        margin: 0;
+    }
+
+    .service-price {
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    /* Date inputs */
+    .date-calendar-container {
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 20px;
+        background: #fff;
+    }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .calendar-month {
+        font-size: 16px;
+        font-weight: 600;
+        color: #000;
+    }
+
+    .calendar-nav {
+        display: flex;
+        gap: 8px;
+    }
+
+    .calendar-nav-btn {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #e5e5e5;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+
+    .calendar-nav-btn:hover:not(:disabled) {
+        border-color: #000;
+        background: #f5f5f5;
+    }
+
+    .calendar-nav-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+
+    .calendar-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+        margin-bottom: 4px;
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+    }
+
+    .calendar-day-header {
+        text-align: center;
+        font-size: 12px;
+        font-weight: 600;
+        color: #666;
+        padding: 8px 0;
+    }
+
+    .calendar-day {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: #000;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        border: 2px solid transparent;
+    }
+
+    .calendar-day:hover:not(.disabled):not(.blocked) {
+        border-color: #000;
+        background: #f5f5f5;
+    }
+
+    .calendar-day.disabled {
+        color: #e5e5e5;
+        cursor: not-allowed;
+    }
+
+    .calendar-day.blocked {
+        color: #999;
+        text-decoration: line-through;
+        cursor: not-allowed;
+        background: #f9f9f9;
+    }
+
+    .calendar-day.selected {
+        background: #000;
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .calendar-day.in-range {
+        background: #f0f0f0;
+        border-radius: 0;
+    }
+
+    .calendar-day.range-start {
+        background: #000;
+        color: #fff;
+        font-weight: 600;
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .calendar-day.range-end {
+        background: #000;
+        color: #fff;
+        font-weight: 600;
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .calendar-day.range-start.range-end {
+        border-radius: 8px;
+    }
+
+    .selected-dates-display {
+        margin-top: 16px;
+        padding: 12px;
+        background: #f9f9f9;
+        border-radius: 8px;
+        display: none;
+    }
+
+    .selected-dates-display.show {
+        display: block;
+    }
+
+    .selected-dates-text {
+        font-size: 14px;
+        color: #000;
+        margin: 0;
+    }
+
+    .time-inputs-container {
+        margin-top: 16px;
+        padding: 16px;
+        background: #f9f9f9;
+        border-radius: 8px;
+    }
+
+    .time-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .time-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .time-label {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    .date-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .date-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .date-label {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 6px;
+    }
+
+    /* Mascota cards */
+    .mascota-card {
+        border: 2px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: block;
+    }
+
+    .mascota-card:hover {
+        border-color: #000;
+        background: #fafafa;
+    }
+
+    .mascota-card input[type="checkbox"] {
+        display: none;
+    }
+
+    .mascota-card input[type="checkbox"]:checked + .mascota-content {
+        background: #000;
+        color: #fff;
+    }
+
+    .mascota-card input[type="checkbox"]:checked + .mascota-content .mascota-check {
+        opacity: 1;
+    }
+
+    .mascota-content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+    .mascota-foto {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #e5e5e5;
+    }
+
+    .mascota-foto-placeholder {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        border: 2px solid #e5e5e5;
+    }
+
+    .mascota-info {
+        text-align: center;
+    }
+
+    .mascota-nombre {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .mascota-detalles {
+        font-size: 12px;
+        opacity: 0.7;
+    }
+
+    .mascota-check {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 24px;
+        height: 24px;
+        background: #22c55e;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    /* Phone input */
+    .phone-notice {
+        background: #f9f9f9;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 12px;
+    }
+
+    .phone-notice-text {
+        font-size: 13px;
+        color: #666;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    /* Price summary */
+    .price-summary {
+        background: #f9f9f9;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 28px 0;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        font-size: 15px;
+        color: #333;
+    }
+
+    .price-row:last-child {
+        margin-bottom: 0;
+        padding-top: 12px;
+        border-top: 1px solid #e5e5e5;
+        font-weight: 600;
+        color: #000;
+        font-size: 18px;
+    }
+
+    /* Terms */
+    .terms-notice {
+        background: #fff9e6;
+        border: 1px solid #f59e0b;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 24px;
+    }
+
+    .terms-text {
+        font-size: 13px;
+        color: #92400e;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    /* Submit button */
+    .btn-submit {
+        width: 100%;
+        padding: 16px;
+        background: #000;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-submit:hover {
+        background: #333;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .btn-submit:disabled {
+        background: #e5e5e5;
+        color: #999;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    /* Back link */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #666;
+        text-decoration: none;
+        font-size: 14px;
+        margin-bottom: 20px;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover {
+        color: #000;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .date-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="request-container">
+    <a href="{% url 'perfil_superamigo' superamigo.id %}" class="back-link">
+        ← Volver al perfil
+    </a>
+
+    <div class="request-header">
+        <h1 class="request-title">Contactar a {{ superamigo.get_full_name }}</h1>
+        <p class="request-subtitle">{{ info_basica.comuna }}, Santiago, Chile</p>
+    </div>
+
+    <form method="POST" id="request-form">
+        {% csrf_token %}
+
+        <!-- Servicio -->
+        <div class="form-section">
+            <label class="form-label">¿Qué servicio?</label>
+            <div class="service-options">
+                {% for servicio in servicios %}
+                <label class="service-option" data-precio="{{ servicio.precio }}" data-unidad="{{ servicio.unidad }}">
+                    <input type="radio" name="servicio_tipo" value="{{ servicio.tipo }}" required>
+                    <div class="service-info">
+                        <p class="service-name">{{ servicio.nombre }}</p>
+                        <p class="service-desc">{{ servicio.descripcion }}</p>
+                    </div>
+                    <div class="service-price">${{ servicio.precio|floatformat:0 }}</div>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Fechas -->
+        <div class="form-section">
+            <label class="form-label">¿Qué días?</label>
+            
+            <!-- Calendario interactivo -->
+            <div class="date-calendar-container">
+                <div class="calendar-header">
+                    <span class="calendar-month" id="calendar-month">Cargando...</span>
+                    <div class="calendar-nav">
+                        <button type="button" class="calendar-nav-btn" id="prev-month" disabled>←</button>
+                        <button type="button" class="calendar-nav-btn" id="next-month">→</button>
+                    </div>
+                </div>
+                
+                <div class="calendar-weekdays">
+                    <div class="calendar-day-header">Dom</div>
+                    <div class="calendar-day-header">Lun</div>
+                    <div class="calendar-day-header">Mar</div>
+                    <div class="calendar-day-header">Mié</div>
+                    <div class="calendar-day-header">Jue</div>
+                    <div class="calendar-day-header">Vie</div>
+                    <div class="calendar-day-header">Sáb</div>
+                </div>
+                
+                <div class="calendar-grid" id="calendar-days"></div>
+                
+                <div class="selected-dates-display" id="selected-dates-display">
+                    <p class="selected-dates-text" id="selected-dates-text"></p>
+                </div>
+            </div>
+            
+            <!-- Inputs ocultos para enviar fechas -->
+            <input type="hidden" name="fecha_inicio" id="fecha-inicio" required>
+            <input type="hidden" name="fecha_fin" id="fecha-fin" required>
+            
+            <!-- Horas (obligatorias) -->
+            <div class="time-inputs-container">
+                <label class="form-label" style="margin-bottom: 12px;">Horario (obligatorio)</label>
+                <div class="time-row">
+                    <div class="time-group">
+                        <span class="time-label">Hora de inicio</span>
+                        <input type="time" name="hora_inicio" class="form-input" required id="hora-inicio">
+                    </div>
+                    <div class="time-group">
+                        <span class="time-label">Hora de fin</span>
+                        <input type="time" name="hora_fin" class="form-input" required id="hora-fin">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mascotas -->
+        <div class="form-section">
+            <label class="form-label">Agrega tus mascotas</label>
+            
+            {% if tiene_mascotas %}
+                <!-- Mostrar mascotas del usuario -->
+                <div style="margin-bottom: 16px;">
+                    <p style="font-size: 14px; color: #666; margin-bottom: 12px;">Selecciona las mascotas que llevarás:</p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
+                        {% for mascota in mascotas_usuario %}
+                        <label class="mascota-card">
+                            <input type="checkbox" name="mascotas_seleccionadas" value="{{ mascota.id }}" onchange="contarMascotas()">
+                            <div class="mascota-content">
+                                {% if mascota.foto_url %}
+                                <img src="{{ mascota.foto_url }}" alt="{{ mascota.nombre }}" class="mascota-foto">
+                                {% else %}
+                                <div class="mascota-foto-placeholder">
+                                    {% if mascota.tipo == 'Perro' %}🐕{% else %}🐱{% endif %}
+                                </div>
+                                {% endif %}
+                                <div class="mascota-info">
+                                    <div class="mascota-nombre">{{ mascota.nombre }}</div>
+                                    <div class="mascota-detalles">{{ mascota.tipo }} • {{ mascota.raza }}</div>
+                                </div>
+                                <div class="mascota-check">✓</div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <textarea name="detalles_mascotas" class="form-textarea" placeholder="Información adicional sobre tus mascotas (necesidades especiales, medicamentos, comportamiento...)"></textarea>
+            {% else %}
+                <!-- Usuario no tiene mascotas -->
+                <div style="background: #fff9e6; border: 1px solid #f59e0b; border-radius: 8px; padding: 20px; text-align: center;">
+                    <div style="font-size: 48px; margin-bottom: 12px;">🐾</div>
+                    <p style="font-size: 16px; font-weight: 600; color: #92400e; margin: 0 0 8px 0;">
+                        No tienes mascotas registradas
+                    </p>
+                    <p style="font-size: 14px; color: #92400e; margin: 0 0 16px 0;">
+                        Debes crear al menos una mascota antes de solicitar una reserva
+                    </p>
+                    <a href="{% url 'crear_mascota' %}" style="display: inline-block; padding: 12px 24px; background: #000; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600;">
+                        Crear Mascota
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Teléfono -->
+        <div class="form-section">
+            <label class="form-label">Agrega tu número de teléfono</label>
+            <div class="phone-notice">
+                <p class="phone-notice-text">
+                    Necesitamos un número de teléfono verificado para asegurar tu cuenta. No lo compartiremos con {{ superamigo.first_name }}.
+                </p>
+            </div>
+            <input type="tel" name="telefono_cliente" class="form-input" placeholder="+56 9 1234 5678" required>
+        </div>
+
+        <!-- Mensaje -->
+        <div class="form-section">
+            <label class="form-label">Mensaje</label>
+            <textarea name="mensaje_cliente" class="form-textarea" placeholder="Cuéntanos más sobre tu mascota y por qué crees que {{ superamigo.first_name }} sería ideal para cuidarla" required></textarea>
+        </div>
+
+        <!-- Resumen de precio -->
+        <div class="price-summary" id="price-summary" style="display: none;">
+            <div class="price-row">
+                <span>Precio base</span>
+                <span id="precio-base">$0</span>
+            </div>
+            <div class="price-row">
+                <span>Días</span>
+                <span id="total-dias">0</span>
+            </div>
+            <div class="price-row">
+                <span>Mascotas</span>
+                <span id="total-mascotas">1</span>
+            </div>
+            <div class="price-row">
+                <span>Total estimado</span>
+                <span id="precio-total">$0</span>
+            </div>
+        </div>
+
+        <!-- Terms notice -->
+        <div class="terms-notice">
+            <p class="terms-text">
+                <strong>Importante:</strong> ABCPet facilita el contacto entre usuarios y cuidadores, pero no es responsable de la calidad del servicio prestado. Recomendamos acordar los términos directamente con {{ superamigo.first_name }}.
+            </p>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit" {% if not tiene_mascotas %}disabled{% endif %}>
+            {% if tiene_mascotas %}
+            Enviar solicitud
+            {% else %}
+            Crea una mascota primero
+            {% endif %}
+        </button>
+    </form>
+</div>
+
+<script>
+// Datos del calendario
+const blockedDates = {{ dias_bloqueados_json|safe }};
+let currentMonth = new Date();
+let selectedStartDate = null;
+let selectedEndDate = null;
+let isSelectingRange = false;
+
+const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+// Renderizar calendario
+function renderCalendar() {
+    const year = currentMonth.getFullYear();
+    const month = currentMonth.getMonth();
+    
+    // Actualizar título
+    document.getElementById('calendar-month').textContent = `${monthNames[month]} ${year}`;
+    
+    // Controlar botones de navegación
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const firstDayOfCurrentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const firstDayOfDisplayMonth = new Date(year, month, 1);
+    
+    document.getElementById('prev-month').disabled = firstDayOfDisplayMonth <= firstDayOfCurrentMonth;
+    
+    // Limpiar grid
+    const calendarDays = document.getElementById('calendar-days');
+    calendarDays.innerHTML = '';
+    
+    // Primer día del mes (0 = Domingo, 6 = Sábado)
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    
+    // Días vacíos al inicio
+    for (let i = 0; i < firstDay; i++) {
+        const emptyDay = document.createElement('div');
+        calendarDays.appendChild(emptyDay);
+    }
+    
+    // Días del mes
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dayElement = document.createElement('div');
+        dayElement.className = 'calendar-day';
+        dayElement.textContent = day;
+        
+        const currentDate = new Date(year, month, day);
+        currentDate.setHours(0, 0, 0, 0);
+        const dateString = formatDate(currentDate);
+        
+        // Marcar días pasados como disabled
+        if (currentDate < today) {
+            dayElement.classList.add('disabled');
+        }
+        // Marcar días bloqueados
+        else if (blockedDates.includes(dateString)) {
+            dayElement.classList.add('blocked');
+        }
+        // Días disponibles
+        else {
+            dayElement.addEventListener('click', () => selectDate(currentDate));
+            
+            // Marcar selecciones
+            if (selectedStartDate && selectedEndDate) {
+                const start = new Date(selectedStartDate);
+                const end = new Date(selectedEndDate);
+                
+                if (currentDate.getTime() === start.getTime() && currentDate.getTime() === end.getTime()) {
+                    dayElement.classList.add('selected', 'range-start', 'range-end');
+                } else if (currentDate.getTime() === start.getTime()) {
+                    dayElement.classList.add('range-start');
+                } else if (currentDate.getTime() === end.getTime()) {
+                    dayElement.classList.add('range-end');
+                } else if (currentDate > start && currentDate < end) {
+                    dayElement.classList.add('in-range');
+                }
+            } else if (selectedStartDate && currentDate.getTime() === selectedStartDate.getTime()) {
+                dayElement.classList.add('selected');
+            }
+        }
+        
+        calendarDays.appendChild(dayElement);
+    }
+}
+
+// Formatear fecha a YYYY-MM-DD
+function formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// Formatear fecha a texto legible
+function formatDateText(date) {
+    const day = date.getDate();
+    const month = monthNames[date.getMonth()];
+    return `${day} de ${month}`;
+}
+
+// Seleccionar fecha
+function selectDate(date) {
+    if (!selectedStartDate || (selectedStartDate && selectedEndDate)) {
+        // Iniciar nueva selección
+        selectedStartDate = date;
+        selectedEndDate = null;
+        isSelectingRange = true;
+    } else {
+        // Completar rango
+        if (date < selectedStartDate) {
+            selectedEndDate = selectedStartDate;
+            selectedStartDate = date;
+        } else {
+            selectedEndDate = date;
+        }
+        isSelectingRange = false;
+        
+        // Validar que no haya fechas bloqueadas en el rango
+        if (!isRangeValid(selectedStartDate, selectedEndDate)) {
+            alert('El rango seleccionado contiene días no disponibles. Por favor, selecciona otras fechas.');
+            selectedStartDate = null;
+            selectedEndDate = null;
+        }
+    }
+    
+    updateSelectedDates();
+    renderCalendar();
+    calcularPrecio();
+}
+
+// Validar que el rango no tenga fechas bloqueadas
+function isRangeValid(start, end) {
+    const currentDate = new Date(start);
+    while (currentDate <= end) {
+        const dateString = formatDate(currentDate);
+        if (blockedDates.includes(dateString)) {
+            return false;
+        }
+        currentDate.setDate(currentDate.getDate() + 1);
+    }
+    return true;
+}
+
+// Actualizar display de fechas seleccionadas
+function updateSelectedDates() {
+    const display = document.getElementById('selected-dates-display');
+    const text = document.getElementById('selected-dates-text');
+    
+    if (selectedStartDate && selectedEndDate) {
+        const days = Math.ceil((selectedEndDate - selectedStartDate) / (1000 * 60 * 60 * 24)) + 1;
+        text.innerHTML = `<strong>${formatDateText(selectedStartDate)} - ${formatDateText(selectedEndDate)}</strong> (${days} ${days === 1 ? 'día' : 'días'})`;
+        display.classList.add('show');
+        
+        // Actualizar inputs ocultos
+        document.getElementById('fecha-inicio').value = formatDate(selectedStartDate);
+        document.getElementById('fecha-fin').value = formatDate(selectedEndDate);
+    } else if (selectedStartDate) {
+        text.innerHTML = `<strong>${formatDateText(selectedStartDate)}</strong> - Selecciona la fecha de fin`;
+        display.classList.add('show');
+    } else {
+        display.classList.remove('show');
+        document.getElementById('fecha-inicio').value = '';
+        document.getElementById('fecha-fin').value = '';
+    }
+}
+
+// Navegación de meses
+document.getElementById('prev-month').addEventListener('click', () => {
+    currentMonth.setMonth(currentMonth.getMonth() - 1);
+    renderCalendar();
+});
+
+document.getElementById('next-month').addEventListener('click', () => {
+    currentMonth.setMonth(currentMonth.getMonth() + 1);
+    renderCalendar();
+});
+
+// Service selection
+document.querySelectorAll('.service-option').forEach(option => {
+    option.addEventListener('click', function() {
+        document.querySelectorAll('.service-option').forEach(o => o.classList.remove('selected'));
+        this.classList.add('selected');
+        this.querySelector('input[type="radio"]').checked = true;
+        calcularPrecio();
+    });
+});
+
+// Contar mascotas seleccionadas
+function contarMascotas() {
+    const mascotasSeleccionadas = document.querySelectorAll('input[name="mascotas_seleccionadas"]:checked').length;
+    document.getElementById('total-mascotas').textContent = mascotasSeleccionadas || 1;
+    calcularPrecio();
+}
+
+// Calcular precio con horas extras
+function calcularPrecio() {
+    const servicioSeleccionado = document.querySelector('.service-option.selected');
+    const numeroMascotas = document.querySelectorAll('input[name="mascotas_seleccionadas"]:checked').length || 1;
+    const horaInicio = document.getElementById('hora-inicio').value;
+    const horaFin = document.getElementById('hora-fin').value;
+    
+    if (servicioSeleccionado && selectedStartDate && selectedEndDate) {
+        const precio = parseFloat(servicioSeleccionado.dataset.precio);
+        const unidad = servicioSeleccionado.dataset.unidad;
+        
+        // Calcular días completos
+        let dias = Math.ceil((selectedEndDate - selectedStartDate) / (1000 * 60 * 60 * 24)) + 1;
+        
+        // Calcular horas extras si están definidas
+        let horasExtras = 0;
+        if (horaInicio && horaFin) {
+            const [horaInicioH, horaInicioM] = horaInicio.split(':').map(Number);
+            const [horaFinH, horaFinM] = horaFin.split(':').map(Number);
+            
+            const minutosInicio = horaInicioH * 60 + horaInicioM;
+            const minutosFin = horaFinH * 60 + horaFinM;
+            
+            let totalMinutos = (dias - 1) * 24 * 60 + (minutosFin - minutosInicio);
+            if (totalMinutos < 0) totalMinutos += 24 * 60; // Ajuste si cruza medianoche
+            
+            const horasTotales = totalMinutos / 60;
+            const diasCompletos = Math.floor(horasTotales / 24);
+            horasExtras = horasTotales - (diasCompletos * 24);
+            
+            // Recalcular días
+            dias = diasCompletos;
+            
+            // Si las horas extras son más de 24h, agregar un día
+            if (horasExtras > 24) {
+                dias += Math.floor(horasExtras / 24);
+                horasExtras = horasExtras % 24;
+            }
+        }
+        
+        // Calcular precio base (días completos)
+        let precioTotal = precio * dias * numeroMascotas;
+        
+        // Agregar proporción por horas extras
+        if (horasExtras > 0) {
+            const precioHoraExtra = (precio / 24) * horasExtras * numeroMascotas;
+            precioTotal += precioHoraExtra;
+        }
+        
+        document.getElementById('precio-base').textContent = '$' + precio.toLocaleString('es-CL', {maximumFractionDigits: 0});
+        document.getElementById('total-dias').textContent = dias + (horasExtras > 0 ? ` + ${horasExtras.toFixed(1)}h` : '');
+        document.getElementById('total-mascotas').textContent = numeroMascotas;
+        document.getElementById('precio-total').textContent = '$' + Math.round(precioTotal).toLocaleString('es-CL', {maximumFractionDigits: 0});
+        document.getElementById('price-summary').style.display = 'block';
+    }
+}
+
+// Event listeners para cálculo de precio
+document.getElementById('hora-inicio').addEventListener('change', calcularPrecio);
+document.getElementById('hora-fin').addEventListener('change', calcularPrecio);
+
+// Validar que tenga mascotas seleccionadas antes de enviar
+document.getElementById('request-form').addEventListener('submit', function(e) {
+    const tieneMascotas = {{ tiene_mascotas|yesno:"true,false" }};
+    
+    if (!selectedStartDate || !selectedEndDate) {
+        e.preventDefault();
+        alert('Debes seleccionar las fechas de inicio y fin en el calendario');
+        return false;
+    }
+    
+    if (tieneMascotas) {
+        const mascotasSeleccionadas = document.querySelectorAll('input[name="mascotas_seleccionadas"]:checked').length;
+        if (mascotasSeleccionadas === 0) {
+            e.preventDefault();
+            alert('Debes seleccionar al menos una mascota');
+            return false;
+        }
+    }
+});
+
+// Inicializar calendario
+renderCalendar();
+</script>
+{% endblock %}

@@ -1,0 +1,324 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Blog ABCPet | Consejos y Noticias para Mascotas{% endblock %}
+
+{% block extra_css %}
+<style>
+    .blog-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 20px;
+        text-align: center;
+    }
+    
+    .blog-hero h1 {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+    
+    .blog-container {
+        max-width: 1400px;
+        margin: 80px auto;
+        padding: 0 20px;
+    }
+    
+    .blog-filtros {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        margin-bottom: 50px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .categoria-btn {
+        padding: 10px 25px;
+        border: 2px solid #e2e8f0;
+        border-radius: 25px;
+        background: white;
+        color: #4a5568;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .categoria-btn:hover, .categoria-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: #667eea;
+    }
+    
+    .blog-search {
+        flex: 1;
+        min-width: 300px;
+        position: relative;
+    }
+    
+    .blog-search input {
+        width: 100%;
+        padding: 12px 45px 12px 20px;
+        border: 2px solid #e2e8f0;
+        border-radius: 25px;
+        font-size: 1rem;
+    }
+    
+    .blog-search button {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #667eea;
+        font-size: 1.2rem;
+        cursor: pointer;
+    }
+    
+    .posts-destacados {
+        margin-bottom: 80px;
+    }
+    
+    .section-titulo {
+        font-size: 2.5rem;
+        margin-bottom: 40px;
+        color: #2d3748;
+    }
+    
+    .posts-destacados-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 30px;
+    }
+    
+    .post-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    
+    .post-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+    
+    .post-imagen {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+    }
+    
+    .post-content {
+        padding: 30px;
+    }
+    
+    .post-meta {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 15px;
+        font-size: 0.9rem;
+        color: #718096;
+    }
+    
+    .post-categoria {
+        background: #e6fffa;
+        color: #319795;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+    
+    .post-titulo {
+        font-size: 1.6rem;
+        margin-bottom: 15px;
+        color: #2d3748;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+    
+    .post-resumen {
+        color: #4a5568;
+        line-height: 1.8;
+        margin-bottom: 20px;
+    }
+    
+    .post-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 20px;
+        border-top: 2px solid #f7fafc;
+    }
+    
+    .post-autor {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #718096;
+        font-size: 0.95rem;
+    }
+    
+    .post-vistas {
+        color: #a0aec0;
+        font-size: 0.9rem;
+    }
+    
+    .badge-destacado {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .no-posts {
+        text-align: center;
+        padding: 80px 20px;
+        color: #718096;
+    }
+    
+    .no-posts i {
+        font-size: 4rem;
+        color: #cbd5e0;
+        margin-bottom: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .blog-hero h1 {
+            font-size: 2rem;
+        }
+        
+        .posts-destacados-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .blog-filtros {
+            flex-direction: column;
+        }
+        
+        .categoria-btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="blog-hero">
+    <h1>📚 Blog ABCPet</h1>
+    <p style="font-size: 1.3rem; max-width: 800px; margin: 20px auto; opacity: 0.95;">
+        Consejos, guías y noticias para el cuidado de tus mascotas
+    </p>
+</div>
+
+<div class="blog-container">
+    <div class="blog-filtros">
+        <a href="{% url 'blog' %}" class="categoria-btn {% if not categoria_actual %}active{% endif %}">
+            Todas
+        </a>
+        {% for cat_key, cat_name in categorias %}
+        <a href="?categoria={{ cat_key }}" class="categoria-btn {% if categoria_actual == cat_key %}active{% endif %}">
+            {{ cat_name }}
+        </a>
+        {% endfor %}
+        
+        <form method="GET" class="blog-search">
+            <input type="text" name="q" placeholder="Buscar artículos..." value="{{ busqueda }}">
+            <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+    </div>
+    
+    {% if posts_destacados %}
+    <div class="posts-destacados">
+        <h2 class="section-titulo">✨ Artículos Destacados</h2>
+        <div class="posts-destacados-grid">
+            {% for post in posts_destacados %}
+            <a href="{% url 'blog_detail' post.slug %}" class="post-card" style="position: relative;">
+                <span class="badge-destacado">⭐ Destacado</span>
+                {% if post.imagen_portada %}
+                    <img src="{{ post.imagen_portada.url }}" alt="{{ post.titulo }}" class="post-imagen">
+                {% else %}
+                    <div class="post-imagen" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                {% endif %}
+                <div class="post-content">
+                    <div class="post-meta">
+                        <span class="post-categoria">{{ post.get_categoria_display }}</span>
+                        <span><i class="far fa-calendar"></i> {{ post.fecha_publicacion|date:"d/m/Y" }}</span>
+                    </div>
+                    <h3 class="post-titulo">{{ post.titulo }}</h3>
+                    <p class="post-resumen">{{ post.resumen|truncatewords:25 }}</p>
+                    <div class="post-footer">
+                        <div class="post-autor">
+                            <i class="fas fa-user"></i>
+                            {{ post.autor|default:"ABCPet" }}
+                        </div>
+                        <div class="post-vistas">
+                            <i class="fas fa-eye"></i> {{ post.vistas }}
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if posts_recientes %}
+    <div class="posts-recientes">
+        <h2 class="section-titulo">Artículos Recientes</h2>
+        <div class="posts-destacados-grid">
+            {% for post in posts_recientes %}
+            <a href="{% url 'blog_detail' post.slug %}" class="post-card">
+                {% if post.imagen_portada %}
+                    <img src="{{ post.imagen_portada.url }}" alt="{{ post.titulo }}" class="post-imagen">
+                {% else %}
+                    <div class="post-imagen" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                {% endif %}
+                <div class="post-content">
+                    <div class="post-meta">
+                        <span class="post-categoria">{{ post.get_categoria_display }}</span>
+                        <span><i class="far fa-calendar"></i> {{ post.fecha_publicacion|date:"d/m/Y" }}</span>
+                    </div>
+                    <h3 class="post-titulo">{{ post.titulo }}</h3>
+                    <p class="post-resumen">{{ post.resumen|truncatewords:25 }}</p>
+                    <div class="post-footer">
+                        <div class="post-autor">
+                            <i class="fas fa-user"></i>
+                            {{ post.autor|default:"ABCPet" }}
+                        </div>
+                        <div class="post-vistas">
+                            <i class="fas fa-eye"></i> {{ post.vistas }}
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% elif not posts_destacados %}
+    <div class="no-posts">
+        <i class="fas fa-file-alt"></i>
+        <h2>No hay artículos disponibles</h2>
+        <p>Pronto publicaremos contenido interesante sobre el cuidado de mascotas</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

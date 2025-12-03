@@ -1,0 +1,1700 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Registro de Host - ABCPet{% endblock %}
+
+{% block extra_css %}
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    :root {
+        --primary-color: #FF385C;
+        --primary-dark: #E31C5F;
+        --secondary-color: #00A699;
+        --text-primary: #222222;
+        --text-secondary: #717171;
+        --text-muted: #B0B0B0;
+        --border-color: #DDDDDD;
+        --border-light: #EBEBEB;
+        --background-light: #F7F7F7;
+        --background-white: #FFFFFF;
+        --success-color: #00A699;
+        --warning-color: #FFB400;
+        --error-color: #D93025;
+        --shadow-light: 0 1px 2px rgba(0, 0, 0, 0.08);
+        --shadow-medium: 0 2px 4px rgba(0, 0, 0, 0.12);
+        --shadow-strong: 0 4px 16px rgba(0, 0, 0, 0.12);
+        --border-radius: 12px;
+        --border-radius-large: 16px;
+        --transition-fast: all 0.15s ease;
+        --transition-medium: all 0.25s ease;
+    }
+
+    body {
+        font-family: 'Circular', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        line-height: 1.5;
+        color: var(--text-primary);
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        margin: 0;
+        padding: 0;
+    }
+
+    .incorporation-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 24px;
+        min-height: 100vh;
+    }
+
+    /* Formulario principal */
+    #hostRegistrationForm {
+        background: var(--background-white);
+        border-radius: var(--border-radius-large);
+        box-shadow: var(--shadow-strong);
+        padding: 48px;
+        margin-bottom: 40px;
+    }
+
+    /* Secciones del formulario */
+    .form-section {
+        margin-bottom: 48px;
+        padding-bottom: 32px;
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .form-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    /* Títulos de sección */
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid var(--border-light);
+    }
+
+    .section-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        border-radius: 10px;
+        color: white;
+    }
+
+    .section-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* Contenedores de servicios */
+    .service-container {
+        background: var(--background-white);
+        border: 2px solid var(--border-light);
+        border-radius: var(--border-radius-large);
+        margin-bottom: 24px;
+        transition: var(--transition-medium);
+        overflow: hidden;
+    }
+
+    .service-container:hover {
+        border-color: var(--primary-color);
+        box-shadow: var(--shadow-medium);
+        transform: translateY(-1px);
+    }
+
+    .service-header {
+        padding: 24px;
+        background: linear-gradient(135deg, #fafafa 0%, #ffffff 100%);
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .service-toggle {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .service-toggle input[type="checkbox"] {
+        width: 24px;
+        height: 24px;
+        accent-color: var(--primary-color);
+        cursor: pointer;
+        border-radius: 6px;
+        transition: var(--transition-fast);
+    }
+
+    .service-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        margin: 0;
+    }
+
+    .service-icon {
+        font-size: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        border-radius: 12px;
+        color: white;
+        box-shadow: var(--shadow-light);
+    }
+
+    .service-description {
+        font-size: 16px;
+        color: var(--text-secondary);
+        margin: 8px 0 0 0;
+        line-height: 1.4;
+    }
+
+    .service-config {
+        padding: 24px;
+        background: var(--background-white);
+        border-top: 1px solid var(--border-light);
+        display: none;
+    }
+
+    .config-section {
+        margin-bottom: 24px;
+    }
+
+    .config-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .config-section h4 {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 16px 0;
+    }
+
+    /* Grid de días de la semana */
+    .days-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+    }
+
+    .day-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        background: var(--background-light);
+        border: 2px solid var(--border-light);
+        border-radius: var(--border-radius);
+        transition: var(--transition-fast);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .day-checkbox:hover {
+        background: #f0f8ff;
+        border-color: var(--primary-color);
+    }
+
+    .day-checkbox input[type="checkbox"]:checked ~ label {
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+
+    .day-checkbox label {
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        margin: 0;
+        flex: 1;
+        text-align: center;
+    }
+
+    /* Grupos de precios */
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .pricing-input-group {
+        background: var(--background-light);
+        padding: 20px;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--border-light);
+        transition: var(--transition-fast);
+    }
+
+    .pricing-input-group:hover {
+        border-color: var(--primary-color);
+        background: #fafbfc;
+    }
+
+    .pricing-input-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+    }
+
+    .pricing-input-group input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        transition: var(--transition-fast);
+        background: var(--background-white);
+    }
+
+    .pricing-input-group input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.1);
+    }
+
+    .help-text {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 4px;
+        line-height: 1.3;
+    }
+
+    /* Formularios generales */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .required {
+        color: var(--error-color);
+    }
+
+    .field-description {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin: 4px 0 8px 0;
+        line-height: 1.4;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 16px;
+        border: 2px solid var(--border-color);
+        border-radius: var(--border-radius);
+        font-size: 16px;
+        transition: var(--transition-fast);
+        background: var(--background-white);
+        font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.1);
+    }
+
+    .form-group textarea {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.5;
+    }
+
+    /* Secciones específicas de vivienda */
+    .housing-questions {
+        background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+        border: 2px solid var(--border-light);
+        border-radius: var(--border-radius-large);
+        padding: 24px;
+        margin-top: 16px;
+        transition: var(--transition-medium);
+    }
+
+    .housing-questions h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 20px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .housing-questions h3::before {
+        content: '🏠';
+        font-size: 20px;
+    }
+
+    /* Checkboxes y opciones */
+    .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        background: var(--background-white);
+        border: 2px solid var(--border-light);
+        border-radius: var(--border-radius);
+        transition: var(--transition-fast);
+        cursor: pointer;
+    }
+
+    .checkbox-item:hover {
+        border-color: var(--primary-color);
+        background: #fafbfc;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--primary-color);
+        cursor: pointer;
+    }
+
+    .checkbox-item label {
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text-primary);
+        margin: 0;
+        flex: 1;
+    }
+
+    /* Botones y acciones */
+    .submit-section {
+        margin-top: 48px;
+        padding: 32px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        border-radius: var(--border-radius-large);
+        text-align: center;
+        border: 2px solid var(--border-light);
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        border: none;
+        padding: 16px 48px;
+        font-size: 18px;
+        font-weight: 600;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition-medium);
+        box-shadow: var(--shadow-medium);
+        text-transform: none;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-strong);
+        background: linear-gradient(135deg, var(--primary-dark), #d1285a);
+    }
+
+    .btn-submit:active {
+        transform: translateY(0);
+    }
+
+    /* Estados de error */
+    .form-group.error input,
+    .form-group.error select,
+    .form-group.error textarea {
+        border-color: var(--error-color);
+        background: #fff5f5;
+    }
+
+    .error-message {
+        color: var(--error-color);
+        font-size: 14px;
+        margin-top: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .incorporation-container {
+            padding: 24px 16px;
+        }
+
+        #hostRegistrationForm {
+            padding: 24px;
+        }
+
+        .section-title {
+            font-size: 20px;
+        }
+
+        .section-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .pricing-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .days-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .service-title {
+            font-size: 18px;
+        }
+
+        .service-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .days-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .pricing-input-group {
+            padding: 16px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="incorporation-container">
+    <form method="post" enctype="multipart/form-data" id="hostRegistrationForm">
+        {% csrf_token %}
+        
+        <!-- Servicios y Tarifas Dinámicos -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                Servicios Disponibles
+            </h2>
+            <p class="field-description">
+                Selecciona los servicios que ofrecerás y configura tus tarifas por horarios específicos.
+            </p>
+
+            <!-- HOTEL PARA MASCOTAS -->
+            <div class="service-container">
+                <div class="service-header">
+                    <div class="service-toggle">
+                        {{ form.servicio_hotel }}
+                        <label for="{{ form.servicio_hotel.id_for_label }}" class="service-title">
+                            <span class="service-icon">🏠</span>
+                            Hotel para mascotas
+                        </label>
+                    </div>
+                    <p class="service-description">Hospedaje en tu hogar con check-in de 12 horas</p>
+                </div>
+                
+                <div class="service-config" id="hotel-config">
+                    <div class="config-section">
+                        <h4>Días disponibles para hotel</h4>
+                        <div class="days-grid">
+                            <div class="day-checkbox">
+                                {{ form.hotel_lunes }}
+                                <label for="{{ form.hotel_lunes.id_for_label }}">Lunes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.hotel_martes }}
+                                <label for="{{ form.hotel_martes.id_for_label }}">Martes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.hotel_miercoles }}
+                                <label for="{{ form.hotel_miercoles.id_for_label }}">Miércoles</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.hotel_jueves }}
+                                <label for="{{ form.hotel_jueves.id_for_label }}">Jueves</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.hotel_viernes }}
+                                <label for="{{ form.hotel_viernes.id_for_label }}">Viernes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.hotel_sabado }}
+                                <label for="{{ form.hotel_sabado.id_for_label }}">Sábado</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.hotel_domingo }}
+                                <label for="{{ form.hotel_domingo.id_for_label }}">Domingo</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="config-section">
+                        <h4>Tarifa por noche</h4>
+                        <div class="pricing-input-group">
+                            <label for="{{ form.hotel_tarifa_noche.id_for_label }}">Precio por noche (CLP) - Sugerido: $25,000</label>
+                            {{ form.hotel_tarifa_noche }}
+                            <small class="help-text">Check-in con 12 horas de diferencia</small>
+                        </div>
+                    </div>
+                    <div class="config-section">
+                        <h4>Recargo fin de semana</h4>
+                        <div class="pricing-input-group">
+                            <label for="{{ form.hotel_recargo_fin_semana.id_for_label }}">Recargo viernes-domingo (%)</label>
+                            {{ form.hotel_recargo_fin_semana }}
+                            <small class="help-text">Recargo adicional para viernes, sábado y domingo (25% sugerido)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASEO DE MASCOTAS -->
+            <div class="service-container">
+                <div class="service-header">
+                    <div class="service-toggle">
+                        {{ form.servicio_paseo_mascota }}
+                        <label for="{{ form.servicio_paseo_mascota.id_for_label }}" class="service-title">
+                            <span class="service-icon">🚶‍♂️</span>
+                            Paseo de mascotas
+                        </label>
+                    </div>
+                    <p class="service-description">Servicio de paseos por horarios específicos</p>
+                </div>
+                
+                <div class="service-config" id="paseo-config">
+                    <div class="config-section">
+                        <h4>Días disponibles para paseos</h4>
+                        <div class="days-grid">
+                            <div class="day-checkbox">
+                                {{ form.paseo_lunes }}
+                                <label for="{{ form.paseo_lunes.id_for_label }}">Lunes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.paseo_martes }}
+                                <label for="{{ form.paseo_martes.id_for_label }}">Martes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.paseo_miercoles }}
+                                <label for="{{ form.paseo_miercoles.id_for_label }}">Miércoles</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.paseo_jueves }}
+                                <label for="{{ form.paseo_jueves.id_for_label }}">Jueves</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.paseo_viernes }}
+                                <label for="{{ form.paseo_viernes.id_for_label }}">Viernes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.paseo_sabado }}
+                                <label for="{{ form.paseo_sabado.id_for_label }}">Sábado</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.paseo_domingo }}
+                                <label for="{{ form.paseo_domingo.id_for_label }}">Domingo</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="config-section">
+                        <h4>Tarifas por horario</h4>
+                        <div class="pricing-grid">
+                            <div class="pricing-input-group">
+                                <label for="{{ form.paseo_tarifa_manana.id_for_label }}">Mañana (09:00-11:00)</label>
+                                {{ form.paseo_tarifa_manana }}
+                                <small class="help-text">Sugerido: $10,000</small>
+                            </div>
+                            <div class="pricing-input-group">
+                                <label for="{{ form.paseo_tarifa_mediodia.id_for_label }}">Mediodía (11:00-15:00)</label>
+                                {{ form.paseo_tarifa_mediodia }}
+                                <small class="help-text">Sugerido: $12,000</small>
+                            </div>
+                            <div class="pricing-input-group">
+                                <label for="{{ form.paseo_tarifa_tarde.id_for_label }}">Tarde (15:00-21:00)</label>
+                                {{ form.paseo_tarifa_tarde }}
+                                <small class="help-text">Sugerido: $10,000</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUIDADO EN CASA DE LA MASCOTA -->
+            <div class="service-container">
+                <div class="service-header">
+                    <div class="service-toggle">
+                        {{ form.servicio_en_casa_mascota }}
+                        <label for="{{ form.servicio_en_casa_mascota.id_for_label }}" class="service-title">
+                            <span class="service-icon">🏡</span>
+                            Cuidado en casa de la mascota
+                        </label>
+                    </div>
+                    <p class="service-description">Cuidado en el hogar del cliente</p>
+                </div>
+                
+                <div class="service-config" id="casa-config">
+                    <div class="config-section">
+                        <h4>Días disponibles para cuidado en casa</h4>
+                        <div class="days-grid">
+                            <div class="day-checkbox">
+                                {{ form.casa_lunes }}
+                                <label for="{{ form.casa_lunes.id_for_label }}">Lunes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.casa_martes }}
+                                <label for="{{ form.casa_martes.id_for_label }}">Martes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.casa_miercoles }}
+                                <label for="{{ form.casa_miercoles.id_for_label }}">Miércoles</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.casa_jueves }}
+                                <label for="{{ form.casa_jueves.id_for_label }}">Jueves</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.casa_viernes }}
+                                <label for="{{ form.casa_viernes.id_for_label }}">Viernes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.casa_sabado }}
+                                <label for="{{ form.casa_sabado.id_for_label }}">Sábado</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.casa_domingo }}
+                                <label for="{{ form.casa_domingo.id_for_label }}">Domingo</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="config-section">
+                        <h4>Tarifas por horario</h4>
+                        <div class="pricing-grid">
+                            <div class="pricing-input-group">
+                                <label for="{{ form.casa_tarifa_manana.id_for_label }}">Mañana (09:00-11:00)</label>
+                                {{ form.casa_tarifa_manana }}
+                                <small class="help-text">Sugerido: $15,000</small>
+                            </div>
+                            <div class="pricing-input-group">
+                                <label for="{{ form.casa_tarifa_mediodia.id_for_label }}">Mediodía (11:00-15:00)</label>
+                                {{ form.casa_tarifa_mediodia }}
+                                <small class="help-text">Sugerido: $18,000</small>
+                            </div>
+                            <div class="pricing-input-group">
+                                <label for="{{ form.casa_tarifa_tarde.id_for_label }}">Tarde (15:00-21:00)</label>
+                                {{ form.casa_tarifa_tarde }}
+                                <small class="help-text">Sugerido: $15,000</small>
+                            </div>
+                            <div class="pricing-input-group">
+                                <label for="{{ form.casa_tarifa_noche.id_for_label }}">Noche (21:00-09:00)</label>
+                                {{ form.casa_tarifa_noche }}
+                                <small class="help-text">Sugerido: $30,000</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GUARDERÍA DIARIA -->
+            <div class="service-container">
+                <div class="service-header">
+                    <div class="service-toggle">
+                        {{ form.servicio_guarderia }}
+                        <label for="{{ form.servicio_guarderia.id_for_label }}" class="service-title">
+                            <span class="service-icon">🌟</span>
+                            Guardería diaria
+                        </label>
+                    </div>
+                    <p class="service-description">Guardería de lunes a viernes</p>
+                </div>
+                
+                <div class="service-config" id="guarderia-config">
+                    <div class="config-section">
+                        <h4>Días disponibles para guardería (Lunes a Viernes)</h4>
+                        <div class="days-grid">
+                            <div class="day-checkbox">
+                                {{ form.guarderia_lunes }}
+                                <label for="{{ form.guarderia_lunes.id_for_label }}">Lunes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.guarderia_martes }}
+                                <label for="{{ form.guarderia_martes.id_for_label }}">Martes</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.guarderia_miercoles }}
+                                <label for="{{ form.guarderia_miercoles.id_for_label }}">Miércoles</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.guarderia_jueves }}
+                                <label for="{{ form.guarderia_jueves.id_for_label }}">Jueves</label>
+                            </div>
+                            <div class="day-checkbox">
+                                {{ form.guarderia_viernes }}
+                                <label for="{{ form.guarderia_viernes.id_for_label }}">Viernes</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="config-section">
+                        <h4>Tarifas por horario</h4>
+                        <div class="pricing-grid">
+                            <div class="pricing-input-group">
+                                <label for="{{ form.guarderia_tarifa_manana.id_for_label }}">Mañana (09:00-11:00)</label>
+                                {{ form.guarderia_tarifa_manana }}
+                                <small class="help-text">Sugerido: $18,000</small>
+                            </div>
+                            <div class="pricing-input-group">
+                                <label for="{{ form.guarderia_tarifa_mediodia.id_for_label }}">Mediodía (11:00-15:00)</label>
+                                {{ form.guarderia_tarifa_mediodia }}
+                                <small class="help-text">Sugerido: $20,000</small>
+                            </div>
+                            <div class="pricing-input-group">
+                                <label for="{{ form.guarderia_tarifa_tarde.id_for_label }}">Tarde (15:00-21:00)</label>
+                                {{ form.guarderia_tarifa_tarde }}
+                                <small class="help-text">Sugerido: $18,000</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información de Localización -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                </div>
+                Información de Vivienda
+            </h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.comuna_host.id_for_label }}">Comuna</label>
+                    {{ form.comuna_host }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.direccion.id_for_label }}">Dirección</label>
+                    {{ form.direccion }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.tipo_vivienda.id_for_label }}">Tipo de vivienda</label>
+                    {{ form.tipo_vivienda }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.tipo_jardin.id_for_label }}">Tipo de jardín/patio</label>
+                    {{ form.tipo_jardin }}
+                </div>
+            </div>
+            
+            <!-- Información específica según tipo de vivienda -->
+            <div id="housing-specific-questions" class="form-section" style="display: none;">
+                <h3>Información específica de vivienda</h3>
+                
+                <!-- Preguntas para CASAS -->
+                <div id="casa-questions" class="housing-questions" style="display: none;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ form.patio_cercado.id_for_label }}">¿Patio cercado?</label>
+                            {{ form.patio_cercado }}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.tamano_patio.id_for_label }}">Tamaño del patio</label>
+                            {{ form.tamano_patio }}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.altura_cerco.id_for_label }}">Altura del cerco (cm)</label>
+                            {{ form.altura_cerco }}
+                            <small class="help-text">Entre 100 y 300 cm</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preguntas para DEPARTAMENTOS -->
+                <div id="departamento-questions" class="housing-questions" style="display: none;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ form.piso_departamento.id_for_label }}">Piso del departamento</label>
+                            {{ form.piso_departamento }}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.balcon_con_malla.id_for_label }}">¿Balcón con malla de seguridad?</label>
+                            {{ form.balcon_con_malla }}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.ascensor_disponible.id_for_label }}">¿Ascensor disponible?</label>
+                            {{ form.ascensor_disponible }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preguntas para PARCELAS/SITIOS -->
+                <div id="parcelasitio-questions" class="housing-questions" style="display: none;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ form.terreno_tamano.id_for_label }}">Tamaño del terreno</label>
+                            {{ form.terreno_tamano }}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.areas_verdes.id_for_label }}">¿Áreas verdes disponibles?</label>
+                            {{ form.areas_verdes }}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.acceso_vehicular.id_for_label }}">¿Acceso vehicular?</label>
+                            {{ form.acceso_vehicular }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Expectativas de la Casa -->
+            <div class="form-group full-width">
+                <label for="{{ form.expectativas_casa.id_for_label }}">
+                    <strong>Expectativas de la casa <span class="required">*</span></strong>
+                </label>
+                <p class="field-description">
+                    Describe cómo es tu propiedad para recibir animales: espacios disponibles, medidas de seguridad, ambiente familiar, etc.
+                </p>
+                {{ form.expectativas_casa }}
+            </div>
+        </div>
+
+        <!-- Experiencia -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                </div>
+                Experiencia con Mascotas
+            </h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.anos_experiencia.id_for_label }}">Años de experiencia</label>
+                    {{ form.anos_experiencia }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.titular_atractivo.id_for_label }}">Titular atractivo</label>
+                    {{ form.titular_atractivo }}
+                </div>
+            </div>
+            
+            <div class="form-group full-width">
+                <label for="{{ form.experiencia_cuidado_mascotas.id_for_label }}">
+                    <strong>Experiencia cuidando mascotas <span class="required">*</span></strong>
+                </label>
+                <p class="field-description">
+                    Cuéntanos sobre tu experiencia previa cuidando mascotas, certificaciones, cursos, etc.
+                </p>
+                {{ form.experiencia_cuidado_mascotas }}
+            </div>
+            
+            <div class="form-group full-width">
+                <label for="{{ form.rutina_diaria.id_for_label }}">Rutina diaria</label>
+                <p class="field-description">
+                    Describe tu rutina diaria típica para que los dueños entiendan cómo cuidarás a sus mascotas.
+                </p>
+                {{ form.rutina_diaria }}
+            </div>
+        </div>
+
+        <!-- Álbum de Fotos -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21,15 16,10 5,21"/>
+                    </svg>
+                </div>
+                Álbum de Fotos de tu Propiedad
+            </h2>
+            <p class="field-description">
+                Sube al menos 4 fotos de tu hogar para que los dueños conozcan el espacio donde cuidarás a sus mascotas.
+            </p>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.album_foto_1.id_for_label }}">Foto 1 <span class="required">*</span></label>
+                    {{ form.album_foto_1 }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.album_foto_2.id_for_label }}">Foto 2 <span class="required">*</span></label>
+                    {{ form.album_foto_2 }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.album_foto_3.id_for_label }}">Foto 3 <span class="required">*</span></label>
+                    {{ form.album_foto_3 }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.album_foto_4.id_for_label }}">Foto 4 <span class="required">*</span></label>
+                    {{ form.album_foto_4 }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentos de Verificación -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14,2 14,8 20,8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10,9 9,9 8,9"/>
+                    </svg>
+                </div>
+                Documentación y Verificación
+            </h2>
+            <p class="field-description">
+                Sube tus documentos para verificar tu identidad y residencia. Esto aumenta la confianza de los clientes.
+            </p>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.foto_perfil.id_for_label }}">Foto de perfil <span class="required">*</span></label>
+                    <small class="help-text">Una foto clara de tu rostro</small>
+                    {{ form.foto_perfil }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.foto_identificacion.id_for_label }}">Documento de identidad <span class="required">*</span></label>
+                    <small class="help-text">Cédula de identidad o pasaporte</small>
+                    {{ form.foto_identificacion }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.comprobante_domicilio.id_for_label }}">Comprobante de domicilio</label>
+                    <small class="help-text">Cuenta de servicios básicos o similar</small>
+                    {{ form.comprobante_domicilio }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.fotos_casa.id_for_label }}">Fotos adicionales de la casa</label>
+                    <small class="help-text">Espacios donde estarán las mascotas</small>
+                    {{ form.fotos_casa }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Disponibilidad y Preferencias -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"/>
+                    </svg>
+                </div>
+                Disponibilidad y Preferencias
+            </h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.tipos_mascotas.id_for_label }}">Tipos de mascotas que aceptas</label>
+                    <p class="field-description">Selecciona los tipos de mascotas que estás dispuesto(a) a cuidar</p>
+                    {{ form.tipos_mascotas }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.aviso_previo.id_for_label }}">Aviso previo requerido</label>
+                    <small class="help-text">Tiempo mínimo de anticipación para reservas</small>
+                    {{ form.aviso_previo }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.radio_servicio_paseo.id_for_label }}">Radio de servicio para paseos (KM)</label>
+                    <small class="help-text">Distancia máxima que recorres para paseos</small>
+                    {{ form.radio_servicio_paseo }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.maximo_clientes_por_dia.id_for_label }}">Máximo de clientes por día</label>
+                    <small class="help-text">Número máximo de mascotas que puedes atender</small>
+                    {{ form.maximo_clientes_por_dia }}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-item">
+                    {{ form.en_casa_tiempo_completo }}
+                    <label for="{{ form.en_casa_tiempo_completo.id_for_label }}">
+                        <strong>Estoy en casa tiempo completo</strong>
+                        <p style="margin: 4px 0 0 0; font-size: 14px; color: var(--text-secondary);">
+                            Puedo brindar atención constante a las mascotas
+                        </p>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preferencias de Mascotas -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                Preferencias de Mascotas
+            </h2>
+            <p class="field-description">
+                Especifica qué tipos de mascotas prefieres cuidar. Esto ayuda a hacer mejores coincidencias.
+            </p>
+            
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    {{ form.mascotas_varias_familias }}
+                    <label for="{{ form.mascotas_varias_familias.id_for_label }}">
+                        Mascotas de varias familias al mismo tiempo
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.cachorros_menos_1_ano }}
+                    <label for="{{ form.cachorros_menos_1_ano.id_for_label }}">
+                        Cachorros menores de 1 año
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.perros_sin_entrenar }}
+                    <label for="{{ form.perros_sin_entrenar.id_for_label }}">
+                        Perros sin entrenar
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.machos_no_castrados }}
+                    <label for="{{ form.machos_no_castrados.id_for_label }}">
+                        Machos no castrados
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.hembras_no_esterilizadas }}
+                    <label for="{{ form.hembras_no_esterilizadas.id_for_label }}">
+                        Hembras no esterilizadas
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.hembras_en_celo }}
+                    <label for="{{ form.hembras_en_celo.id_for_label }}">
+                        Hembras en celo
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.perros_juguetones }}
+                    <label for="{{ form.perros_juguetones.id_for_label }}">
+                        Perros muy juguetones
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.gatos_sin_esterilizar_castrar }}
+                    <label for="{{ form.gatos_sin_esterilizar_castrar.id_for_label }}">
+                        Gatos sin esterilizar/castrar
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuración Adicional -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                Configuración General
+            </h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.dias_disponibles.id_for_label }}">Días disponibles <span class="required">*</span></label>
+                    <p class="field-description">Especifica los días que estás disponible (separados por comas)</p>
+                    {{ form.dias_disponibles }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.aviso_previo.id_for_label }}">Aviso previo requerido</label>
+                    {{ form.aviso_previo }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.radio_servicio_paseo.id_for_label }}">Radio de servicio (KM)</label>
+                    {{ form.radio_servicio_paseo }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.maximo_clientes_por_dia.id_for_label }}">Máximo clientes por día</label>
+                    {{ form.maximo_clientes_por_dia }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.politica_cancelacion.id_for_label }}">Política de cancelación</label>
+                    {{ form.politica_cancelacion }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.en_casa_tiempo_completo.id_for_label }}">¿Estás en casa tiempo completo?</label>
+                    {{ form.en_casa_tiempo_completo }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.email_referencia1.id_for_label }}">Email referencia #1</label>
+                    {{ form.email_referencia1 }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.email_referencia2.id_for_label }}">Email referencia #2</label>
+                    {{ form.email_referencia2 }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Experiencia Personal -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                Tu Experiencia
+            </h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.anos_experiencia.id_for_label }}">Años de experiencia con mascotas</label>
+                    {{ form.anos_experiencia }}
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="{{ form.titular_atractivo.id_for_label }}">Titular atractivo para tu perfil</label>
+                    <p class="field-description">Un título llamativo que describa tu servicio (ej: "Amante de los perros con 5 años de experiencia")</p>
+                    {{ form.titular_atractivo }}
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="{{ form.experiencia_cuidado_mascotas.id_for_label }}">Experiencia cuidando mascotas</label>
+                    <p class="field-description">Describe tu experiencia previa, certificaciones, cursos, etc.</p>
+                    {{ form.experiencia_cuidado_mascotas }}
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="{{ form.rutina_diaria.id_for_label }}">Tu rutina diaria</label>
+                    <p class="field-description">Describe cómo es un día típico contigo, horarios, actividades</p>
+                    {{ form.rutina_diaria }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Fotos y Verificación -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <path d="M21 15l-5-5L5 21"/>
+                    </svg>
+                </div>
+                Fotos y Documentos
+            </h2>
+            <p class="field-description">
+                Las fotos ayudan a generar confianza. Sube imágenes claras y profesionales.
+            </p>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.foto_perfil.id_for_label }}">Foto de perfil</label>
+                    <p class="field-description">Una foto tuya sonriendo y amigable</p>
+                    {{ form.foto_perfil }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.foto_identificacion.id_for_label }}">Foto de cédula de identidad</label>
+                    <p class="field-description">Para verificar tu identidad</p>
+                    {{ form.foto_identificacion }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.comprobante_domicilio.id_for_label }}">Comprobante de domicilio</label>
+                    <p class="field-description">Cuenta de luz, agua o gas reciente</p>
+                    {{ form.comprobante_domicilio }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.fotos_casa.id_for_label }}">Fotos de tu casa</label>
+                    <p class="field-description">Espacios donde estarán las mascotas</p>
+                    {{ form.fotos_casa }}
+                </div>
+            </div>
+            
+            <!-- Álbum de fotos adicionales -->
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.album_foto_1.id_for_label }}">Foto adicional #1</label>
+                    {{ form.album_foto_1 }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.album_foto_2.id_for_label }}">Foto adicional #2</label>
+                    {{ form.album_foto_2 }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.album_foto_3.id_for_label }}">Foto adicional #3</label>
+                    {{ form.album_foto_3 }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.album_foto_4.id_for_label }}">Foto adicional #4</label>
+                    {{ form.album_foto_4 }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Verificación Premium -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22,4 12,14.01 9,11.01"/>
+                    </svg>
+                </div>
+                Verificación Premium
+            </h2>
+            
+            <div class="checkbox-item" style="background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%); border: 2px solid #4CAF50; padding: 24px; border-radius: 12px;">
+                {{ form.desea_verificacion }}
+                <label for="{{ form.desea_verificacion.id_for_label }}" style="font-weight: 600; color: #2E7D32;">
+                    ✅ Verificación en terreno por veterinario ($50.000)
+                </label>
+                <p style="margin: 8px 0 0 32px; color: #666; font-size: 16px;">
+                    <strong>+300% más reservas</strong> • Destacarás tu perfil • Certificado oficial • Inspección profesional
+                </p>
+            </div>
+        </div>
+        
+        <!-- Sección de envío -->
+        <div class="submit-section">
+            <h3 style="margin: 0 0 16px 0; font-size: 24px; color: var(--text-primary);">
+                ¡Listo para comenzar! 🎉
+            </h3>
+            <p style="margin: 0 0 24px 0; color: var(--text-secondary); font-size: 16px;">
+                Revisa tu información y envía tu solicitud para convertirte en ABCPet Host
+            </p>
+            <button type="submit" class="btn-submit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                    <polyline points="20,6 9,17 4,12"/>
+                </svg>
+                Enviar solicitud de registro
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Manejo de servicios dinámicos
+    const serviceCheckboxes = document.querySelectorAll('input[type="checkbox"][id*="servicio_"]');
+    
+    serviceCheckboxes.forEach(checkbox => {
+        const serviceName = checkbox.id.replace('id_servicio_', '');
+        const configDiv = document.getElementById(serviceName + '-config');
+        
+        if (configDiv) {
+            // Función para mostrar/ocultar configuración
+            function toggleConfig() {
+                if (checkbox.checked) {
+                    configDiv.style.display = 'block';
+                } else {
+                    configDiv.style.display = 'none';
+                }
+            }
+            
+            // Inicializar estado
+            toggleConfig();
+            
+            // Escuchar cambios
+            checkbox.addEventListener('change', toggleConfig);
+        }
+    });
+    
+    // Manejo del cuestionario dinámico de vivienda
+    const tipoViviendaSelect = document.getElementById('id_tipo_vivienda');
+    const housingQuestionsContainer = document.getElementById('housing-specific-questions');
+    const casaQuestions = document.getElementById('casa-questions');
+    const departamentoQuestions = document.getElementById('departamento-questions');
+    const parcelaQuestions = document.getElementById('parcelasitio-questions');
+    
+    function toggleHousingQuestions() {
+        if (!tipoViviendaSelect) return;
+        
+        const selectedType = tipoViviendaSelect.value;
+        
+        // Ocultar todas las preguntas primero
+        if (housingQuestionsContainer) housingQuestionsContainer.style.display = 'none';
+        if (casaQuestions) casaQuestions.style.display = 'none';
+        if (departamentoQuestions) departamentoQuestions.style.display = 'none';
+        if (parcelaQuestions) parcelaQuestions.style.display = 'none';
+        
+        // Mostrar las preguntas relevantes según el tipo seleccionado
+        if (selectedType && housingQuestionsContainer) {
+            housingQuestionsContainer.style.display = 'block';
+            
+            switch(selectedType) {
+                case 'casa':
+                    if (casaQuestions) casaQuestions.style.display = 'block';
+                    break;
+                case 'departamento':
+                    if (departamentoQuestions) departamentoQuestions.style.display = 'block';
+                    break;
+                case 'parcela':
+                case 'sitio':
+                    if (parcelaQuestions) parcelaQuestions.style.display = 'block';
+                    break;
+            }
+        }
+    }
+    
+    // Inicializar al cargar la página
+    if (tipoViviendaSelect) {
+        toggleHousingQuestions();
+        tipoViviendaSelect.addEventListener('change', toggleHousingQuestions);
+    }
+    
+    // Validación del formulario
+    const form = document.getElementById('hostRegistrationForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            let hasError = false;
+            let errorMessages = [];
+            
+            // Validar que al menos un servicio esté seleccionado
+            const anyServiceSelected = Array.from(serviceCheckboxes).some(cb => cb.checked);
+            if (!anyServiceSelected) {
+                hasError = true;
+                errorMessages.push('Debes seleccionar al menos un servicio para ofrecer');
+            }
+            
+            // Validar tarifas para servicios seleccionados
+            serviceCheckboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    const serviceName = checkbox.id.replace('id_servicio_', '');
+                    const serviceLabel = checkbox.nextElementSibling.textContent.trim();
+                    
+                    // Buscar campos de tarifa para este servicio
+                    const tarifaInputs = document.querySelectorAll(`input[id*="${serviceName}_tarifa"]`);
+                    let hasPrice = false;
+                    
+                    tarifaInputs.forEach(input => {
+                        if (input.value && parseFloat(input.value) > 0) {
+                            hasPrice = true;
+                        }
+                    });
+                    
+                    if (!hasPrice) {
+                        hasError = true;
+                        errorMessages.push(`Debes especificar al menos una tarifa para el servicio: ${serviceLabel}`);
+                    }
+                }
+            });
+
+            if (hasError) {
+                e.preventDefault();
+                alert('Por favor corrige los siguientes errores:\n\n' + errorMessages.join('\n'));
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+                <div class="checkbox-item">
+                    {{ form.machos_no_castrados }}
+                    <label for="{{ form.machos_no_castrados.id_for_label }}">
+                        Machos no castrados
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.hembras_no_esterilizadas }}
+                    <label for="{{ form.hembras_no_esterilizadas.id_for_label }}">
+                        Hembras no esterilizadas
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.hembras_en_celo }}
+                    <label for="{{ form.hembras_en_celo.id_for_label }}">
+                        Hembras en celo
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.perros_juguetones }}
+                    <label for="{{ form.perros_juguetones.id_for_label }}">
+                        Perros muy juguetones/activos
+                    </label>
+                </div>
+                
+                <div class="checkbox-item">
+                    {{ form.gatos_sin_esterilizar_castrar }}
+                    <label for="{{ form.gatos_sin_esterilizar_castrar.id_for_label }}">
+                        Gatos sin esterilizar/castrar
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Políticas y Referencias -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                Políticas y Referencias
+            </h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.politica_cancelacion.id_for_label }}">Política de cancelación</label>
+                    <small class="help-text">¿Qué política aplicarás para cancelaciones?</small>
+                    {{ form.politica_cancelacion }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.email_referencia1.id_for_label }}">Email de referencia 1</label>
+                    <small class="help-text">Contacto de alguien que pueda dar referencias tuyas</small>
+                    {{ form.email_referencia1 }}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.email_referencia2.id_for_label }}">Email de referencia 2</label>
+                    <small class="help-text">Segundo contacto de referencia (opcional)</small>
+                    {{ form.email_referencia2 }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Verificación Premium -->
+        <div class="form-section">
+            <h2 class="section-title">
+                <div class="section-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22,4 12,14.01 9,11.01"/>
+                    </svg>
+                </div>
+                Verificación Premium (Opcional)
+            </h2>
+            
+            <div class="form-group">
+                <div class="checkbox-item">
+                    {{ form.desea_verificacion }}
+                    <label for="{{ form.desea_verificacion.id_for_label }}">
+                        <strong>Deseo verificación premium por veterinario ($50.000)</strong>
+                        <p style="margin: 4px 0 0 0; font-size: 14px; color: var(--text-secondary);">
+                            Un veterinario visitará tu hogar para verificar las condiciones. Esto destacará tu perfil y aumentará la confianza.
+                        </p>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sección de envío -->
+        <div class="submit-section">
+            <h3 style="margin: 0 0 16px 0; font-size: 24px; color: var(--text-primary);">
+                ¡Listo para comenzar! 🎉
+            </h3>
+            <p style="margin: 0 0 24px 0; color: var(--text-secondary); font-size: 16px;">
+                Revisa tu información y envía tu solicitud para convertirte en ABCPet Host
+            </p>
+            <button type="submit" class="btn-submit">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                    <polyline points="20,6 9,17 4,12"/>
+                </svg>
+                Enviar solicitud de registro
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Función para mostrar/ocultar configuraciones de servicios
+    function toggleServiceConfig(serviceCheckbox, configId) {
+        const config = document.getElementById(configId);
+        if (serviceCheckbox.checked) {
+            config.style.display = 'block';
+        } else {
+            config.style.display = 'none';
+        }
+    }
+
+    // Event listeners para los servicios
+    const servicioHotel = document.getElementById('id_servicio_hotel');
+    const servicioPaseo = document.getElementById('id_servicio_paseo_mascota');
+    const servicioCasa = document.getElementById('id_servicio_en_casa_mascota');
+    const servicioGuarderia = document.getElementById('id_servicio_guarderia');
+
+    if (servicioHotel) {
+        servicioHotel.addEventListener('change', function() {
+            toggleServiceConfig(this, 'hotel-config');
+        });
+        toggleServiceConfig(servicioHotel, 'hotel-config'); // Estado inicial
+    }
+
+    if (servicioPaseo) {
+        servicioPaseo.addEventListener('change', function() {
+            toggleServiceConfig(this, 'paseo-config');
+        });
+        toggleServiceConfig(servicioPaseo, 'paseo-config'); // Estado inicial
+    }
+
+    if (servicioCasa) {
+        servicioCasa.addEventListener('change', function() {
+            toggleServiceConfig(this, 'casa-config');
+        });
+        toggleServiceConfig(servicioCasa, 'casa-config'); // Estado inicial
+    }
+
+    if (servicioGuarderia) {
+        servicioGuarderia.addEventListener('change', function() {
+            toggleServiceConfig(this, 'guarderia-config');
+        });
+        toggleServiceConfig(servicioGuarderia, 'guarderia-config'); // Estado inicial
+    }
+    
+    // Manejo del cuestionario dinámico de vivienda
+    const tipoViviendaSelect = document.getElementById('id_tipo_vivienda');
+    const housingQuestionsContainer = document.getElementById('housing-specific-questions');
+    const casaQuestions = document.getElementById('casa-questions');
+    const departamentoQuestions = document.getElementById('departamento-questions');
+    const parcelaQuestions = document.getElementById('parcelasitio-questions');
+    
+    function toggleHousingQuestions() {
+        const selectedType = tipoViviendaSelect.value;
+        
+        // Ocultar todas las preguntas primero
+        housingQuestionsContainer.style.display = 'none';
+        casaQuestions.style.display = 'none';
+        departamentoQuestions.style.display = 'none';
+        parcelaQuestions.style.display = 'none';
+        
+        // Mostrar las preguntas relevantes según el tipo seleccionado
+        if (selectedType) {
+            housingQuestionsContainer.style.display = 'block';
+            
+            switch(selectedType) {
+                case 'casa':
+                    casaQuestions.style.display = 'block';
+                    break;
+                case 'departamento':
+                    departamentoQuestions.style.display = 'block';
+                    break;
+                case 'parcela':
+                case 'sitio':
+                    parcelaQuestions.style.display = 'block';
+                    break;
+            }
+        }
+    }
+    
+    // Inicializar al cargar la página
+    if (tipoViviendaSelect) {
+        toggleHousingQuestions();
+        tipoViviendaSelect.addEventListener('change', toggleHousingQuestions);
+    }
+});
+</script>
+{% endblock %}

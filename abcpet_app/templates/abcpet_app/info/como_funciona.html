@@ -1,0 +1,498 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Cómo Funciona ABCPet | Guía Completa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'abcpet_app/css/modern-pages.css' %}">
+<style>
+    /* Estilos específicos de página */
+    .step-icon-wrapper {
+        position: relative;
+    }
+    
+    .step-icon-wrapper::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 2px;
+        height: 60px;
+        background: linear-gradient(180deg, var(--primary), transparent);
+    }
+    
+    .step:last-child .step-icon-wrapper::after {
+        display: none;
+    }
+    
+    .process-card {
+        position: relative;
+        overflow: visible;
+    }
+    
+    .process-number {
+        position: absolute;
+        top: -12px;
+        right: -12px;
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1.125rem;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+    
+    .testimonial-card {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        border: 2px solid var(--gray-100);
+    }
+    
+    .testimonial-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary);
+    }
+    
+    .testimonial-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    
+    .testimonial-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--primary);
+    }
+    
+    .testimonial-info h4 {
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 4px;
+    }
+    
+    .testimonial-rating {
+        display: flex;
+        gap: 4px;
+        color: #fbbf24;
+    }
+    
+    .testimonial-text {
+        color: var(--gray-600);
+        line-height: 1.7;
+        font-style: italic;
+    }
+    
+    .value-prop-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        margin: 48px 0;
+    }
+    
+    .testimonio-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    
+    .testimonio-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .testimonio-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    .testimonio-info h4 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: #2d3748;
+    }
+    
+    .testimonio-rating {
+        color: #f6ad55;
+        font-size: 0.9rem;
+    }
+    
+    .testimonio-text {
+        color: #4a5568;
+        line-height: 1.6;
+        font-style: italic;
+    }
+    
+    .cta-section {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+    }
+    
+    .cta-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 30px;
+    }
+    
+    .cta-btn {
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .cta-btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .cta-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .cta-btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+    
+    .cta-btn-secondary:hover {
+        background: #667eea;
+        color: white;
+    }
+    
+    @media (max-width: 768px) {
+        .como-funciona-hero h1 {
+            font-size: 2rem;
+        }
+        
+        .step {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .step-number {
+            margin: 0 auto;
+        }
+        
+        .testimonios-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section Moderno -->
+<div class="modern-hero">
+    <div class="hero-content">
+        <div class="hero-icon">
+            <i class="fas fa-route"></i>
+        </div>
+        <h1 class="hero-title">¿Cómo Funciona ABCPet?</h1>
+        <p class="hero-subtitle">
+            Conectar a tu mascota con el cuidado perfecto es simple, seguro y transparente. 
+            Descubre cómo en 5 pasos sencillos.
+        </p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <span class="hero-stat-number"><i class="fas fa-shield-alt"></i> 100%</span>
+                <span class="hero-stat-label">Cuidadores Verificados</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat-number"><i class="fas fa-clock"></i> 24/7</span>
+                <span class="hero-stat-label">Soporte Disponible</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat-number"><i class="fas fa-star"></i> 4.9</span>
+                <span class="hero-stat-label">Calificación Promedio</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Proceso en 5 Pasos -->
+<div class="modern-section" style="background: var(--gray-50);">
+    <div class="modern-container">
+        <div class="section-header">
+            <div class="section-icon">
+                <i class="fas fa-list-check"></i>
+            </div>
+            <h2 class="section-title">El Proceso en 5 Simples Pasos</h2>
+            <p class="section-subtitle">
+                Tu tranquilidad en cada etapa del cuidado de tu mascota
+            </p>
+        </div>
+        
+        <div class="modern-grid">
+            <!-- Paso 1 -->
+            <div class="modern-card process-card fade-in-up">
+                <div class="process-number">1</div>
+                <div class="card-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3 class="card-title">Crea Tu Cuenta</h3>
+                <p class="card-description">
+                    Regístrate gratis en minutos y completa el perfil de tu mascota con información 
+                    sobre su personalidad, necesidades especiales y rutinas. Esto nos ayuda a encontrar 
+                    el cuidador perfecto.
+                </p>
+                <div class="feature-list mt-3">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="feature-content">
+                            <p>Registro en menos de 3 minutos</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-paw"></i>
+                        </div>
+                        <div class="feature-content">
+                            <p>Perfiles ilimitados de mascotas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paso 2 -->
+            <div class="modern-card process-card fade-in-up" style="animation-delay: 0.1s;">
+                <div class="process-number">2</div>
+                <div class="card-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3 class="card-title">Busca Cuidadores</h3>
+                <p class="card-description">
+                    Explora perfiles de cuidadores certificados en tu zona. Lee reseñas reales, 
+                    verifica credenciales y experiencia. Todos pasan por un riguroso proceso de 
+                    verificación.
+                </p>
+                <div class="feature-list mt-3">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <div class="feature-content">
+                            <p>100% verificados y certificados</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="feature-content">
+                            <p>Reseñas auténticas de clientes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paso 3 -->
+            <div class="modern-card process-card fade-in-up" style="animation-delay: 0.2s;">
+                <div class="process-number">3</div>
+                <div class="card-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3 class="card-title">Reserva Fácilmente</h3>
+                <p class="card-description">
+                    Selecciona fechas, tipo de servicio y realiza tu reserva de forma segura. 
+                    Chatea con el cuidador antes de confirmar para resolver dudas y coordinar detalles.
+                </p>
+                <div class="feature-list mt-3">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="feature-content">
+                            <p>Chat directo con cuidadores</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <div class="feature-content">
+                            <p>Pago 100% seguro y protegido</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paso 4 -->
+            <div class="modern-card process-card fade-in-up" style="animation-delay: 0.3s;">
+                <div class="process-number">4</div>
+                <div class="card-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3 class="card-title">Relájate Tranquilo</h3>
+                <p class="card-description">
+                    Recibe actualizaciones en tiempo real con fotos y videos de tu mascota. 
+                    Comunicación constante para tu tranquilidad, con soporte 24/7 disponible.
+                </p>
+                <div class="feature-list mt-3">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div class="feature-content">
+                            <p>Fotos y videos diarios</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <div class="feature-content">
+                            <p>Soporte 24/7 disponible</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paso 5 -->
+            <div class="modern-card process-card fade-in-up" style="animation-delay: 0.4s;">
+                <div class="process-number">5</div>
+                <div class="card-icon">
+                    <i class="fas fa-thumbs-up"></i>
+                </div>
+                <h3 class="card-title">Califica la Experiencia</h3>
+                <p class="card-description">
+                    Recoge a tu mascota feliz y saludable. Comparte tu experiencia con una reseña 
+                    para ayudar a otros dueños. Tu feedback fortalece nuestra comunidad.
+                </p>
+                <div class="feature-list mt-3">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-comment-dots"></i>
+                        </div>
+                        <div class="feature-content">
+                            <p>Sistema de reseñas verificadas</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <i class="fas fa-gift"></i>
+                        </div>
+                        <div class="feature-content">
+                            <p>Gana recompensas por reseñas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% if testimonios_destacados %}
+<!-- Testimonios Section -->
+<div class="modern-section">
+    <div class="modern-container">
+        <div class="section-header">
+            <div class="section-icon">
+                <i class="fas fa-quote-left"></i>
+            </div>
+            <h2 class="section-title">Lo Que Dicen Nuestros Clientes</h2>
+            <p class="section-subtitle">
+                Miles de mascotas felices y dueños satisfechos respaldan nuestro servicio
+            </p>
+        </div>
+        
+        <div class="modern-grid">
+            {% for testimonio in testimonios_destacados %}
+            <div class="testimonial-card fade-in-up" style="animation-delay: {{ forloop.counter0|add:0.1 }}s;">
+                <div class="testimonial-header">
+                    {% if testimonio.avatar %}
+                        <img src="{{ testimonio.avatar.url }}" alt="{{ testimonio.nombre }}" class="testimonial-avatar">
+                    {% else %}
+                        <div class="testimonial-avatar" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; font-weight: 700;">
+                            {{ testimonio.nombre|first }}
+                        </div>
+                    {% endif %}
+                    <div class="testimonial-info">
+                        <h4>{{ testimonio.nombre }}</h4>
+                        <div class="testimonial-rating">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= testimonio.calificacion %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <p class="testimonial-text">"{{ testimonio.comentario }}"</p>
+                <div class="mt-3">
+                    <span class="modern-badge badge-primary">
+                        <i class="fas fa-paw"></i>
+                        {{ testimonio.servicio }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- CTA Section -->
+<div class="modern-section" style="background: var(--gray-50);">
+    <div class="modern-container">
+        <div class="modern-cta">
+            <div class="cta-content">
+                <div class="hero-icon" style="margin-bottom: 24px;">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <h2 class="cta-title">¿Listo Para Comenzar?</h2>
+                <p class="cta-description">
+                    Únete a miles de dueños que confían en ABCPet para el cuidado de sus mascotas. 
+                    Tu compañero merece el mejor cuidado.
+                </p>
+                <div class="cta-buttons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'resultados_busqueda' %}" class="modern-btn modern-btn-primary">
+                            <i class="fas fa-search"></i> Buscar Cuidadores
+                        </a>
+                    {% else %}
+                        <a href="{% url 'signup' %}" class="modern-btn modern-btn-primary">
+                            <i class="fas fa-user-plus"></i> Crear Cuenta Gratis
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'host' %}" class="modern-btn modern-btn-secondary" style="background: white; color: var(--primary);">
+                        <i class="fas fa-handshake"></i> Ser Cuidador
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

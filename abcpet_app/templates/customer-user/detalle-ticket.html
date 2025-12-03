@@ -1,0 +1,776 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Ticket {{ ticket.numero_ticket }} | ABCPet{% endblock %}
+
+{% block extra_css %}
+<meta name="csrf-token" content="{{ csrf_token }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="ticket-detail-container">
+    <!-- Header -->
+    <div class="detail-header">
+        <div class="header-content">
+            <div class="header-left">
+                <button class="btn btn-secondary" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver
+                </button>
+                <h1 class="detail-title">
+                    <i class="fas fa-ticket-alt"></i>
+                    Ticket {{ ticket.numero_ticket }}
+                </h1>
+            </div>
+            <div class="header-right">
+                <div class="ticket-status {{ ticket.estado.nombre|lower }}">
+                    <i class="fas fa-clock"></i>
+                    {{ ticket.estado.nombre }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Content -->
+    <div class="ticket-detail-content">
+        <div class="detail-grid">
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Ticket Info -->
+                <div class="info-card">
+                    <h2>{{ ticket.asunto }}</h2>
+                    <div class="ticket-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Creado: {{ ticket.fecha_creacion|date:"d M Y, H:i" }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-folder"></i>
+                            <span class="category {{ ticket.categoria.nombre|lower }}">{{ ticket.categoria.nombre }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="priority {{ ticket.prioridad.nombre|lower }}">{{ ticket.prioridad.nombre }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="description-section">
+                        <h3>Descripción del Problema</h3>
+                        <div class="description-content">
+                            <p>{{ ticket.descripcion|linebreaks }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conversation -->
+                <div class="conversation-card">
+                    <h3>Historial de Conversación</h3>
+                    <div class="conversation-timeline">
+                        <div class="timeline-item user">
+                            <div class="timeline-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <strong>{{ ticket.usuario.username }}</strong>
+                                    <span class="timeline-time">{{ ticket.fecha_creacion|date:"d M Y, H:i" }}</span>
+                                </div>
+                                <div class="timeline-message">
+                                    Ticket creado: "{{ ticket.asunto }}"
+                                </div>
+                            </div>
+                        </div>
+
+                        {% for respuesta in ticket.respuestas.all %}
+                        <div class="timeline-item {% if respuesta.tipo == 'agente' %}agent{% else %}user{% endif %}">
+                            <div class="timeline-avatar">
+                                {% if respuesta.tipo == 'agente' %}
+                                    <i class="fas fa-headset"></i>
+                                {% else %}
+                                    <i class="fas fa-user"></i>
+                                {% endif %}
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-header">
+                                    <strong>
+                                        {% if respuesta.tipo == 'agente' %}
+                                            Soporte ABCPet
+                                        {% else %}
+                                            {{ respuesta.autor.username }}
+                                        {% endif %}
+                                    </strong>
+                                    <span class="timeline-time">{{ respuesta.fecha_creacion|date:"d M Y, H:i" }}</span>
+                                </div>
+                                <div class="timeline-message">
+                                    {{ respuesta.contenido|linebreaks }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Add Response -->
+                <div class="response-card">
+                    <h3>Agregar Respuesta</h3>
+                    
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <strong>Error:</strong>
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <form method="post" enctype="multipart/form-data" id="responseForm">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <textarea name="contenido" id="responseText" placeholder="Escribe tu respuesta aquí..." 
+                                      rows="4" maxlength="1000" required minlength="5">{{ form.contenido.value|default:"" }}</textarea>
+                            <small class="char-counter">0/1000 caracteres</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_archivos">
+                                <input type="file" name="archivos" id="id_archivos" multiple accept="image/*,.pdf,.doc,.docx">
+                                <i class="fas fa-paperclip"></i>
+                                Adjuntar archivos (opcional)
+                            </label>
+                        </div>
+                        
+                        <div class="response-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i>
+                                Enviar Respuesta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar-content">
+                <!-- Ticket Details -->
+                <div class="sidebar-card">
+                    <h3>Detalles del Ticket</h3>
+                    <div class="detail-list">
+                        <div class="detail-item">
+                            <label>ID:</label>
+                            <span>{{ ticket.numero_ticket }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Estado:</label>
+                            <span class="ticket-status {{ ticket.estado.nombre|lower }}">
+                                <i class="fas fa-clock"></i>
+                                {{ ticket.estado.nombre }}
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Prioridad:</label>
+                            <span class="priority {{ ticket.prioridad.nombre|lower }}">{{ ticket.prioridad.nombre }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Categoría:</label>
+                            <span>{{ ticket.categoria.nombre }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Creado:</label>
+                            <span>{{ ticket.fecha_creacion|date:"d M Y, H:i" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Última actualización:</label>
+                            <span>{{ ticket.fecha_actualizacion|date:"d M Y, H:i" }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="sidebar-card">
+                    <h3>Acciones</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-outline full-width" onclick="printTicket()">
+                            <i class="fas fa-print"></i>
+                            Imprimir Ticket
+                        </button>
+                        <button class="btn btn-outline full-width" onclick="emailTicket()">
+                            <i class="fas fa-envelope"></i>
+                            Enviar por Email
+                        </button>
+                        <button class="btn btn-secondary full-width" onclick="closeTicket()">
+                            <i class="fas fa-times-circle"></i>
+                            Cerrar Ticket
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Related Links -->
+                <div class="sidebar-card">
+                    <h3>Enlaces Relacionados</h3>
+                    <div class="related-links">
+                        <a href="/soporte/" class="related-link">
+                            <i class="fas fa-home"></i>
+                            Centro de Soporte
+                        </a>
+                        <a href="/soporte/mis-tickets/" class="related-link">
+                            <i class="fas fa-list"></i>
+                            Mis Tickets
+                        </a>
+                        <a href="/dashboard/" class="related-link">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Ticket Detail Container */
+.ticket-detail-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+    padding-top: calc(var(--header-height) + 24px);
+}
+
+/* Header */
+.detail-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: var(--radius-lg);
+    padding: 24px 32px;
+    margin-bottom: 32px;
+    color: white;
+    box-shadow: var(--shadow-lg);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.detail-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Detail Grid */
+.ticket-detail-content {
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 32px;
+}
+
+/* Cards */
+.info-card,
+.conversation-card,
+.response-card,
+.sidebar-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    border: 2px solid var(--neutral-200);
+}
+
+.info-card h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    color: var(--neutral-900);
+}
+
+.ticket-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--neutral-600);
+}
+
+.meta-item i {
+    color: var(--neutral-400);
+}
+
+.description-section h3,
+.conversation-card h3,
+.response-card h3,
+.sidebar-card h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    color: var(--neutral-900);
+}
+
+.description-content {
+    background: var(--neutral-50);
+    border-radius: var(--radius);
+    padding: 20px;
+    border-left: 4px solid var(--primary);
+}
+
+.description-content p {
+    margin: 0 0 12px 0;
+    line-height: 1.6;
+    color: var(--neutral-700);
+}
+
+.description-content p:last-child {
+    margin-bottom: 0;
+}
+
+/* Status and Priority Badges */
+.ticket-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.ticket-status.abierto { background: var(--warning-light); color: var(--warning); }
+
+.category {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 12px;
+}
+
+.category.reservas { background: var(--success-light); color: var(--success); }
+
+.priority {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 12px;
+}
+
+.priority.alta { background: var(--warning-light); color: var(--warning); }
+
+/* Timeline */
+.conversation-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.timeline-item {
+    display: flex;
+    gap: 12px;
+}
+
+.timeline-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: white;
+    flex-shrink: 0;
+}
+
+.timeline-item.user .timeline-avatar {
+    background: var(--primary);
+}
+
+.timeline-item.agent .timeline-avatar {
+    background: var(--success);
+}
+
+.timeline-item.system .timeline-avatar {
+    background: var(--neutral-400);
+}
+
+.timeline-content {
+    flex: 1;
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    border: 1px solid var(--neutral-200);
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.timeline-header strong {
+    color: var(--neutral-900);
+    font-size: 14px;
+}
+
+.timeline-time {
+    font-size: 12px;
+    color: var(--neutral-500);
+}
+
+.timeline-message {
+    color: var(--neutral-700);
+    line-height: 1.5;
+}
+
+/* Form Elements */
+.alert {
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    border: 1px solid;
+}
+
+.alert-danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--neutral-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+}
+
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.char-counter {
+    display: block;
+    text-align: right;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--neutral-500);
+}
+
+.response-actions {
+    text-align: right;
+}
+
+/* Sidebar */
+.sidebar-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--neutral-100);
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+}
+
+.detail-item label {
+    font-weight: 500;
+    color: var(--neutral-600);
+    font-size: 14px;
+}
+
+.detail-item span {
+    font-size: 14px;
+    color: var(--neutral-900);
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.related-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.related-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    color: var(--neutral-700);
+    text-decoration: none;
+    border-radius: var(--radius);
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+.related-link:hover {
+    background: var(--primary-transparent);
+    color: var(--primary);
+}
+
+/* Buttons */
+.btn {
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    font-size: 14px;
+    text-align: center;
+    justify-content: center;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: var(--neutral-200);
+    color: var(--neutral-700);
+}
+
+.btn-secondary:hover {
+    background: var(--neutral-300);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid var(--neutral-200);
+    color: var(--neutral-700);
+}
+
+.btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.full-width {
+    width: 100%;
+}
+
+/* Responsive Design */
+@media (max-width: 968px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar-content {
+        order: -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .ticket-detail-container {
+        padding: 16px;
+    }
+    
+    .detail-header {
+        padding: 20px 16px;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .header-left {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .detail-title {
+        font-size: 20px;
+    }
+    
+    .info-card,
+    .conversation-card,
+    .response-card,
+    .sidebar-card {
+        padding: 16px;
+    }
+    
+    .ticket-meta {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .detail-item {
+        flex-direction: column;
+        gap: 4px;
+        align-items: flex-start;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setupCharacterCounter();
+    setupResponseForm();
+});
+
+function setupCharacterCounter() {
+    const textarea = document.getElementById('responseText');
+    const counter = document.querySelector('.char-counter');
+    
+    textarea.addEventListener('input', () => {
+        const current = textarea.value.length;
+        const max = textarea.getAttribute('maxlength');
+        counter.textContent = `${current}/${max} caracteres`;
+        
+        if (current > max * 0.9) {
+            counter.style.color = 'var(--warning)';
+        } else {
+            counter.style.color = 'var(--neutral-500)';
+        }
+    });
+}
+
+function setupResponseForm() {
+    // Temporalmente desactivado para usar envío tradicional de formulario
+    // const form = document.getElementById('responseForm');
+    
+    // form.addEventListener('submit', function(event) {
+    //     event.preventDefault();
+        
+    //     const formData = new FormData(form);
+    //     const submitButton = form.querySelector('button[type="submit"]');
+        
+    //     // Deshabilitar botón durante el envío
+    //     submitButton.disabled = true;
+    //     submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+        
+    //     // Hacer la llamada AJAX
+    //     fetch(window.location.href, {
+    //         method: 'POST',
+    //         body: formData,
+    //         headers: {
+    //             'X-Requested-With': 'XMLHttpRequest'
+    //         }
+    //     })
+    //     .then(response => {
+    //         if (response.ok) {
+    //             // Recargar la página para mostrar la nueva respuesta
+    //             window.location.reload();
+    //         } else {
+    //             throw new Error('Error en la respuesta del servidor');
+    //         }
+    //     })
+    //     .catch(error => {
+    //         console.error('Error:', error);
+    //         alert('Error al enviar la respuesta. Por favor, intenta de nuevo.');
+            
+    //         // Rehabilitar botón
+    //         submitButton.disabled = false;
+    //         submitButton.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar Respuesta';
+    //     });
+    // });
+}
+
+function submitResponse(event) {
+    // Esta función ya no se usa, pero la mantengo para compatibilidad
+    event.preventDefault();
+}
+
+function printTicket() {
+    window.print();
+}
+
+function emailTicket() {
+    alert('Se enviará una copia del ticket a tu email registrado.');
+}
+
+function closeTicket() {
+    if (confirm('¿Estás seguro de que quieres cerrar este ticket? Esta acción no se puede deshacer.')) {
+        // Obtener el token CSRF
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value || 
+                         document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        
+        // Hacer la llamada AJAX
+        fetch(`/soporte/ticket/{{ ticket.numero_ticket }}/cerrar/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                if (data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                } else {
+                    window.location.href = '/soporte/mis-tickets/';
+                }
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al cerrar el ticket. Por favor, intenta de nuevo.');
+        });
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,339 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Hospedaje para Mascotas | ABCPet{% endblock %}
+
+{% block content %}
+<style>
+.service-page {
+    padding: 60px 0;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+}
+
+.service-hero {
+    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
+    color: white;
+    padding: 80px 0;
+    text-align: center;
+    margin-bottom: 60px;
+    border-radius: 0 0 50px 50px;
+}
+
+.service-hero h1 {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.service-hero p {
+    font-size: 20px;
+    max-width: 700px;
+    margin: 0 auto;
+    opacity: 0.95;
+}
+
+.service-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.service-intro {
+    background: white;
+    padding: 50px;
+    border-radius: 20px;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 50px;
+}
+
+.service-intro h2 {
+    color: #222;
+    font-size: 32px;
+    margin-bottom: 20px;
+}
+
+.service-intro p {
+    color: #666;
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-bottom: 60px;
+}
+
+.feature-card {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(255, 56, 92, 0.2);
+}
+
+.feature-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: white;
+    margin-bottom: 20px;
+}
+
+.feature-card h3 {
+    color: #222;
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.feature-card p {
+    color: #666;
+    line-height: 1.6;
+}
+
+.pricing-section {
+    background: white;
+    padding: 50px;
+    border-radius: 20px;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 50px;
+}
+
+.pricing-section h2 {
+    text-align: center;
+    color: #222;
+    font-size: 36px;
+    margin-bottom: 40px;
+}
+
+.pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+}
+
+.pricing-card {
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.pricing-card:hover {
+    border-color: #FF385C;
+    transform: scale(1.05);
+}
+
+.pricing-card h3 {
+    color: #FF385C;
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.pricing-card .price {
+    font-size: 36px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 10px;
+}
+
+.pricing-card .period {
+    color: #666;
+    font-size: 14px;
+}
+
+.cta-section {
+    text-align: center;
+    padding: 60px 0;
+}
+
+.cta-button {
+    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
+    color: white;
+    padding: 18px 50px;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 20px rgba(255, 56, 92, 0.3);
+}
+
+.cta-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(255, 56, 92, 0.4);
+    color: white;
+}
+
+.requirements-section {
+    background: #fff9f0;
+    padding: 50px;
+    border-radius: 20px;
+    border-left: 5px solid #FF385C;
+    margin-bottom: 50px;
+}
+
+.requirements-section h2 {
+    color: #222;
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+.requirements-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.requirements-section li {
+    padding: 12px 0;
+    padding-left: 30px;
+    position: relative;
+    color: #444;
+    font-size: 16px;
+}
+
+.requirements-section li:before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #FF385C;
+    font-weight: bold;
+    font-size: 20px;
+}
+</style>
+
+<div class="service-page">
+    <div class="service-hero">
+        <div class="service-container">
+            <h1><i class="fas fa-bed"></i> Hospedaje para Mascotas</h1>
+            <p>Un hogar temporal lleno de amor y cuidados para tu mejor amigo</p>
+        </div>
+    </div>
+
+    <div class="service-container">
+        <div class="service-intro">
+            <h2>¿Qué es el servicio de hospedaje?</h2>
+            <p>
+                Nuestro servicio de hospedaje ofrece un ambiente cálido y seguro donde tu mascota se quedará 
+                en la casa de un anfitrión verificado mientras estás de viaje, trabajando o necesitas tiempo 
+                para ti. Es como un "hotel en casa" donde tu mascota recibirá atención personalizada, 
+                amor y todos los cuidados que necesita, en un entorno familiar.
+            </p>
+        </div>
+
+        <h2 style="text-align: center; color: #222; font-size: 36px; margin-bottom: 40px;">
+            ¿Qué incluye el servicio?
+        </h2>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <h3>Alojamiento Completo</h3>
+                <p>Tu mascota tendrá su propio espacio cómodo y seguro en la casa del anfitrión, con acceso a áreas comunes supervisadas.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <h3>Alimentación</h3>
+                <p>Horarios regulares de comida según las indicaciones del dueño. Puedes traer su alimento o solicitar que el anfitrión lo proporcione.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-running"></i>
+                </div>
+                <h3>Ejercicio y Paseos</h3>
+                <p>Paseos diarios adaptados a las necesidades de tu mascota, tiempo de juego y actividades para mantenerla activa y feliz.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <h3>Actualizaciones Diarias</h3>
+                <p>Fotos y videos de tu mascota para que estés tranquilo. Comunicación constante con el anfitrión a través de la plataforma.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Atención Personalizada</h3>
+                <p>Cuidado uno a uno con horarios flexibles. El anfitrión conocerá los hábitos, preferencias y necesidades especiales de tu mascota.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Ambiente Seguro</h3>
+                <p>Hogares verificados con espacios seguros y adaptados. Protocolos de seguridad y emergencia establecidos.</p>
+            </div>
+        </div>
+
+        <div class="pricing-section">
+            <h2>Tarifas Flexibles</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 40px;">
+                Los precios varían según el anfitrión, ubicación y servicios adicionales
+            </p>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Lunes - Jueves</h3>
+                    <div class="price">Desde $15.000</div>
+                    <div class="period">por noche</div>
+                </div>
+                <div class="pricing-card">
+                    <h3>Viernes - Sábado</h3>
+                    <div class="price">Desde $20.000</div>
+                    <div class="period">por noche</div>
+                </div>
+                <div class="pricing-card">
+                    <h3>Domingo</h3>
+                    <div class="price">Desde $18.000</div>
+                    <div class="period">por noche</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="requirements-section">
+            <h2>Requisitos para el servicio</h2>
+            <ul>
+                <li>Vacunas al día (certificado veterinario)</li>
+                <li>Mascotas desparasitadas</li>
+                <li>Socialización básica con otras mascotas (si aplica)</li>
+                <li>Información detallada sobre alimentación y medicamentos</li>
+                <li>Contacto de emergencia y veterinario de confianza</li>
+                <li>Objetos personales de la mascota (juguetes, cama, etc.)</li>
+            </ul>
+        </div>
+
+        <div class="cta-section">
+            <h2 style="color: #222; margin-bottom: 20px;">¿Listo para reservar?</h2>
+            <p style="color: #666; font-size: 18px; margin-bottom: 30px;">
+                Encuentra el anfitrión perfecto para tu mascota
+            </p>
+            <a href="{% url 'resultados_busqueda' %}" class="cta-button">
+                Buscar Anfitriones <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

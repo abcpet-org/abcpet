@@ -1,0 +1,1104 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Centro de Soporte | ABCPet{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="support-container">
+    <!-- Hero Header -->
+    <div class="hero-header">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">
+                    <i class="fas fa-headset"></i>
+                    Centro de Soporte ABCPet
+                </h1>
+                <p class="hero-subtitle">¿Necesitas ayuda? Estamos aquí para ti las 24 horas del día.</p>
+                <div class="support-status">
+                    <div class="status-indicator online"></div>
+                    <span>Soporte en línea</span>
+                </div>
+            </div>
+            <div class="hero-actions">
+                <a href="{% url 'crear_ticket' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus"></i>
+                    Crear Ticket
+                </a>
+                <a href="{% url 'mis_tickets' %}" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-list"></i>
+                    Mis Tickets
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Help Section -->
+    <div class="quick-help-section">
+        <h2 class="section-title">
+            <i class="fas fa-bolt"></i>
+            Ayuda Rápida
+        </h2>
+        <div class="quick-help-grid">
+            <div class="help-card" onclick="scrollToSection('faq')">
+                <div class="help-icon primary">
+                    <i class="fas fa-question-circle"></i>
+                </div>
+                <div class="help-content">
+                    <h3>Preguntas Frecuentes</h3>
+                    <p>Encuentra respuestas a las dudas más comunes</p>
+                    <span class="help-action">Ver FAQ <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+            
+            <div class="help-card" onclick="window.location.href='{% url 'crear_ticket' %}'">
+                <div class="help-icon success">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="help-content">
+                    <h3>Crear Ticket</h3>
+                    <p>Reporta un problema o solicita ayuda personalizada</p>
+                    <span class="help-action">Crear ahora <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+            
+            <div class="help-card" onclick="window.location.href='{% url 'mis_tickets' %}'">
+                <div class="help-icon info">
+                    <i class="fas fa-list"></i>
+                </div>
+                <div class="help-content">
+                    <h3>Mis Tickets</h3>
+                    <p>Revisa el estado de tus solicitudes</p>
+                    <span class="help-action">Ver tickets <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+            
+            <div class="help-card" onclick="startLiveChat()">
+                <div class="help-icon warning">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="help-content">
+                    <h3>Chat en Vivo</h3>
+                    <p>Habla directamente con nuestro equipo</p>
+                    <span class="help-action">Iniciar chat <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Categories -->
+    <div class="categories-section">
+        <h2 class="section-title">
+            <i class="fas fa-folder-open"></i>
+            Categorías de Soporte
+        </h2>
+        <div class="categories-grid">
+            <div class="category-card modern" onclick="redirectToCreateTicket('reservas')">
+                <div class="category-header">
+                    <div class="category-icon reservas">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="category-priority high">
+                        <i class="fas fa-clock"></i>
+                        2-4 horas
+                    </div>
+                </div>
+                <div class="category-content">
+                    <h3>Reservas y Pagos</h3>
+                    <p>Problemas con reservas, pagos, cancelaciones y reembolsos</p>
+                    <div class="category-tags">
+                        <span class="tag">Pagos</span>
+                        <span class="tag">Reservas</span>
+                        <span class="tag">Reembolsos</span>
+                    </div>
+                </div>
+                <div class="category-action">
+                    <span>Crear ticket</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+
+            <div class="category-card modern" onclick="redirectToCreateTicket('cuenta')">
+                <div class="category-header">
+                    <div class="category-icon cuenta">
+                        <i class="fas fa-user-cog"></i>
+                    </div>
+                    <div class="category-priority medium">
+                        <i class="fas fa-clock"></i>
+                        1-2 horas
+                    </div>
+                </div>
+                <div class="category-content">
+                    <h3>Cuenta y Perfil</h3>
+                    <p>Problemas de acceso, configuración de perfil y verificación</p>
+                    <div class="category-tags">
+                        <span class="tag">Perfil</span>
+                        <span class="tag">Acceso</span>
+                        <span class="tag">Verificación</span>
+                    </div>
+                </div>
+                <div class="category-action">
+                    <span>Crear ticket</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+
+            <div class="category-card modern" onclick="redirectToCreateTicket('mascota')">
+                <div class="category-header">
+                    <div class="category-icon mascota">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                    <div class="category-priority urgent">
+                        <i class="fas fa-clock"></i>
+                        30 min - 1 hora
+                    </div>
+                </div>
+                <div class="category-content">
+                    <h3>Cuidado de Mascotas</h3>
+                    <p>Consultas sobre el cuidado y bienestar de tu mascota</p>
+                    <div class="category-tags">
+                        <span class="tag">Bienestar</span>
+                        <span class="tag">Cuidado</span>
+                        <span class="tag">Salud</span>
+                    </div>
+                </div>
+                <div class="category-action">
+                    <span>Crear ticket</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+
+            <div class="category-card modern" onclick="redirectToCreateTicket('plataforma')">
+                <div class="category-header">
+                    <div class="category-icon plataforma">
+                        <i class="fas fa-bug"></i>
+                    </div>
+                    <div class="category-priority high">
+                        <i class="fas fa-clock"></i>
+                        4-6 horas
+                    </div>
+                </div>
+                <div class="category-content">
+                    <h3>Problemas Técnicos</h3>
+                    <p>Errores de la plataforma, funciones que no trabajan correctamente</p>
+                    <div class="category-tags">
+                        <span class="tag">Errores</span>
+                        <span class="tag">Bugs</span>
+                        <span class="tag">Funciones</span>
+                    </div>
+                </div>
+                <div class="category-action">
+                    <span>Crear ticket</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+
+            <div class="category-card modern" onclick="redirectToCreateTicket('sugerencia')">
+                <div class="category-header">
+                    <div class="category-icon sugerencia">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div class="category-priority low">
+                        <i class="fas fa-clock"></i>
+                        1-3 días
+                    </div>
+                </div>
+                <div class="category-content">
+                    <h3>Sugerencias</h3>
+                    <p>Comparte tus ideas para mejorar ABCPet</p>
+                    <div class="category-tags">
+                        <span class="tag">Ideas</span>
+                        <span class="tag">Mejoras</span>
+                        <span class="tag">Feedback</span>
+                    </div>
+                </div>
+                <div class="category-action">
+                    <span>Crear ticket</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+
+            <div class="category-card modern" onclick="redirectToCreateTicket('emergencia')">
+                <div class="category-header">
+                    <div class="category-icon emergencia">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="category-priority urgent">
+                        <i class="fas fa-clock"></i>
+                        Inmediato
+                    </div>
+                </div>
+                <div class="category-content">
+                    <h3>Emergencia</h3>
+                    <p>Situaciones urgentes que requieren atención inmediata</p>
+                    <div class="category-tags">
+                        <span class="tag">Urgente</span>
+                        <span class="tag">Emergencia</span>
+                        <span class="tag">Crítico</span>
+                    </div>
+                </div>
+                <div class="category-action">
+                    <span>Crear ticket</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div id="faq" class="faq-section">
+        <h2 class="section-title">
+            <i class="fas fa-question-circle"></i>
+            Preguntas Frecuentes
+        </h2>
+        <div class="faq-container">
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>¿Cómo puedo cancelar una reserva?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Puedes cancelar tu reserva desde la sección "Mis Reservas" en tu dashboard. Ten en cuenta que las políticas de cancelación varían según el cuidador y el tiempo de antelación.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>¿Qué hacer si mi mascota se enferma durante el cuidado?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>En caso de emergencia médica, el cuidador debe contactar inmediatamente al veterinario más cercano y notificarte. ABCPet cubre gastos veterinarios de emergencia según nuestros términos y condiciones.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>¿Cómo puedo cambiar mi método de pago?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Ve a tu perfil > Configuración > Métodos de pago. Allí puedes agregar, editar o eliminar tus tarjetas de crédito y otros métodos de pago.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>¿Los cuidadores están verificados?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Sí, todos nuestros cuidadores pasan por un proceso de verificación que incluye identificación oficial, antecedentes penales y referencias. Los cuidadores verificados tienen una insignia especial en su perfil.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFAQ(this)">
+                    <span>¿Puedo solicitar un reembolso?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Los reembolsos se procesan según nuestra política de cancelación. Para cancelaciones con más de 24 horas de antelación, ofrecemos reembolso completo. Para casos especiales, contacta a nuestro equipo de soporte.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div class="contact-section">
+        <h2 class="section-title">
+            <i class="fas fa-phone"></i>
+            Otros Medios de Contacto
+        </h2>
+        <div class="contact-grid">
+            <div class="contact-card modern">
+                <div class="contact-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <div class="contact-content">
+                    <h3>Teléfono</h3>
+                    <p class="contact-info">+56 2 2222 3333</p>
+                    <span class="contact-hours">Lun-Dom: 8:00 - 22:00</span>
+                </div>
+                <div class="contact-action">
+                    <a href="tel:+56222223333" class="btn btn-outline">
+                        <i class="fas fa-phone"></i>
+                        Llamar
+                    </a>
+                </div>
+            </div>
+
+            <div class="contact-card modern">
+                <div class="contact-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="contact-content">
+                    <h3>Email</h3>
+                    <p class="contact-info">soporte@abcpet.cl</p>
+                    <span class="contact-hours">Respuesta en 24 horas</span>
+                </div>
+                <div class="contact-action">
+                    <a href="mailto:soporte@abcpet.cl" class="btn btn-outline">
+                        <i class="fas fa-envelope"></i>
+                        Escribir
+                    </a>
+                </div>
+            </div>
+
+            <div class="contact-card modern">
+                <div class="contact-icon">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <div class="contact-content">
+                    <h3>WhatsApp</h3>
+                    <p class="contact-info">+56 9 8888 7777</p>
+                    <span class="contact-hours">Lun-Vie: 9:00 - 18:00</span>
+                </div>
+                <div class="contact-action">
+                    <a href="https://wa.me/56988887777" class="btn btn-outline" target="_blank">
+                        <i class="fab fa-whatsapp"></i>
+                        Chat
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Variables CSS para consistencia */
+:root {
+    --primary: #667eea;
+    --primary-dark: #5a6fd8;
+    --primary-light: #e8ebff;
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --warning: #f59e0b;
+    --warning-light: #fef3c7;
+    --danger: #ef4444;
+    --danger-light: #fee2e2;
+    --info: #3b82f6;
+    --info-light: #dbeafe;
+    --neutral-50: #f9fafb;
+    --neutral-100: #f3f4f6;
+    --neutral-200: #e5e7eb;
+    --neutral-300: #d1d5db;
+    --neutral-400: #9ca3af;
+    --neutral-500: #6b7280;
+    --neutral-600: #4b5563;
+    --neutral-700: #374151;
+    --neutral-800: #1f2937;
+    --neutral-900: #111827;
+    --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 30px -12px rgba(0, 0, 0, 0.25);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+}
+
+/* Container Principal */
+.support-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    padding-top: calc(var(--header-height, 80px) + 24px);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, var(--neutral-50) 0%, white 100%);
+    min-height: 100vh;
+}
+
+/* Hero Header */
+.hero-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: var(--radius-xl);
+    padding: 40px 48px;
+    margin-bottom: 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transform: translate(50px, -50px);
+}
+
+.hero-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.hero-title i {
+    font-size: 2rem;
+    opacity: 0.9;
+}
+
+.hero-subtitle {
+    font-size: 1.125rem;
+    opacity: 0.9;
+    margin: 0 0 16px 0;
+    font-weight: 400;
+}
+
+.support-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.status-indicator.online {
+    background: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+    animation: pulse-online 2s infinite;
+}
+
+@keyframes pulse-online {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.hero-actions {
+    display: flex;
+    gap: 16px;
+}
+
+/* Buttons */
+.btn {
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    font-size: 0.875rem;
+    line-height: 1;
+}
+
+.btn-lg {
+    padding: 16px 32px;
+    font-size: 1rem;
+}
+
+.btn-primary {
+    background: white;
+    color: var(--primary);
+    border: 2px solid white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    text-decoration: none;
+    color: var(--primary-dark);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: white;
+    transform: translateY(-2px);
+    text-decoration: none;
+    color: white;
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+.btn-outline:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+/* Section Titles */
+.section-title {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--neutral-900);
+    margin: 0 0 24px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-title i {
+    color: var(--primary);
+}
+
+/* Quick Help Section */
+.quick-help-section {
+    margin-bottom: 48px;
+}
+
+.quick-help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+.help-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--neutral-200);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.help-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+}
+
+.help-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.help-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.help-icon.primary {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.help-icon.success {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.help-icon.info {
+    background: var(--info-light);
+    color: var(--info);
+}
+
+.help-icon.warning {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.help-content {
+    flex: 1;
+}
+
+.help-content h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--neutral-900);
+    margin: 0 0 8px 0;
+}
+
+.help-content p {
+    font-size: 0.9375rem;
+    color: var(--neutral-600);
+    margin: 0 0 12px 0;
+    line-height: 1.5;
+}
+
+.help-action {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Categories Section */
+.categories-section {
+    margin-bottom: 48px;
+}
+
+.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 24px;
+}
+
+.category-card.modern {
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--neutral-200);
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+}
+
+.category-card.modern:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.category-header {
+    padding: 24px 24px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.category-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.category-icon.reservas {
+    background: var(--info-light);
+    color: var(--info);
+}
+
+.category-icon.cuenta {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.category-icon.mascota {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.category-icon.plataforma {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+.category-icon.sugerencia {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.category-icon.emergencia {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+.category-priority {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.category-priority.urgent {
+    background: var(--danger-light);
+    color: var(--danger);
+}
+
+.category-priority.high {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.category-priority.medium {
+    background: var(--info-light);
+    color: var(--info);
+}
+
+.category-priority.low {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.category-content {
+    padding: 0 24px 20px;
+}
+
+.category-content h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--neutral-900);
+    margin: 0 0 8px 0;
+}
+
+.category-content p {
+    font-size: 0.9375rem;
+    color: var(--neutral-600);
+    line-height: 1.5;
+    margin: 0 0 16px 0;
+}
+
+.category-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    padding: 4px 8px;
+    background: var(--neutral-100);
+    color: var(--neutral-600);
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 4px;
+}
+
+.category-action {
+    padding: 20px 24px;
+    background: var(--neutral-50);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+/* FAQ Section */
+.faq-section {
+    margin-bottom: 48px;
+}
+
+.faq-container {
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--neutral-200);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.faq-item {
+    border-bottom: 1px solid var(--neutral-200);
+}
+
+.faq-item:last-child {
+    border-bottom: none;
+}
+
+.faq-question {
+    padding: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    color: var(--neutral-900);
+}
+
+.faq-question:hover {
+    background: var(--neutral-50);
+}
+
+.faq-question i {
+    color: var(--primary);
+    transition: transform 0.3s ease;
+}
+
+.faq-question.active i {
+    transform: rotate(180deg);
+}
+
+.faq-answer {
+    padding: 0 24px;
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.faq-answer.active {
+    padding: 0 24px 24px;
+    max-height: 200px;
+}
+
+.faq-answer p {
+    color: var(--neutral-600);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Contact Section */
+.contact-section {
+    margin-bottom: 48px;
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+}
+
+.contact-card.modern {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--neutral-200);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+}
+
+.contact-card.modern:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.contact-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.contact-content {
+    flex: 1;
+}
+
+.contact-content h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--neutral-900);
+    margin: 0 0 8px 0;
+}
+
+.contact-info {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin: 0 0 4px 0;
+}
+
+.contact-hours {
+    font-size: 0.875rem;
+    color: var(--neutral-500);
+}
+
+.contact-action {
+    width: 100%;
+}
+
+.contact-action .btn {
+    width: 100%;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .categories-grid {
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    }
+    
+    .hero-content {
+        flex-direction: column;
+        gap: 24px;
+        text-align: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .support-container {
+        padding: 16px;
+    }
+    
+    .hero-header {
+        padding: 32px 24px;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .quick-help-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .help-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 16px;
+    }
+    
+    .categories-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-title {
+        font-size: 1.75rem;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .hero-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+    
+    .category-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+}
+</style>
+
+<script>
+// Inicialización del documento
+document.addEventListener('DOMContentLoaded', function() {
+    initializeSupport();
+    initializeAnimations();
+});
+
+function initializeSupport() {
+    console.log('Centro de Soporte inicializado');
+}
+
+function initializeAnimations() {
+    // Animación de entrada para las tarjetas
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.help-card, .category-card, .contact-card').forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = `all 0.6s ease ${index * 0.1}s`;
+        observer.observe(card);
+    });
+}
+
+// Función corregida para redirigir a crear ticket con categoría
+function redirectToCreateTicket(category = '') {
+    let url = '{% url "crear_ticket" %}';
+    if (category) {
+        url += '?categoria=' + encodeURIComponent(category);
+    }
+    window.location.href = url;
+}
+
+// Función para scroll suave a secciones
+function scrollToSection(sectionId) {
+    const element = document.getElementById(sectionId);
+    if (element) {
+        element.scrollIntoView({ 
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+}
+
+// Toggle FAQ
+function toggleFAQ(questionElement) {
+    const answer = questionElement.nextElementSibling;
+    const isActive = questionElement.classList.contains('active');
+    
+    // Cerrar todas las FAQ
+    document.querySelectorAll('.faq-question').forEach(q => {
+        q.classList.remove('active');
+        q.nextElementSibling.classList.remove('active');
+    });
+    
+    // Abrir la seleccionada si no estaba activa
+    if (!isActive) {
+        questionElement.classList.add('active');
+        answer.classList.add('active');
+    }
+}
+
+// Función para iniciar chat en vivo (placeholder)
+function startLiveChat() {
+    alert('Función de chat en vivo en desarrollo. Por favor, usa otros medios de contacto por ahora.');
+}
+</script>
+
+{% endblock %}

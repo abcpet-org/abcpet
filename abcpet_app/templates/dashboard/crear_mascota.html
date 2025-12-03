@@ -1,0 +1,496 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'abcpet_app/css/crear_mascota.css' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="pet-creator">
+    <div class="creator-container">
+        <!-- Header -->
+        <header class="creator-header">
+            <h1 class="creator-title">Crear perfil de mascota</h1>
+            <p class="creator-subtitle">Cuéntanos sobre tu mascota para encontrar el cuidador perfecto</p>
+        </header>
+
+        <!-- Barra de progreso -->
+        <div class="progress-container">
+            <div class="progress-steps">
+                <div class="progress-line"></div>
+                <div class="progress-step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <span class="step-label">Básicos</span>
+                </div>
+                <div class="progress-step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <span class="step-label">Personalidad</span>
+                </div>
+                <div class="progress-step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <span class="step-label">Salud</span>
+                </div>
+                <div class="progress-step" data-step="4">
+                    <div class="step-circle">4</div>
+                    <span class="step-label">Fotos</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario -->
+        <form method="post" action="{% url 'crear_mascota' %}" enctype="multipart/form-data" id="petProfileForm">
+            {% csrf_token %}
+            
+            <!-- Sección 1: Datos básicos -->
+            <section class="form-section fade-in" data-section="1">
+                <div class="section-header">
+                    <h2 class="section-title">Datos básicos</h2>
+                    <p class="section-description">Información esencial sobre tu mascota</p>
+                </div>
+
+                <!-- Tipo de mascota -->
+                <div class="form-group">
+                    <label class="form-label">¿Qué tipo de mascota tienes?</label>
+                    <div class="pet-type-selector">
+                        <div class="pet-type-card" data-type="Perro">
+                            <div class="pet-icon">
+                                <i class="fas fa-dog"></i>
+                            </div>
+                            <span class="pet-type-name">Perro</span>
+                        </div>
+                        <div class="pet-type-card" data-type="Gato">
+                            <div class="pet-icon">
+                                <i class="fas fa-cat"></i>
+                            </div>
+                            <span class="pet-type-name">Gato</span>
+                        </div>
+                    </div>
+                    <input type="hidden" name="{{ form.tipo_mascota.name }}" id="{{ form.tipo_mascota.id_for_label }}" required>
+                </div>
+
+                <!-- Nombre -->
+                <div class="form-group">
+                    <label for="{{ form.nombre_mascota.id_for_label }}" class="form-label">
+                        Nombre de tu mascota
+                    </label>
+                    <input type="text" 
+                           name="{{ form.nombre_mascota.name }}" 
+                           id="{{ form.nombre_mascota.id_for_label }}" 
+                           class="form-input" 
+                           placeholder="Ej: Luna, Max, Coco..." 
+                           required>
+                    <small class="form-help">Usa el nombre con el que le llamas habitualmente</small>
+                </div>
+
+                <!-- Raza -->
+                <div class="form-group">
+                    <label for="{{ form.raza.id_for_label }}" class="form-label">Raza</label>
+                    <select name="{{ form.raza.name }}" 
+                            id="{{ form.raza.id_for_label }}" 
+                            class="form-input form-select" 
+                            required>
+                        <option value="">Primero selecciona el tipo de mascota</option>
+                    </select>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Sexo -->
+                    <div class="form-group">
+                        <label class="form-label">Sexo</label>
+                        <div class="option-group">
+                            <div class="option-button" data-group="sexo" data-value="Macho">
+                                <div class="option-icon">
+                                    <i class="fas fa-mars"></i>
+                                </div>
+                                <span>Macho</span>
+                            </div>
+                            <div class="option-button" data-group="sexo" data-value="Hembra">
+                                <div class="option-icon">
+                                    <i class="fas fa-venus"></i>
+                                </div>
+                                <span>Hembra</span>
+                            </div>
+                        </div>
+                        <input type="hidden" name="{{ form.sexo.name }}" id="{{ form.sexo.id_for_label }}" required>
+                    </div>
+
+                    <!-- Peso -->
+                    <div class="form-group">
+                        <label for="{{ form.peso.id_for_label }}" class="form-label">Peso (kg)</label>
+                        <input type="number" 
+                               name="{{ form.peso.name }}" 
+                               id="{{ form.peso.id_for_label }}" 
+                               class="form-input" 
+                               placeholder="5.5" 
+                               step="0.1" 
+                               min="0.1" 
+                               required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Fecha de nacimiento -->
+                    <div class="form-group">
+                        <label for="{{ form.fecha_adopcion_nacimiento.id_for_label }}" class="form-label">
+                            Fecha de nacimiento
+                        </label>
+                        <input type="date" 
+                               name="{{ form.fecha_adopcion_nacimiento.name }}" 
+                               id="{{ form.fecha_adopcion_nacimiento.id_for_label }}" 
+                               class="form-input" 
+                               required>
+                        <small class="form-help">Aproximada si no la conoces exactamente</small>
+                    </div>
+
+                    <!-- Edad -->
+                    <div class="form-group">
+                        <label for="{{ form.edad.id_for_label }}" class="form-label">Edad (años)</label>
+                        <input type="number" 
+                               name="{{ form.edad.name }}" 
+                               id="{{ form.edad.id_for_label }}" 
+                               class="form-input" 
+                               placeholder="3" 
+                               min="0" 
+                               max="30" 
+                               required>
+                    </div>
+                </div>
+
+                <div class="form-navigation">
+                    <div></div>
+                    <button type="button" class="btn btn-primary" data-next="1">
+                        Continuar <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sección 2: Personalidad -->
+            <section class="form-section hidden" data-section="2">
+                <div class="section-header">
+                    <h2 class="section-title">Personalidad y comportamiento</h2>
+                    <p class="section-description">Ayúdanos a conocer mejor a tu mascota</p>
+                </div>
+
+                <!-- Nivel de energía -->
+                <div class="form-group">
+                    <label class="form-label">¿Cuán activa es tu mascota?</label>
+                    <div class="option-group">
+                        <div class="option-button" data-group="nivel_energia" data-value="Bajo">
+                            <div class="option-icon">
+                                <i class="fas fa-battery-quarter"></i>
+                            </div>
+                            <span>Tranquila</span>
+                        </div>
+                        <div class="option-button" data-group="nivel_energia" data-value="Medio">
+                            <div class="option-icon">
+                                <i class="fas fa-battery-half"></i>
+                            </div>
+                            <span>Moderada</span>
+                        </div>
+                        <div class="option-button" data-group="nivel_energia" data-value="Alto">
+                            <div class="option-icon">
+                                <i class="fas fa-battery-full"></i>
+                            </div>
+                            <span>Muy activa</span>
+                        </div>
+                    </div>
+                    <input type="hidden" name="{{ form.nivel_energia.name }}" id="{{ form.nivel_energia.id_for_label }}" required>
+                </div>
+
+                <!-- Horario de alimentación -->
+                <div class="form-group">
+                    <label class="form-label">¿Cuándo come principalmente? (puedes seleccionar varios)</label>
+                    <div class="option-group" id="horarioAlimentacionGroup">
+                        <div class="option-button multiple-select" data-group="horario_alimentacion" data-value="Manana">
+                            <div class="option-icon">
+                                <i class="fas fa-sun"></i>
+                            </div>
+                            <span>Mañana</span>
+                        </div>
+                        <div class="option-button multiple-select" data-group="horario_alimentacion" data-value="Tarde">
+                            <div class="option-icon">
+                                <i class="fas fa-cloud-sun"></i>
+                            </div>
+                            <span>Tarde</span>
+                        </div>
+                        <div class="option-button multiple-select" data-group="horario_alimentacion" data-value="Noche">
+                            <div class="option-icon">
+                                <i class="fas fa-moon"></i>
+                            </div>
+                            <span>Noche</span>
+                        </div>
+                    </div>
+                    <!-- Los inputs para horario_alimentacion se crean dinámicamente por JavaScript -->
+                    <small class="form-help">Selecciona todos los horarios en los que tu mascota come</small>
+                </div>
+
+                <!-- Tiempo solo -->
+                <div class="form-group">
+                    <label class="form-label">¿Cuánto tiempo puede estar sola?</label>
+                    <div class="option-group" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="option-button" data-group="puede_dejar_solo" data-value="1_2_horas">
+                            <span>1-2 horas</span>
+                        </div>
+                        <div class="option-button" data-group="puede_dejar_solo" data-value="2_4_horas">
+                            <span>2-4 horas</span>
+                        </div>
+                        <div class="option-button" data-group="puede_dejar_solo" data-value="4_12_horas">
+                            <span>4-12 horas</span>
+                        </div>
+                        <div class="option-button" data-group="puede_dejar_solo" data-value="12_24_horas">
+                            <span>Más de 12 horas</span>
+                        </div>
+                    </div>
+                    <input type="hidden" name="{{ form.puede_dejar_solo.name }}" id="{{ form.puede_dejar_solo.id_for_label }}" required>
+                </div>
+
+                <!-- Convivencia -->
+                <div class="switch-group">
+                    <h3 style="margin-bottom: 1rem; color: var(--primary);">Convivencia</h3>
+                    
+                    <div class="switch-item">
+                        <span class="switch-label">¿Se lleva bien con niños?</span>
+                        <label class="switch">
+                            <input type="checkbox" name="{{ form.amigable_con_ninos.name }}" id="{{ form.amigable_con_ninos.id_for_label }}">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="switch-item">
+                        <span class="switch-label">¿Se lleva bien con otras mascotas?</span>
+                        <label class="switch">
+                            <input type="checkbox" name="{{ form.amigable_con_perros.name }}" id="{{ form.amigable_con_perros.id_for_label }}">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Descripción -->
+                <div class="form-group">
+                    <label for="{{ form.sobre_tu_mascota.id_for_label }}" class="form-label">
+                        Cuéntanos más sobre tu mascota
+                    </label>
+                    <textarea name="{{ form.sobre_tu_mascota.name }}" 
+                              id="{{ form.sobre_tu_mascota.id_for_label }}" 
+                              class="form-input form-textarea" 
+                              placeholder="Personalidad, gustos, manías, cosas especiales que debemos saber..." 
+                              required></textarea>
+                    <small class="form-help">Esta información ayudará al cuidador a conocer mejor a tu mascota</small>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-secondary" data-prev="2">
+                        <i class="fas fa-arrow-left"></i> Anterior
+                    </button>
+                    <button type="button" class="btn btn-primary" data-next="2">
+                        Continuar <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sección 3: Información de salud -->
+            <section class="form-section hidden" data-section="3">
+                <div class="section-header">
+                    <h2 class="section-title">Información de salud</h2>
+                    <p class="section-description">Datos importantes para el cuidado de tu mascota</p>
+                </div>
+
+                <!-- Estados de salud -->
+                <div class="switch-group">
+                    <div class="switch-item">
+                        <span class="switch-label">
+                            <i class="fas fa-microchip" style="margin-right: 8px; color: var(--primary);"></i>
+                            ¿Tiene microchip?
+                        </span>
+                        <label class="switch">
+                            <input type="checkbox" name="{{ form.con_microchip.name }}" id="{{ form.con_microchip.id_for_label }}">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="switch-item">
+                        <span class="switch-label">
+                            <i class="fas fa-cut" style="margin-right: 8px; color: var(--primary);"></i>
+                            ¿Está esterilizado/castrado?
+                        </span>
+                        <label class="switch">
+                            <input type="checkbox" name="{{ form.esterilizado_castrado.name }}" id="{{ form.esterilizado_castrado.id_for_label }}">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="switch-item">
+                        <span class="switch-label">
+                            <i class="fas fa-pills" style="margin-right: 8px; color: var(--primary);"></i>
+                            ¿Toma medicamentos?
+                        </span>
+                        <label class="switch">
+                            <input type="checkbox" name="{{ form.consume_medicacion.name }}" id="{{ form.consume_medicacion.id_for_label }}">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Detalles de medicación (se muestra solo si marca que sí) -->
+                <div id="medicationDetails" class="hidden" style="margin-top: 1rem; display: none;">
+                    <div class="form-group">
+                        <label for="{{ form.medicamentos.id_for_label }}" class="form-label">
+                            Nombre de los medicamentos
+                        </label>
+                        <input type="text" 
+                               name="{{ form.medicamentos.name }}" 
+                               id="{{ form.medicamentos.id_for_label }}" 
+                               class="form-input" 
+                               placeholder="Ej: Simparica, Antihistamínico...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.detalles_medicacion.id_for_label }}" class="form-label">
+                            Instrucciones de administración
+                        </label>
+                        <textarea name="{{ form.detalles_medicacion.name }}" 
+                                  id="{{ form.detalles_medicacion.id_for_label }}" 
+                                  class="form-input form-textarea" 
+                                  placeholder="Dosis, horarios, instrucciones especiales..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Información veterinaria -->
+                <div class="form-group">
+                    <label for="{{ form.informacion_veterinaria.id_for_label }}" class="form-label">
+                        Información del veterinario
+                    </label>
+                    <textarea name="{{ form.informacion_veterinaria.name }}" 
+                              id="{{ form.informacion_veterinaria.id_for_label }}" 
+                              class="form-input form-textarea" 
+                              placeholder="Nombre, teléfono, dirección de tu veterinario de confianza..." 
+                              required></textarea>
+                    <small class="form-help">Esta información es importante en caso de emergencia</small>
+                </div>
+
+                <!-- Seguro -->
+                <div class="form-group">
+                    <label for="{{ form.proveedor_seguro_mascotas.id_for_label }}" class="form-label">
+                        Seguro para mascotas (opcional)
+                    </label>
+                    <input type="text" 
+                           name="{{ form.proveedor_seguro_mascotas.name }}" 
+                           id="{{ form.proveedor_seguro_mascotas.id_for_label }}" 
+                           class="form-input" 
+                           placeholder="Ej: Mapfre, Sanitas, etc.">
+                </div>
+
+                <!-- Información adicional -->
+                <div class="form-group">
+                    <label for="{{ form.algo_mas_ninera_deba_saber.id_for_label }}" class="form-label">
+                        ¿Algo más que debemos saber?
+                    </label>
+                    <textarea name="{{ form.algo_mas_ninera_deba_saber.name }}" 
+                              id="{{ form.algo_mas_ninera_deba_saber.id_for_label }}" 
+                              class="form-input form-textarea" 
+                              placeholder="Condiciones especiales, miedos, alergias, cuidados específicos..." 
+                              required></textarea>
+                    <small class="form-help">Cualquier información que ayude al cuidador a brindar el mejor servicio</small>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-secondary" data-prev="3">
+                        <i class="fas fa-arrow-left"></i> Anterior
+                    </button>
+                    <button type="button" class="btn btn-primary" data-next="3">
+                        Continuar <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sección 4: Fotos -->
+            <section class="form-section hidden" data-section="4">
+                <div class="section-header">
+                    <h2 class="section-title">Galería de fotos</h2>
+                    <p class="section-description">Muestra a tu mascota al mundo ✨</p>
+                </div>
+
+                <div class="photo-upload-area">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3>Sube hasta 6 fotos de tu mascota</h3>
+                    <p>La primera será la foto principal del perfil</p>
+                    <p style="color: var(--gray-500); font-size: 0.9rem;">Formatos: JPG, PNG. Tamaño máximo: 5MB cada una</p>
+                    
+                    <label for="galeria_fotos" class="upload-button">
+                        <i class="fas fa-camera"></i>
+                        Seleccionar fotos
+                    </label>
+                    <input type="file" 
+                           name="{{ form.galeria_fotos.name }}" 
+                           id="galeria_fotos" 
+                           multiple 
+                           accept="image/*" 
+                           style="display: none;">
+                    
+                    <div class="photo-preview-grid"></div>
+                    
+                    <div class="upload-counter" style="margin-top: 1rem; color: var(--gray-600);">
+                        0/6 fotos
+                    </div>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" class="btn btn-secondary" data-prev="4">
+                        <i class="fas fa-arrow-left"></i> Anterior
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Crear perfil
+                    </button>
+                </div>
+            </section>
+        </form>
+    </div>
+</div>
+
+<!-- Notificación flotante -->
+<div class="notification" style="
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    transform: translateX(400px);
+    transition: transform 0.3s ease;
+    z-index: 1000;
+    border-left: 4px solid var(--primary);
+">
+    <span></span>
+</div>
+
+<style>
+.notification.show {
+    transform: translateX(0);
+}
+
+.notification.success {
+    border-left-color: var(--success);
+}
+
+.notification.error {
+    border-left-color: var(--error);
+}
+
+.notification.warning {
+    border-left-color: var(--warning);
+}
+
+.drag-over {
+    border-color: var(--primary) !important;
+    background: rgba(220, 15, 99, 0.05) !important;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'abcpet_app/js/crear_mascota.js' %}"></script>
+{% endblock %}

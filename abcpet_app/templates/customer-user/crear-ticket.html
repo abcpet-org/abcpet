@@ -1,0 +1,354 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Crear Ticket - Centro de Soporte{% endblock %}
+
+{% block extra_css %}
+<style>
+.soporte-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.categoria-info {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 15px;
+    display: none;
+}
+
+.categoria-info.active {
+    display: block;
+}
+
+.categoria-info .tiempo-respuesta {
+    font-weight: bold;
+    color: #007bff;
+}
+
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.btn-crear-ticket {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    padding: 12px 30px;
+    font-weight: 600;
+    border-radius: 5px;
+    color: white;
+    width: 100%;
+}
+
+.btn-crear-ticket:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    color: white;
+}
+
+.archivo-upload {
+    border: 2px dashed #ddd;
+    border-radius: 5px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 15px;
+    cursor: pointer;
+    transition: border-color 0.3s;
+}
+
+.archivo-upload:hover {
+    border-color: #007bff;
+}
+
+.archivo-upload.dragover {
+    border-color: #007bff;
+    background-color: #f8f9fa;
+}
+
+.preview-archivos {
+    margin-top: 10px;
+}
+
+.archivo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    margin-bottom: 5px;
+}
+
+.archivo-item .nombre {
+    flex: 1;
+    margin-right: 10px;
+}
+
+.archivo-item .tamaño {
+    color: #6c757d;
+    font-size: 0.9em;
+    margin-right: 10px;
+}
+
+.archivo-item .eliminar {
+    color: #dc3545;
+    cursor: pointer;
+    font-size: 1.2em;
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    border-color: #bee5eb;
+    color: #0c5460;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="soporte-container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-plus-circle"></i> Crear Nuevo Ticket</h2>
+                <a href="{% url 'soporte_centro' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver al Centro de Soporte
+                </a>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit"></i> Información del Ticket
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="crear-ticket-form">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="{{ form.categoria.id_for_label }}">{{ form.categoria.label }}</label>
+                                    {{ form.categoria }}
+                                    {% if form.categoria.errors %}
+                                        <div class="text-danger small">{{ form.categoria.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="{{ form.prioridad.id_for_label }}">{{ form.prioridad.label }}</label>
+                                    {{ form.prioridad }}
+                                    {% if form.prioridad.errors %}
+                                        <div class="text-danger small">{{ form.prioridad.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Información de la categoría -->
+                        {% for categoria in categorias %}
+                        <div class="categoria-info" id="info-categoria-{{ categoria.id }}">
+                            <h6><i class="{{ categoria.icono }}"></i> {{ categoria.nombre }}</h6>
+                            <p>{{ categoria.descripcion }}</p>
+                            <p class="mb-0">
+                                <strong>Tiempo de respuesta:</strong> 
+                                <span class="tiempo-respuesta">{{ categoria.tiempo_respuesta_estimado }}</span>
+                            </p>
+                        </div>
+                        {% endfor %}
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.asunto.id_for_label }}">{{ form.asunto.label }}</label>
+                            {{ form.asunto }}
+                            {% if form.asunto.errors %}
+                                <div class="text-danger small">{{ form.asunto.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.descripcion.id_for_label }}">{{ form.descripcion.label }}</label>
+                            {{ form.descripcion }}
+                            <small class="form-text text-muted">
+                                Describe detalladamente tu consulta o problema. Incluye pasos para reproducir el problema si es técnico.
+                            </small>
+                            {% if form.descripcion.errors %}
+                                <div class="text-danger small">{{ form.descripcion.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Archivos adjuntos -->
+                        <div class="form-group mb-3">
+                            <label>Archivos Adjuntos (Opcional)</label>
+                            <div class="archivo-upload" id="archivo-upload">
+                                <i class="fas fa-cloud-upload-alt fa-2x mb-2 text-secondary"></i>
+                                <p class="mb-2">Arrastra archivos aquí o haz clic para seleccionar</p>
+                                <small class="text-muted">Máximo 5 archivos de 10MB cada uno</small>
+                                <input type="file" id="archivos" name="archivos" multiple accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.txt" style="display: none;">
+                            </div>
+                            <div class="preview-archivos" id="preview-archivos"></div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <div class="form-check">
+                                {{ form.notificaciones_email }}
+                                <label class="form-check-label" for="{{ form.notificaciones_email.id_for_label }}">
+                                    {{ form.notificaciones_email.label }}
+                                </label>
+                            </div>
+                            <small class="form-text text-muted">
+                                Te notificaremos por email cuando haya actualizaciones en tu ticket.
+                            </small>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Importante:</strong> Una vez creado el ticket, recibirás un número de seguimiento y podrás ver el estado en "Mis Tickets".
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-crear-ticket" id="btn-crear">
+                                <i class="fas fa-paper-plane"></i>
+                                <span class="btn-text">Crear Ticket</span>
+                                <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const categoriaSelect = document.getElementById('id_categoria');
+    const archivoUpload = document.getElementById('archivo-upload');
+    const archivoInput = document.getElementById('archivos');
+    const previewArchivos = document.getElementById('preview-archivos');
+    const form = document.getElementById('crear-ticket-form');
+    const btnCrear = document.getElementById('btn-crear');
+    
+    let archivosSeleccionados = [];
+
+    // Mostrar información de categoría seleccionada
+    function mostrarInfoCategoria() {
+        // Ocultar todas las info de categorías
+        document.querySelectorAll('.categoria-info').forEach(info => {
+            info.classList.remove('active');
+        });
+        
+        // Mostrar la info de la categoría seleccionada
+        const categoriaId = categoriaSelect.value;
+        if (categoriaId) {
+            const infoElement = document.getElementById('info-categoria-' + categoriaId);
+            if (infoElement) {
+                infoElement.classList.add('active');
+            }
+        }
+    }
+    
+    categoriaSelect.addEventListener('change', mostrarInfoCategoria);
+    mostrarInfoCategoria(); // Ejecutar al cargar
+
+    // Manejo de archivos
+    archivoUpload.addEventListener('click', () => archivoInput.click());
+    
+    archivoUpload.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        archivoUpload.classList.add('dragover');
+    });
+    
+    archivoUpload.addEventListener('dragleave', () => {
+        archivoUpload.classList.remove('dragover');
+    });
+    
+    archivoUpload.addEventListener('drop', (e) => {
+        e.preventDefault();
+        archivoUpload.classList.remove('dragover');
+        
+        const files = Array.from(e.dataTransfer.files);
+        procesarArchivos(files);
+    });
+    
+    archivoInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        procesarArchivos(files);
+    });
+    
+    function procesarArchivos(files) {
+        for (const file of files) {
+            if (archivosSeleccionados.length >= 5) {
+                alert('Máximo 5 archivos permitidos');
+                break;
+            }
+            
+            if (file.size > 10 * 1024 * 1024) {
+                alert(`El archivo ${file.name} es muy grande (máximo 10MB)`);
+                continue;
+            }
+            
+            archivosSeleccionados.push(file);
+        }
+        
+        actualizarPreviewArchivos();
+    }
+    
+    function actualizarPreviewArchivos() {
+        previewArchivos.innerHTML = '';
+        
+        archivosSeleccionados.forEach((file, index) => {
+            const archivoItem = document.createElement('div');
+            archivoItem.className = 'archivo-item';
+            archivoItem.innerHTML = `
+                <span class="nombre">${file.name}</span>
+                <span class="tamaño">${formatearTamaño(file.size)}</span>
+                <span class="eliminar" onclick="eliminarArchivo(${index})">&times;</span>
+            `;
+            previewArchivos.appendChild(archivoItem);
+        });
+        
+        // Actualizar input file
+        const dt = new DataTransfer();
+        archivosSeleccionados.forEach(file => dt.items.add(file));
+        archivoInput.files = dt.files;
+    }
+    
+    window.eliminarArchivo = function(index) {
+        archivosSeleccionados.splice(index, 1);
+        actualizarPreviewArchivos();
+    }
+    
+    function formatearTamaño(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+    
+    // Envío del formulario
+    form.addEventListener('submit', function(e) {
+        // Deshabilitar botón y mostrar spinner
+        btnCrear.disabled = true;
+        btnCrear.querySelector('.btn-text').textContent = 'Creando...';
+        btnCrear.querySelector('.spinner-border').classList.remove('d-none');
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,372 @@
+{% extends 'host_registration/base.html' %}
+
+{% block page_title %}Selección de Servicios{% endblock %}
+
+{% block header_icon %}<i class="fas fa-clipboard-list"></i>{% endblock %}
+{% block header_title %}Selecciona tus Servicios{% endblock %}
+{% block header_subtitle %}Elige los servicios que deseas ofrecer a los dueños de mascotas{% endblock %}
+
+{% block registration_css %}
+<style>
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.service-card {
+    background: #ffffff;
+    border: 2px solid var(--neutral-200);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    cursor: pointer;
+    transition: all var(--transition-standard);
+    position: relative;
+    overflow: hidden;
+}
+
+.service-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    transform: scaleX(0);
+    transition: transform var(--transition-standard);
+}
+
+.service-card:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+}
+
+.service-card:hover::before {
+    transform: scaleX(1);
+}
+
+.service-card.selected {
+    border-color: var(--primary);
+    background: linear-gradient(135deg, #fff 0%, var(--primary-transparent) 100%);
+    box-shadow: var(--shadow-md);
+}
+
+.service-card.selected::before {
+    transform: scaleX(1);
+}
+
+.service-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 16px;
+    transition: transform var(--transition-standard);
+}
+
+.service-card:hover .service-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.service-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--neutral-900);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.service-check {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--neutral-300);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-standard);
+}
+
+.service-card.selected .service-check {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.service-check i {
+    font-size: 12px;
+    color: #ffffff;
+    opacity: 0;
+    transition: opacity var(--transition-standard);
+}
+
+.service-card.selected .service-check i {
+    opacity: 1;
+}
+
+.service-description {
+    font-size: 14px;
+    color: var(--neutral-600);
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.service-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.service-price .currency {
+    font-size: 14px;
+}
+
+.service-price .period {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--neutral-600);
+}
+
+.action-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: flex-end;
+}
+
+.selected-count {
+    background: var(--neutral-100);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--neutral-700);
+}
+
+.selected-count i {
+    color: var(--primary);
+    font-size: 20px;
+}
+
+@media (max-width: 768px) {
+    .services-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .action-buttons .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block registration_content %}
+<div class="host-reg-card">
+    <h2 class="section-title">
+        <i class="fas fa-star"></i>
+        ¿Qué servicios ofrecerás?
+    </h2>
+    <p class="section-subtitle">
+        Selecciona al menos un servicio para comenzar. Podrás agregar más servicios después.
+    </p>
+    
+    <div class="selected-count">
+        <i class="fas fa-check-circle"></i>
+        <span id="count-text">Selecciona al menos 1 servicio para continuar</span>
+    </div>
+    
+    <form method="post" id="servicios-form">
+        {% csrf_token %}
+        
+        <div class="services-grid">
+            <div class="service-card {% if progreso.hospedaje %}selected{% endif %}" data-service="hospedaje">
+                <div class="service-icon">🏠</div>
+                <div class="service-title">
+                    <span>Hospedaje</span>
+                    <div class="service-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <p class="service-description">
+                    Acoge mascotas en tu hogar por días o semanas. Proporciona un ambiente cálido y familiar.
+                </p>
+                <div class="service-price">
+                    <span class="currency">$</span>
+                    <span>28.000</span>
+                    <span class="period">por noche</span>
+                </div>
+                <input type="checkbox" name="hospedaje" id="hospedaje" {% if progreso.hospedaje %}checked{% endif %} style="display: none;">
+            </div>
+            
+            <div class="service-card {% if progreso.cuidado_casa %}selected{% endif %}" data-service="cuidado_casa">
+                <div class="service-icon">🏡</div>
+                <div class="service-title">
+                    <span>Cuidado en Casa del Dueño</span>
+                    <div class="service-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <p class="service-description">
+                    Cuida las mascotas en su propio hogar mientras los dueños están fuera.
+                </p>
+                <div class="service-price">
+                    <span class="currency">$</span>
+                    <span>25.000</span>
+                    <span class="period">por noche</span>
+                </div>
+                <input type="checkbox" name="cuidado_casa" id="cuidado_casa" {% if progreso.cuidado_casa %}checked{% endif %} style="display: none;">
+            </div>
+            
+            <div class="service-card {% if progreso.visitas %}selected{% endif %}" data-service="visitas">
+                <div class="service-icon">👋</div>
+                <div class="service-title">
+                    <span>Visitas de Cuidado</span>
+                    <div class="service-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <p class="service-description">
+                    Visitas cortas para alimentar, pasear y jugar con las mascotas en su hogar.
+                </p>
+                <div class="service-price">
+                    <span class="currency">$</span>
+                    <span>15.000</span>
+                    <span class="period">por visita</span>
+                </div>
+                <input type="checkbox" name="visitas" id="visitas" {% if progreso.visitas %}checked{% endif %} style="display: none;">
+            </div>
+            
+            <div class="service-card {% if progreso.guarderia %}selected{% endif %}" data-service="guarderia">
+                <div class="service-icon">☀️</div>
+                <div class="service-title">
+                    <span>Guardería Diurna</span>
+                    <div class="service-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <p class="service-description">
+                    Cuidado durante el día mientras los dueños trabajan. Socialización y juegos.
+                </p>
+                <div class="service-price">
+                    <span class="currency">$</span>
+                    <span>25.000</span>
+                    <span class="period">por día</span>
+                </div>
+                <input type="checkbox" name="guarderia" id="guarderia" {% if progreso.guarderia %}checked{% endif %} style="display: none;">
+            </div>
+            
+            <div class="service-card {% if progreso.paseos %}selected{% endif %}" data-service="paseos">
+                <div class="service-icon">🐕</div>
+                <div class="service-title">
+                    <span>Paseos de Perros</span>
+                    <div class="service-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <p class="service-description">
+                    Paseos individuales o grupales. Ejercicio y diversión para los perros.
+                </p>
+                <div class="service-price">
+                    <span class="currency">$</span>
+                    <span>10.000</span>
+                    <span class="period">por paseo</span>
+                </div>
+                <input type="checkbox" name="paseos" id="paseos" {% if progreso.paseos %}checked{% endif %} style="display: none;">
+            </div>
+            
+            <div class="service-card {% if progreso.entrenamiento %}selected{% endif %}" data-service="entrenamiento">
+                <div class="service-icon">🎓</div>
+                <div class="service-title">
+                    <span>Entrenamiento</span>
+                    <div class="service-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <p class="service-description">
+                    Sesiones de entrenamiento básico o avanzado para mejorar el comportamiento.
+                </p>
+                <div class="service-price">
+                    <span class="currency">$</span>
+                    <span>35.000</span>
+                    <span class="period">por sesión</span>
+                </div>
+                <input type="checkbox" name="entrenamiento" id="entrenamiento" {% if progreso.entrenamiento %}checked{% endif %} style="display: none;">
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Cancelar
+            </a>
+            <button type="submit" class="btn btn-primary btn-lg">
+                <span>Continuar</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block registration_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const serviceCards = document.querySelectorAll('.service-card');
+    const countText = document.getElementById('count-text');
+    const form = document.getElementById('servicios-form');
+    
+    function updateCount() {
+        const selected = document.querySelectorAll('.service-card.selected').length;
+        if (selected === 0) {
+            countText.textContent = 'Selecciona al menos 1 servicio para continuar';
+        } else if (selected === 1) {
+            countText.textContent = '1 servicio seleccionado';
+        } else {
+            countText.textContent = `${selected} servicios seleccionados`;
+        }
+    }
+    
+    serviceCards.forEach(card => {
+        card.addEventListener('click', function() {
+            const service = this.dataset.service;
+            const checkbox = document.getElementById(service);
+            
+            this.classList.toggle('selected');
+            checkbox.checked = this.classList.contains('selected');
+            
+            updateCount();
+        });
+    });
+    
+    form.addEventListener('submit', function(e) {
+        const selected = document.querySelectorAll('.service-card.selected').length;
+        if (selected === 0) {
+            e.preventDefault();
+            alert('Por favor, selecciona al menos un servicio.');
+        }
+    });
+    
+    updateCount();
+});
+</script>
+{% endblock %}

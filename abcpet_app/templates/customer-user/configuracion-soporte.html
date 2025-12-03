@@ -1,0 +1,899 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Configuración de Soporte | ABCPet{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="support-config-container">
+    <!-- Header -->
+    <div class="config-header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="config-title">
+                    <i class="fas fa-cog"></i>
+                    Configuración de Soporte
+                </h1>
+                <p class="config-subtitle">Personaliza cómo y cuándo recibir notificaciones de soporte</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuration Form -->
+    <div class="config-form-section">
+        <form id="supportConfigForm" onsubmit="saveConfiguration(event)">
+            <!-- Email Notifications -->
+            <div class="config-section">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-envelope"></i>
+                        Notificaciones por Email
+                    </h2>
+                    <p>Configura cuándo quieres recibir emails sobre tus tickets</p>
+                </div>
+                
+                <div class="config-options">
+                    <div class="option-item">
+                        <div class="option-content">
+                            <h3>Nuevo ticket creado</h3>
+                            <p>Recibe confirmación cuando crees un nuevo ticket</p>
+                        </div>
+                        <div class="option-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="email_new_ticket" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="option-item">
+                        <div class="option-content">
+                            <h3>Respuesta del agente</h3>
+                            <p>Notificación cuando un agente responda a tu ticket</p>
+                        </div>
+                        <div class="option-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="email_agent_response" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="option-item">
+                        <div class="option-content">
+                            <h3>Cambio de estado</h3>
+                            <p>Aviso cuando el estado de tu ticket cambie</p>
+                        </div>
+                        <div class="option-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="email_status_change" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="option-item">
+                        <div class="option-content">
+                            <h3>Ticket resuelto</h3>
+                            <p>Confirmación cuando tu ticket sea marcado como resuelto</p>
+                        </div>
+                        <div class="option-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="email_resolved" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="option-item">
+                        <div class="option-content">
+                            <h3>Recordatorios de seguimiento</h3>
+                            <p>Recordatorio para proporcionar feedback después de resolver un ticket</p>
+                        </div>
+                        <div class="option-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="email_followup" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Push Notifications -->
+            <div class="config-section">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-bell"></i>
+                        Notificaciones Push
+                    </h2>
+                    <p>Recibe notificaciones instantáneas en tu dispositivo</p>
+                </div>
+                
+                <div class="config-options">
+                    <div class="option-item">
+                        <div class="option-content">
+                            <h3>Respuestas urgentes</h3>
+                            <p>Notificación inmediata para tickets marcados como urgentes</p>
+                        </div>
+                        <div class="option-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="push_urgent" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="option-item">
+                        <div class="option-content">
+                            <h3>Todas las respuestas</h3>
+                            <p>Notificación push para cualquier respuesta del agente</p>
+                        </div>
+                        <div class="option-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="push_all_responses">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SMS Notifications -->
+            <div class="config-section">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-sms"></i>
+                        Notificaciones SMS
+                    </h2>
+                    <p>Recibe SMS para situaciones críticas (pueden aplicar cargos)</p>
+                </div>
+                
+                <div class="config-options">
+                    <div class="option-item">
+                        <div class="option-content">
+                            <h3>Solo emergencias</h3>
+                            <p>SMS únicamente para tickets de emergencia relacionados con mascotas</p>
+                        </div>
+                        <div class="option-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="sms_emergency">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="phone-input-group" style="display: none;" id="phoneGroup">
+                        <label for="phoneNumber">Número de teléfono:</label>
+                        <input type="tel" id="phoneNumber" name="phone_number" 
+                               placeholder="+56 9 1234 5678" value="+56 9 8888 7777">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response Time Preferences -->
+            <div class="config-section">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-clock"></i>
+                        Preferencias de Tiempo de Respuesta
+                    </h2>
+                    <p>Configurar cuándo prefieres recibir respuestas</p>
+                </div>
+                
+                <div class="config-options">
+                    <div class="time-preference-item">
+                        <h3>Horario preferido para recibir llamadas</h3>
+                        <div class="time-range-inputs">
+                            <div class="time-input">
+                                <label>Desde:</label>
+                                <input type="time" name="call_time_start" value="09:00">
+                            </div>
+                            <div class="time-input">
+                                <label>Hasta:</label>
+                                <input type="time" name="call_time_end" value="18:00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-preference-item">
+                        <h3>Días de la semana</h3>
+                        <div class="days-selection">
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="contact_days" value="monday" checked>
+                                <span>Lunes</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="contact_days" value="tuesday" checked>
+                                <span>Martes</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="contact_days" value="wednesday" checked>
+                                <span>Miércoles</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="contact_days" value="thursday" checked>
+                                <span>Jueves</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="contact_days" value="friday" checked>
+                                <span>Viernes</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="contact_days" value="saturday">
+                                <span>Sábado</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" name="contact_days" value="sunday">
+                                <span>Domingo</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Language Preferences -->
+            <div class="config-section">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-language"></i>
+                        Preferencias de Idioma
+                    </h2>
+                    <p>Idioma preferido para comunicaciones de soporte</p>
+                </div>
+                
+                <div class="config-options">
+                    <div class="language-selection">
+                        <select name="support_language" class="language-select">
+                            <option value="es" selected>Español</option>
+                            <option value="en">English</option>
+                            <option value="pt">Português</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="resetToDefaults()">
+                    <i class="fas fa-undo"></i>
+                    Restaurar Configuración
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Guardar Cambios
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-section">
+        <h2>
+            <i class="fas fa-zap"></i>
+            Acciones Rápidas
+        </h2>
+        <div class="quick-actions-grid">
+            <div class="quick-action-card" onclick="window.location.href='/soporte/'">
+                <div class="action-icon">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <h3>Crear Ticket</h3>
+                <p>Reporta un nuevo problema</p>
+            </div>
+
+            <div class="quick-action-card" onclick="window.location.href='/soporte/mis-tickets/'">
+                <div class="action-icon">
+                    <i class="fas fa-list"></i>
+                </div>
+                <h3>Ver Mis Tickets</h3>
+                <p>Revisa tus solicitudes</p>
+            </div>
+
+            <div class="quick-action-card" onclick="testNotifications()">
+                <div class="action-icon">
+                    <i class="fas fa-test-tube"></i>
+                </div>
+                <h3>Probar Notificaciones</h3>
+                <p>Enviar notificación de prueba</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Support Config Container */
+.support-config-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px;
+    padding-top: calc(var(--header-height) + 24px);
+}
+
+/* Header */
+.config-header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 32px;
+    color: white;
+    box-shadow: var(--shadow-lg);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.config-title {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.config-subtitle {
+    font-size: 16px;
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* Configuration Form */
+.config-form-section {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+}
+
+.config-section {
+    margin-bottom: 48px;
+}
+
+.config-section:last-child {
+    margin-bottom: 32px;
+}
+
+.section-header {
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--neutral-100);
+}
+
+.section-header h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    color: var(--neutral-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section-header p {
+    color: var(--neutral-600);
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Config Options */
+.config-options {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.option-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background: var(--neutral-50);
+    border-radius: var(--radius);
+    border: 2px solid var(--neutral-200);
+    transition: all 0.3s ease;
+}
+
+.option-item:hover {
+    border-color: var(--primary-light);
+    background: var(--primary-transparent);
+}
+
+.option-content h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    color: var(--neutral-900);
+}
+
+.option-content p {
+    font-size: 14px;
+    color: var(--neutral-600);
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Toggle Switch */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--neutral-300);
+    transition: 0.3s;
+    border-radius: 34px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background-color: var(--primary);
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(26px);
+}
+
+/* Phone Input */
+.phone-input-group {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--neutral-100);
+    border-radius: var(--radius);
+}
+
+.phone-input-group label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--neutral-900);
+}
+
+.phone-input-group input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--neutral-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+}
+
+/* Time Preferences */
+.time-preference-item {
+    background: var(--neutral-50);
+    padding: 20px;
+    border-radius: var(--radius);
+    border: 2px solid var(--neutral-200);
+}
+
+.time-preference-item h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    color: var(--neutral-900);
+}
+
+.time-range-inputs {
+    display: flex;
+    gap: 16px;
+    align-items: end;
+}
+
+.time-input {
+    flex: 1;
+}
+
+.time-input label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--neutral-700);
+    font-size: 14px;
+}
+
+.time-input input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--neutral-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+}
+
+/* Days Selection */
+.days-selection {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.day-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    border: 2px solid var(--neutral-200);
+    background: white;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.day-checkbox:hover {
+    border-color: var(--primary);
+    background: var(--primary-transparent);
+}
+
+.day-checkbox input:checked + span {
+    color: var(--primary);
+}
+
+.day-checkbox input {
+    margin: 0;
+}
+
+/* Language Selection */
+.language-selection {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.language-select {
+    padding: 12px 16px;
+    border: 2px solid var(--neutral-200);
+    border-radius: var(--radius);
+    font-size: 14px;
+    background: white;
+    cursor: pointer;
+    min-width: 200px;
+}
+
+.language-select:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 2px solid var(--neutral-100);
+}
+
+/* Quick Actions */
+.quick-actions-section {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow);
+}
+
+.quick-actions-section h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 24px 0;
+    color: var(--neutral-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.quick-action-card {
+    background: var(--neutral-50);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid var(--neutral-200);
+}
+
+.quick-action-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-lg);
+}
+
+.action-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--primary-transparent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 20px;
+    color: var(--primary);
+}
+
+.quick-action-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    color: var(--neutral-900);
+}
+
+.quick-action-card p {
+    font-size: 14px;
+    color: var(--neutral-600);
+    margin: 0;
+}
+
+/* Buttons */
+.btn {
+    padding: 12px 24px;
+    border-radius: var(--radius);
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    font-size: 14px;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: var(--neutral-200);
+    color: var(--neutral-700);
+}
+
+.btn-secondary:hover {
+    background: var(--neutral-300);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .support-config-container {
+        padding: 16px;
+    }
+    
+    .config-header {
+        padding: 24px 16px;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .config-title {
+        font-size: 24px;
+    }
+    
+    .config-form-section {
+        padding: 20px;
+    }
+    
+    .option-item {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .time-range-inputs {
+        flex-direction: column;
+    }
+    
+    .days-selection {
+        justify-content: center;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .quick-actions-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    initializeConfig();
+    setupSMSToggle();
+});
+
+function initializeConfig() {
+    console.log('Support configuration initialized');
+}
+
+function setupSMSToggle() {
+    const smsToggle = document.querySelector('input[name="sms_emergency"]');
+    const phoneGroup = document.getElementById('phoneGroup');
+    
+    smsToggle.addEventListener('change', function() {
+        if (this.checked) {
+            phoneGroup.style.display = 'block';
+        } else {
+            phoneGroup.style.display = 'none';
+        }
+    });
+}
+
+function saveConfiguration(event) {
+    event.preventDefault();
+    
+    const formData = new FormData(event.target);
+    const config = {};
+    
+    // Convert form data to object
+    for (let [key, value] of formData.entries()) {
+        if (config[key]) {
+            if (Array.isArray(config[key])) {
+                config[key].push(value);
+            } else {
+                config[key] = [config[key], value];
+            }
+        } else {
+            config[key] = value;
+        }
+    }
+    
+    // Add checkbox states
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        if (!config[checkbox.name]) {
+            config[checkbox.name] = checkbox.checked;
+        }
+    });
+    
+    console.log('Configuration to save:', config);
+    
+    // Show loading state
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+    
+    // Simulate API call
+    setTimeout(() => {
+        alert('Configuración guardada exitosamente');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }, 1500);
+}
+
+function resetToDefaults() {
+    if (confirm('¿Estás seguro de que quieres restaurar la configuración por defecto?')) {
+        // Reset all form elements to default values
+        const form = document.getElementById('supportConfigForm');
+        
+        // Check all email notifications
+        form.querySelectorAll('input[name^="email_"]').forEach(input => {
+            input.checked = true;
+        });
+        
+        // Check urgent push notifications only
+        form.querySelector('input[name="push_urgent"]').checked = true;
+        form.querySelector('input[name="push_all_responses"]').checked = false;
+        
+        // Uncheck SMS
+        form.querySelector('input[name="sms_emergency"]').checked = false;
+        document.getElementById('phoneGroup').style.display = 'none';
+        
+        // Reset time preferences
+        form.querySelector('input[name="call_time_start"]').value = '09:00';
+        form.querySelector('input[name="call_time_end"]').value = '18:00';
+        
+        // Reset weekdays
+        form.querySelectorAll('input[name="contact_days"]').forEach(input => {
+            input.checked = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].includes(input.value);
+        });
+        
+        // Reset language
+        form.querySelector('select[name="support_language"]').value = 'es';
+        
+        alert('Configuración restaurada a valores por defecto');
+    }
+}
+
+function testNotifications() {
+    const notifications = [
+        {
+            type: 'email',
+            title: 'Email de prueba',
+            message: 'Este es un email de prueba desde ABCPet Soporte'
+        },
+        {
+            type: 'push',
+            title: 'Notificación push de prueba',
+            message: 'Esta es una notificación push de prueba'
+        }
+    ];
+    
+    let testCount = 0;
+    const totalTests = notifications.length;
+    
+    notifications.forEach((notif, index) => {
+        setTimeout(() => {
+            testCount++;
+            
+            // Show browser notification if permission granted
+            if (Notification.permission === 'granted') {
+                new Notification(notif.title, {
+                    body: notif.message,
+                    icon: '/static/abcpet_app/images/logo.png'
+                });
+            }
+            
+            if (testCount === totalTests) {
+                alert(`Se enviaron ${totalTests} notificaciones de prueba. Revisa tu email y notificaciones del navegador.`);
+            }
+        }, index * 1000);
+    });
+    
+    // Request notification permission if not granted
+    if (Notification.permission === 'default') {
+        Notification.requestPermission().then(permission => {
+            if (permission !== 'granted') {
+                alert('Permite las notificaciones en tu navegador para recibir las pruebas.');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

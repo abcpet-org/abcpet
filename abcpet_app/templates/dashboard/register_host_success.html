@@ -1,0 +1,433 @@
+{% extends 'abcpet_app/base.html' %}
+
+{% block title %}¡Registro Exitoso! - ABCPet{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #E41E26;
+        --primary-light: rgba(228, 30, 38, 0.1);
+        --success: #00A693;
+        --success-light: rgba(0, 166, 147, 0.1);
+        --text-dark: #2C3E50;
+        --text-light: #7F8C8D;
+        --bg-light: #F8F9FA;
+        --white: #FFFFFF;
+        --border: #E5E5E5;
+        --radius: 12px;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        --transition: all 0.3s ease;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--bg-light) 0%, #FFFFFF 100%);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .success-container {
+        max-width: 800px;
+        margin: 60px auto;
+        padding: 40px 20px;
+        background: var(--white);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .success-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: linear-gradient(90deg, var(--success) 0%, var(--primary) 100%);
+    }
+
+    .success-icon {
+        width: 100px;
+        height: 100px;
+        background: var(--success);
+        border-radius: 50%;
+        margin: 0 auto 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        animation: successPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes successPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .success-icon::before {
+        content: '';
+        position: absolute;
+        width: 120%;
+        height: 120%;
+        background: var(--success-light);
+        border-radius: 50%;
+        z-index: -1;
+        animation: ripple 2s ease-in-out infinite;
+    }
+
+    @keyframes ripple {
+        0% { transform: scale(0.8); opacity: 1; }
+        100% { transform: scale(1.4); opacity: 0; }
+    }
+
+    .success-icon svg {
+        width: 48px;
+        height: 48px;
+        color: var(--white);
+    }
+
+    .success-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0 0 16px 0;
+        line-height: 1.2;
+    }
+
+    .success-subtitle {
+        font-size: 18px;
+        color: var(--text-light);
+        margin: 0 0 40px 0;
+        line-height: 1.5;
+    }
+
+    .success-details {
+        background: var(--bg-light);
+        border-radius: var(--radius);
+        padding: 32px;
+        margin: 40px 0;
+        text-align: left;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        margin: 16px 0;
+        padding: 16px;
+        background: var(--white);
+        border-radius: 8px;
+        border-left: 4px solid var(--success);
+    }
+
+    .detail-icon {
+        width: 24px;
+        height: 24px;
+        color: var(--success);
+        margin-right: 16px;
+        flex-shrink: 0;
+    }
+
+    .detail-text {
+        font-size: 16px;
+        color: var(--text-dark);
+        font-weight: 500;
+    }
+
+    .next-steps {
+        background: var(--primary-light);
+        border-radius: var(--radius);
+        padding: 32px;
+        margin: 40px 0;
+        text-align: left;
+    }
+
+    .next-steps h3 {
+        color: var(--primary);
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0 0 20px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .next-steps ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .next-steps li {
+        margin: 12px 0;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(228, 30, 38, 0.1);
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .next-steps li:last-child {
+        border-bottom: none;
+    }
+
+    .step-number {
+        background: var(--primary);
+        color: var(--white);
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .step-text {
+        font-size: 15px;
+        color: var(--text-dark);
+        line-height: 1.5;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-top: 40px;
+    }
+
+    .btn {
+        padding: 16px 32px;
+        border-radius: var(--radius);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 16px;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    .btn-primary:hover {
+        background: #C01A21;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(228, 30, 38, 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--white);
+        color: var(--text-dark);
+        border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .welcome-message {
+        background: linear-gradient(135deg, var(--success-light), rgba(255, 255, 255, 0.9));
+        border-radius: var(--radius);
+        padding: 24px;
+        margin: 32px 0;
+        border: 1px solid rgba(0, 166, 147, 0.2);
+    }
+
+    .welcome-message h4 {
+        color: var(--success);
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 12px 0;
+    }
+
+    .welcome-message p {
+        color: var(--text-dark);
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Animaciones de entrada */
+    .success-container {
+        animation: slideInUp 0.8s ease-out;
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .success-container {
+            margin: 20px;
+            padding: 24px 16px;
+        }
+
+        .success-title {
+            font-size: 24px;
+        }
+
+        .success-subtitle {
+            font-size: 16px;
+        }
+
+        .success-details,
+        .next-steps {
+            padding: 20px;
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            font-size: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-container">
+    <!-- Icono de éxito -->
+    <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <path d="M20 6L9 17l-5-5"/>
+        </svg>
+    </div>
+
+    <!-- Título principal -->
+    <h1 class="success-title">¡Cuenta Creada con Éxito!</h1>
+    <p class="success-subtitle">
+        Bienvenido(a) {{ user.first_name }} a la familia ABCPet Amigos.
+        Tu solicitud ha sido <strong>aprobada automáticamente</strong> y ya puedes comenzar a ofrecer tus servicios.
+    </p>
+
+    <!-- Mensaje de bienvenida -->
+    <div class="welcome-message">
+        <h4>🎉 ¡Felicitaciones!</h4>
+        <p>
+            Ahora eres oficialmente un <strong>ABCPet Amigo</strong>. Tu perfil está activo y listo para recibir solicitudes de cuidado de mascotas en tu zona.
+        </p>
+    </div>
+
+    <!-- Detalles del registro -->
+    <div class="success-details">
+        <div class="detail-item">
+            <svg class="detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <div class="detail-text">Perfil activado y verificado automáticamente</div>
+        </div>
+
+        <div class="detail-item">
+            <svg class="detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+            <div class="detail-text">Servicios configurados según tus preferencias</div>
+        </div>
+
+        <div class="detail-item">
+            <svg class="detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <div class="detail-text">Listo para recibir solicitudes de cuidado</div>
+        </div>
+
+        <div class="detail-item">
+            <svg class="detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12,6 12,12 16,14"/>
+            </svg>
+            <div class="detail-text">Disponible según tu horario configurado</div>
+        </div>
+    </div>
+
+    <!-- Próximos pasos -->
+    <div class="next-steps">
+        <h3>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            Próximos Pasos
+        </h3>
+        <ul>
+            <li>
+                <div class="step-number">1</div>
+                <div class="step-text">
+                    <strong>Completa tu perfil:</strong> Agrega más fotos de tu hogar y una descripción detallada para atraer más clientes.
+                </div>
+            </li>
+            <li>
+                <div class="step-number">2</div>
+                <div class="step-text">
+                    <strong>Revisa tus tarifas:</strong> Asegúrate de que tus precios sean competitivos en tu zona.
+                </div>
+            </li>
+            <li>
+                <div class="step-number">3</div>
+                <div class="step-text">
+                    <strong>Mantente activo:</strong> Responde rápidamente a las solicitudes para mejorar tu reputación.
+                </div>
+            </li>
+            <li>
+                <div class="step-number">4</div>
+                <div class="step-text">
+                    <strong>Comparte tu perfil:</strong> Invita a tus amigos y conocidos a usar ABCPet.
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+        <a href="{% url 'provider_profile' %}" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            Ver Mi Perfil
+        </a>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+        <a href="{% url 'host_account_dashboard' %}" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9,22 9,12 15,12 15,22"/>
+            </svg>
+            Ir al Dashboard
+            Ir a Mi Cuenta Host
+        </a>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12,6 12,12 16,14"/>
+            </svg>
+            Dashboard Principal
+        </a>
+    </div>
+</div>
+{% endblock %}

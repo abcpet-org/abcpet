@@ -1,0 +1,306 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Error en el Pago | ABCPET{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --danger-color: #F44336;
+        --primary-color: #E53935;
+        --text-col            <a href="{% url 'purchase_credits' %}" class="btn btn-primary">
+                <i class="fas fa-credit-card"></i>
+                Intentar Nuevamente
+            </a>
+            <a href="{% url 'wallet_dashboard' %}" class="btn btn-outline">333333;
+        --text-light: #666666;
+        --background-color: #F8F9FA;
+        --border-radius: 16px;
+    }
+    
+    body {
+        background-color: var(--background-color);
+        font-family: 'Inter', sans-serif;
+    }
+    
+    .error-container {
+        max-width: 600px;
+        margin: 4rem auto;
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .error-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 3rem 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        border: 3px solid #FFEBEE;
+    }
+    
+    .error-icon {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, var(--danger-color), #D32F2F);
+        border-radius: 50%;
+        margin: 0 auto 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: white;
+        animation: errorShake 0.5s ease-in-out;
+    }
+    
+    @keyframes errorShake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+    
+    .error-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--danger-color);
+        margin-bottom: 1rem;
+    }
+    
+    .error-subtitle {
+        font-size: 1.1rem;
+        color: var(--text-light);
+        margin-bottom: 2rem;
+        line-height: 1.5;
+    }
+    
+    .error-message {
+        background: #FFEBEE;
+        border-left: 4px solid var(--danger-color);
+        border-radius: 8px;
+        padding: 1rem 1.5rem;
+        margin: 2rem 0;
+        text-align: left;
+        color: #C62828;
+        font-weight: 500;
+    }
+    
+    .troubleshooting {
+        background: #F8F9FA;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 2rem 0;
+        text-align: left;
+    }
+    
+    .troubleshooting h4 {
+        color: var(--text-color);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .troubleshooting ul {
+        margin: 0;
+        padding-left: 1.5rem;
+    }
+    
+    .troubleshooting li {
+        margin-bottom: 0.75rem;
+        color: var(--text-light);
+        line-height: 1.4;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+    
+    .btn {
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-color), #B71C1C);
+        color: white;
+        border: none;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(229, 57, 53, 0.3);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-outline {
+        background: transparent;
+        border: 2px solid var(--text-light);
+        color: var(--text-light);
+    }
+    
+    .btn-outline:hover {
+        background: var(--text-light);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .support-info {
+        background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+        text-align: left;
+    }
+    
+    .support-info h4 {
+        color: #1976D2;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .support-contact {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0.5rem 0;
+        color: #1565C0;
+    }
+    
+    .support-contact i {
+        width: 20px;
+        text-align: center;
+    }
+    
+    @media (max-width: 768px) {
+        .error-container {
+            margin: 2rem auto;
+            padding: 1rem;
+        }
+        
+        .error-card {
+            padding: 2rem 1rem;
+        }
+        
+        .error-title {
+            font-size: 1.5rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <div class="error-card">
+        <div class="error-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        
+        <h1 class="error-title">Error en el Pago</h1>
+        <p class="error-subtitle">
+            Lo sentimos, no pudimos procesar tu pago. No se realizó ningún cargo a tu tarjeta.
+        </p>
+        
+        {% if error_message %}
+        <div class="error-message">
+            <i class="fas fa-info-circle"></i>
+            {{ error_message }}
+        </div>
+        {% endif %}
+        
+        <div class="troubleshooting">
+            <h4>
+                <i class="fas fa-tools"></i>
+                Posibles soluciones:
+            </h4>
+            <ul>
+                <li><strong>Verifica los datos de tu tarjeta:</strong> Asegúrate de que el número, fecha de vencimiento y código de seguridad sean correctos.</li>
+                <li><strong>Fondos insuficientes:</strong> Verifica que tu tarjeta tenga fondos suficientes para la transacción.</li>
+                <li><strong>Límites de la tarjeta:</strong> Consulta con tu banco si hay restricciones para compras en línea.</li>
+                <li><strong>Conexión a internet:</strong> Asegúrate de tener una conexión estable durante el proceso.</li>
+                <li><strong>Intenta más tarde:</strong> Si el problema persiste, puede ser temporal del sistema bancario.</li>
+            </ul>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="{% url 'wallet:purchase_credits' %}" class="btn btn-primary">
+                <i class="fas fa-redo"></i>
+                Intentar Nuevamente
+            </a>
+            <a href="{% url 'wallet:dashboard' %}" class="btn btn-outline">
+                <i class="fas fa-wallet"></i>
+                Volver al Monedero
+            </a>
+        </div>
+        
+        <div class="support-info">
+            <h4>
+                <i class="fas fa-headset"></i>
+                ¿Necesitas ayuda?
+            </h4>
+            <p style="margin-bottom: 1rem; color: #1565C0;">
+                Si el problema persiste, nuestro equipo de soporte está aquí para ayudarte:
+            </p>
+            
+            <div class="support-contact">
+                <i class="fas fa-envelope"></i>
+                <span>soporte@abcpet.com</span>
+            </div>
+            
+            <div class="support-contact">
+                <i class="fas fa-phone"></i>
+                <span>+56 2 1234 5678</span>
+            </div>
+            
+            <div class="support-contact">
+                <i class="fas fa-clock"></i>
+                <span>Lunes a Viernes, 9:00 - 18:00 hrs</span>
+            </div>
+            
+            <div class="support-contact">
+                <i class="fas fa-ticket-alt"></i>
+                <a href="{% url 'crear_ticket' %}" style="color: #1565C0; text-decoration: none;">
+                    Crear ticket de soporte
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-focus on retry button
+    const retryBtn = document.querySelector('.btn-primary');
+    if (retryBtn) {
+        retryBtn.focus();
+    }
+    
+    // Track error for analytics (opcional)
+    console.log('Payment error occurred:', {
+        timestamp: new Date().toISOString(),
+        error_message: '{{ error_message|escapejs }}',
+        user_agent: navigator.userAgent
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,352 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Preguntas Frecuentes | ABCPet{% endblock %}
+
+{% block content %}
+<style>
+.faq-page {
+    padding: 60px 0;
+    background: #f8f9fa;
+}
+
+.faq-hero {
+    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
+    color: white;
+    padding: 80px 0;
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.faq-hero h1 {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.faq-hero p {
+    font-size: 20px;
+    opacity: 0.9;
+}
+
+.faq-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.faq-search {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 40px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.faq-search input {
+    width: 100%;
+    padding: 15px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 50px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+.faq-search input:focus {
+    outline: none;
+    border-color: #FF385C;
+}
+
+.faq-category {
+    margin-bottom: 50px;
+}
+
+.faq-category-title {
+    color: #FF385C;
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 3px solid #FF385C;
+}
+
+.faq-item {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.faq-item:hover {
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.faq-question {
+    padding: 20px 25px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 600;
+    color: #222;
+    transition: background 0.3s ease;
+}
+
+.faq-question:hover {
+    background: #f8f9fa;
+}
+
+.faq-question i {
+    color: #FF385C;
+    transition: transform 0.3s ease;
+}
+
+.faq-item.active .faq-question i {
+    transform: rotate(180deg);
+}
+
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    padding: 0 25px;
+}
+
+.faq-item.active .faq-answer {
+    max-height: 500px;
+    padding: 0 25px 25px 25px;
+}
+
+.faq-answer p {
+    color: #666;
+    line-height: 1.8;
+    font-size: 16px;
+}
+
+.contact-cta {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    margin-top: 50px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.contact-cta h3 {
+    color: #222;
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.contact-cta p {
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.contact-btn {
+    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
+    color: white;
+    padding: 15px 40px;
+    border-radius: 50px;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 600;
+    transition: transform 0.3s ease;
+}
+
+.contact-btn:hover {
+    transform: translateY(-2px);
+    color: white;
+}
+</style>
+
+<div class="faq-page">
+    <div class="faq-hero">
+        <div class="faq-container">
+            <h1><i class="fas fa-question-circle"></i> Preguntas Frecuentes</h1>
+            <p>Encuentra respuestas a las dudas más comunes sobre ABCPet</p>
+        </div>
+    </div>
+
+    <div class="faq-container">
+        <div class="faq-search">
+            <input type="text" id="faq-search-input" placeholder="Buscar pregunta..." onkeyup="searchFAQ()">
+        </div>
+
+        <!-- Categoría: General -->
+        <div class="faq-category">
+            <h2 class="faq-category-title"><i class="fas fa-info-circle"></i> General</h2>
+            
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Qué es ABCPet?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>ABCPet es una plataforma que conecta a dueños de mascotas con cuidadores verificados en Chile. Ofrecemos servicios de hospedaje, paseo, cuidado a domicilio, guardería y consultas veterinarias. Nuestra misión es proporcionar tranquilidad a los dueños mientras sus mascotas reciben atención profesional y amorosa.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Cómo funciona ABCPet?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>1) Regístrate y crea tu perfil. 2) Busca cuidadores en tu zona según el servicio que necesitas. 3) Revisa perfiles, calificaciones y disponibilidad. 4) Reserva el servicio directamente en la plataforma. 5) Paga de forma segura. 6) Recibe actualizaciones durante el servicio. 7) Califica tu experiencia.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Es seguro usar ABCPet?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Absolutamente. Todos nuestros cuidadores pasan por un riguroso proceso de verificación que incluye: validación de identidad, antecedentes penales, referencias personales, capacitación en cuidado de mascotas y primeros auxilios. Además, contamos con garantía ABCPet que protege tu mascota durante el servicio.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categoría: Reservas y Pagos -->
+        <div class="faq-category">
+            <h2 class="faq-category-title"><i class="fas fa-calendar-check"></i> Reservas y Pagos</h2>
+            
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Cómo hago una reserva?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Busca cuidadores usando nuestros filtros (ubicación, servicio, fechas, precio). Selecciona el perfil que más te guste, revisa su disponibilidad y haz clic en "Reservar". Completa los detalles de tu mascota, selecciona las fechas y confirma el pago. Recibirás una confirmación inmediata por email y en la plataforma.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Qué métodos de pago aceptan?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Aceptamos tarjetas de crédito y débito (Visa, Mastercard, Amex), transferencia bancaria y Webpay. Todos los pagos son procesados de forma segura a través de Transbank. También ofrecemos la opción de cargar créditos ABCPet para reservas futuras.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Puedo cancelar una reserva?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Sí. Si cancelas con más de 48 horas de anticipación, recibes un reembolso del 100%. Entre 24-48 horas, 50% de reembolso. Menos de 24 horas, no hay reembolso salvo causas de fuerza mayor debidamente justificadas. El cuidador también puede tener su propia política de cancelación.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categoría: Para Dueños de Mascotas -->
+        <div class="faq-category">
+            <h2 class="faq-category-title"><i class="fas fa-paw"></i> Para Dueños de Mascotas</h2>
+            
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Qué información necesito proporcionar sobre mi mascota?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Necesitarás: nombre, tipo de mascota, raza, edad, peso, sexo, estado de vacunación, información médica relevante, comportamiento (con otros animales, personas, niños), hábitos alimenticios, medicamentos (si aplica), y contacto de emergencia de tu veterinario. También puedes agregar fotos y videos.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Puedo conocer al cuidador antes de la reserva?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>¡Por supuesto! Recomendamos fuertemente organizar una visita previa (meet & greet) para que tu mascota y el cuidador se conozcan. Esto es gratuito y ayuda a ambas partes a sentirse cómodas. Puedes coordinar esto a través del chat de la plataforma.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Recibiré actualizaciones sobre mi mascota?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Sí. Los cuidadores están capacitados para enviar actualizaciones diarias con fotos y videos de tu mascota. Puedes comunicarte con ellos en cualquier momento a través del chat de la plataforma. En servicios de paseo, recibirás notificaciones de inicio, durante y al finalizar el paseo.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categoría: Para Cuidadores -->
+        <div class="faq-category">
+            <h2 class="faq-category-title"><i class="fas fa-handshake"></i> Para Cuidadores</h2>
+            
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Cómo me convierto en cuidador ABCPet?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>1) Completa el formulario de registro de anfitrión. 2) Proporciona información sobre tu vivienda, experiencia con mascotas y disponibilidad. 3) Sube documentos de verificación (cédula, antecedentes). 4) Espera la verificación (24-48 horas). 5) Completa tu perfil con fotos y servicios. 6) ¡Empieza a recibir solicitudes!</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Cuánto puedo ganar como cuidador?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Tú estableces tus propias tarifas. El promedio para hospedaje es $15.000-$25.000 por noche, paseos $5.000-$8.000 por hora. ABCPet retiene una comisión del 15% para cubrir costos de plataforma, seguro y soporte. Los pagos se procesan automáticamente 24 horas después de finalizado el servicio.</p>
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    ¿Qué pasa si tengo un problema durante el servicio?
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Contamos con soporte 24/7 para emergencias. Si la mascota requiere atención veterinaria, comunícate inmediatamente con el dueño y nuestro equipo de soporte. La garantía ABCPet cubre emergencias veterinarias hasta $500.000. También tenemos protocolo para situaciones de comportamiento difícil.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA de Contacto -->
+        <div class="contact-cta">
+            <h3>¿No encontraste tu respuesta?</h3>
+            <p>Nuestro equipo de soporte está aquí para ayudarte</p>
+            <a href="{% url 'contacto' %}" class="contact-btn">
+                <i class="fas fa-envelope"></i> Contáctanos
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFAQ(element) {
+    element.classList.toggle('active');
+}
+
+function searchFAQ() {
+    const input = document.getElementById('faq-search-input');
+    const filter = input.value.toUpperCase();
+    const items = document.querySelectorAll('.faq-item');
+    
+    items.forEach(item => {
+        const question = item.querySelector('.faq-question').textContent;
+        const answer = item.querySelector('.faq-answer').textContent;
+        
+        if (question.toUpperCase().indexOf(filter) > -1 || answer.toUpperCase().indexOf(filter) > -1) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

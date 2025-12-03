@@ -1,0 +1,500 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Recargar Saldo | ABCPET{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+    
+    body {
+        background: #fafafa;
+        font-family: 'Inter', -apple-system, sans-serif;
+        color: #1a1a1a;
+        line-height: 1.5;
+        padding-top: 80px; /* Espacio para el navbar */
+    }
+    
+    .container {
+        max-width: 900px;
+        margin: 3rem auto;
+        padding: 0 1.5rem;
+    }
+    
+    /* Header */
+    .header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    
+    .header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin: 0 0 0.5rem 0;
+    }
+    
+    .header p {
+        font-size: 1rem;
+        color: #666;
+        margin: 0;
+    }
+    
+    /* Packages Grid */
+    .packages {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    /* Package Card */
+    .package {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        text-align: center;
+    }
+    
+    .package:hover {
+        border-color: #E53935;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    
+    .package.selected {
+        border-color: #E53935;
+        border-width: 2px;
+        padding: calc(1.5rem - 1px);
+    }
+    
+    .package.popular::before {
+        content: 'Más elegido';
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #E53935;
+        color: white;
+        padding: 4px 16px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    
+    .package input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+    }
+    
+    .package-amount {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 0.75rem;
+    }
+    
+    .package-label {
+        font-size: 0.875rem;
+        color: #999;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Custom Amount Section */
+    .custom-amount {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .custom-amount h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin: 0 0 1rem 0;
+    }
+    
+    .custom-amount-input {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .custom-amount-input span {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #666;
+    }
+    
+    .custom-amount-field {
+        flex: 1;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        font-family: inherit;
+        text-align: right;
+    }
+    
+    .custom-amount-field:focus {
+        outline: none;
+        border-color: #E53935;
+    }
+    
+    .custom-amount-note {
+        font-size: 0.875rem;
+        color: #999;
+        margin-top: 0.5rem;
+    }
+    
+    /* Promo Code */
+    .promo-section {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .promo-section h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin: 0 0 1rem 0;
+    }
+    
+    .promo-form {
+        display: flex;
+        gap: 0.75rem;
+    }
+    
+    .promo-input {
+        flex: 1;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        font-family: inherit;
+    }
+    
+    .promo-input:focus {
+        outline: none;
+        border-color: #E53935;
+    }
+    
+    .btn-promo {
+        background: #1a1a1a;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    
+    .btn-promo:hover {
+        background: #333;
+    }
+    
+    /* Summary */
+    .summary {
+        background: white;
+        border: 1px solid #e5e5e5;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .summary h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin: 0 0 1.5rem 0;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .summary-row strong {
+        color: #1a1a1a;
+    }
+    
+    .summary-row.total {
+        border-top: 2px solid #e5e5e5;
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1a1a1a;
+    }
+    
+    /* Submit Button */
+    .btn-submit {
+        width: 100%;
+        background: #E53935;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 1rem 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.2s ease;
+    }
+    
+    .btn-submit:hover {
+        background: #d32f2f;
+    }
+    
+    .btn-submit:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+    
+    /* Security Note */
+    .security-note {
+        text-align: center;
+        font-size: 0.875rem;
+        color: #999;
+        margin-top: 1.5rem;
+    }
+    
+    /* Preloader */
+    .payment-loader {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+    
+    .payment-loader.active {
+        display: flex;
+    }
+    
+    .loader-spinner {
+        width: 60px;
+        height: 60px;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+        border-top-color: #E53935;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    .loader-text {
+        color: white;
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-top: 1.5rem;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .container {
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .header h1 {
+            font-size: 1.75rem;
+        }
+        
+        .packages {
+            grid-template-columns: 1fr;
+        }
+        
+        .package-amount {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>Recargar Saldo</h1>
+        <p>Selecciona un monto predefinido o ingresa uno personalizado</p>
+    </div>
+
+    <form method="post" id="purchaseForm">
+        {% csrf_token %}
+        
+        <!-- Packages Grid -->
+        <div class="packages">
+            {% for package in credit_packages %}
+            <label class="package {% if package.is_popular %}popular{% endif %}" data-package-id="{{ package.id }}">
+                <input type="radio" name="credit_package" value="{{ package.id }}" 
+                       {% if forloop.first %}checked{% endif %}
+                       data-price="{{ package.price_clp }}"
+                       data-total="{{ package.total_credits }}">
+                
+                <div class="package-label">Pagas y recibes</div>
+                <div class="package-amount">${{ package.price_clp|floatformat:0 }}</div>
+            </label>
+            {% endfor %}
+        </div>
+
+        <!-- Custom Amount -->
+        <div class="custom-amount">
+            <h3>O ingresa un monto personalizado</h3>
+            <div class="custom-amount-input">
+                <span>$</span>
+                <input type="number" 
+                       id="customAmount" 
+                       name="custom_amount" 
+                       class="custom-amount-field" 
+                       placeholder="50000"
+                       min="50"
+                       step="50">
+            </div>
+            <div class="custom-amount-note">Mínimo: $50 • Los montos son 1:1 (pagas $X, recibes $X)</div>
+        </div>
+
+        <!-- Promo Code -->
+        <div class="promo-section">
+            <h3>¿Tienes un código promocional?</h3>
+            <div class="promo-form">
+                <input type="text" name="promo_code" class="promo-input" placeholder="Ingresa tu código">
+                <button type="button" class="btn-promo" id="applyPromoBtn">Aplicar</button>
+            </div>
+            <div id="promoResult"></div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary">
+            <h3>Resumen de compra</h3>
+            <div class="summary-row total">
+                <span>Total a pagar</span>
+                <strong id="totalAmount">-</strong>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit" id="submitBtn">Continuar al pago con Webpay</button>
+        
+        <div class="security-note">
+            🔒 Pago seguro procesado por Transbank Webpay Plus
+        </div>
+    </form>
+</div>
+
+<!-- Preloader -->
+<div class="payment-loader" id="paymentLoader">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">Procesando pago con Webpay...</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('purchaseForm');
+    const packages = document.querySelectorAll('.package');
+    const customAmountInput = document.getElementById('customAmount');
+    const totalAmount = document.getElementById('totalAmount');
+    const submitBtn = document.getElementById('submitBtn');
+    const paymentLoader = document.getElementById('paymentLoader');
+    
+    function updateSummary() {
+        let amount = 0;
+        
+        // Check if custom amount is filled
+        if (customAmountInput.value && parseInt(customAmountInput.value) >= 50) {
+            amount = parseInt(customAmountInput.value);
+            // Uncheck all packages
+            document.querySelectorAll('input[name="credit_package"]').forEach(input => {
+                input.checked = false;
+            });
+        } else {
+            // Get selected package
+            const selected = document.querySelector('input[name="credit_package"]:checked');
+            if (selected) {
+                amount = parseInt(selected.dataset.price);
+            }
+        }
+        
+        if (amount > 0) {
+            totalAmount.textContent = '$' + amount.toLocaleString('es-CL');
+        } else {
+            totalAmount.textContent = '-';
+        }
+    }
+    
+    // Package selection
+    packages.forEach(pkg => {
+        pkg.addEventListener('click', function() {
+            packages.forEach(p => p.classList.remove('selected'));
+            this.classList.add('selected');
+            customAmountInput.value = ''; // Clear custom amount
+            updateSummary();
+        });
+    });
+    
+    // Custom amount input
+    customAmountInput.addEventListener('input', function() {
+        if (this.value && parseInt(this.value) >= 50) {
+            packages.forEach(p => p.classList.remove('selected'));
+        }
+        updateSummary();
+    });
+    
+    // Form validation and preloader
+    form.addEventListener('submit', function(e) {
+        const hasPackage = document.querySelector('input[name="credit_package"]:checked');
+        const hasCustom = customAmountInput.value && parseInt(customAmountInput.value) >= 50;
+        
+        if (!hasPackage && !hasCustom) {
+            e.preventDefault();
+            alert('Por favor selecciona un paquete o ingresa un monto personalizado.');
+            return false;
+        }
+        
+        if (hasCustom && parseInt(customAmountInput.value) < 50) {
+            e.preventDefault();
+            alert('El monto mínimo es $50');
+            return false;
+        }
+        
+        // Show preloader
+        paymentLoader.classList.add('active');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Procesando...';
+    });
+    
+    // Initialize
+    updateSummary();
+    if (packages.length > 0) {
+        packages[0].classList.add('selected');
+    }
+});
+</script>
+{% endblock %}

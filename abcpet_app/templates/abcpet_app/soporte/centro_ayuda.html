@@ -1,0 +1,380 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Centro de Ayuda | ABCPet{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ayuda-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 20px;
+        text-align: center;
+    }
+    
+    .ayuda-hero h1 {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+    
+    .search-box {
+        max-width: 700px;
+        margin: 40px auto 0;
+        position: relative;
+    }
+    
+    .search-box input {
+        width: 100%;
+        padding: 20px 60px 20px 25px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    
+    .search-box button {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+    }
+    
+    .search-box button:hover {
+        transform: translateY(-50%) scale(1.1);
+    }
+    
+    .ayuda-container {
+        max-width: 1200px;
+        margin: 80px auto;
+        padding: 0 20px;
+    }
+    
+    .categorias-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+        margin-bottom: 80px;
+    }
+    
+    .categoria-card {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .categoria-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    }
+    
+    .categoria-icon {
+        font-size: 3rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+    }
+    
+    .categoria-titulo {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        color: #2d3748;
+    }
+    
+    .categoria-count {
+        color: #718096;
+        font-size: 0.95rem;
+    }
+    
+    .preguntas-section {
+        margin-top: 60px;
+    }
+    
+    .categoria-section {
+        margin-bottom: 60px;
+    }
+    
+    .section-titulo {
+        font-size: 2rem;
+        margin-bottom: 30px;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .section-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    .preguntas-list {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    
+    .pregunta-item {
+        border-bottom: 1px solid #f7fafc;
+    }
+    
+    .pregunta-item:last-child {
+        border-bottom: none;
+    }
+    
+    .pregunta-toggle {
+        width: 100%;
+        padding: 25px 30px;
+        background: white;
+        border: none;
+        text-align: left;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2d3748;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background 0.3s ease;
+    }
+    
+    .pregunta-toggle:hover {
+        background: #f7fafc;
+    }
+    
+    .pregunta-icon {
+        color: #667eea;
+        font-size: 1.2rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .pregunta-item.active .pregunta-icon {
+        transform: rotate(180deg);
+    }
+    
+    .respuesta-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+    }
+    
+    .pregunta-item.active .respuesta-content {
+        max-height: 500px;
+    }
+    
+    .respuesta-text {
+        padding: 0 30px 25px 30px;
+        color: #4a5568;
+        line-height: 1.8;
+    }
+    
+    .no-resultados {
+        text-align: center;
+        padding: 80px 20px;
+        color: #718096;
+    }
+    
+    .no-resultados i {
+        font-size: 4rem;
+        color: #cbd5e0;
+        margin-bottom: 20px;
+    }
+    
+    .contacto-cta {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 60px 30px;
+        border-radius: 20px;
+        text-align: center;
+        margin-top: 80px;
+    }
+    
+    .contacto-cta h3 {
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+    
+    .contacto-btn {
+        display: inline-block;
+        padding: 15px 40px;
+        background: white;
+        color: #667eea;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 20px;
+        transition: transform 0.3s ease;
+    }
+    
+    .contacto-btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    @media (max-width: 768px) {
+        .ayuda-hero h1 {
+            font-size: 2rem;
+        }
+        
+        .categorias-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ayuda-hero">
+    <h1>🎯 Centro de Ayuda</h1>
+    <p style="font-size: 1.3rem; max-width: 800px; margin: 20px auto; opacity: 0.95;">
+        ¿En qué podemos ayudarte hoy?
+    </p>
+    
+    <form method="GET" class="search-box">
+        <input 
+            type="text" 
+            name="q" 
+            placeholder="Busca tu pregunta aquí..." 
+            value="{{ busqueda }}"
+        >
+        <button type="submit">
+            <i class="fas fa-search"></i>
+        </button>
+    </form>
+</div>
+
+<div class="ayuda-container">
+    {% if not busqueda %}
+    <div class="categorias-grid">
+        <div class="categoria-card" onclick="location.href='?categoria=general'">
+            <div class="categoria-icon">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <h3 class="categoria-titulo">General</h3>
+            <p class="categoria-count">Información básica de ABCPet</p>
+        </div>
+        
+        <div class="categoria-card" onclick="location.href='?categoria=reservas'">
+            <div class="categoria-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h3 class="categoria-titulo">Reservas</h3>
+            <p class="categoria-count">Cómo hacer y gestionar reservas</p>
+        </div>
+        
+        <div class="categoria-card" onclick="location.href='?categoria=dueños'">
+            <div class="categoria-icon">
+                <i class="fas fa-user"></i>
+            </div>
+            <h3 class="categoria-titulo">Para Dueños</h3>
+            <p class="categoria-count">Guía para dueños de mascotas</p>
+        </div>
+        
+        <div class="categoria-card" onclick="location.href='?categoria=cuidadores'">
+            <div class="categoria-icon">
+                <i class="fas fa-handshake"></i>
+            </div>
+            <h3 class="categoria-titulo">Para Cuidadores</h3>
+            <p class="categoria-count">Información para cuidadores</p>
+        </div>
+        
+        <div class="categoria-card" onclick="location.href='?categoria=seguridad'">
+            <div class="categoria-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3 class="categoria-titulo">Seguridad</h3>
+            <p class="categoria-count">Verificación y seguro</p>
+        </div>
+        
+        <div class="categoria-card" onclick="location.href='?categoria=app'">
+            <div class="categoria-icon">
+                <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h3 class="categoria-titulo">App Móvil</h3>
+            <p class="categoria-count">Uso de la aplicación</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="preguntas-section">
+        {% if preguntas_por_categoria %}
+            {% for categoria_nombre, preguntas in preguntas_por_categoria.items %}
+            <div class="categoria-section">
+                <h2 class="section-titulo">
+                    <span class="section-icon">
+                        <i class="fas fa-question-circle"></i>
+                    </span>
+                    {{ categoria_nombre }}
+                </h2>
+                
+                <div class="preguntas-list">
+                    {% for pregunta in preguntas %}
+                    <div class="pregunta-item">
+                        <button class="pregunta-toggle" onclick="this.parentElement.classList.toggle('active')">
+                            {{ pregunta.pregunta }}
+                            <span class="pregunta-icon">
+                                <i class="fas fa-chevron-down"></i>
+                            </span>
+                        </button>
+                        <div class="respuesta-content">
+                            <p class="respuesta-text">{{ pregunta.respuesta }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-resultados">
+                <i class="fas fa-search"></i>
+                <h2>No se encontraron resultados</h2>
+                <p>{% if busqueda %}No encontramos preguntas relacionadas con "{{ busqueda }}"{% else %}Aún no hay preguntas frecuentes disponibles{% endif %}</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="contacto-cta">
+        <h3>¿No encontraste lo que buscabas?</h3>
+        <p style="font-size: 1.1rem; opacity: 0.95;">
+            Nuestro equipo de soporte está listo para ayudarte
+        </p>
+        <a href="{% url 'contacto' %}" class="contacto-btn">
+            <i class="fas fa-envelope"></i> Contactar Soporte
+        </a>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.pregunta-toggle').forEach(button => {
+    button.addEventListener('click', function() {
+        // Cerrar otras preguntas
+        document.querySelectorAll('.pregunta-item').forEach(item => {
+            if (item !== this.parentElement) {
+                item.classList.remove('active');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

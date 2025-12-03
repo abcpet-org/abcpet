@@ -1,0 +1,269 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}Sobre Nosotros | ABCPet{% endblock %}
+
+{% block content %}
+<style>
+.about-page {
+    padding: 60px 0;
+    background: #f8f9fa;
+}
+
+.hero-about {
+    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+    margin-bottom: 80px;
+}
+
+.hero-about h1 {
+    font-size: 52px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.hero-about p {
+    font-size: 22px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.about-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.mission-section {
+    background: white;
+    padding: 60px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    margin-bottom: 60px;
+}
+
+.mission-section h2 {
+    color: #FF385C;
+    font-size: 36px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.mission-section p {
+    font-size: 18px;
+    line-height: 1.9;
+    color: #444;
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.values-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    margin: 60px 0;
+}
+
+.value-card {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.value-card:hover {
+    transform: translateY(-10px);
+}
+
+.value-icon {
+    font-size: 50px;
+    color: #FF385C;
+    margin-bottom: 20px;
+}
+
+.value-card h3 {
+    color: #222;
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.value-card p {
+    color: #666;
+    line-height: 1.6;
+}
+
+.team-section {
+    padding: 60px 0;
+    text-align: center;
+}
+
+.team-section h2 {
+    font-size: 40px;
+    color: #222;
+    margin-bottom: 50px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 40px;
+    margin: 60px 0;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 48px;
+    font-weight: 700;
+    color: #FF385C;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.stat-label {
+    font-size: 18px;
+    color: #666;
+}
+
+.story-section {
+    background: white;
+    padding: 60px;
+    border-radius: 20px;
+    margin: 60px 0;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.08);
+}
+
+.story-section h2 {
+    color: #222;
+    font-size: 36px;
+    margin-bottom: 30px;
+}
+
+.story-section p {
+    font-size: 17px;
+    line-height: 1.9;
+    color: #444;
+    margin-bottom: 20px;
+}
+</style>
+
+<div class="about-page">
+    <div class="hero-about">
+        <div class="about-container">
+            <h1>Sobre ABCPet</h1>
+            <p>Conectando mascotas con amor y cuidado profesional desde 2025</p>
+        </div>
+    </div>
+
+    <div class="about-container">
+        <div class="mission-section">
+            <h2>Nuestra Misión</h2>
+            <p>
+                En ABCPet creemos que cada mascota merece el mejor cuidado posible, incluso cuando sus dueños no pueden estar presentes. 
+                Nuestra misión es crear una comunidad confiable y segura donde los amantes de las mascotas puedan encontrar cuidadores 
+                verificados que traten a sus compañeros peludos como parte de su propia familia. Trabajamos incansablemente para garantizar 
+                que cada experiencia sea positiva, segura y llena de amor.
+            </p>
+        </div>
+
+        <h2 style="text-align: center; font-size: 40px; color: #222; margin-bottom: 50px;">
+            Nuestros Valores
+        </h2>
+
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3>Confianza</h3>
+                <p>Verificamos exhaustivamente a cada anfitrión para garantizar la máxima seguridad de tu mascota.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon"><i class="fas fa-heart"></i></div>
+                <h3>Amor por los Animales</h3>
+                <p>Todos nuestros cuidadores son apasionados por el bienestar animal y tratan a cada mascota con cariño.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon"><i class="fas fa-star"></i></div>
+                <h3>Excelencia</h3>
+                <p>Nos esforzamos por ofrecer servicios de la más alta calidad en cada interacción.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon"><i class="fas fa-users"></i></div>
+                <h3>Comunidad</h3>
+                <p>Construimos una red de personas que comparten el amor por las mascotas y se apoyan mutuamente.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon"><i class="fas fa-leaf"></i></div>
+                <h3>Transparencia</h3>
+                <p>Comunicación clara y honesta en cada paso del proceso, desde la reserva hasta el servicio.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon"><i class="fas fa-lightbulb"></i></div>
+                <h3>Innovación</h3>
+                <p>Constantemente mejoramos nuestra plataforma para ofrecer la mejor experiencia posible.</p>
+            </div>
+        </div>
+
+        <div class="story-section">
+            <h2>Nuestra Historia</h2>
+            <p>
+                ABCPet nació de una necesidad personal. Nuestros fundadores, como dueños de mascotas, enfrentaron la difícil 
+                decisión de dejar a sus compañeros peludos cuando tenían que viajar. Las opciones tradicionales no ofrecían la 
+                tranquilidad y el cuidado personalizado que buscaban.
+            </p>
+            <p>
+                Así surgió la idea de crear una plataforma que conectara a dueños de mascotas con personas apasionadas por los 
+                animales, verificadas y capacitadas para proporcionar el mejor cuidado posible. En 2025, lanzamos ABCPet en Chile 
+                con la visión de revolucionar la forma en que las personas cuidan de sus mascotas.
+            </p>
+            <p>
+                Hoy, somos orgullosos de ser la plataforma líder en cuidado de mascotas, con cientos de anfitriones verificados 
+                y miles de mascotas felices que han experimentado nuestro servicio. Pero esto es solo el comienzo de nuestro viaje.
+            </p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                <span class="stat-number">1000+</span>
+                <span class="stat-label">Mascotas Felices</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">500+</span>
+                <span class="stat-label">Anfitriones Verificados</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">50+</span>
+                <span class="stat-label">Comunas Cubiertas</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">4.9/5</span>
+                <span class="stat-label">Calificación Promedio</span>
+            </div>
+        </div>
+
+        <div class="team-section">
+            <h2>¿Quieres ser parte de ABCPet?</h2>
+            <p style="font-size: 18px; color: #666; margin-bottom: 30px;">
+                Únete a nuestra comunidad como cuidador o encuentra el cuidado perfecto para tu mascota
+            </p>
+            <a href="{% url 'host' %}" style="background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%); color: white; padding: 18px 50px; border-radius: 50px; text-decoration: none; display: inline-block; font-weight: 600; font-size: 18px; margin-right: 20px;">
+                Conviértete en Cuidador
+            </a>
+            <a href="{% url 'resultados_busqueda' %}" style="background: white; color: #FF385C; padding: 18px 50px; border-radius: 50px; text-decoration: none; display: inline-block; font-weight: 600; font-size: 18px; border: 2px solid #FF385C;">
+                Buscar Cuidadores
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

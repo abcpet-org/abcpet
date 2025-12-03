@@ -1,0 +1,143 @@
+{% extends "host_registration/base.html" %}
+
+{% block title %}Mis Mascotas - ABCPet{% endblock %}
+
+{% block content %}
+<style>
+    .back-link { display: inline-flex; align-items: center; color: #007bff; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; }
+    .page-title { font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem; color: #2c3e50; }
+    .page-subtitle { font-size: 1rem; color: #6c757d; margin-bottom: 2rem; }
+    .form-section { background: white; padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem; }
+    .section-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem; color: #2c3e50; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-label { display: block; font-weight: 500; margin-bottom: 0.5rem; color: #2c3e50; }
+    .form-control { width: 100%; padding: 0.75rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem; }
+    .form-control:focus { outline: none; border-color: #007bff; }
+    .checkbox-label { display: flex; align-items: center; cursor: pointer; margin-bottom: 0.5rem; }
+    .checkbox-label input { margin-right: 0.5rem; width: 20px; height: 20px; }
+    .mascota-card { background: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; border: 2px solid #e9ecef; display: flex; gap: 1rem; }
+    .mascota-img { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; background: #e9ecef; }
+    .mascota-info { flex: 1; }
+    .mascota-nombre { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .mascota-detalle { font-size: 0.9rem; color: #6c757d; margin-bottom: 0.25rem; }
+    .btn-danger { background: #dc3545; color: white; }
+    .btn-danger:hover { background: #c82333; }
+    .actions { display: flex; justify-content: space-between; gap: 1rem; }
+</style>
+
+<a href="{% url 'host_registration:centro_progreso' %}" class="back-link">← Volver</a>
+<h1 class="page-title">Tus Mascotas</h1>
+<p class="page-subtitle">Cuéntanos sobre las mascotas que viven contigo (opcional pero recomendado)</p>
+
+<div class="form-section">
+    <h2 class="section-title">Agregar Mascota</h2>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label class="form-label">Nombre</label>
+            <input type="text" name="nombre" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Tipo</label>
+            <select name="tipo" class="form-control" required>
+                <option value="perro">Perro</option>
+                <option value="gato">Gato</option>
+                <option value="otro">Otro</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Raza</label>
+            <input type="text" name="raza" class="form-control">
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Edad (años)</label>
+            <input type="number" name="edad" class="form-control" min="0" max="30" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Tamaño</label>
+            <select name="tamano" class="form-control" required>
+                <option value="pequeno">Pequeño (0-10kg)</option>
+                <option value="mediano">Mediano (11-25kg)</option>
+                <option value="grande">Grande (26-40kg)</option>
+                <option value="gigante">Gigante (41kg+)</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Peso (kg)</label>
+            <input type="number" name="peso" class="form-control" step="0.1" min="0" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Foto (opcional)</label>
+            <input type="file" name="foto" class="form-control" accept="image/*">
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Descripción</label>
+            <textarea name="descripcion" class="form-control" rows="2" placeholder="Breve descripción de su personalidad"></textarea>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+            <label class="checkbox-label">
+                <input type="checkbox" name="sociable_perros" checked>
+                Sociable con perros
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" name="sociable_gatos" checked>
+                Sociable con gatos
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" name="sociable_ninos" checked>
+                Sociable con niños
+            </label>
+        </div>
+        
+        <button type="submit" name="agregar_mascota" class="btn btn-primary">Agregar Mascota</button>
+    </form>
+</div>
+
+{% if mascotas %}
+<h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;">Mascotas Registradas ({{ mascotas.count }})</h2>
+
+{% for mascota in mascotas %}
+<div class="mascota-card">
+    {% if mascota.foto %}
+    <img src="{{ mascota.foto.url }}" alt="{{ mascota.nombre }}" class="mascota-img">
+    {% else %}
+    <div class="mascota-img"></div>
+    {% endif %}
+    
+    <div class="mascota-info">
+        <div class="mascota-nombre">{{ mascota.nombre }}</div>
+        <div class="mascota-detalle">{{ mascota.get_tipo_display }} • {{ mascota.raza|default:"Sin raza" }} • {{ mascota.edad }} años</div>
+        <div class="mascota-detalle">{{ mascota.get_tamano_display }} • {{ mascota.peso }}kg</div>
+        {% if mascota.descripcion %}
+        <div class="mascota-detalle">{{ mascota.descripcion }}</div>
+        {% endif %}
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="mascota_id" value="{{ mascota.id }}">
+        <button type="submit" name="eliminar_mascota" class="btn btn-danger btn-icon" onclick="return confirm('¿Eliminar a {{ mascota.nombre }}?')">Eliminar</button>
+    </form>
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="actions">
+    <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-secondary">Volver</a>
+    
+    <form method="post" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" name="completar_mascotas" class="btn btn-primary">Completar Sección</button>
+    </form>
+</div>
+{% endblock %}

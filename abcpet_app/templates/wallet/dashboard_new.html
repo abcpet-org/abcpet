@@ -1,0 +1,1076 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | ABCPET{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<!-- Wallet Dashboard Container -->
+<div class="wallet-dashboard">
+    <!-- Header -->
+    <div class="wallet-header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="wallet-title">
+                    <i class="fas fa-wallet"></i>
+                    Mi Monedero
+                </h1>
+                <p class="wallet-subtitle">Gestiona tus créditos y transacciones</p>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'purchase_credits' %}" class="btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Comprar Créditos
+                </a>
+                <a href="{% url 'transaction_history' %}" class="btn-secondary">
+                    <i class="fas fa-history"></i>
+                    Historial Completo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Balance Card -->
+    <div class="balance-card">
+        <div class="balance-content">
+            <div class="balance-icon">
+                <i class="fas fa-coins"></i>
+            </div>
+            <div class="balance-info">
+                <div class="balance-label">Saldo Disponible</div>
+                <div class="balance-amount">
+                    <span class="balance-currency">$</span>{{ wallet.balance|floatformat:0 }}
+                    <span class="balance-unit">créditos</span>
+                </div>
+                <div class="balance-owner">{{ user.first_name|default:user.email }}</div>
+            </div>
+            <div class="balance-stats">
+                <div class="stat-item">
+                    <div class="stat-value">${{ wallet_extended.total_amount_spent|floatformat:0 }}</div>
+                    <div class="stat-label">Total Gastado</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ wallet_extended.total_credits_purchased|floatformat:0 }}</div>
+                    <div class="stat-label">Créditos Comprados</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="wallet-grid">
+        <!-- Purchase Credits Card -->
+        <div class="wallet-card">
+            <div class="card-header">
+                <div class="card-icon purchase-icon">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <div class="card-info">
+                    <h3 class="card-title">Comprar Créditos</h3>
+                    <p class="card-description">Recarga tu monedero con nuestros paquetes especiales</p>
+                </div>
+            </div>
+            
+            {% if credit_packages %}
+                <div class="card-content">
+                    <div class="package-info">
+                        Paquetes disponibles desde ${{ credit_packages.first.price_clp|floatformat:0 }}
+                    </div>
+                    <a href="{% url 'purchase_credits' %}" class="card-action-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        Ver Paquetes
+                    </a>
+                </div>
+            {% else %}
+                <div class="card-content">
+                    <div class="empty-message">No hay paquetes disponibles</div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Promo Code Card -->
+        <div class="wallet-card">
+            <div class="card-header">
+                <div class="card-icon promo-icon">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="card-info">
+                    <h3 class="card-title">Códigos Promocionales</h3>
+                    <p class="card-description">Usa tu código y obtén créditos extra</p>
+                </div>
+            </div>
+            
+            <div class="card-content">
+                <div class="promo-form">
+                    <input type="text" class="promo-input" placeholder="Ingresa tu código" id="promoCodeInput">
+                    <button type="button" class="promo-btn" onclick="applyPromoCode()">
+                        <i class="fas fa-check"></i>
+                        Aplicar
+                    </button>
+                </div>
+                <div id="promoResult" class="promo-result"></div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions Card -->
+        <div class="wallet-card transactions-card">
+            <div class="card-header">
+                <div class="card-icon history-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <div class="card-info">
+                    <h3 class="card-title">Transacciones Recientes</h3>
+                    <p class="card-description">Últimas actividades en tu monedero</p>
+                </div>
+                <a href="{% url 'transaction_history' %}" class="view-all-link">
+                    Ver todas <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            
+            <div class="transactions-list">
+                {% if recent_transactions %}
+                    {% for transaction in recent_transactions %}
+                        {% if transaction.status == 'completed' %}
+                        <div class="transaction-item" onclick="window.location.href='{% url 'transaction_detail' transaction.transaction_id %}'">
+                            <div class="transaction-icon {% if transaction.credits_amount > 0 %}credit{% elif transaction.credits_amount < 0 %}debit{% else %}pending{% endif %}">
+                                {% if transaction.transaction_type == 'credit_purchase' %}
+                                    <i class="fas fa-plus"></i>
+                                {% elif transaction.transaction_type == 'booking_payment' %}
+                                    <i class="fas fa-paw"></i>
+                                {% elif transaction.transaction_type == 'refund' %}
+                                    <i class="fas fa-undo"></i>
+                                {% else %}
+                                    <i class="fas fa-exchange-alt"></i>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="transaction-details">
+                                <div class="transaction-title">{{ transaction.get_transaction_type_display }}</div>
+                                <div class="transaction-meta">
+                                    <span>{{ transaction.created_at|date:"d M Y, H:i" }}</span>
+                                    {% if transaction.description %}
+                                        <span>{{ transaction.description|truncatechars:30 }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="transaction-amount {% if transaction.credits_amount > 0 %}positive{% elif transaction.credits_amount < 0 %}negative{% endif %}">
+                                <div class="amount-value">
+                                    {% if transaction.credits_amount > 0 %}+{% endif %}{{ transaction.credits_amount|floatformat:0 }} créditos
+                                </div>
+                                {% if transaction.amount_clp > 0 %}
+                                    <div class="amount-clp">
+                                        ${{ transaction.amount_clp|floatformat:0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="transaction-arrow">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <div class="empty-title">No hay transacciones</div>
+                        <div class="empty-description">
+                            Cuando realices tu primera compra de créditos, aparecerá aquí
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            
+            {% if recent_transactions %}
+                <div class="card-footer">
+                    <a href="{% url 'transaction_history' %}" class="footer-link">
+                        Ver historial completo <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* Reset y Variables */
+:root {
+    --primary: #E53935;
+    --primary-dark: #B71C1C;
+    --primary-light: #FFCDD2;
+    --secondary: #4B0082;
+    --success: #4CAF50;
+    --warning: #FF9800;
+    --danger: #F44336;
+    --info: #2196F3;
+    --white: #FFFFFF;
+    --gray-50: #F8F9FA;
+    --gray-100: #F5F5F5;
+    --gray-200: #EEEEEE;
+    --gray-300: #E0E0E0;
+    --gray-400: #BDBDBD;
+    --gray-500: #9E9E9E;
+    --gray-600: #757575;
+    --gray-700: #616161;
+    --gray-800: #424242;
+    --gray-900: #212121;
+    --radius: 16px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--gray-50);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+    color: var(--gray-800);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dashboard Container */
+.wallet-dashboard {
+    min-height: 100vh;
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-top: calc(var(--header-height) + 24px);
+}
+
+/* Header */
+.wallet-header {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    border: 1px solid var(--gray-200);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.header-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.wallet-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.wallet-title i {
+    color: var(--primary);
+}
+
+.wallet-subtitle {
+    font-size: 16px;
+    color: var(--gray-600);
+    margin: 0;
+    font-weight: 400;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-secondary {
+    background: var(--white);
+    color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+}
+
+.btn-secondary:hover {
+    background: var(--gray-50);
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-2px);
+}
+
+/* Messages */
+.alert {
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    border: none;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #E8F5E8, #C8E6C9);
+    color: #2E7D32;
+}
+
+.alert-error {
+    background: linear-gradient(135deg, #FFEBEE, #FFCDD2);
+    color: #C62828;
+}
+
+/* Balance Card */
+.balance-card {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: var(--white);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.balance-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.balance-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    z-index: 1;
+}
+
+.balance-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.balance-icon {
+    width: 64px;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.balance-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.balance-label {
+    font-size: 14px;
+    opacity: 0.9;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.balance-amount {
+    font-size: 48px;
+    font-weight: 800;
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.balance-currency {
+    font-size: 0.7em;
+    opacity: 0.8;
+}
+
+.balance-unit {
+    font-size: 0.4em;
+    opacity: 0.8;
+    font-weight: 500;
+    color: var(--white);
+}
+
+.balance-owner {
+    font-size: 16px;
+    opacity: 0.9;
+    margin-top: 8px;
+}
+
+.balance-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-end;
+}
+
+.stat-item {
+    text-align: right;
+}
+
+.stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 12px;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Wallet Grid */
+.wallet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 24px;
+}
+
+.wallet-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--gray-200);
+    transition: var(--transition);
+    overflow: hidden;
+}
+
+.wallet-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+    padding: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.purchase-icon {
+    background: linear-gradient(135deg, var(--success), #388E3C);
+}
+
+.promo-icon {
+    background: linear-gradient(135deg, var(--warning), #F57F17);
+}
+
+.history-icon {
+    background: linear-gradient(135deg, var(--info), #1976D2);
+}
+
+.card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.card-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    color: var(--gray-900);
+}
+
+.card-description {
+    font-size: 14px;
+    color: var(--gray-600);
+    margin: 0;
+    line-height: 1.4;
+}
+
+.view-all-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.view-all-link:hover {
+    color: var(--primary-dark);
+    transform: translateX(4px);
+}
+
+.card-content {
+    padding: 24px;
+}
+
+.package-info {
+    font-size: 14px;
+    color: var(--gray-600);
+    margin-bottom: 16px;
+}
+
+.card-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--primary);
+    color: var(--white);
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    justify-content: center;
+}
+
+.card-action-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+/* Promo Form */
+.promo-form {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.promo-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.promo-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.1);
+}
+
+.promo-btn {
+    background: var(--secondary);
+    color: var(--white);
+    border: none;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.promo-btn:hover {
+    background: #6A1B9A;
+    transform: translateY(-2px);
+}
+
+.promo-result {
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    margin-top: 8px;
+    display: none;
+}
+
+.promo-result.success {
+    background: var(--success);
+    color: var(--white);
+    display: block;
+}
+
+.promo-result.error {
+    background: var(--danger);
+    color: var(--white);
+    display: block;
+}
+
+/* Transactions Card */
+.transactions-card {
+    grid-column: 1 / -1;
+}
+
+.transactions-list {
+    padding: 0 24px;
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.transaction-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--gray-100);
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.transaction-item:last-child {
+    border-bottom: none;
+}
+
+.transaction-item:hover {
+    background-color: var(--gray-50);
+    margin: 0 -24px;
+    padding-left: 24px;
+    padding-right: 24px;
+    border-radius: var(--radius-sm);
+}
+
+.transaction-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.transaction-icon.credit {
+    background: var(--success);
+}
+
+.transaction-icon.debit {
+    background: var(--danger);
+}
+
+.transaction-icon.pending {
+    background: var(--warning);
+}
+
+.transaction-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.transaction-title {
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    color: var(--gray-900);
+}
+
+.transaction-meta {
+    color: var(--gray-600);
+    font-size: 12px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.transaction-amount {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.amount-value {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 2px;
+}
+
+.transaction-amount.positive .amount-value {
+    color: var(--success);
+}
+
+.transaction-amount.negative .amount-value {
+    color: var(--danger);
+}
+
+.amount-clp {
+    font-size: 12px;
+    color: var(--gray-500);
+}
+
+.transaction-arrow {
+    color: var(--gray-400);
+    font-size: 12px;
+    transition: var(--transition);
+}
+
+.transaction-item:hover .transaction-arrow {
+    color: var(--primary);
+    transform: translateX(4px);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--gray-500);
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.empty-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--gray-700);
+}
+
+.empty-description {
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+.empty-message {
+    text-align: center;
+    color: var(--gray-500);
+    font-size: 14px;
+}
+
+/* Card Footer */
+.card-footer {
+    padding: 16px 24px;
+    background: var(--gray-50);
+    border-top: 1px solid var(--gray-100);
+    text-align: center;
+}
+
+.footer-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: var(--transition);
+}
+
+.footer-link:hover {
+    color: var(--primary-dark);
+    transform: translateX(4px);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .wallet-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .balance-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+    
+    .balance-stats {
+        flex-direction: row;
+        align-items: flex-start;
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 768px) {
+    .wallet-dashboard {
+        padding: 16px;
+        padding-top: calc(var(--header-height) + 16px);
+    }
+    
+    .header-content {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+    
+    .header-actions {
+        justify-content: center;
+    }
+    
+    .balance-card {
+        padding: 24px;
+    }
+    
+    .balance-amount {
+        font-size: 36px;
+    }
+    
+    .wallet-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .card-header {
+        padding: 20px;
+    }
+    
+    .card-content {
+        padding: 20px;
+    }
+    
+    .promo-form {
+        flex-direction: column;
+    }
+    
+    .transaction-meta {
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+@media (max-width: 480px) {
+    .wallet-dashboard {
+        padding: 12px;
+        padding-top: calc(var(--header-height) + 12px);
+    }
+    
+    .balance-card {
+        padding: 20px;
+    }
+    
+    .balance-content {
+        gap: 16px;
+    }
+    
+    .balance-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+    }
+    
+    .balance-amount {
+        font-size: 28px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    
+    .card-header {
+        padding: 16px;
+        gap: 12px;
+    }
+    
+    .card-content {
+        padding: 16px;
+    }
+    
+    .card-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    
+    .card-title {
+        font-size: 16px;
+    }
+    
+    .card-description {
+        font-size: 13px;
+    }
+    
+    .transaction-item {
+        gap: 12px;
+        padding: 12px 0;
+    }
+    
+    .transaction-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+    
+    .transaction-item:hover {
+        margin: 0 -16px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.wallet-card {
+    animation: fadeIn 0.6s ease forwards;
+}
+
+.wallet-card:nth-child(1) { animation-delay: 0.1s; }
+.wallet-card:nth-child(2) { animation-delay: 0.2s; }
+.wallet-card:nth-child(3) { animation-delay: 0.3s; }
+
+/* Scrollbar */
+.transactions-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.transactions-list::-webkit-scrollbar-track {
+    background: var(--gray-100);
+    border-radius: 3px;
+}
+
+.transactions-list::-webkit-scrollbar-thumb {
+    background: var(--gray-300);
+    border-radius: 3px;
+}
+
+.transactions-list::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-400);
+}
+</style>
+
+<script>
+// Promo Code Application
+function applyPromoCode() {
+    const input = document.getElementById('promoCodeInput');
+    const result = document.getElementById('promoResult');
+    const code = input.value.trim();
+    
+    if (!code) {
+        showPromoResult('error', 'Por favor ingresa un código');
+        return;
+    }
+    
+    // Simulate API call (replace with actual AJAX)
+    setTimeout(() => {
+        // Mock response - replace with actual API call
+        if (code.toLowerCase() === 'abc2025') {
+            showPromoResult('success', '¡Código aplicado! Obtienes 10% de descuento');
+            input.value = '';
+        } else {
+            showPromoResult('error', 'Código inválido o expirado');
+        }
+    }, 500);
+}
+
+function showPromoResult(type, message) {
+    const result = document.getElementById('promoResult');
+    result.className = `promo-result ${type}`;
+    result.textContent = message;
+    result.style.display = 'block';
+    
+    setTimeout(() => {
+        result.style.display = 'none';
+    }, 5000);
+}
+
+// Auto-refresh balance every 30 seconds
+setInterval(() => {
+    fetch('/wallet/api/balance/')
+        .then(response => response.json())
+        .then(data => {
+            const balanceElement = document.querySelector('.balance-amount');
+            if (balanceElement && data.formatted_balance) {
+                balanceElement.innerHTML = 
+                    '<span class="balance-currency">$</span>' + 
+                    data.formatted_balance + 
+                    '<span class="balance-unit">créditos</span>';
+            }
+        })
+        .catch(error => console.log('Error refreshing balance:', error));
+}, 30000);
+
+// Enter key for promo code
+document.getElementById('promoCodeInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        applyPromoCode();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "host_registration/base.html" %}
+
+{% block title %}Pago Fee - ABCPet{% endblock %}
+
+{% block content %}
+<style>
+    .payment-container {
+        max-width: 600px;
+        margin: 2rem auto;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #2c3e50;
+    }
+    
+    .page-subtitle {
+        font-size: 1rem;
+        color: #6c757d;
+        margin-bottom: 2rem;
+    }
+    
+    .payment-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        border: 2px solid #e9ecef;
+    }
+    
+    .amount-display {
+        text-align: center;
+        padding: 2rem;
+        background: #f0f8ff;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+    
+    .amount {
+        font-size: 3rem;
+        font-weight: 600;
+        color: #007bff;
+        margin-bottom: 0.5rem;
+    }
+    
+    .amount-desc {
+        color: #6c757d;
+    }
+    
+    .payment-info {
+        margin-bottom: 2rem;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: start;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .info-icon {
+        font-size: 1.5rem;
+        margin-right: 1rem;
+    }
+    
+    .info-text {
+        flex: 1;
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+    
+    .actions {
+        display: flex;
+        gap: 1rem;
+    }
+</style>
+
+<div class="payment-container">
+    <h1 class="page-title">Pago del Fee de Verificación</h1>
+    <p class="page-subtitle">Pago único para activar tu perfil de SuperAmigo</p>
+    
+    <div class="payment-card">
+        <div class="amount-display">
+            <div class="amount">${{ verificacion.fee_monto|floatformat:0 }}</div>
+            <div class="amount-desc">CLP (Pago único)</div>
+        </div>
+        
+        <div class="payment-info">
+            <h3 style="font-weight: 600; margin-bottom: 1rem;">¿Qué incluye?</h3>
+            
+            <div class="info-item">
+                <div class="info-icon">✓</div>
+                <div class="info-text">
+                    <strong>Verificación de antecedentes</strong><br>
+                    Certificado del Registro Civil
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-icon">✓</div>
+                <div class="info-text">
+                    <strong>Revisión de perfil</strong><br>
+                    Validación de tu información y documentos
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-icon">✓</div>
+                <div class="info-text">
+                    <strong>Activación de perfil</strong><br>
+                    Acceso completo a la plataforma para recibir reservas
+                </div>
+            </div>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; font-weight: 500; margin-bottom: 0.5rem;">
+                    ID de Transacción (simulado para desarrollo)
+                </label>
+                <input type="text" name="transaccion_id" class="form-control" placeholder="Generado automáticamente" value="TEST-{{ progreso.user.id }}-{{ progreso.fecha_actualizacion|date:'YmdHis' }}">
+            </div>
+            
+            <div class="actions">
+                <a href="{% url 'host_registration:verificacion' %}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    Confirmar Pago
+                </button>
+            </div>
+        </form>
+        
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e9ecef; font-size: 0.875rem; color: #6c757d; text-align: center;">
+            🔒 Pago seguro procesado por Transbank
+        </div>
+    </div>
+</div>
+{% endblock %}

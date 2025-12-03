@@ -1,0 +1,2484 @@
+
+{% extends 'abcpet_app/base.html' %}
+{% load mathfilters %}
+
+{% block title %}Mis Mascotas | ABCPET{% endblock %}
+
+{% block content %}
+<!-- Google Fonts - Inter, Poppins y Montserrat -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Font Awesome para iconos -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<!-- AOS para animaciones de scroll -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+<style>
+  :root {
+    --primary-color: #E53935;       /* Rojo primario */
+    --primary-light: #FFCDD2;       /* Rojo claro */
+    --primary-dark: #B71C1C;        /* Rojo oscuro */
+    --secondary-color: #4B0082;     /* Púrpura secundario */
+    --secondary-light: #E1BEE7;     /* Púrpura claro */
+    --accent-color: #FFEB3B;        /* Amarillo acento */
+    --success-color: #4CAF50;       /* Verde para éxito */
+    --info-color: #2196F3;          /* Azul para información */
+    --warning-color: #FF9800;       /* Naranja para advertencias */
+    --danger-color: #F44336;        /* Rojo para errores */
+    --text-color: #333333;
+    --text-light: #666666;
+    --text-lighter: #999999;
+    --background-color: #f8f9fa;
+    --background-alt: #f1f3f5;
+    --border-color: #e9ecef;
+    --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+    --card-shadow-hover: 0 16px 32px rgba(0, 0, 0, 0.1);
+    --border-radius: 16px;
+    --border-radius-lg: 24px;
+    --border-radius-sm: 10px;
+    --transition-speed: 0.3s;
+    --global-padding: 1.5rem;
+  }
+  
+  /* Estilos Globales */
+  body {
+    background-color: var(--background-color);
+    font-family: 'Inter', sans-serif;
+    color: var(--text-color);
+    line-height: 1.6;
+  }
+  
+  h1, h2, h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+  }
+  
+  h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+  }
+
+  /* Dashboard Header */
+  .dashboard-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 2rem var(--global-padding);
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .dashboard-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+  }
+  
+  .dashboard-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  
+  .dashboard-title {
+    margin-bottom: 1.5rem;
+  }
+  
+  .dashboard-title h1 {
+    font-size: 2.2rem;
+    margin: 0;
+    position: relative;
+    display: inline-block;
+  }
+  
+  .dashboard-title h1::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: 40%;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.4);
+    border-radius: 2px;
+  }
+  
+  .user-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+  
+  .user-details {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  
+  .user-avatar {
+    width: 56px;
+    height: 56px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+  }
+  
+  .user-info h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.5rem;
+  }
+  
+  .user-info p {
+    margin: 0;
+    opacity: 0.85;
+    font-size: 0.95rem;
+  }
+  
+  /* Stats Row */
+  .stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  
+  .stat-item {
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 1rem 1.5rem;
+    border-radius: var(--border-radius);
+    flex: 1;
+    min-width: 160px;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all var(--transition-speed);
+  }
+  
+  .stat-item:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-3px);
+  }
+  
+  .stat-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1;
+  }
+  
+  .stat-label {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+
+  /* Container Principal */
+  .pets-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--global-padding) 3rem;
+  }
+
+  /* Actions Bar */
+  .actions-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  
+  .view-options {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  
+  .view-toggle {
+    display: flex;
+    align-items: center;
+    background-color: white;
+    border-radius: var(--border-radius-sm);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+  
+  .view-toggle-btn {
+    background: none;
+    border: none;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--text-light);
+    transition: all var(--transition-speed);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .view-toggle-btn.active {
+    background-color: var(--primary-color);
+    color: white;
+  }
+  
+  .search-box {
+    position: relative;
+    margin-right: 1rem;
+  }
+  
+  .search-input {
+    padding: 0.6rem 1rem 0.6rem 2.5rem;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    font-size: 0.9rem;
+    width: 220px;
+    transition: all var(--transition-speed);
+  }
+  
+  .search-input:focus {
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+    width: 240px;
+    outline: none;
+  }
+  
+  .search-icon {
+    position: absolute;
+    left: 0.8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    font-size: 0.9rem;
+  }
+  
+  .btn-add {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: all var(--transition-speed);
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(229, 57, 53, 0.3);
+  }
+  
+  .btn-add:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(229, 57, 53, 0.4);
+    color: white;
+    text-decoration: none;
+  }
+  
+  .btn-back {
+    font-weight: 500;
+    color: var(--text-color);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all var(--transition-speed);
+    font-size: 0.95rem;
+  }
+  
+  .btn-back:hover {
+    color: var(--primary-color);
+    transform: translateX(-3px);
+    text-decoration: none;
+  }
+
+  /* Mascotas Grid View */
+  .pet-grid-view {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.75rem;
+    margin-top: 1.5rem;
+  }
+  
+  .mascota-card {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    transition: all var(--transition-speed);
+    position: relative;
+    height: 100%;
+  }
+  
+  .mascota-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--card-shadow-hover);
+  }
+  
+  .card-banner {
+    height: 120px;
+    background: linear-gradient(45deg, #FF416C, #FF4B2B);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  /* Banner patterns */
+  .card-banner::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+  }
+  
+  /* Different banner colors for variety */
+  .mascota-card:nth-child(3n+1) .card-banner {
+    background: linear-gradient(45deg, #FF416C, #FF4B2B);
+  }
+  
+  .mascota-card:nth-child(3n+2) .card-banner {
+    background: linear-gradient(45deg, #4B0082, #9370DB);
+  }
+  
+  .mascota-card:nth-child(3n+3) .card-banner {
+    background: linear-gradient(45deg, #11998e, #38ef7d);
+  }
+  
+  .mascota-foto-container {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    position: absolute;
+    left: 50%;
+    top: 70px;
+    transform: translateX(-50%);
+    border: 4px solid white;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    z-index: 2;
+    overflow: hidden;
+    background-color: white;
+  }
+  
+  .mascota-foto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-speed);
+  }
+  
+  .mascota-card:hover .mascota-foto {
+    transform: scale(1.08);
+  }
+  
+  .no-photo {
+    background-color: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .no-photo i {
+    font-size: 2.5rem;
+    color: #ccc;
+  }
+  
+  .pet-status {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: var(--success-color);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 50px;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  
+  .card-content {
+    padding: 4rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  
+  .pet-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0 0 0.25rem;
+    color: var(--text-color);
+  }
+  
+  .pet-description {
+    color: var(--text-light);
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+  }
+  
+  .pet-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+  
+  .pet-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 50px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  
+  .tag-sterilized {
+    background-color: rgba(76, 175, 80, 0.1);
+    color: #388E3C;
+  }
+  
+  .tag-microchip {
+    background-color: rgba(33, 150, 243, 0.1);
+    color: #1976D2;
+  }
+  
+  .tag-friendly {
+    background-color: rgba(255, 152, 0, 0.1);
+    color: #F57C00;
+  }
+  
+  .tag-young {
+    background-color: rgba(156, 39, 176, 0.1);
+    color: #7B1FA2;
+  }
+  
+  .card-footer {
+    background-color: #f9f9f9;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #f0f0f0;
+  }
+  
+  .pet-owner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-light);
+  }
+  
+  .pet-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  
+  .btn-action {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    border-radius: 50%;
+    transition: all var(--transition-speed);
+    text-decoration: none;
+  }
+  
+  .btn-action:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: var(--primary-color);
+  }
+  
+  .btn-view {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+  }
+  
+  .btn-view:hover {
+    background-color: var(--primary-color);
+    color: white;
+    text-decoration: none;
+  }
+
+  /* Mascotas List View */
+  .pet-list-view {
+    display: none; /* Hidden by default, toggled by JavaScript */
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .pet-list-item {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    transition: all var(--transition-speed);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .pet-list-item:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover);
+  }
+  
+  .list-photo {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    margin-right: 1.25rem;
+    position: relative;
+  }
+  
+  .list-status {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--success-color);
+    border: 2px solid white;
+  }
+  
+  .list-details {
+    flex: 1;
+    min-width: 0; /* Prevent content from overflowing */
+  }
+  
+  .list-name {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 0.25rem;
+  }
+  
+  .list-info {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  
+  .list-info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-light);
+    font-size: 0.9rem;
+  }
+  
+  .list-tags {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+    align-items: center;
+  }
+  
+  .list-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: 1.5rem;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    margin-top: 2rem;
+  }
+  
+  .empty-icon {
+    width: 120px;
+    height: 120px;
+    background-color: var(--background-alt);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 2rem;
+  }
+  
+  .empty-icon i {
+    font-size: 3.5rem;
+    color: var(--text-lighter);
+  }
+  
+  .empty-state h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+  }
+  
+  .empty-text {
+    color: var(--text-light);
+    max-width: 400px;
+    margin: 0 auto 2rem;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 992px) {
+    .dashboard-header {
+      padding: 1.5rem var(--global-padding);
+    }
+    
+    .user-welcome {
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .stat-row {
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .stat-item {
+      min-width: 120px;
+      padding: 0.75rem 1rem;
+    }
+    
+    .stat-value {
+      font-size: 1.8rem;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .actions-bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .view-options {
+      width: 100%;
+      justify-content: space-between;
+    }
+    
+    .search-box {
+      width: 100%;
+      margin-right: 0;
+    }
+    
+    .search-input {
+      width: 100%;
+    }
+    
+    .search-input:focus {
+      width: 100%;
+    }
+    
+    .btn-add {
+      width: 100%;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    
+    .pet-list-item {
+      flex-direction: column;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    
+    .list-photo {
+      margin-right: 0;
+      margin-bottom: 1rem;
+    }
+    
+    .list-info {
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    
+    .list-tags,
+    .list-actions {
+      margin-left: 0;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    
+    .pet-grid-view {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+  }
+</style>
+
+<!-- Dashboard Header -->
+<div class="dashboard-header" data-aos="fade-down">
+  <div class="dashboard-content">
+    <div class="dashboard-title">
+      <h1><i class="fas fa-paw"></i> Mis Mascotas</h1>
+    </div>
+    
+    <div class="user-welcome">
+      <div class="user-details">
+        <div class="user-avatar">
+          {{ user.first_name.0|default:"U" }}
+        </div>
+        <div class="user-info">
+          <h2>¡Hola, {{ user.first_name|default:user.username }}!</h2>
+          <p>Administra y cuida a todas tus mascotas desde aquí</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Stats Row -->
+    <div class="stat-row">
+      <div class="stat-item">
+        <div class="stat-value">{{ mascotas|length }}</div>
+        <div class="stat-label">Mascotas Registradas</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Citas Programadas</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{{ mascotas|length }}</div>
+        <div class="stat-label">Perfiles Activos</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">95%</div>
+        <div class="stat-label">Estado de Salud</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Container -->
+<div class="pets-container">
+  <!-- Actions Bar -->
+  <div class="actions-bar" data-aos="fade-up">
+    <div class="view-options">
+      <a href="/dashboard" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Volver al Dashboard
+      </a>
+      
+      <div class="view-toggle">
+        <button class="view-toggle-btn active" id="gridViewBtn">
+          <i class="fas fa-th"></i> Grid
+        </button>
+        <button class="view-toggle-btn" id="listViewBtn">
+          <i class="fas fa-list"></i> Lista
+        </button>
+      </div>
+      
+      <div class="search-box">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" class="search-input" id="petSearch" placeholder="Buscar mascota...">
+      </div>
+    </div>
+    
+    <a href="/crear_mascota/" class="btn-add">
+      <i class="fas fa-plus"></i> Agregar Mascota
+    </a>
+  </div>
+
+  <!-- Mascotas Grid View -->
+  <div class="pet-grid-view" id="gridView" data-aos="fade-up" data-aos-delay="200">
+    {% for mascota in mascotas %}
+      <div class="mascota-card">
+        <div class="card-banner">
+          <div class="pet-status">
+            <i class="fas fa-heart"></i> Activo
+          </div>
+        </div>
+        
+        <div class="mascota-foto-container">
+          {% if mascota.mascotafoto_set.all %}
+            <img src="{{ mascota.mascotafoto_set.all.0.imagen.url }}" alt="{{ mascota.nombre_mascota }}" class="mascota-foto">
+          {% else %}
+            <div class="no-photo">
+              <i class="fas fa-paw"></i>
+            </div>
+          {% endif %}
+        </div>
+        
+        <div class="card-content">
+          <h3 class="pet-name">{{ mascota.nombre_mascota }}</h3>
+          <p class="pet-description">{{ mascota.raza|default:"Raza no especificada" }} • {{ mascota.edad|default:"Sin edad" }} años</p>
+          
+          <div class="pet-tags">
+            {% if mascota.esterilizado_castrado %}
+              <span class="pet-tag tag-sterilized">
+                <i class="fas fa-check"></i> Esterilizado
+              </span>
+            {% endif %}
+            {% if mascota.con_microchip %}
+              <span class="pet-tag tag-microchip">
+                <i class="fas fa-microchip"></i> Microchip
+              </span>
+            {% endif %}
+            {% if mascota.amigable_con_ninos %}
+              <span class="pet-tag tag-friendly">
+                <i class="fas fa-child"></i> Amigable
+              </span>
+            {% endif %}
+            {% if mascota.edad <= 2 %}
+              <span class="pet-tag tag-young">
+                <i class="fas fa-baby"></i> Joven
+              </span>
+            {% endif %}
+          </div>
+        </div>
+        
+        <div class="card-footer">
+          <div class="pet-owner">
+            <i class="fas fa-user"></i>
+            {{ user.first_name|default:user.username }}
+          </div>
+          <div class="pet-actions">
+            <a href="#" class="btn-action" title="Editar">
+              <i class="fas fa-edit"></i>
+            </a>
+            <a href="#" class="btn-action btn-view" title="Ver detalles">
+              <i class="fas fa-eye"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon">
+          <i class="fas fa-paw"></i>
+        </div>
+        <h3>¡Aún no tienes mascotas registradas!</h3>
+        <p class="empty-text">
+          Comienza agregando a tu primera mascota para llevar un registro completo de su salud, 
+          cuidados y toda la información importante.
+        </p>
+        <a href="/crear_mascota/" class="btn-add">
+          <i class="fas fa-plus"></i> Registrar Mi Primera Mascota
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Mascotas List View -->
+  <div class="pet-list-view" id="listView">
+    {% for mascota in mascotas %}
+      <div class="pet-list-item">
+        <div class="list-photo">
+          {% if mascota.mascotafoto_set.all %}
+            <img src="{{ mascota.mascotafoto_set.all.0.imagen.url }}" alt="{{ mascota.nombre_mascota }}" class="mascota-foto">
+          {% else %}
+            <div class="no-photo">
+              <i class="fas fa-paw"></i>
+            </div>
+          {% endif %}
+          <div class="list-status"></div>
+        </div>
+        
+        <div class="list-details">
+          <h3 class="list-name">{{ mascota.nombre_mascota }}</h3>
+          <div class="list-info">
+            <div class="list-info-item">
+              <i class="fas fa-dna"></i>
+              {{ mascota.raza|default:"Raza no especificada" }}
+            </div>
+            <div class="list-info-item">
+              <i class="fas fa-birthday-cake"></i>
+              {{ mascota.edad|default:"Sin edad" }} años
+            </div>
+            <div class="list-info-item">
+              <i class="fas fa-weight"></i>
+              {{ mascota.peso|default:"Sin peso" }} kg
+            </div>
+            <div class="list-info-item">
+              <i class="fas fa-venus-mars"></i>
+              {{ mascota.sexo|default:"No especificado" }}
+            </div>
+          </div>
+        </div>
+        
+        <div class="list-tags">
+          {% if mascota.esterilizado_castrado %}
+            <span class="pet-tag tag-sterilized">
+              <i class="fas fa-check"></i> Esterilizado
+            </span>
+          {% endif %}
+          {% if mascota.con_microchip %}
+            <span class="pet-tag tag-microchip">
+              <i class="fas fa-microchip"></i> Microchip
+            </span>
+          {% endif %}
+        </div>
+        
+        <div class="list-actions">
+          <a href="#" class="btn-action" title="Editar">
+            <i class="fas fa-edit"></i>
+          </a>
+          <a href="#" class="btn-action btn-view" title="Ver detalles">
+            <i class="fas fa-eye"></i>
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize AOS animations
+  AOS.init({
+    duration: 800,
+    easing: 'ease-in-out',
+    once: true
+  });
+  
+  // View Toggle
+  const gridViewBtn = document.getElementById('gridViewBtn');
+  const listViewBtn = document.getElementById('listViewBtn');
+  const gridView = document.getElementById('gridView');
+  const listView = document.getElementById('listView');
+  
+  gridViewBtn.addEventListener('click', function() {
+    gridViewBtn.classList.add('active');
+    listViewBtn.classList.remove('active');
+    gridView.style.display = 'grid';
+    listView.style.display = 'none';
+  });
+  
+  listViewBtn.addEventListener('click', function() {
+    listViewBtn.classList.add('active');
+    gridViewBtn.classList.remove('active');
+    listView.style.display = 'flex';
+    gridView.style.display = 'none';
+  });
+  
+  // Pet Search
+  const searchInput = document.getElementById('petSearch');
+  const petCards = document.querySelectorAll('.mascota-card');
+  const petListItems = document.querySelectorAll('.pet-list-item');
+  
+  searchInput.addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    
+    // Search in grid view
+    petCards.forEach(card => {
+      const petName = card.querySelector('.pet-name').textContent.toLowerCase();
+      const petDesc = card.querySelector('.pet-description').textContent.toLowerCase();
+      
+      if (petName.includes(searchTerm) || petDesc.includes(searchTerm)) {
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+    
+    // Search in list view
+    petListItems.forEach(item => {
+      const petName = item.querySelector('.list-name').textContent.toLowerCase();
+      const petInfo = item.textContent.toLowerCase();
+      
+      if (petName.includes(searchTerm) || petInfo.includes(searchTerm)) {
+        item.style.display = '';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  });
+});
+</script>
+
+{% endblock %}>
+<!-- Chart.js para gráficos -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  :root {
+    --primary-color: #E53935;       /* Rojo primario */
+    --primary-light: #FFCDD2;       /* Rojo claro */
+    --primary-dark: #B71C1C;        /* Rojo oscuro */
+    --secondary-color: #4B0082;     /* Púrpura secundario */
+    --secondary-light: #E1BEE7;     /* Púrpura claro */
+    --accent-color: #FFEB3B;        /* Amarillo acento */
+    --success-color: #4CAF50;       /* Verde para éxito */
+    --info-color: #2196F3;          /* Azul para información */
+    --warning-color: #FF9800;       /* Naranja para advertencias */
+    --danger-color: #F44336;        /* Rojo para errores */
+    --text-color: #333333;
+    --text-light: #666666;
+    --text-lighter: #999999;
+    --background-color: #f8f9fa;
+    --background-alt: #f1f3f5;
+    --border-color: #e9ecef;
+    --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+    --card-shadow-hover: 0 16px 32px rgba(0, 0, 0, 0.1);
+    --border-radius: 16px;
+    --border-radius-lg: 24px;
+    --border-radius-sm: 10px;
+    --transition-speed: 0.3s;
+    --global-padding: 1.5rem;
+  }
+  
+  /* Estilos Globales */
+  body {
+    background-color: var(--background-color);
+    font-family: 'Inter', sans-serif;
+    color: var(--text-color);
+    line-height: 1.6;
+  }
+  
+  h1, h2, h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+  }
+  
+  h4, h5, h6 {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+  }
+
+  /* Contenedor Principal */
+  .pet-detail-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem var(--global-padding) 3rem;
+  }
+
+  /* Header de navegación */
+  .detail-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-light);
+    font-size: 0.9rem;
+  }
+
+  .breadcrumb a {
+    color: var(--text-light);
+    text-decoration: none;
+    transition: color var(--transition-speed);
+  }
+
+  .breadcrumb a:hover {
+    color: var(--primary-color);
+  }
+
+  .breadcrumb .current {
+    color: var(--text-color);
+    font-weight: 600;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .btn {
+    padding: 0.7rem 1.5rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: all var(--transition-speed);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: white;
+    box-shadow: 0 4px 12px rgba(229, 57, 53, 0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(229, 57, 53, 0.4);
+    color: white;
+    text-decoration: none;
+  }
+
+  .btn-secondary {
+    background-color: white;
+    color: var(--text-color);
+    border: 2px solid var(--border-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    text-decoration: none;
+  }
+
+  /* Hero Section con foto y info principal */
+  .pet-hero {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    border-radius: var(--border-radius-lg);
+    padding: 2.5rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+  }
+
+  .hero-pattern {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .pet-avatar {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 6px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pet-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pet-avatar .no-photo {
+    font-size: 3rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .pet-main-info h1 {
+    font-size: 2.5rem;
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+  }
+
+  .pet-subtitle {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin: 0 0 1rem;
+  }
+
+  .pet-status-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .status-badge {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 1.5rem;
+    text-align: center;
+  }
+
+  .hero-stat {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .hero-stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0 0 0.25rem;
+    line-height: 1;
+  }
+
+  .hero-stat-label {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    margin: 0;
+  }
+
+  /* Grid principal de contenido */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  /* Panel principal izquierdo */
+  .main-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  /* Sección de información básica */
+  .info-section {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  .section-header {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-color);
+  }
+
+  .section-title i {
+    color: var(--primary-color);
+    font-size: 1.1rem;
+  }
+
+  .section-content {
+    padding: 2rem;
+  }
+
+  /* Grid de información */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .info-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .info-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .info-value i {
+    color: var(--primary-color);
+    font-size: 0.9rem;
+  }
+
+  /* Lista de características */
+  .characteristics-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+
+  .characteristic-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background-color: var(--background-alt);
+    border-radius: var(--border-radius-sm);
+    transition: all var(--transition-speed);
+  }
+
+  .characteristic-item:hover {
+    background-color: var(--primary-light);
+    transform: translateY(-2px);
+  }
+
+  .characteristic-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .characteristic-icon.positive {
+    background-color: rgba(76, 175, 80, 0.1);
+    color: var(--success-color);
+  }
+
+  .characteristic-icon.negative {
+    background-color: rgba(244, 67, 54, 0.1);
+    color: var(--danger-color);
+  }
+
+  .characteristic-icon.neutral {
+    background-color: rgba(158, 158, 158, 0.1);
+    color: var(--text-light);
+  }
+
+  .characteristic-text {
+    font-weight: 500;
+    color: var(--text-color);
+  }
+
+  /* Panel lateral derecho */
+  .sidebar-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* Quick Actions Card */
+  .quick-actions {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    padding: 1.5rem;
+  }
+
+  .quick-actions h3 {
+    font-size: 1.2rem;
+    margin: 0 0 1.5rem;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .quick-actions h3 i {
+    color: var(--primary-color);
+  }
+
+  .action-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .action-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-radius: var(--border-radius-sm);
+    transition: all var(--transition-speed);
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+
+  .action-item:hover {
+    background-color: var(--background-alt);
+    border-color: var(--primary-light);
+    transform: translateX(5px);
+  }
+
+  .action-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .action-medical {
+    background-color: rgba(33, 150, 243, 0.1);
+    color: var(--info-color);
+  }
+
+  .action-health {
+    background-color: rgba(76, 175, 80, 0.1);
+    color: var(--success-color);
+  }
+
+  .action-calendar {
+    background-color: rgba(255, 152, 0, 0.1);
+    color: var(--warning-color);
+  }
+
+  .action-edit {
+    background-color: rgba(156, 39, 176, 0.1);
+    color: var(--secondary-color);
+  }
+
+  .action-content {
+    flex: 1;
+  }
+
+  .action-title {
+    font-weight: 600;
+    color: var(--text-color);
+    margin: 0 0 0.25rem;
+    font-size: 0.95rem;
+  }
+
+  .action-desc {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin: 0;
+  }
+
+  /* Health Summary Card */
+  .health-summary {
+    background: linear-gradient(135deg, var(--success-color), #66BB6A);
+    color: white;
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .health-summary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'%3E%3Cpath d='M0 0h40v40H0z'/%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zM10 25c-2.8 0-5-2.2-5-5s2.2-5 5-5 5 2.2 5 5-2.2 5-5 5z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .health-summary-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .health-summary h3 {
+    font-size: 1.2rem;
+    margin: 0 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .health-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .health-score {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .health-status {
+    flex: 1;
+  }
+
+  .health-status-text {
+    font-size: 0.9rem;
+    margin: 0 0 0.25rem;
+    opacity: 0.9;
+  }
+
+  .health-status-desc {
+    font-size: 0.8rem;
+    margin: 0;
+    opacity: 0.8;
+  }
+
+  /* Timeline de eventos recientes */
+  .recent-events {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  .timeline-container {
+    padding: 1.5rem;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--primary-color), var(--primary-light));
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.5rem;
+    top: 0.5rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    border: 3px solid white;
+    box-shadow: 0 0 0 3px var(--primary-light);
+  }
+
+  .timeline-date {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .timeline-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin: 0 0 0.25rem;
+  }
+
+  .timeline-desc {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  /* Sección de galería de fotos */
+  .photo-gallery {
+    background-color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .gallery-item {
+    aspect-ratio: 1;
+    border-radius: var(--border-radius-sm);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform var(--transition-speed);
+    position: relative;
+  }
+
+  .gallery-item:hover {
+    transform: scale(1.05);
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gallery-item-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, rgba(0,0,0,0.3), transparent);
+    opacity: 0;
+    transition: opacity var(--transition-speed);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+  }
+
+  .gallery-item:hover .gallery-item-overlay {
+    opacity: 1;
+  }
+
+  .add-photo {
+    background: linear-gradient(135deg, var(--background-alt), #f8f9fa);
+    border: 2px dashed var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.5rem;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all var(--transition-speed);
+  }
+
+  .add-photo:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: linear-gradient(135deg, var(--primary-light), rgba(229, 57, 53, 0.05));
+  }
+
+  .add-photo i {
+    font-size: 1.5rem;
+  }
+
+  .add-photo span {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .content-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .dashboard-hero {
+      padding: 2rem 1rem;
+    }
+
+    .hero-content {
+      grid-template-columns: 1fr;
+      text-align: center;
+      gap: 2rem;
+    }
+
+    .pet-avatar {
+      width: 140px;
+      height: 140px;
+      margin: 0 auto;
+    }
+
+    .hero-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .info-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .characteristics-list {
+      grid-template-columns: 1fr;
+    }
+
+    .section-content {
+      padding: 1.5rem;
+    }
+
+    .gallery-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      padding: 1rem;
+    }
+
+    .quick-actions {
+      padding: 1rem;
+    }
+
+    .action-item {
+      padding: 1rem 0.75rem;
+    }
+
+    .action-icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    .timeline {
+      padding-left: 1.5rem;
+    }
+
+    .timeline::before {
+      left: 0.75rem;
+    }
+
+    .timeline-item::before {
+      left: -2rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pet-main-info h1 {
+      font-size: 2rem;
+    }
+
+    .hero-stats {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .pet-status-badges {
+      justify-content: center;
+    }
+
+    .gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .action-list {
+      gap: 0.5rem;
+    }
+
+    .action-item {
+      padding: 0.75rem;
+    }
+
+    .section-header {
+      padding: 1rem;
+    }
+
+    .section-content {
+      padding: 1rem;
+    }
+  }
+
+  /* Animation Classes */
+  .fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+  }
+
+  .slide-up {
+    animation: slideUp 0.8s ease-out forwards;
+  }
+
+  .slide-in-left {
+    animation: slideInLeft 0.6s ease-out forwards;
+  }
+
+  .slide-in-right {
+    animation: slideInRight 0.6s ease-out forwards;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Custom scrollbar for the page */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--background-color);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, var(--primary-color), var(--primary-dark));
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, var(--primary-dark), var(--primary-color));
+  }
+
+  /* Print styles */
+  @media print {
+    .dashboard-header,
+    .sidebar-panel,
+    .btn-back,
+    .actions-bar {
+      display: none;
+    }
+
+    .dashboard-hero {
+      background: white !important;
+      color: var(--text-color) !important;
+      box-shadow: none;
+    }
+
+    .content-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .info-section,
+    .photo-gallery {
+      break-inside: avoid;
+    }
+  }
+</style>
+
+<!-- JavaScript para funcionalidad interactiva -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Inicializar AOS (Animate On Scroll) si está disponible
+  if (typeof AOS !== 'undefined') {
+    AOS.init({
+      duration: 800,
+      easing: 'ease-out',
+      once: true,
+      offset: 100
+    });
+  }
+
+  // Funcionalidad de galería de fotos
+  const galleryItems = document.querySelectorAll('.gallery-item');
+  galleryItems.forEach(item => {
+    item.addEventListener('click', function() {
+      // Aquí se puede implementar un modal de galería
+      console.log('Abrir foto en modal');
+    });
+  });
+
+  // Funcionalidad de acciones rápidas
+  const actionItems = document.querySelectorAll('.action-item');
+  actionItems.forEach(item => {
+    item.addEventListener('click', function() {
+      const actionType = this.querySelector('.action-icon').className;
+      console.log('Acción:', actionType);
+      // Implementar acciones específicas aquí
+    });
+  });
+
+  // Agregar animaciones de entrada
+  const sections = document.querySelectorAll('.info-section, .quick-actions, .health-summary, .recent-events');
+  sections.forEach((section, index) => {
+    setTimeout(() => {
+      section.classList.add('fade-in');
+    }, index * 100);
+  });
+
+  // Smooth scroll para navegación interna
+  const smoothScrollLinks = document.querySelectorAll('a[href^="#"]');
+  smoothScrollLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+
+  // Lazy loading para imágenes
+  const images = document.querySelectorAll('img[data-src]');
+  const imageObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const img = entry.target;
+        img.src = img.dataset.src;
+        img.classList.remove('lazy');
+        imageObserver.unobserve(img);
+      }
+    });
+  });
+
+  images.forEach(img => imageObserver.observe(img));
+
+  // Tooltip functionality (si se necesita)
+  const tooltipElements = document.querySelectorAll('[data-tooltip]');
+  tooltipElements.forEach(element => {
+    element.addEventListener('mouseenter', function() {
+      // Crear tooltip
+      const tooltip = document.createElement('div');
+      tooltip.className = 'tooltip';
+      tooltip.textContent = this.dataset.tooltip;
+      document.body.appendChild(tooltip);
+      
+      // Posicionar tooltip
+      const rect = this.getBoundingClientRect();
+      tooltip.style.left = rect.left + (rect.width / 2) - (tooltip.offsetWidth / 2) + 'px';
+      tooltip.style.top = rect.top - tooltip.offsetHeight - 10 + 'px';
+    });
+
+    element.addEventListener('mouseleave', function() {
+      const tooltip = document.querySelector('.tooltip');
+      if (tooltip) {
+        tooltip.remove();
+      }
+    });
+  });
+});
+</script>
+</style>
+
+<div class="pet-detail-container">
+  <!-- Navigation Header -->
+  <div class="detail-nav" data-aos="fade-down">
+    <div class="breadcrumb">
+      <a href="/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+      <i class="fas fa-chevron-right"></i>
+      <a href="/detalle_mascota">Mis Mascotas</a>
+      <i class="fas fa-chevron-right"></i>
+      <span class="current">{{ mascota.nombre_mascota|default:"Mi Mascota" }}</span>
+    </div>
+    
+    <div class="action-buttons">
+      <a href="/editar_mascota/{{ mascota.id|default:'' }}" class="btn btn-secondary">
+        <i class="fas fa-edit"></i> Editar Perfil
+      </a>
+      <a href="/crear_mascota/" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Agregar Mascota
+      </a>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <div class="pet-hero" data-aos="fade-up">
+    <div class="hero-pattern"></div>
+    <div class="hero-content">
+      <div class="pet-avatar">
+        {% if mascota.mascotafoto_set.all %}
+          <img src="{{ mascota.mascotafoto_set.all.0.imagen.url }}" alt="{{ mascota.nombre_mascota }}">
+        {% else %}
+          <i class="fas fa-paw no-photo"></i>
+        {% endif %}
+      </div>
+      
+      <div class="pet-main-info">
+        <h1>{{ mascota.nombre_mascota|default:"Mi Mascota" }}</h1>
+        <p class="pet-subtitle">{{ mascota.raza|default:"Raza no especificada" }} • {{ mascota.edad|default:"Edad no especificada" }} años</p>
+        
+        <div class="pet-status-badges">
+          <div class="status-badge">
+            <i class="fas fa-circle"></i> Activo
+          </div>
+          {% if mascota.esterilizado_castrado %}
+            <div class="status-badge">
+              <i class="fas fa-check-circle"></i> Esterilizado
+            </div>
+          {% endif %}
+          {% if mascota.con_microchip %}
+            <div class="status-badge">
+              <i class="fas fa-microchip"></i> Con Microchip
+            </div>
+          {% endif %}
+          {% if mascota.estado_salud %}
+            <div class="status-badge">
+              <i class="fas fa-heart"></i> {{ mascota.estado_salud }}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-value">{{ mascota.peso|default:"--" }}</div>
+          <div class="hero-stat-label">Peso (kg)</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">{{ mascota.edad|default:"--" }}</div>
+          <div class="hero-stat-label">Años</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">0</div>
+          <div class="hero-stat-label">Citas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="content-grid">
+    <!-- Main Panel -->
+    <div class="main-panel">
+      <!-- Información Básica -->
+      <div class="info-section" data-aos="fade-up" data-aos-delay="100">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-info-circle"></i>
+            Información Básica
+          </h2>
+        </div>
+        <div class="section-content">
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Nombre</div>
+              <div class="info-value">
+                <i class="fas fa-paw"></i>
+                {{ mascota.nombre_mascota|default:"No especificado" }}
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="info-label">Raza</div>
+              <div class="info-value">
+                <i class="fas fa-dna"></i>
+                {{ mascota.raza|default:"No especificada" }}
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="info-label">Sexo</div>
+              <div class="info-value">
+                <i class="fas fa-venus-mars"></i>
+                {{ mascota.sexo|default:"No especificado" }}
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="info-label">Edad</div>
+              <div class="info-value">
+                <i class="fas fa-birthday-cake"></i>
+                {{ mascota.edad|default:"No especificada" }} años
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="info-label">Peso</div>
+              <div class="info-value">
+                <i class="fas fa-weight"></i>
+                {{ mascota.peso|default:"No especificado" }} kg
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="info-label">Color</div>
+              <div class="info-value">
+                <i class="fas fa-palette"></i>
+                {{ mascota.color|default:"No especificado" }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Características y Comportamiento -->
+      <div class="info-section" data-aos="fade-up" data-aos-delay="200">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-heart"></i>
+            Características y Comportamiento
+          </h2>
+        </div>
+        <div class="section-content">
+          <div class="characteristics-list">
+            <div class="characteristic-item">
+              <div class="characteristic-icon {% if mascota.amigable_con_ninos %}positive{% else %}negative{% endif %}">
+                <i class="fas {% if mascota.amigable_con_ninos %}fa-check{% else %}fa-times{% endif %}"></i>
+              </div>
+              <div class="characteristic-text">Amigable con niños</div>
+            </div>
+            
+            <div class="characteristic-item">
+              <div class="characteristic-icon {% if mascota.amigable_con_perros %}positive{% else %}negative{% endif %}">
+                <i class="fas {% if mascota.amigable_con_perros %}fa-check{% else %}fa-times{% endif %}"></i>
+              </div>
+              <div class="characteristic-text">Amigable con perros</div>
+            </div>
+            
+            <div class="characteristic-item">
+              <div class="characteristic-icon {% if mascota.amigable_con_gatos %}positive{% else %}negative{% endif %}">
+                <i class="fas {% if mascota.amigable_con_gatos %}fa-check{% else %}fa-times{% endif %}"></i>
+              </div>
+              <div class="characteristic-text">Amigable con gatos</div>
+            </div>
+            
+            <div class="characteristic-item">
+              <div class="characteristic-icon {% if mascota.esterilizado_castrado %}positive{% else %}neutral{% endif %}">
+                <i class="fas {% if mascota.esterilizado_castrado %}fa-check{% else %}fa-minus{% endif %}"></i>
+              </div>
+              <div class="characteristic-text">Esterilizado/Castrado</div>
+            </div>
+            
+            <div class="characteristic-item">
+              <div class="characteristic-icon {% if mascota.con_microchip %}positive{% else %}neutral{% endif %}">
+                <i class="fas {% if mascota.con_microchip %}fa-microchip{% else %}fa-minus{% endif %}"></i>
+              </div>
+              <div class="characteristic-text">Con microchip</div>
+            </div>
+            
+            <div class="characteristic-item">
+              <div class="characteristic-icon positive">
+                <i class="fas fa-shield-alt"></i>
+              </div>
+              <div class="characteristic-text">Vacunado al día</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Información de Alimentación -->
+      <div class="info-section" data-aos="fade-up" data-aos-delay="300">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-utensils"></i>
+            Alimentación y Cuidados
+          </h2>
+        </div>
+        <div class="section-content">
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Tipo de Alimento</div>
+              <div class="info-value">
+                <i class="fas fa-bowl-food"></i>
+                {{ mascota.tipo_alimento|default:"No especificado" }}
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="info-label">Horarios de Alimentación</div>
+              <div class="info-value">
+                <i class="fas fa-clock"></i>
+                {% if mascota.horario_alimentacion %}
+                  {{ mascota.horario_alimentacion }}
+                {% else %}
+                  No especificado
+                {% endif %}
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="info-label">Medicamentos</div>
+              <div class="info-value">
+                <i class="fas fa-pills"></i>
+                {% if mascota.medicamentos %}
+                  Sí - Ver detalles
+                {% else %}
+                  Ninguno actual
+                {% endif %}
+              </div>
+            </div>
+            
+            <div class="info-item">
+              <div class="info-label">Nivel de Actividad</div>
+              <div class="info-value">
+                <i class="fas fa-running"></i>
+                {{ mascota.nivel_actividad|default:"No especificado" }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Galería de Fotos -->
+      <div class="photo-gallery" data-aos="fade-up" data-aos-delay="400">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-images"></i>
+            Galería de Fotos
+          </h2>
+        </div>
+        <div class="gallery-grid">
+          {% for foto in mascota.mascotafoto_set.all %}
+            <div class="gallery-item">
+              <img src="{{ foto.imagen.url }}" alt="{{ mascota.nombre_mascota }}">
+              <div class="gallery-item-overlay">
+                <i class="fas fa-search-plus"></i>
+              </div>
+            </div>
+          {% empty %}
+            <div class="gallery-item add-photo">
+              <i class="fas fa-camera"></i>
+              <span>Agregar Foto</span>
+            </div>
+          {% endfor %}
+          
+          <div class="gallery-item add-photo">
+            <i class="fas fa-plus"></i>
+            <span>Subir Nueva</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Panel -->
+    <div class="sidebar-panel">
+      <!-- Quick Actions -->
+      <div class="quick-actions" data-aos="fade-left" data-aos-delay="100">
+        <h3><i class="fas fa-bolt"></i> Acciones Rápidas</h3>
+        <div class="action-list">
+          <div class="action-item">
+            <div class="action-icon action-medical">
+              <i class="fas fa-stethoscope"></i>
+            </div>
+            <div class="action-content">
+              <div class="action-title">Agendar Cita Médica</div>
+              <div class="action-desc">Programa una consulta veterinaria</div>
+            </div>
+          </div>
+          
+          <div class="action-item">
+            <div class="action-icon action-health">
+              <i class="fas fa-syringe"></i>
+            </div>
+            <div class="action-content">
+              <div class="action-title">Recordatorio Vacunas</div>
+              <div class="action-desc">Mantén las vacunas al día</div>
+            </div>
+          </div>
+          
+          <div class="action-item">
+            <div class="action-icon action-calendar">
+              <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="action-content">
+              <div class="action-title">Programar Baño</div>
+              <div class="action-desc">Agenda servicio de aseo</div>
+            </div>
+          </div>
+          
+          <div class="action-item">
+            <div class="action-icon action-edit">
+              <i class="fas fa-edit"></i>
+            </div>
+            <div class="action-content">
+              <div class="action-title">Editar Información</div>
+              <div class="action-desc">Actualizar datos de la mascota</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Health Summary -->
+      <div class="health-summary" data-aos="fade-left" data-aos-delay="200">
+        <div class="health-summary-content">
+          <h3><i class="fas fa-heartbeat"></i> Estado de Salud</h3>
+          <div class="health-indicator">
+            <div class="health-score">95%</div>
+            <div class="health-status">
+              <div class="health-status-text">Excelente Estado</div>
+              <div class="health-status-desc">Última revisión: {{ mascota.ultima_revision|default:"No registrada" }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Events Timeline -->
+      <div class="recent-events" data-aos="fade-left" data-aos-delay="300">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-history"></i>
+            Actividad Reciente
+          </h2>
+        </div>
+        <div class="timeline-container">
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-date">Hace 3 días</div>
+              <div class="timeline-title">Chequeo de rutina</div>
+              <div class="timeline-desc">Revisión general completada. Todo en perfecto estado.</div>
+            </div>
+            
+            <div class="timeline-item">
+              <div class="timeline-date">Hace 1 semana</div>
+              <div class="timeline-title">Vacuna anual</div>
+              <div class="timeline-desc">Aplicación de vacuna múltiple. Próxima dosis en 1 año.</div>
+            </div>
+            
+            <div class="timeline-item">
+              <div class="timeline-date">Hace 2 semanas</div>
+              <div class="timeline-title">Sesión de baño</div>
+              <div class="timeline-desc">Servicio completo de aseo y arreglo de uñas.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize AOS animations
+  AOS.init({
+    duration: 800,
+    easing: 'ease-in-out',
+    once: true,
+    offset: 100
+  });
+
+  // Funcionalidad de galería de fotos
+  const galleryItems = document.querySelectorAll('.gallery-item');
+  galleryItems.forEach(item => {
+    item.addEventListener('click', function() {
+      console.log('Abrir foto en modal');
+    });
+  });
+
+  // Funcionalidad de acciones rápidas
+  const actionItems = document.querySelectorAll('.action-item');
+  actionItems.forEach(item => {
+    item.addEventListener('click', function() {
+      const actionType = this.querySelector('.action-icon').className;
+      console.log('Acción:', actionType);
+    });
+  });
+
+  // Agregar animaciones de entrada
+  const sections = document.querySelectorAll('.info-section, .quick-actions, .health-summary, .recent-events');
+  sections.forEach((section, index) => {
+    setTimeout(() => {
+      section.classList.add('fade-in');
+    }, index * 100);
+  });
+
+  // Smooth scroll para navegación interna
+  const smoothScrollLinks = document.querySelectorAll('a[href^="#"]');
+  smoothScrollLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+
+  // Lazy loading para imágenes
+  const images = document.querySelectorAll('img[data-src]');
+  if (images.length > 0) {
+    const imageObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const img = entry.target;
+          img.src = img.dataset.src;
+          img.classList.remove('lazy');
+          imageObserver.unobserve(img);
+        }
+      });
+    });
+
+    images.forEach(img => imageObserver.observe(img));
+  }
+
+  // Tooltip functionality
+  const tooltipElements = document.querySelectorAll('[data-tooltip]');
+  tooltipElements.forEach(element => {
+    element.addEventListener('mouseenter', function() {
+      const tooltip = document.createElement('div');
+      tooltip.className = 'tooltip';
+      tooltip.textContent = this.dataset.tooltip;
+      document.body.appendChild(tooltip);
+      
+      const rect = this.getBoundingClientRect();
+      tooltip.style.left = rect.left + (rect.width / 2) - (tooltip.offsetWidth / 2) + 'px';
+      tooltip.style.top = rect.top - tooltip.offsetHeight - 10 + 'px';
+    });
+
+    element.addEventListener('mouseleave', function() {
+      const tooltip = document.querySelector('.tooltip');
+      if (tooltip) {
+        tooltip.remove();
+      }
+    });
+  });
+});
+</script>
+
+{% endblock %}

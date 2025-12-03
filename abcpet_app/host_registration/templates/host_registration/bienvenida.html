@@ -1,0 +1,420 @@
+{% extends 'host_registration/base.html' %}
+
+{% block page_title %}Bienvenida{% endblock %}
+
+{% block header_icon %}<i class="fas fa-sparkles"></i>{% endblock %}
+{% block header_title %}¡Bienvenido a ABCPet!{% endblock %}
+{% block header_subtitle %}Estás a punto de unirte a nuestra comunidad de SuperAmigos{% endblock %}
+
+{% block registration_css %}
+<style>
+.welcome-hero {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: var(--radius-xl);
+    padding: 60px 48px;
+    text-align: center;
+    color: #ffffff;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-xl);
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.welcome-icon-large {
+    font-size: 80px;
+    margin-bottom: 24px;
+    animation: bounce 2s ease-in-out infinite;
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.welcome-title-large {
+    font-size: 42px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-subtitle-large {
+    font-size: 18px;
+    opacity: 0.95;
+    line-height: 1.6;
+    max-width: 700px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.benefits-card {
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--neutral-200);
+}
+
+.benefits-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--neutral-900);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.benefits-card h3 i {
+    color: var(--primary);
+    font-size: 24px;
+}
+
+.benefit-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.benefit-item:last-child {
+    margin-bottom: 0;
+}
+
+.benefit-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--primary-transparent);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.benefit-text {
+    flex: 1;
+}
+
+.benefit-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--neutral-900);
+    margin-bottom: 4px;
+}
+
+.benefit-desc {
+    font-size: 13px;
+    color: var(--neutral-600);
+    line-height: 1.5;
+}
+
+.steps-card {
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--neutral-200);
+}
+
+.steps-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--neutral-900);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.steps-card h3 i {
+    color: var(--primary);
+    font-size: 24px;
+}
+
+.step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--neutral-200);
+}
+
+.step-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+}
+
+.step-content {
+    flex: 1;
+}
+
+.step-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--neutral-900);
+    margin-bottom: 4px;
+}
+
+.step-desc {
+    font-size: 14px;
+    color: var(--neutral-600);
+    line-height: 1.5;
+}
+
+.cta-section {
+    background: linear-gradient(135deg, var(--neutral-50) 0%, var(--neutral-100) 100%);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    text-align: center;
+    border: 2px solid var(--neutral-200);
+}
+
+.cta-section h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--neutral-900);
+    margin-bottom: 12px;
+}
+
+.cta-section p {
+    font-size: 15px;
+    color: var(--neutral-600);
+    margin-bottom: 24px;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+}
+
+@media (max-width: 968px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .welcome-hero {
+        padding: 48px 32px;
+    }
+    
+    .welcome-title-large {
+        font-size: 36px;
+    }
+    
+    .cta-buttons {
+        flex-direction: column;
+    }
+    
+    .cta-buttons .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .welcome-hero {
+        padding: 40px 24px;
+    }
+    
+    .welcome-icon-large {
+        font-size: 64px;
+    }
+    
+    .welcome-title-large {
+        font-size: 28px;
+    }
+    
+    .welcome-subtitle-large {
+        font-size: 16px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block registration_content %}
+<div class="welcome-hero">
+    <div class="welcome-icon-large">🎉</div>
+    <h1 class="welcome-title-large">¡Excelente Elección!</h1>
+    <p class="welcome-subtitle-large">
+        Estás a punto de convertirte en un SuperAmigo de ABCPet y formar parte de una comunidad que cuida con amor a las mascotas de Chile.
+    </p>
+</div>
+
+<div class="content-grid">
+    <div class="benefits-card">
+        <h3>
+            <i class="fas fa-heart"></i>
+            ¿Por qué unirte?
+        </h3>
+        
+        <div class="benefit-item">
+            <div class="benefit-icon">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div class="benefit-text">
+                <div class="benefit-title">Genera Ingresos Extra</div>
+                <div class="benefit-desc">Define tus propias tarifas y horarios de trabajo</div>
+            </div>
+        </div>
+        
+        <div class="benefit-item">
+            <div class="benefit-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="benefit-text">
+                <div class="benefit-title">Comunidad Confiable</div>
+                <div class="benefit-desc">Únete a miles de hosts verificados en Chile</div>
+            </div>
+        </div>
+        
+        <div class="benefit-item">
+            <div class="benefit-icon">
+                <i class="fas fa-shield-check"></i>
+            </div>
+            <div class="benefit-text">
+                <div class="benefit-title">Seguro y Protegido</div>
+                <div class="benefit-desc">Cobertura de seguro para ti y las mascotas</div>
+            </div>
+        </div>
+        
+        <div class="benefit-item">
+            <div class="benefit-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="benefit-text">
+                <div class="benefit-title">Flexibilidad Total</div>
+                <div class="benefit-desc">Tú decides cuándo y cómo trabajar</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="steps-card">
+        <h3>
+            <i class="fas fa-route"></i>
+            El Proceso es Simple
+        </h3>
+        
+        <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content">
+                <div class="step-title">Configura tus Servicios</div>
+                <div class="step-desc">Elige qué servicios ofrecer y define tus tarifas</div>
+            </div>
+        </div>
+        
+        <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content">
+                <div class="step-title">Construye Confianza</div>
+                <div class="step-desc">Completa tu perfil con fotos y referencias</div>
+            </div>
+        </div>
+        
+        <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <div class="step-title">Verificación</div>
+                <div class="step-desc">Validamos tu identidad y antecedentes</div>
+            </div>
+        </div>
+        
+        <div class="step-item">
+            <div class="step-number">4</div>
+            <div class="step-content">
+                <div class="step-title">¡Comienza a Recibir Reservas!</div>
+                <div class="step-desc">Tu perfil estará visible para dueños de mascotas</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cta-section">
+    <h3>¿Listo para Comenzar?</h3>
+    <p>El proceso toma aproximadamente 15-20 minutos. Puedes guardar tu progreso y continuar después.</p>
+    <div class="cta-buttons">
+        <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-rocket"></i>
+            Ir al Centro de Progreso
+        </a>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i>
+            Volver al Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}
+                <div class="step-title">Completa tu perfil</div>
+                <div class="step-desc">Información básica y experiencia</div>
+            </div>
+        </div>
+        
+        <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <div class="step-title">Build Trust</div>
+                <div class="step-desc">Fotos, mascotas y testimonios</div>
+            </div>
+        </div>
+        
+        <div class="step-item">
+            <div class="step-number">4</div>
+            <div class="step-content">
+                <div class="step-title">Verificación</div>
+                <div class="step-desc">Verificación de antecedentes</div>
+            </div>
+        </div>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Comenzar</button>
+    </form>
+</div>
+{% endblock %}

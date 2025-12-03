@@ -1,0 +1,313 @@
+{% extends "host_registration/base.html" %}
+
+{% block page_title %}Verificación Final{% endblock %}
+
+{% block header_section %}{% endblock %}
+
+{% block registration_css %}
+<style>
+.verification-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--neutral-900);
+    margin-bottom: 4px;
+}
+
+.page-subtitle {
+    font-size: 15px;
+    color: var(--neutral-600);
+    margin-bottom: 24px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid var(--neutral-200);
+    border-radius: 14px;
+    padding: 28px;
+}
+
+.card h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.status-pill {
+    border: 1px solid var(--neutral-200);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.status-pill .label {
+    font-size: 13px;
+    color: var(--neutral-600);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.status-pill .value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--neutral-900);
+}
+
+.status-pill .badge {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-success { background: #e8f5e9; color: #1b5e20; }
+.badge-pending { background: #fff3e0; color: #e65100; }
+.badge-info { background: #e3f2fd; color: #0d47a1; }
+
+.upload-zone {
+    border: 1px dashed var(--neutral-300);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    background: #fafafa;
+    margin-top: 16px;
+}
+
+.upload-zone input {
+    display: none;
+}
+
+.upload-zone label {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--neutral-700);
+}
+
+.document-meta {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--neutral-50);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+}
+
+.fee-banner {
+    background: #0b0f19;
+    color: white;
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.fee-banner .regular {
+    text-decoration: line-through;
+    opacity: .75;
+}
+
+.fee-banner .promo {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.submit-card {
+    border: 1px solid #d7e3ff;
+    background: #f5f8ff;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary:disabled {
+    background: var(--neutral-300);
+    cursor: not-allowed;
+}
+
+.btn-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .card {
+        padding: 20px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block registration_content %}
+<div class="verification-layout">
+    <a href="{% url 'host_registration:centro_progreso' %}" class="back-link">← Volver</a>
+    <div>
+        <h1 class="page-title">Verificación Final</h1>
+        <p class="page-subtitle">Último paso para activar tu perfil. Sube tu documento y envía la solicitud, nosotros nos encargamos del resto.</p>
+    </div>
+
+    <div class="card">
+        <h2>Estado general</h2>
+        <div class="status-grid">
+            <div class="status-pill">
+                <span class="label">Documento cargado</span>
+                <span class="value">
+                    {% if verificacion.documento_identidad_archivo %}
+                        {{ verificacion.get_documento_identidad_tipo_display }}
+                    {% else %}
+                        Pendiente
+                    {% endif %}
+                </span>
+                <span class="badge {% if verificacion.verificacion_identidad_estado == 'aprobado' %}badge-success{% elif verificacion.documento_identidad_archivo %}badge-info{% else %}badge-pending{% endif %}">
+                    {{ verificacion.get_verificacion_identidad_estado_display }}
+                </span>
+            </div>
+            <div class="status-pill">
+                <span class="label">Revisión ABCPet</span>
+                <span class="value">
+                    {% if verificacion.solicitud_enviada %}
+                        Pendiente de aprobación
+                    {% else %}
+                        Aún no enviada
+                    {% endif %}
+                </span>
+                <span class="badge {% if verificacion.verificacion_identidad_estado == 'aprobado' %}badge-success{% elif verificacion.solicitud_enviada %}badge-info{% else %}badge-pending{% endif %}">
+                    {% if verificacion.solicitud_enviada %}
+                        En revisión
+                    {% else %}
+                        Pendiente
+                    {% endif %}
+                </span>
+            </div>
+            <div class="status-pill">
+                <span class="label">Fee de verificación</span>
+                <span class="value">Promoción activa</span>
+                <span class="badge badge-success">Sin costo</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Sube tu documento</h2>
+        <p style="color: var(--neutral-600); margin-bottom: 16px;">Aceptamos cédula o pasaporte. Solo necesitamos un documento legible para validar tu identidad.</p>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
+                <label class="label">Tipo de documento</label>
+                <select name="documento_identidad_tipo" style="border-radius: 10px; padding: 10px 12px; border: 1px solid var(--neutral-300);">
+                    <option value="cedula" {% if verificacion.documento_identidad_tipo == 'cedula' %}selected{% endif %}>Cédula de identidad</option>
+                    <option value="pasaporte" {% if verificacion.documento_identidad_tipo == 'pasaporte' %}selected{% endif %}>Pasaporte</option>
+                </select>
+            </div>
+
+            <div class="upload-zone">
+                <label for="documento_identidad">
+                    <span style="font-weight: 600;">Haz click para seleccionar tu documento</span>
+                    <span style="font-size: 13px;">Formatos permitidos: PDF, JPG, PNG</span>
+                </label>
+                <input type="file" id="documento_identidad" name="documento_identidad" accept="image/*,.pdf">
+            </div>
+
+            {% if verificacion.documento_identidad_archivo %}
+            <div class="document-meta">
+                <div>
+                    <strong>Documento cargado:</strong>
+                    <a href="{{ verificacion.documento_identidad_archivo.url }}" target="_blank" class="btn-link">Ver archivo</a>
+                </div>
+                <div>
+                    {% if verificacion.documento_identidad_fecha %}
+                        Subido el {{ verificacion.documento_identidad_fecha|date:"d/m/Y H:i" }}
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="actions" style="margin-top: 16px;">
+                <button type="submit" name="subir_documento" class="btn-primary" style="flex: 1;">
+                    {% if verificacion.documento_identidad_archivo %}
+                        Actualizar documento
+                    {% else %}
+                        Subir documento
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Fee de verificación</h2>
+        <div class="fee-banner">
+            <div class="regular">Precio regular: $49.990 CLP</div>
+            <div class="promo">Hoy pagas $0</div>
+            <p style="margin: 0; font-size: 14px;">Promoción exclusiva para nuevos SuperAmigos. Activaremos tu perfil sin costo.</p>
+        </div>
+    </div>
+
+    <div class="card submit-card">
+        <h2>Enviar solicitud</h2>
+        {% if verificacion.solicitud_enviada %}
+            <p style="margin-bottom: 16px; color: var(--neutral-700);">Tu perfil está pendiente de aprobación. Te avisaremos apenas un administrador valide tu identidad.</p>
+        {% else %}
+            <p style="margin-bottom: 16px; color: var(--neutral-700);">Revisa que tu documento sea legible y envía la solicitud. El equipo ABCPet tarda menos de 24h en aprobarla.</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" name="enviar_revision" class="btn-primary" style="width: 100%;" {% if not puede_enviar_revision %}disabled{% endif %}>
+                    {% if not puede_enviar_revision %}
+                        Sube tu documento para continuar
+                    {% else %}
+                        Enviar solicitud para aprobación
+                    {% endif %}
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="actions">
+        <a href="{% url 'host_registration:centro_progreso' %}" class="btn-link">← Volver al progreso</a>
+    </div>
+</div>
+{% endblock %}

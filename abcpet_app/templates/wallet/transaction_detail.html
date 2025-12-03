@@ -1,0 +1,1011 @@
+{% extends 'abcpet_app/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | ABCPET{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Reset y Variables */
+:root {
+    --primary: #E53935;
+    --primary-dark: #B71C1C;
+    --primary-light: #FFCDD2;
+    --secondary: #4B0082;
+    --success: #4CAF50;
+    --warning: #FF9800;
+    --danger: #F44336;
+    --info: #2196F3;
+    --white: #FFFFFF;
+    --gray-50: #F8F9FA;
+    --gray-100: #F5F5F5;
+    --gray-200: #EEEEEE;
+    --gray-300: #E0E0E0;
+    --gray-400: #BDBDBD;
+    --gray-500: #9E9E9E;
+    --gray-600: #757575;
+    --gray-700: #616161;
+    --gray-800: #424242;
+    --gray-900: #212121;
+    --radius: 16px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--gray-50);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+
+/* Wallet Dashboard */
+.wallet-dashboard {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* Header */
+.wallet-header {
+    margin-bottom: 32px;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.header-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.wallet-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--gray-900);
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.wallet-title i {
+    color: var(--primary);
+}
+
+.wallet-subtitle {
+    font-size: 16px;
+    color: var(--gray-600);
+    margin: 0;
+    font-weight: 400;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-secondary {
+    background: var(--white);
+    color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+}
+
+.btn-secondary:hover {
+    background: var(--gray-50);
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-2px);
+}
+
+/* Transaction Detail Card */
+.transaction-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+
+.transaction-header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: var(--white);
+    padding: 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.transaction-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    z-index: 1;
+}
+
+.transaction-header-content {
+    position: relative;
+    z-index: 2;
+}
+
+.transaction-type-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.transaction-id {
+    font-family: 'Monaco', 'Consolas', monospace;
+    font-size: 16px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    display: inline-block;
+    margin: 16px 0;
+    letter-spacing: 1px;
+}
+
+.status-badge {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 20px;
+    border-radius: 25px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-block;
+    margin-top: 12px;
+}
+
+.status-completed {
+    background: var(--success);
+    color: var(--white);
+}
+
+.status-processing {
+    background: var(--warning);
+    color: var(--white);
+}
+
+.status-failed {
+    background: var(--danger);
+    color: var(--white);
+}
+
+/* Transaction Details Grid */
+.transaction-details {
+    padding: 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+}
+
+.detail-item {
+    background: var(--gray-50);
+    padding: 24px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    transition: var(--transition);
+    border: 1px solid var(--gray-200);
+}
+
+.detail-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+    background: var(--white);
+}
+
+.detail-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--white);
+    margin: 0 auto 16px auto;
+}
+
+.detail-label {
+    font-size: 12px;
+    color: var(--gray-600);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.detail-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 0;
+}
+
+.detail-value.success {
+    color: var(--success);
+}
+
+.detail-value.warning {
+    color: var(--warning);
+}
+
+/* Transbank Report */
+.transbank-report {
+    background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin: 24px 32px;
+    border-left: 4px solid var(--info);
+    box-shadow: 0 2px 10px rgba(0,123,255,0.1);
+}
+
+.transbank-report h5 {
+    color: var(--gray-900);
+    font-weight: 600;
+    margin-bottom: 20px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.transbank-report h5 i {
+    color: var(--info);
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.report-item {
+    background: var(--white);
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-200);
+    transition: var(--transition);
+}
+
+.report-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.report-label {
+    font-size: 12px;
+    color: var(--gray-600);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.report-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-900);
+    word-break: break-all;
+}
+
+/* Timeline */
+.timeline-section {
+    padding: 32px;
+    background: var(--gray-50);
+    border-top: 1px solid var(--gray-200);
+}
+
+.timeline-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    color: var(--gray-900);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.timeline-title i {
+    color: var(--primary);
+}
+
+.timeline {
+    position: relative;
+    padding-left: 32px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--gray-300);
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    background: var(--primary);
+    border-radius: 50%;
+    border: 3px solid var(--white);
+    box-shadow: 0 0 0 3px var(--primary);
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.timeline-content {
+    background: var(--white);
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow);
+}
+
+.timeline-title-item {
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--gray-900);
+    font-size: 14px;
+}
+
+.timeline-time {
+    font-size: 12px;
+    color: var(--gray-500);
+}
+
+/* Security Logs */
+.security-logs {
+    background: var(--gray-50);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin: 24px 32px;
+    border-left: 4px solid var(--success);
+}
+
+.security-logs h5 {
+    color: var(--gray-900);
+    font-weight: 600;
+    margin-bottom: 20px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.security-logs h5 i {
+    color: var(--success);
+}
+
+.logs-container {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.log-item {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.log-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+.log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.log-timestamp {
+    font-size: 12px;
+    color: var(--gray-600);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.log-type {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.log-type-info {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.log-type-success {
+    background: #e8f5e8;
+    color: #2e7d32;
+}
+
+.log-type-warning {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.log-type-error {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.log-type-security {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.log-type-system {
+    background: #e0f2f1;
+    color: #00695c;
+}
+
+.log-type-payment {
+    background: #fff8e1;
+    color: #ff8f00;
+}
+
+.log-content {
+    padding: 16px;
+}
+
+.log-event {
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.log-details {
+    background: var(--gray-50);
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--gray-200);
+    font-size: 13px;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-key {
+    font-weight: 600;
+    color: var(--gray-700);
+    flex: 0 0 40%;
+}
+
+.detail-value-log {
+    color: var(--gray-900);
+    text-align: right;
+    word-break: break-word;
+    flex: 1;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    padding: 32px;
+    background: var(--gray-50);
+    border-top: 1px solid var(--gray-200);
+}
+
+/* Custom scrollbar */
+.logs-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.logs-container::-webkit-scrollbar-track {
+    background: var(--gray-200);
+    border-radius: 3px;
+}
+
+.logs-container::-webkit-scrollbar-thumb {
+    background: var(--gray-400);
+    border-radius: 3px;
+}
+
+.logs-container::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-500);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .wallet-dashboard {
+        padding: 20px;
+    }
+    
+    .transaction-details {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        padding: 24px;
+    }
+    
+    .report-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .wallet-dashboard {
+        padding: 16px;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .header-actions {
+        justify-content: center;
+    }
+    
+    .wallet-title {
+        font-size: 24px;
+    }
+    
+    .transaction-header {
+        padding: 24px;
+    }
+    
+    .transaction-type-title {
+        font-size: 20px;
+    }
+    
+    .transaction-details {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+    
+    .timeline {
+        padding-left: 24px;
+    }
+    
+    .timeline::before {
+        left: 11px;
+    }
+    
+    .timeline-item::before {
+        left: -20px;
+    }
+    
+    .security-logs,
+    .transbank-report {
+        margin: 16px 20px;
+        padding: 20px;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        padding: 20px;
+    }
+    
+    .log-header {
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+    }
+    
+    .detail-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    
+    .detail-key {
+        flex: none;
+    }
+    
+    .detail-value-log {
+        text-align: left;
+    }
+}
+
+@media (max-width: 480px) {
+    .wallet-dashboard {
+        padding: 12px;
+    }
+    
+    .transaction-header {
+        padding: 20px;
+    }
+    
+    .transaction-details {
+        padding: 16px;
+    }
+    
+    .security-logs,
+    .transbank-report {
+        margin: 12px 16px;
+        padding: 16px;
+    }
+    
+    .timeline-section {
+        padding: 20px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Wallet Dashboard Container -->
+<div class="wallet-dashboard">
+    <!-- Header -->
+    <div class="wallet-header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="wallet-title">
+                    <i class="fas fa-receipt"></i>
+                    Detalle de Transacción
+                </h1>
+                <p class="wallet-subtitle">Información completa y logs de seguridad</p>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'transaction_history' %}" class="btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Volver al Historial
+                </a>
+                <a href="{% url 'wallet_dashboard' %}" class="btn-primary">
+                    <i class="fas fa-wallet"></i>
+                    Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Detail Card -->
+    <div class="transaction-card">
+        <!-- Header -->
+        <div class="transaction-header">
+            <div class="transaction-header-content">
+                <h2 class="transaction-type-title">
+                    <i class="fas fa-{% if transaction.transaction_type == 'credit_purchase' %}credit-card{% elif transaction.transaction_type == 'booking_payment' %}calendar-check{% elif transaction.transaction_type == 'refund' %}undo{% else %}cog{% endif %}"></i>
+                    {% if transaction.transaction_type == 'credit_purchase' %}
+                        Transacción de Créditos
+                    {% elif transaction.transaction_type == 'booking_payment' %}
+                        Pago de Reserva
+                    {% elif transaction.transaction_type == 'refund' %}
+                        Reembolso
+                    {% elif transaction.transaction_type == 'admin_adjustment' %}
+                        Ajuste Administrativo
+                    {% else %}
+                        {{ transaction.get_transaction_type_display }}
+                    {% endif %}
+                </h2>
+                <div class="transaction-id">{{ transaction.transaction_id }}</div>
+                <span class="status-badge status-{{ transaction.status }}">
+                    {% if transaction.status == 'completed' %}
+                        Completada
+                    {% elif transaction.status == 'processing' %}
+                        Procesando
+                    {% elif transaction.status == 'failed' %}
+                        Fallida
+                    {% else %}
+                        {{ transaction.get_status_display }}
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <!-- Transaction Details -->
+        <div class="transaction-details">
+            <div class="detail-item">
+                <div class="detail-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="detail-label">Fecha y Hora</div>
+                <div class="detail-value">{{ transaction.created_at|date:"d/m/Y H:i" }}</div>
+            </div>
+
+            <div class="detail-item">
+                <div class="detail-icon">
+                    <i class="fas fa-tag"></i>
+                </div>
+                <div class="detail-label">Tipo de Transacción</div>
+                <div class="detail-value">
+                    {% if transaction.transaction_type == 'credit_purchase' %}
+                        Compra de Créditos
+                    {% elif transaction.transaction_type == 'booking_payment' %}
+                        Pago de Reserva
+                    {% elif transaction.transaction_type == 'refund' %}
+                        Reembolso
+                    {% elif transaction.transaction_type == 'admin_adjustment' %}
+                        Ajuste Administrativo
+                    {% else %}
+                        {{ transaction.get_transaction_type_display }}
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if transaction.amount_clp > 0 %}
+            <div class="detail-item">
+                <div class="detail-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="detail-label">Monto Pagado</div>
+                <div class="detail-value success">${{ transaction.amount_clp|floatformat:0 }} CLP</div>
+            </div>
+            {% endif %}
+
+            <div class="detail-item">
+                <div class="detail-icon">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="detail-label">Créditos</div>
+                <div class="detail-value {% if transaction.credits_amount > 0 %}success{% elif transaction.credits_amount < 0 %}warning{% endif %}">
+                    {% if transaction.credits_amount > 0 %}+{% endif %}{{ transaction.credits_amount|floatformat:0 }} créditos
+                </div>
+            </div>
+
+            {% if transaction.description %}
+            <div class="detail-item">
+                <div class="detail-icon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="detail-label">Descripción</div>
+                <div class="detail-value">{{ transaction.description }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Transbank Report -->
+        {% if transbank_report or transaction.transbank_token %}
+        <div class="transbank-report">
+            <h5><i class="fas fa-credit-card"></i> Reporte de Transbank</h5>
+            <div class="report-grid">
+                <div class="report-item">
+                    <div class="report-label">Estado Transbank</div>
+                    <div class="report-value">{{ transbank_report.status|default:"N/A" }}</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">Token Transbank</div>
+                    <div class="report-value" style="font-family: 'Monaco', 'Consolas', monospace; font-size: 12px; word-break: break-all; color: var(--info);">
+                        {{ transbank_report.token|default:"N/A" }}
+                    </div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">VCI</div>
+                    <div class="report-value">{{ transbank_report.vci|default:"N/A" }}</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">Código de Autorización</div>
+                    <div class="report-value">{{ transbank_report.authorization_code|default:"N/A" }}</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">Código de Respuesta</div>
+                    <div class="report-value">{{ transbank_report.response_code|default:"N/A" }}</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">Tipo de Pago</div>
+                    <div class="report-value">
+                        {% if transbank_report.payment_type_code == 'VN' %}
+                            Venta Normal
+                        {% else %}
+                            {{ transbank_report.payment_type_code|default:"N/A" }}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">Fecha Contable</div>
+                    <div class="report-value">{{ transbank_report.accounting_date|default:"N/A" }}</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">Fecha de Transacción</div>
+                    <div class="report-value">{{ transbank_report.transaction_date|default:"N/A" }}</div>
+                </div>
+                {% if transbank_report.card_detail %}
+                <div class="report-item">
+                    <div class="report-label">Tarjeta</div>
+                    <div class="report-value">****{{ transbank_report.card_detail.card_number|default:"N/A" }}</div>
+                </div>
+                {% endif %}
+                <div class="report-item">
+                    <div class="report-label">Orden de Compra</div>
+                    <div class="report-value">{{ transbank_report.buy_order|default:"N/A" }}</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">Session ID</div>
+                    <div class="report-value">{{ transbank_report.session_id|default:"N/A" }}</div>
+                </div>
+            </div>
+            {% if not transbank_report and transaction.transbank_token %}
+            <!-- Solo mostrar token si no hay reporte completo -->
+            <div class="report-grid">
+                <div class="report-item">
+                    <div class="report-label">Token Transbank</div>
+                    <div class="report-value" style="font-family: 'Monaco', 'Consolas', monospace; font-size: 12px; word-break: break-all; color: var(--info);">
+                        {{ transaction.transbank_token }}
+                    </div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">Estado</div>
+                    <div class="report-value" style="color: var(--warning);">
+                        {% if transaction.status == 'failed' %}
+                            Transacción Fallida
+                        {% elif transaction.status == 'cancelled' %}
+                            Transacción Cancelada
+                        {% else %}
+                            {{ transaction.get_status_display }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Timeline -->
+        <div class="timeline-section">
+            <h3 class="timeline-title">
+                <i class="fas fa-clock"></i>
+                Timeline de la Transacción
+            </h3>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-title-item">Transacción Creada</div>
+                        <div class="timeline-time">{{ transaction.created_at|date:"d/m/Y H:i:s" }}</div>
+                    </div>
+                </div>
+                {% if transaction.status == 'completed' and transaction.completed_at %}
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-title-item">Pago Confirmado</div>
+                        <div class="timeline-time">{{ transaction.completed_at|date:"d/m/Y H:i:s" }}</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-title-item">Créditos Agregados al Monedero</div>
+                        <div class="timeline-time">{{ transaction.completed_at|date:"d/m/Y H:i:s" }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Security Logs -->
+        {% if security_logs %}
+        <div class="security-logs">
+            <h5><i class="fas fa-shield-alt"></i> Logs de Seguridad</h5>
+            <div class="logs-container">
+                {% for log in security_logs %}
+                <div class="log-item">
+                    <div class="log-header">
+                        <div class="log-timestamp">
+                            <i class="fas fa-clock"></i>
+                            {{ log.timestamp|date:"d/m/Y H:i:s" }}
+                        </div>
+                        <div class="log-type log-type-{{ log.type|lower }}">
+                            {{ log.type|upper }}
+                        </div>
+                    </div>
+                    <div class="log-content">
+                        <div class="log-event">{{ log.event }}</div>
+                        <div class="log-details">
+                            <div class="detail-row">
+                                <span class="detail-key">Detalles:</span>
+                                <span class="detail-value-log">{{ log.details }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{% url 'transaction_history' %}" class="btn-secondary">
+                <i class="fas fa-list"></i>
+                Ver Todas las Transacciones
+            </a>
+            <a href="{% url 'purchase_credits' %}" class="btn-primary">
+                <i class="fas fa-plus"></i>
+                Comprar Más Créditos
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animación de entrada
+    document.querySelector('.wallet-dashboard').style.opacity = '0';
+    document.querySelector('.wallet-dashboard').style.transform = 'translateY(20px)';
+    
+    setTimeout(() => {
+        document.querySelector('.wallet-dashboard').style.transition = 'all 0.6s ease';
+        document.querySelector('.wallet-dashboard').style.opacity = '1';
+        document.querySelector('.wallet-dashboard').style.transform = 'translateY(0)';
+    }, 100);
+});
+</script>
+{% endblock %}

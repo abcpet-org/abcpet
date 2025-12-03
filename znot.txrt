@@ -1,0 +1,101 @@
+/Users/peterfulle/Desktop/abcpet-master/nuevo_env/bin/python manage.py runserver
+
+# COMANDO PRINCIPAL PARA INICIAR EL SERVIDOR CON EL WALLET (MODO LOCAL):
+./start_local.sh
+
+# O ejecutar directamente:
+source nuevo_env/bin/activate && export DJANGO_SETTINGS_MODULE="abcpet_project.local_settings" && python3 manage.py runserver 192.168.100.17:8003
+
+# 🌐 ACCESO DIRECTO (copia y pega en navegador):
+# http://192.168.100.17:8003/dashboard/
+
+# URLs del Sistema de Wallet Profesional (FUNCIONANDO):
+# Dashboard: http://192.168.100.17:8003/wallet/
+# Comprar Créditos: http://192.168.100.17:8003/wallet/purchase/
+# Historial: http://192.168.100.17:8003/wallet/history/
+# Dashboard Principal: http://192.168.100.17:8003/dashboard/
+
+cd /Users/peterfulle/Desktop/abcpet-master
+
+
+./nuevo_env/bin/python manage.py migrate
+
+
+python3 manage.py makemigrations
+python3 manage.py makemigrations
+
+
+crear super admin.
+python3 manage.py createsuperuser
+
+
+
+
+reset cedulas.
+
+cd /Users/peterfulle/Desktop/abcpet-master && /Users/peterfulle/Desktop/abcpet-master/nuevo_env/bin/python manage.py shell -c "
+from abcpet_app.models import ABCPetHost, CedulaChilena
+
+print('=== RESETEANDO ESTADOS ===')
+# Resetear todos los hosts a pendiente
+hosts_updated = ABCPetHost.objects.all().update(estado_verificacion='pendiente')
+print(f'Hosts reseteados: {hosts_updated}')
+
+# Eliminar todas las cédulas de prueba anteriores
+cedulas_deleted = CedulaChilena.objects.all().delete()
+print(f'Cédulas eliminadas: {cedulas_deleted}')
+
+print('Estados reseteados correctamente')
+"
+
+
+
+reset versión 2.
+cd /Users/peterfulle/Desktop/abcpet-master && ./nuevo_env/bin/python manage.py shell -c "
+from abcpet_app.models import ABCPetHost, CedulaChilena
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+print('=== RESETEANDO ESTADOS PARA PRUEBAS ===')
+
+# Resetear todos los hosts a 'no' para que aparezca la opción de subir cédula
+hosts_updated = ABCPetHost.objects.all().update(estado_verificacion='no', desea_verificacion=True)
+print(f'Hosts reseteados a \"no\": {hosts_updated}')
+
+# Eliminar todas las cédulas de prueba anteriores
+cedulas_deleted, details = CedulaChilena.objects.all().delete()
+print(f'Cédulas eliminadas: {cedulas_deleted}')
+
+# Mostrar estado actual de hosts
+print('\n=== ESTADO ACTUAL DE HOSTS ===')
+for host in ABCPetHost.objects.all():
+    user_email = host.user.email if host.user else 'Sin usuario'
+    print(f'Host: {user_email} | Estado: {host.estado_verificacion} | Desea verificación: {host.desea_verificacion} | Aprobado: {host.aprobado}')
+
+print('\n✅ Ahora deberías ver \"Verificación Requerida\" con botón \"Subir Cédula de Identidad\"')
+"
+
+
+
+iniciar servidor web local ihpone.
+./nuevo_env/bin/python manage.py runserver 192.168.100.17:8002
+
+
+
+stack.
+Django + HTMX + Alpine.js + Tailwind + DaisyUI
+
+
+
+
+subir cambio a github
+git add requirements.txt && git commit -m "fix: Add opencv-python dependency to requirements.txt" && git push origin main
+
+
+
+
+git add -A && git commit -m
+
+
+/Users/peterfulle/Desktop/abcpet-master/start_server.sh
