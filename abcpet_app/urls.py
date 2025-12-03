@@ -118,6 +118,12 @@ urlpatterns = [
     path('reserva/<int:solicitud_id>/', views.detalle_reserva, name='detalle_reserva'),
     path('reserva/<int:solicitud_id>/rechazar/', views.rechazar_solicitud, name='rechazar_solicitud'),
     
+    # Super Admin Dashboard
+    path('superadmin/', views.superadmin_dashboard, name='superadmin_dashboard'),
+    path('superadmin/actualizar-estado-pago/', views.actualizar_estado_pago, name='actualizar_estado_pago'),
+    path('superadmin/subir-comprobante/', views.subir_comprobante_pago, name='subir_comprobante_pago'),
+    path('superadmin/detalle-cotizacion/<int:cotizacion_id>/', views.detalle_cotizacion_pago, name='detalle_cotizacion_pago'),
+    
     path('resultados_busqueda', views.resultados_busqueda, name='resultados_busqueda'),
     re_path(r'^resultados_busqueda/$', views.resultados_busqueda, name='resultados_busqueda'),
     path('detalle_host/<int:anfitrion_id>/', views.detalle_host, name='detalle_host'),

@@ -15,6 +15,15 @@ class CotizacionServicio(models.Model):
         ('aprobada', 'Aprobada'),
         ('rechazada', 'Rechazada'),
         ('expirada', 'Expirada'),
+        ('pagada', 'Pagada'),
+    ]
+    
+    ESTADO_PAGO_CHOICES = [
+        ('pendiente', 'Pendiente de Pago'),
+        ('procesando', 'Procesando'),
+        ('pagado', 'Pagado por Transferencia'),
+        ('anulado', 'Anulado'),
+        ('reembolsado', 'Reembolsado'),
     ]
     
     # Relaciones
@@ -41,6 +50,26 @@ class CotizacionServicio(models.Model):
         blank=True,
         verbose_name='Servicios Adicionales',
         help_text='Lista de servicios: [{"nombre": "Baño", "precio": 15000}, ...]'
+    )
+    
+    # Horas adicionales
+    horas_adicionales = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        default=0,
+        verbose_name='Horas Adicionales',
+        help_text='Horas adicionales fuera del horario estándar'
+    )
+    precio_horas_adicionales = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        default=0,
+        verbose_name='Precio Horas Adicionales',
+        help_text='Costo de las horas adicionales'
     )
     
     # Descuentos
@@ -112,6 +141,41 @@ class CotizacionServicio(models.Model):
         help_text='Mensaje opcional al enviar la cotización'
     )
     
+    # Campos de Gestión de Pagos a SuperAmigos
+    estado_pago_superamigo = models.CharField(
+        max_length=20,
+        choices=ESTADO_PAGO_CHOICES,
+        default='pendiente',
+        verbose_name='Estado de Pago al SuperAmigo',
+        help_text='Estado del pago de la comisión al SuperAmigo'
+    )
+    fecha_pago_superamigo = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='Fecha de Pago al SuperAmigo',
+        help_text='Fecha en que se realizó el pago al SuperAmigo'
+    )
+    monto_pago_superamigo = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name='Monto Pagado al SuperAmigo',
+        help_text='Monto neto pagado al SuperAmigo (después de comisión)'
+    )
+    comprobante_pago = models.FileField(
+        upload_to='comprobantes_pago/%Y/%m/',
+        null=True,
+        blank=True,
+        verbose_name='Comprobante de Pago',
+        help_text='Comprobante de transferencia al SuperAmigo'
+    )
+    notas_pago = models.TextField(
+        blank=True,
+        verbose_name='Notas de Pago',
+        help_text='Notas internas sobre el pago'
+    )
+    
     # Fechas
     fecha_creacion = models.DateTimeField(
         auto_now_add=True,
@@ -145,8 +209,12 @@ class CotizacionServicio(models.Model):
         """
         Calcula todos los totales de la cotización
         """
-        # Subtotal: precio por noche * noches + servicios adicionales
+        # Subtotal: precio por noche * noches + horas adicionales + servicios adicionales
         subtotal = Decimal(self.precio_por_noche) * Decimal(self.numero_noches)
+        
+        # Agregar horas adicionales
+        if self.precio_horas_adicionales:
+            subtotal += Decimal(self.precio_horas_adicionales)
         
         # Agregar servicios adicionales
         for servicio in self.servicios_adicionales:
@@ -170,11 +238,14 @@ class CotizacionServicio(models.Model):
         # Subtotal después de descuentos
         subtotal_con_descuento = subtotal - descuento_total
         
-        # Calcular tarifa de servicio (sobre el subtotal con descuento)
+        # Calcular tarifa de servicio (25% - solo para cálculo interno del host)
+        # Esta comisión NO se le cobra al cliente, se descuenta del pago al host
         self.total_tarifa_servicio = (subtotal_con_descuento * Decimal(self.tarifa_servicio_porcentaje) / Decimal(100))
         
-        # Total final = subtotal con descuento + tarifa servicio + tarifa admin
-        self.total_final = subtotal_con_descuento + self.total_tarifa_servicio + Decimal(self.tarifa_administracion)
+        # Total final = subtotal con descuento + tarifa admin ($4,990)
+        # El cliente SOLO paga: precio del servicio + tarifa administrativa
+        # La comisión del 25% es INTERNA y se descuenta del monto que recibe el host
+        self.total_final = subtotal_con_descuento + Decimal(self.tarifa_administracion)
         
         return {
             'subtotal': self.subtotal,
@@ -184,9 +255,51 @@ class CotizacionServicio(models.Model):
             'total_final': self.total_final
         }
     
+    def calcular_monto_superamigo(self):
+        """
+        Calcula el monto neto a pagar al SuperAmigo (después de descontar comisión Y tarifa admin)
+        Fórmula: (subtotal_con_descuento × 75%) - tarifa_administrativa
+        
+        El SuperAmigo recibe:
+        - 75% del subtotal con descuento (después de aplicar descuentos)
+        - MENOS la tarifa administrativa de $4,990
+        """
+        # Subtotal con descuento es la base para el cálculo
+        subtotal_con_descuento = self.subtotal - self.total_descuentos
+        
+        # El SuperAmigo recibe 75% del subtotal con descuento
+        monto_75_porciento = subtotal_con_descuento * Decimal('0.75')
+        
+        # Restar la tarifa administrativa
+        monto_neto = monto_75_porciento - Decimal(self.tarifa_administracion)
+        
+        return monto_neto
+    
+    def calcular_comision_abcpet(self):
+        """
+        Calcula la comisión TOTAL de ABCPet (25% del servicio + tarifa admin)
+        Este es el monto total que ABCPet recibe
+        """
+        subtotal_con_descuento = self.subtotal - self.total_descuentos
+        comision_25 = subtotal_con_descuento * Decimal('0.25')
+        
+        return comision_25 + Decimal(self.tarifa_administracion)
+    
+    def calcular_comision_25_porciento(self):
+        """
+        Calcula SOLO el 25% de comisión (sin incluir tarifa administrativa)
+        Usado para mostrar en el desglose de forma separada
+        """
+        subtotal_con_descuento = self.subtotal - self.total_descuentos
+        return subtotal_con_descuento * Decimal('0.25')
+    
     def save(self, *args, **kwargs):
         # Calcular totales antes de guardar
         self.calcular_totales()
+        
+        # Calcular y actualizar monto a pagar al SuperAmigo
+        if self.estado in ['aprobada', 'pagada'] and not self.monto_pago_superamigo:
+            self.monto_pago_superamigo = self.calcular_monto_superamigo()
         
         # Establecer fecha de expiración si no existe (48 horas)
         if not self.fecha_expiracion:

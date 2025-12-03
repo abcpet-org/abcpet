@@ -7,7 +7,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserChangeForm, Passwo
 from django.contrib.auth import login, logout
 from django.core.exceptions import ValidationError
 from django.conf import settings
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST, require_http_methods
 from django.urls import reverse
 from django.contrib import messages
@@ -294,6 +294,9 @@ def login_view(request):
         password = request.POST.get('password', '')
         remember_me = request.POST.get('remember_me', False)
         
+        # Obtener el parámetro next del POST o del GET
+        next_url = request.POST.get('next') or request.GET.get('next', 'dashboard')
+        
         # Validación básica
         if not email or not password:
             messages.error(request, "Por favor ingresa tu correo y contraseña.")
@@ -301,7 +304,8 @@ def login_view(request):
             user_name = request.session.get('user_name', '')
             return render(request, 'abcpet_app/login.html', {
                 'prefill_email': prefill_email,
-                'user_name': user_name
+                'user_name': user_name,
+                'next': next_url
             })
         
         # Intentar autenticar al usuario
@@ -324,15 +328,16 @@ def login_view(request):
                 # Registrar el inicio de sesión (opcional)
                 # LoginHistory.objects.create(user=user, ip_address=get_client_ip(request))
                 
-                # Redirigir al dashboard
-                return redirect('dashboard')
+                # Redirigir al destino solicitado o al dashboard por defecto
+                return redirect(next_url)
             else:
                 messages.error(request, "Tu cuenta no está activa. Por favor verifica tu correo electrónico.")
                 prefill_email = request.session.get('prefill_email', email)
                 user_name = request.session.get('user_name', '')
                 return render(request, 'abcpet_app/login.html', {
                     'prefill_email': prefill_email,
-                    'user_name': user_name
+                    'user_name': user_name,
+                    'next': next_url
                 })
         else:
             messages.error(request, "Correo electrónico o contraseña incorrectos.")
@@ -341,7 +346,8 @@ def login_view(request):
             user_name = request.session.get('user_name', '')
             return render(request, 'abcpet_app/login.html', {
                 'prefill_email': prefill_email,
-                'user_name': user_name
+                'user_name': user_name,
+                'next': next_url
             })
     
     # Obtener el email de pre-completado si existe
@@ -354,9 +360,13 @@ def login_view(request):
     if 'user_name' in request.session:
         del request.session['user_name']
     
+    # Obtener el parámetro next del GET
+    next_url = request.GET.get('next', '')
+    
     return render(request, 'abcpet_app/login.html', {
         'prefill_email': prefill_email,
-        'user_name': user_name
+        'user_name': user_name,
+        'next': next_url
     })
 
 def logout_view(request):
@@ -3291,14 +3301,61 @@ def solicitar_reserva(request, user_id):
         if servicio_seleccionado:
             precio_base = servicio_seleccionado['precio']
             
-            # Calcular días
+            # Calcular días y noches
             fecha_inicio_obj = datetime.strptime(fecha_inicio, '%Y-%m-%d').date()
             fecha_fin_obj = datetime.strptime(fecha_fin, '%Y-%m-%d').date()
-            dias = (fecha_fin_obj - fecha_inicio_obj).days + 1
+            dias_calendario = (fecha_fin_obj - fecha_inicio_obj).days + 1
+            noches = dias_calendario - 1  # Noches = días - 1
             
-            precio_total = precio_base * dias * numero_mascotas
+            # Calcular horas adicionales si hay horarios
+            horas_adicionales = 0
+            precio_horas_adicionales = 0
             
-            # Crear solicitud
+            if hora_inicio and hora_fin:
+                from datetime import datetime as dt
+                hora_inicio_obj = dt.strptime(hora_inicio, '%H:%M').time()
+                hora_fin_obj = dt.strptime(hora_fin, '%H:%M').time()
+                
+                # Calcular diferencia en minutos
+                minutos_inicio = hora_inicio_obj.hour * 60 + hora_inicio_obj.minute
+                minutos_fin = hora_fin_obj.hour * 60 + hora_fin_obj.minute
+                
+                if minutos_fin < minutos_inicio:
+                    # Cruza medianoche
+                    diferencia_minutos = (1440 - minutos_inicio) + minutos_fin
+                else:
+                    diferencia_minutos = minutos_fin - minutos_inicio
+                
+                horas_adicionales = round(diferencia_minutos / 60, 2)
+                
+                # Calcular precio por hora adicional (por ejemplo, precio_base / 24)
+                precio_por_hora = precio_base / 24
+                precio_horas_adicionales = round(horas_adicionales * precio_por_hora, 2)
+            
+            # Calcular precio total
+            # Precio base (noches × precio_por_noche × número_mascotas)
+            precio_noches = precio_base * noches * numero_mascotas
+            
+            # Tarifa de servicio ABCPet
+            tarifa_servicio = 4990
+            
+            # Total
+            precio_total = precio_noches + precio_horas_adicionales + tarifa_servicio
+            
+            # Detalles del cálculo para almacenar
+            detalles_calculo = {
+                'dias_calendario': dias_calendario,
+                'noches': noches,
+                'precio_por_noche': precio_base,
+                'numero_mascotas': numero_mascotas,
+                'subtotal_noches': precio_noches,
+                'horas_adicionales': horas_adicionales,
+                'precio_horas_adicionales': precio_horas_adicionales,
+                'tarifa_servicio': tarifa_servicio,
+                'precio_total': float(precio_total),
+            }
+            
+            # Crear solicitud con pre-cotización
             solicitud = SolicitudReserva.objects.create(
                 cliente=request.user,
                 superamigo=superamigo,
@@ -3314,8 +3371,19 @@ def solicitar_reserva(request, user_id):
                 precio_base=precio_base,
                 precio_upgrades=0,
                 precio_total=precio_total,
+                # Campos de pre-cotización
+                noches=noches,
+                horas_adicionales=horas_adicionales,
+                precio_por_noche=precio_base,
+                precio_horas_adicionales=precio_horas_adicionales,
+                tarifa_servicio=tarifa_servicio,
+                detalles_calculo=detalles_calculo,
                 estado='pendiente'
             )
+            
+            # Agregar mascotas seleccionadas a la relación ManyToMany
+            if mascotas_seleccionadas:
+                solicitud.mascotas.set(mascotas_seleccionadas)
             
             messages.success(request, f'¡Solicitud enviada a {superamigo.get_full_name()}! Te notificaremos cuando responda.')
             return redirect('reservas_usuario')
@@ -3697,9 +3765,10 @@ def detalle_reserva(request, solicitud_id):
                 descuento_monto = Decimal(request.POST.get('descuento_monto', 0) or 0)
                 mensaje_superamigo = request.POST.get('mensaje_superamigo', '')
                 
-                # Calcular número de noches
+                # Calcular número de noches (días calendario - 1)
                 diff = solicitud.fecha_fin - solicitud.fecha_inicio
-                numero_noches = diff.days
+                dias_calendario = diff.days + 1
+                numero_noches = dias_calendario - 1  # Noches = días - 1
                 
                 if numero_noches <= 0:
                     messages.error(request, 'Error al calcular las noches de la reserva')
@@ -3708,6 +3777,30 @@ def detalle_reserva(request, solicitud_id):
                 if precio_por_noche <= 0:
                     messages.error(request, 'El precio por noche debe ser mayor a cero')
                     return redirect('detalle_reserva', solicitud_id=solicitud_id)
+                
+                # Calcular horas adicionales si existen horarios
+                horas_adicionales = Decimal('0')
+                precio_horas_adicionales = Decimal('0')
+                
+                if solicitud.hora_inicio and solicitud.hora_fin:
+                    from datetime import datetime as dt
+                    # Convertir TimeField a minutos
+                    minutos_inicio = solicitud.hora_inicio.hour * 60 + solicitud.hora_inicio.minute
+                    minutos_fin = solicitud.hora_fin.hour * 60 + solicitud.hora_fin.minute
+                    
+                    # Calcular diferencia
+                    if minutos_fin < minutos_inicio:
+                        # Cruza medianoche
+                        diferencia_minutos = (1440 - minutos_inicio) + minutos_fin
+                    else:
+                        diferencia_minutos = minutos_fin - minutos_inicio
+                    
+                    horas_adicionales = Decimal(str(round(diferencia_minutos / 60, 2)))
+                    
+                    # Calcular precio de horas adicionales (precio por hora = precio_noche / 24)
+                    if horas_adicionales > 0:
+                        precio_por_hora = precio_por_noche / Decimal('24')
+                        precio_horas_adicionales = horas_adicionales * precio_por_hora
                 
                 # Procesar servicios adicionales
                 servicios_adicionales = []
@@ -3740,6 +3833,8 @@ def detalle_reserva(request, solicitud_id):
                     solicitud=solicitud,
                     precio_por_noche=precio_por_noche,
                     numero_noches=numero_noches,
+                    horas_adicionales=horas_adicionales,
+                    precio_horas_adicionales=precio_horas_adicionales,
                     servicios_adicionales=servicios_adicionales,
                     descuento_porcentaje=descuento_porcentaje,
                     descuento_monto=descuento_monto,
@@ -6437,3 +6532,630 @@ def finanzas_superamigo(request):
     }
     
     return render(request, 'abcpet_app/finanzas_superamigo.html', context)
+
+
+from django.contrib.auth.decorators import user_passes_test
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_dashboard(request):
+    """
+    Dashboard de Super Administrador
+    Vista ROOT con acceso total a métricas, usuarios, reservas y sistema
+    """
+    from django.db.models import Sum, Count, Avg, Q
+    from django.utils import timezone
+    from datetime import timedelta
+    from abcpet_app.host_registration.models import (
+        ProgresoRegistroHost, SolicitudReserva, CotizacionServicio,
+        InformacionBasicaHost
+    )
+    
+    hoy = timezone.now()
+    hace_30_dias = hoy - timedelta(days=30)
+    hace_7_dias = hoy - timedelta(days=7)
+    
+    # =========================
+    # MÉTRICAS GENERALES
+    # =========================
+    
+    # Usuarios
+    total_usuarios = CustomUser.objects.count()
+    usuarios_activos_mes = CustomUser.objects.filter(
+        last_login__gte=hace_30_dias
+    ).count()
+    usuarios_nuevos_mes = CustomUser.objects.filter(
+        date_joined__gte=hace_30_dias
+    ).count()
+    usuarios_activos_semana = CustomUser.objects.filter(
+        last_login__gte=hace_7_dias
+    ).count()
+    
+    # SuperAmigos
+    total_superamigos = ProgresoRegistroHost.objects.filter(
+        estado_actual='aprobado'
+    ).count()
+    superamigos_pendientes = ProgresoRegistroHost.objects.filter(
+        estado_actual='en_revision'
+    ).count()
+    superamigos_nuevos_mes = ProgresoRegistroHost.objects.filter(
+        estado_actual='aprobado',
+        fecha_inicio__gte=hace_30_dias
+    ).count()
+    
+    # Mascotas (no tiene campo created_at, solo contamos el total)
+    total_mascotas = Mascota.objects.count()
+    mascotas_nuevas_mes = 0  # No disponible sin campo de fecha
+    
+    # Reservas
+    total_reservas = SolicitudReserva.objects.count()
+    reservas_pendientes = SolicitudReserva.objects.filter(
+        estado='pendiente'
+    ).count()
+    reservas_aceptadas = SolicitudReserva.objects.filter(
+        estado='aceptada'
+    ).count()
+    reservas_mes = SolicitudReserva.objects.filter(
+        fecha_creacion__gte=hace_30_dias
+    ).count()
+    
+    # Cotizaciones
+    total_cotizaciones = CotizacionServicio.objects.count()
+    cotizaciones_pagadas = CotizacionServicio.objects.filter(
+        estado='pagada'
+    ).count()
+    cotizaciones_pendientes = CotizacionServicio.objects.filter(
+        estado='pendiente'
+    ).count()
+    
+    # Ingresos
+    ingresos_brutos_totales = CotizacionServicio.objects.filter(
+        estado='pagada'
+    ).aggregate(total=Sum('total_final'))['total'] or Decimal('0')
+    
+    comision_abcpet = ingresos_brutos_totales * Decimal('0.25')
+    ingresos_netos = ingresos_brutos_totales - comision_abcpet
+    
+    ingresos_mes = CotizacionServicio.objects.filter(
+        estado='pagada',
+        fecha_respuesta__gte=hace_30_dias
+    ).aggregate(total=Sum('total_final'))['total'] or Decimal('0')
+    
+    # Wallets
+    total_en_wallets = UserWallet.objects.aggregate(
+        total=Sum('balance')
+    )['total'] or Decimal('0')
+    
+    # =========================
+    # USUARIOS RECIENTES
+    # =========================
+    usuarios_recientes = CustomUser.objects.select_related(
+        'userprofile'
+    ).order_by('-date_joined')[:10]
+    
+    usuarios_data = []
+    for user in usuarios_recientes:
+        try:
+            profile = user.userprofile
+            foto = profile.profile_picture.url if profile.profile_picture else None
+        except:
+            foto = None
+        
+        # Verificar si es SuperAmigo
+        es_superamigo = ProgresoRegistroHost.objects.filter(
+            user=user,
+            estado_actual='aprobado'
+        ).exists()
+        
+        # Contar mascotas (el campo es 'user', no 'propietario')
+        num_mascotas = Mascota.objects.filter(user=user).count()
+        
+        # Contar reservas
+        num_reservas = SolicitudReserva.objects.filter(
+            Q(cliente=user) | Q(superamigo=user)
+        ).count()
+        
+        usuarios_data.append({
+            'id': user.id,
+            'nombre': user.get_full_name() or user.username,
+            'email': user.email,
+            'foto': foto,
+            'fecha_registro': user.date_joined,
+            'ultimo_login': user.last_login,
+            'es_superamigo': es_superamigo,
+            'num_mascotas': num_mascotas,
+            'num_reservas': num_reservas,
+            'is_active': user.is_active,
+        })
+    
+    # =========================
+    # SUPERAMIGOS TOP
+    # =========================
+    superamigos_top = []
+    superamigos_aprobados = ProgresoRegistroHost.objects.filter(
+        estado_actual='aprobado'
+    ).select_related('user')[:10]
+    
+    for progreso in superamigos_aprobados:
+        user = progreso.user
+        
+        # Contar reservas pagadas
+        reservas_pagadas = CotizacionServicio.objects.filter(
+            solicitud__superamigo=user,
+            estado='pagada'
+        ).count()
+        
+        # Ingresos totales
+        ingresos_total = CotizacionServicio.objects.filter(
+            solicitud__superamigo=user,
+            estado='pagada'
+        ).aggregate(total=Sum('total_final'))['total'] or Decimal('0')
+        
+        # Info básica
+        try:
+            info_basica = InformacionBasicaHost.objects.get(user=user)
+            foto = info_basica.foto_perfil.url if info_basica.foto_perfil else None
+        except:
+            foto = None
+        
+        superamigos_top.append({
+            'id': user.id,
+            'nombre': user.get_full_name() or user.username,
+            'email': user.email,
+            'foto': foto,
+            'reservas_pagadas': reservas_pagadas,
+            'ingresos_total': ingresos_total,
+            'fecha_aprobacion': progreso.fecha_inicio,
+        })
+    
+    # Ordenar por ingresos
+    superamigos_top.sort(key=lambda x: x['ingresos_total'], reverse=True)
+    superamigos_top = superamigos_top[:10]
+    
+    # =========================
+    # RESERVAS RECIENTES
+    # =========================
+    reservas_recientes = SolicitudReserva.objects.select_related(
+        'cliente', 'superamigo'
+    ).order_by('-fecha_creacion')[:15]
+    
+    reservas_data = []
+    for reserva in reservas_recientes:
+        # Verificar cotización
+        try:
+            cotizacion = CotizacionServicio.objects.filter(
+                solicitud=reserva
+            ).first()
+            monto = cotizacion.total_final if cotizacion else None
+            estado_pago = cotizacion.estado if cotizacion else 'sin_cotizacion'
+        except:
+            monto = None
+            estado_pago = 'sin_cotizacion'
+        
+        reservas_data.append({
+            'id': reserva.id,
+            'cliente': reserva.cliente.get_full_name() or reserva.cliente.username,
+            'superamigo': reserva.superamigo.get_full_name() or reserva.superamigo.username,
+            'servicio': reserva.servicio_tipo,
+            'fecha_inicio': reserva.fecha_inicio,
+            'fecha_fin': reserva.fecha_fin,
+            'estado': reserva.estado,
+            'monto': monto,
+            'estado_pago': estado_pago,
+            'fecha_creacion': reserva.fecha_creacion,
+        })
+    
+    # =========================
+    # GRÁFICO DE INGRESOS (6 MESES)
+    # =========================
+    ingresos_mensuales = []
+    meses_labels = []
+    
+    for i in range(5, -1, -1):
+        mes_fecha = hoy - timedelta(days=30 * i)
+        primer_dia = mes_fecha.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        
+        if i > 0:
+            siguiente_mes = (mes_fecha.replace(day=28) + timedelta(days=4)).replace(day=1)
+            ultimo_dia = siguiente_mes - timedelta(seconds=1)
+        else:
+            ultimo_dia = hoy
+        
+        ingreso_mes = CotizacionServicio.objects.filter(
+            estado='pagada',
+            fecha_respuesta__gte=primer_dia,
+            fecha_respuesta__lte=ultimo_dia
+        ).aggregate(total=Sum('total_final'))['total'] or Decimal('0')
+        
+        ingresos_mensuales.append(float(ingreso_mes))
+        meses_labels.append(primer_dia.strftime('%b %Y'))
+    
+    # =========================
+    # ACTIVIDAD DEL SISTEMA
+    # =========================
+    actividad_sistema = {
+        'usuarios_online': usuarios_activos_semana,
+        'reservas_activas': reservas_aceptadas,
+        'cotizaciones_pendientes': cotizaciones_pendientes,
+        'superamigos_pendientes': superamigos_pendientes,
+    }
+    
+    # =========================
+    # GESTIÓN DE PAGOS A SUPERAMIGOS
+    # =========================
+    # Obtener todas las cotizaciones pagadas con información de pago
+    cotizaciones_para_pago = CotizacionServicio.objects.filter(
+        estado='pagada'
+    ).select_related(
+        'solicitud__superamigo',
+        'solicitud__cliente'
+    ).order_by('-fecha_respuesta')
+    
+    pagos_data = []
+    total_pendiente_pago = Decimal('0')
+    total_procesando_pago = Decimal('0')
+    total_pagado = Decimal('0')
+    total_anulado = Decimal('0')
+    
+    for cotizacion in cotizaciones_para_pago:
+        # Calcular montos
+        # Monto bruto = Total que pagó el cliente (incluye tarifa administrativa)
+        monto_bruto = cotizacion.total_final
+        # Comisión = 25% del subtotal con descuento + tarifa admin ($4,990)
+        comision = cotizacion.calcular_comision_abcpet()
+        # Monto neto = Lo que recibe el host (subtotal - 25% - $4,990)
+        monto_neto = cotizacion.calcular_monto_superamigo()
+        
+        # Obtener información del SuperAmigo y Cliente
+        superamigo = cotizacion.solicitud.superamigo
+        cliente = cotizacion.solicitud.cliente
+        
+        # Calcular días desde fin del servicio
+        dias_desde_fin = None
+        if cotizacion.solicitud.fecha_fin:
+            dias_desde_fin = (timezone.now().date() - cotizacion.solicitud.fecha_fin).days
+        
+        # Determinar si está en retención (primeros 2 días)
+        en_retencion = dias_desde_fin is not None and dias_desde_fin < 2
+        
+        # Determinar método de pago
+        # Buscar en transacciones de la wallet del cliente si usó créditos o Webpay
+        metodo_pago = 'No disponible'
+        try:
+            wallet_cliente = UserWallet.objects.get(user=cliente)
+            # Buscar transacciones relacionadas con esta reserva
+            transaccion = Transaccion.objects.filter(
+                wallet=wallet_cliente,
+                descripcion__icontains=f'Reserva #{cotizacion.solicitud.id}'
+            ).first()
+            
+            if transaccion:
+                # Si encontramos una transacción en la wallet, fue con créditos
+                metodo_pago = 'Créditos'
+            else:
+                # Si no hay transacción en wallet, probablemente fue Webpay
+                metodo_pago = 'Webpay'
+        except UserWallet.DoesNotExist:
+            metodo_pago = 'Webpay'
+        except Exception:
+            metodo_pago = 'Desconocido'
+        
+        pago_info = {
+            'id': cotizacion.id,
+            'solicitud_id': cotizacion.solicitud.id,
+            'superamigo_nombre': superamigo.get_full_name() or superamigo.username,
+            'superamigo_email': superamigo.email,
+            'superamigo_id': superamigo.id,
+            'cliente_nombre': cliente.get_full_name() or cliente.username,
+            'servicio_tipo': cotizacion.solicitud.servicio_tipo,
+            'fecha_inicio': cotizacion.solicitud.fecha_inicio,
+            'fecha_fin': cotizacion.solicitud.fecha_fin,
+            'fecha_cotizacion': cotizacion.fecha_respuesta,
+            'monto_bruto': float(monto_bruto),
+            'comision_abcpet': float(comision),
+            'monto_neto': float(monto_neto),
+            'estado_pago': cotizacion.estado_pago_superamigo,
+            'fecha_pago': cotizacion.fecha_pago_superamigo,
+            'comprobante_url': cotizacion.comprobante_pago.url if cotizacion.comprobante_pago else None,
+            'notas_pago': cotizacion.notas_pago,
+            'metodo_pago_cliente': metodo_pago,
+            'dias_desde_fin': dias_desde_fin,
+            'en_retencion': en_retencion,
+        }
+        
+        pagos_data.append(pago_info)
+        
+        # Sumar a totales según estado
+        if cotizacion.estado_pago_superamigo == 'pendiente':
+            total_pendiente_pago += monto_neto
+        elif cotizacion.estado_pago_superamigo == 'procesando':
+            total_procesando_pago += monto_neto
+        elif cotizacion.estado_pago_superamigo == 'pagado':
+            total_pagado += monto_neto
+        elif cotizacion.estado_pago_superamigo == 'anulado':
+            total_anulado += monto_neto
+    
+    # Estadísticas de pagos
+    pagos_stats = {
+        'total_pendiente': float(total_pendiente_pago),
+        'total_procesando': float(total_procesando_pago),
+        'total_pagado': float(total_pagado),
+        'total_anulado': float(total_anulado),
+        'cantidad_pendiente': len([p for p in pagos_data if p['estado_pago'] == 'pendiente']),
+        'cantidad_procesando': len([p for p in pagos_data if p['estado_pago'] == 'procesando']),
+        'cantidad_pagado': len([p for p in pagos_data if p['estado_pago'] == 'pagado']),
+        'cantidad_anulado': len([p for p in pagos_data if p['estado_pago'] == 'anulado']),
+    }
+    
+    context = {
+        # Métricas generales
+        'total_usuarios': total_usuarios,
+        'usuarios_activos_mes': usuarios_activos_mes,
+        'usuarios_nuevos_mes': usuarios_nuevos_mes,
+        'usuarios_activos_semana': usuarios_activos_semana,
+        
+        'total_superamigos': total_superamigos,
+        'superamigos_pendientes': superamigos_pendientes,
+        'superamigos_nuevos_mes': superamigos_nuevos_mes,
+        
+        'total_mascotas': total_mascotas,
+        'mascotas_nuevas_mes': mascotas_nuevas_mes,
+        
+        'total_reservas': total_reservas,
+        'reservas_pendientes': reservas_pendientes,
+        'reservas_aceptadas': reservas_aceptadas,
+        'reservas_mes': reservas_mes,
+        
+        'total_cotizaciones': total_cotizaciones,
+        'cotizaciones_pagadas': cotizaciones_pagadas,
+        'cotizaciones_pendientes': cotizaciones_pendientes,
+        
+        'ingresos_brutos_totales': ingresos_brutos_totales,
+        'comision_abcpet': comision_abcpet,
+        'ingresos_netos': ingresos_netos,
+        'ingresos_mes': ingresos_mes,
+        'total_en_wallets': total_en_wallets,
+        
+        # Datos detallados
+        'usuarios_recientes': usuarios_data,
+        'superamigos_top': superamigos_top,
+        'reservas_recientes': reservas_data,
+        
+        # Gestión de Pagos
+        'pagos_data': pagos_data,
+        'pagos_stats': pagos_stats,
+        
+        # Gráficos
+        'ingresos_mensuales': json.dumps(ingresos_mensuales),
+        'meses_labels': json.dumps(meses_labels),
+        
+        # Actividad
+        'actividad_sistema': actividad_sistema,
+    }
+    
+    return render(request, 'abcpet_app/superadmin_dashboard.html', context)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def actualizar_estado_pago(request):
+    """
+    Actualiza el estado de pago de una cotización
+    """
+    from abcpet_app.host_registration.models import CotizacionServicio
+    
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    
+    try:
+        cotizacion_id = request.POST.get('cotizacion_id')
+        nuevo_estado = request.POST.get('estado')
+        notas = request.POST.get('notas', '')
+        
+        # Validar datos
+        if not cotizacion_id or not nuevo_estado:
+            return JsonResponse({'success': False, 'error': 'Faltan datos requeridos'}, status=400)
+        
+        # Obtener cotización
+        cotizacion = CotizacionServicio.objects.get(id=cotizacion_id)
+        
+        # Validar estado
+        estados_validos = ['pendiente', 'procesando', 'pagado', 'anulado', 'reembolsado']
+        if nuevo_estado not in estados_validos:
+            return JsonResponse({'success': False, 'error': 'Estado no válido'}, status=400)
+        
+        # Actualizar estado
+        cotizacion.estado_pago_superamigo = nuevo_estado
+        cotizacion.notas_pago = notas
+        
+        # Si se marca como pagado, registrar fecha
+        if nuevo_estado == 'pagado' and not cotizacion.fecha_pago_superamigo:
+            cotizacion.fecha_pago_superamigo = timezone.now()
+        
+        cotizacion.save()
+        
+        return JsonResponse({
+            'success': True,
+            'cotizacion_id': cotizacion.id,
+            'nuevo_estado': nuevo_estado,
+            'fecha_pago': cotizacion.fecha_pago_superamigo.strftime('%d/%m/%Y %H:%M') if cotizacion.fecha_pago_superamigo else None,
+        })
+        
+    except CotizacionServicio.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Cotización no encontrada'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def subir_comprobante_pago(request):
+    """
+    Sube un comprobante de pago para una cotización
+    """
+    from abcpet_app.host_registration.models import CotizacionServicio
+    
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    
+    try:
+        cotizacion_id = request.POST.get('cotizacion_id')
+        comprobante = request.FILES.get('comprobante')
+        
+        # Validar datos
+        if not cotizacion_id or not comprobante:
+            return JsonResponse({'success': False, 'error': 'Faltan datos requeridos'}, status=400)
+        
+        # Validar tipo de archivo
+        extensiones_validas = ['.pdf', '.jpg', '.jpeg', '.png']
+        nombre_archivo = comprobante.name.lower()
+        if not any(nombre_archivo.endswith(ext) for ext in extensiones_validas):
+            return JsonResponse({
+                'success': False,
+                'error': 'Tipo de archivo no válido. Solo se permiten PDF, JPG, PNG'
+            }, status=400)
+        
+        # Validar tamaño (máximo 5MB)
+        if comprobante.size > 5 * 1024 * 1024:
+            return JsonResponse({
+                'success': False,
+                'error': 'El archivo es demasiado grande. Máximo 5MB'
+            }, status=400)
+        
+        # Obtener cotización
+        cotizacion = CotizacionServicio.objects.get(id=cotizacion_id)
+        
+        # Guardar comprobante
+        cotizacion.comprobante_pago = comprobante
+        cotizacion.save()
+        
+        return JsonResponse({
+            'success': True,
+            'cotizacion_id': cotizacion.id,
+            'comprobante_url': cotizacion.comprobante_pago.url,
+            'comprobante_nombre': comprobante.name,
+        })
+        
+    except CotizacionServicio.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Cotización no encontrada'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def detalle_cotizacion_pago(request, cotizacion_id):
+    """
+    Obtiene el detalle completo de una cotización para mostrar en modal
+    """
+    from abcpet_app.host_registration.models import CotizacionServicio
+    
+    try:
+        cotizacion = CotizacionServicio.objects.select_related(
+            'solicitud__superamigo',
+            'solicitud__cliente'
+        ).get(id=cotizacion_id)
+        
+        # Información básica
+        superamigo = cotizacion.solicitud.superamigo
+        cliente = cotizacion.solicitud.cliente
+        
+        # Calcular montos
+        # Monto bruto = Total que pagó el cliente (incluye tarifa administrativa)
+        monto_bruto = cotizacion.total_final
+        # Comisión = 25% del subtotal con descuento + tarifa admin ($4,990)
+        comision = cotizacion.calcular_comision_abcpet()
+        # Monto neto = Lo que recibe el host (subtotal - 25% - $4,990)
+        monto_neto = cotizacion.calcular_monto_superamigo()
+        
+        # Determinar método de pago del cliente
+        metodo_pago_cliente = 'No disponible'
+        try:
+            wallet_cliente = UserWallet.objects.get(user=cliente)
+            transaccion = Transaccion.objects.filter(
+                wallet=wallet_cliente,
+                descripcion__icontains=f'Reserva #{cotizacion.solicitud.id}'
+            ).first()
+            
+            if transaccion:
+                metodo_pago_cliente = 'Créditos'
+            else:
+                metodo_pago_cliente = 'Webpay'
+        except UserWallet.DoesNotExist:
+            metodo_pago_cliente = 'Webpay'
+        except Exception:
+            metodo_pago_cliente = 'Desconocido'
+        
+        # Buscar transacciones relacionadas con esta reserva
+        # El modelo Transaccion actual solo tiene: wallet, descripcion, monto
+        # Por ahora no incluimos transacciones hasta tener un modelo más completo
+        transacciones_data = []
+        
+        # Servicios adicionales
+        servicios_adicionales = []
+        if cotizacion.servicios_adicionales:
+            for servicio in cotizacion.servicios_adicionales:
+                servicios_adicionales.append({
+                    'nombre': servicio.get('nombre', 'N/A'),
+                    'precio': servicio.get('precio', 0),
+                })
+        
+        # Construir respuesta
+        data = {
+            'success': True,
+            'cotizacion': {
+                'id': cotizacion.id,
+                'fecha_creacion': cotizacion.fecha_creacion.strftime('%d/%m/%Y %H:%M'),
+                'fecha_respuesta': cotizacion.fecha_respuesta.strftime('%d/%m/%Y %H:%M') if cotizacion.fecha_respuesta else None,
+                'estado': cotizacion.estado,
+                'estado_pago': cotizacion.estado_pago_superamigo,
+                'fecha_pago': cotizacion.fecha_pago_superamigo.strftime('%d/%m/%Y %H:%M') if cotizacion.fecha_pago_superamigo else None,
+                'notas_pago': cotizacion.notas_pago or '',
+            },
+            'solicitud': {
+                'id': cotizacion.solicitud.id,
+                'servicio_tipo': cotizacion.solicitud.servicio_tipo,
+                'fecha_inicio': cotizacion.solicitud.fecha_inicio.strftime('%d/%m/%Y'),
+                'fecha_fin': cotizacion.solicitud.fecha_fin.strftime('%d/%m/%Y'),
+                'estado': cotizacion.solicitud.estado,
+            },
+            'cliente': {
+                'nombre': cliente.get_full_name() or cliente.username,
+                'email': cliente.email,
+                'telefono': getattr(cliente, 'phone_number', 'N/A'),
+            },
+            'superamigo': {
+                'nombre': superamigo.get_full_name() or superamigo.username,
+                'email': superamigo.email,
+                'telefono': getattr(superamigo, 'phone_number', 'N/A'),
+            },
+            'montos': {
+                'precio_por_noche': float(cotizacion.precio_por_noche),
+                'numero_noches': cotizacion.numero_noches,
+                'subtotal_noches': float(cotizacion.precio_por_noche * cotizacion.numero_noches),
+                'horas_adicionales': float(cotizacion.horas_adicionales or 0),
+                'precio_horas_adicionales': float(cotizacion.precio_horas_adicionales or 0),
+                'subtotal': float(cotizacion.subtotal),
+                'descuento': float(cotizacion.total_descuentos),
+                'subtotal_con_descuento': float(cotizacion.subtotal - cotizacion.total_descuentos),
+                'tarifa_servicio': float(cotizacion.total_tarifa_servicio),
+                'tarifa_admin': float(cotizacion.tarifa_administracion),
+                'total_final': float(cotizacion.total_final),
+                'comision_abcpet': float(cotizacion.calcular_comision_25_porciento()),  # Solo el 25% para visualización
+                'comision_abcpet_total': float(comision),  # 25% + tarifa admin (total que recibe ABCPet)
+                'monto_neto_superamigo': float(monto_neto),
+                'porcentaje_comision': float(cotizacion.tarifa_servicio_porcentaje),
+                'metodo_pago_cliente': metodo_pago_cliente,
+            },
+            'servicios_adicionales': servicios_adicionales,
+            'transacciones': transacciones_data,
+            'mensaje_superamigo': cotizacion.mensaje_superamigo or '',
+            'mensaje_respuesta': cotizacion.mensaje_respuesta or '',
+        }
+        
+        return JsonResponse(data)
+        
+    except CotizacionServicio.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Cotización no encontrada'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)

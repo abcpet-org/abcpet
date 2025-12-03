@@ -685,24 +685,9 @@
             <textarea name="mensaje_cliente" class="form-textarea" placeholder="Cuéntanos más sobre tu mascota y por qué crees que {{ superamigo.first_name }} sería ideal para cuidarla" required></textarea>
         </div>
 
-        <!-- Resumen de precio -->
+        <!-- Resumen de precio (dinámico) -->
         <div class="price-summary" id="price-summary" style="display: none;">
-            <div class="price-row">
-                <span>Precio base</span>
-                <span id="precio-base">$0</span>
-            </div>
-            <div class="price-row">
-                <span>Días</span>
-                <span id="total-dias">0</span>
-            </div>
-            <div class="price-row">
-                <span>Mascotas</span>
-                <span id="total-mascotas">1</span>
-            </div>
-            <div class="price-row">
-                <span>Total estimado</span>
-                <span id="precio-total">$0</span>
-            </div>
+            <!-- El contenido se genera dinámicamente con JavaScript -->
         </div>
 
         <!-- Terms notice -->
@@ -873,13 +858,22 @@ function updateSelectedDates() {
     const text = document.getElementById('selected-dates-text');
     
     if (selectedStartDate && selectedEndDate) {
-        const days = Math.ceil((selectedEndDate - selectedStartDate) / (1000 * 60 * 60 * 24)) + 1;
-        text.innerHTML = `<strong>${formatDateText(selectedStartDate)} - ${formatDateText(selectedEndDate)}</strong> (${days} ${days === 1 ? 'día' : 'días'})`;
+        const horaInicio = document.getElementById('hora-inicio').value || '10:00';
+        const horaFin = document.getElementById('hora-fin').value || '10:00';
+        
+        // Calcular noches correctamente (días - 1)
+        const diasCalendario = Math.ceil((selectedEndDate - selectedStartDate) / (1000 * 60 * 60 * 24)) + 1;
+        const noches = diasCalendario - 1;
+        
+        text.innerHTML = `<strong>${formatDateText(selectedStartDate)} ${horaInicio} - ${formatDateText(selectedEndDate)} ${horaFin}</strong> (${noches} ${noches === 1 ? 'noche' : 'noches'})`;
         display.classList.add('show');
         
         // Actualizar inputs ocultos
         document.getElementById('fecha-inicio').value = formatDate(selectedStartDate);
         document.getElementById('fecha-fin').value = formatDate(selectedEndDate);
+        
+        // Recalcular precio cuando cambien las fechas
+        calcularPrecio();
     } else if (selectedStartDate) {
         text.innerHTML = `<strong>${formatDateText(selectedStartDate)}</strong> - Selecciona la fecha de fin`;
         display.classList.add('show');
@@ -926,14 +920,17 @@ function calcularPrecio() {
     const horaFin = document.getElementById('hora-fin').value;
     
     if (servicioSeleccionado && selectedStartDate && selectedEndDate) {
-        const precio = parseFloat(servicioSeleccionado.dataset.precio);
+        const precioPorDia = parseFloat(servicioSeleccionado.dataset.precio);
         const unidad = servicioSeleccionado.dataset.unidad;
         
-        // Calcular días completos
-        let dias = Math.ceil((selectedEndDate - selectedStartDate) / (1000 * 60 * 60 * 24)) + 1;
+        // Calcular días del calendario (incluye primer y último día)
+        const diasCalendario = Math.ceil((selectedEndDate - selectedStartDate) / (1000 * 60 * 60 * 24)) + 1;
+        
+        // Las noches son días - 1
+        let noches = diasCalendario - 1;
+        let horasExtras = 0;
         
         // Calcular horas extras si están definidas
-        let horasExtras = 0;
         if (horaInicio && horaFin) {
             const [horaInicioH, horaInicioM] = horaInicio.split(':').map(Number);
             const [horaFinH, horaFinM] = horaFin.split(':').map(Number);
@@ -941,37 +938,63 @@ function calcularPrecio() {
             const minutosInicio = horaInicioH * 60 + horaInicioM;
             const minutosFin = horaFinH * 60 + horaFinM;
             
-            let totalMinutos = (dias - 1) * 24 * 60 + (minutosFin - minutosInicio);
-            if (totalMinutos < 0) totalMinutos += 24 * 60; // Ajuste si cruza medianoche
+            // Calcular diferencia en minutos
+            let diferenciaMinutos = minutosFin - minutosInicio;
             
-            const horasTotales = totalMinutos / 60;
-            const diasCompletos = Math.floor(horasTotales / 24);
-            horasExtras = horasTotales - (diasCompletos * 24);
-            
-            // Recalcular días
-            dias = diasCompletos;
-            
-            // Si las horas extras son más de 24h, agregar un día
-            if (horasExtras > 24) {
-                dias += Math.floor(horasExtras / 24);
-                horasExtras = horasExtras % 24;
+            // Si es positivo, hay horas extras
+            if (diferenciaMinutos > 0) {
+                horasExtras = diferenciaMinutos / 60;
+            } else if (diferenciaMinutos < 0) {
+                // Si es negativo, significa que termina antes, restar horas
+                horasExtras = diferenciaMinutos / 60; // Será negativo
             }
         }
         
-        // Calcular precio base (días completos)
-        let precioTotal = precio * dias * numeroMascotas;
+        // Calcular precios
+        const precioBaseNoches = precioPorDia * noches * numeroMascotas;
+        const precioPorHora = precioPorDia / 24;
+        const precioHorasExtras = Math.abs(horasExtras) * precioPorHora * numeroMascotas;
+        const tarifaServicio = 4990;
         
-        // Agregar proporción por horas extras
+        let precioTotal = precioBaseNoches;
         if (horasExtras > 0) {
-            const precioHoraExtra = (precio / 24) * horasExtras * numeroMascotas;
-            precioTotal += precioHoraExtra;
+            precioTotal += precioHorasExtras;
+        } else if (horasExtras < 0) {
+            precioTotal -= precioHorasExtras;
         }
         
-        document.getElementById('precio-base').textContent = '$' + precio.toLocaleString('es-CL', {maximumFractionDigits: 0});
-        document.getElementById('total-dias').textContent = dias + (horasExtras > 0 ? ` + ${horasExtras.toFixed(1)}h` : '');
-        document.getElementById('total-mascotas').textContent = numeroMascotas;
-        document.getElementById('precio-total').textContent = '$' + Math.round(precioTotal).toLocaleString('es-CL', {maximumFractionDigits: 0});
-        document.getElementById('price-summary').style.display = 'block';
+        precioTotal += tarifaServicio;
+        
+        // Actualizar el resumen
+        const resumen = document.getElementById('price-summary');
+        resumen.innerHTML = `
+            <div class="price-row">
+                <span>Precio base (${noches} ${noches === 1 ? 'noche' : 'noches'} × $${precioPorDia.toLocaleString('es-CL')})</span>
+                <span>$${Math.round(precioBaseNoches).toLocaleString('es-CL')}</span>
+            </div>
+            ${horasExtras !== 0 ? `
+            <div class="price-row">
+                <span>${horasExtras > 0 ? 'Horas adicionales' : 'Descuento por menos horas'} (${Math.abs(horasExtras).toFixed(1)}h × $${Math.round(precioPorHora).toLocaleString('es-CL')}/h)</span>
+                <span style="color: ${horasExtras > 0 ? '#000' : '#10b981'};">${horasExtras > 0 ? '+' : '-'}$${Math.round(precioHorasExtras).toLocaleString('es-CL')}</span>
+            </div>
+            ` : ''}
+            <div class="price-row">
+                <span>Tarifa de servicio ABCPet</span>
+                <span>$${tarifaServicio.toLocaleString('es-CL')}</span>
+            </div>
+            <div class="price-row">
+                <span>Mascotas</span>
+                <span>${numeroMascotas}</span>
+            </div>
+            <div class="price-row total-row" style="border-top: 2px solid #e5e5e5; padding-top: 12px; margin-top: 12px; font-weight: 700; font-size: 18px;">
+                <span>Total estimado</span>
+                <span>$${Math.round(precioTotal).toLocaleString('es-CL')}</span>
+            </div>
+            <div style="margin-top: 16px; padding: 12px; background: #f8f9fa; border-radius: 8px; font-size: 13px; color: #666; line-height: 1.5;">
+                <strong style="color: #000;">Nota importante:</strong> Los servicios adicionales como peluquería, baño y paseos serán considerados en el agendamiento final entre tú y ${document.querySelector('.request-subtitle').textContent.split('con ')[1] || 'el cuidador'}.
+            </div>
+        `;
+        resumen.style.display = 'block';
     }
 }
 

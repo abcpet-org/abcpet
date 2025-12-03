@@ -54,6 +54,12 @@ class SolicitudReserva(models.Model):
     hora_fin = models.TimeField(null=True, blank=True, verbose_name='Hora de fin')
     
     # Mascotas
+    mascotas = models.ManyToManyField(
+        'abcpet_app.Mascota',
+        blank=True,
+        related_name='solicitudes_reserva',
+        verbose_name='Mascotas'
+    )
     numero_mascotas = models.PositiveIntegerField(default=1, verbose_name='Número de mascotas')
     detalles_mascotas = models.TextField(
         blank=True,
@@ -100,6 +106,54 @@ class SolicitudReserva(models.Model):
         verbose_name='Precio total'
     )
     
+    # Pre-cotización (datos calculados por el cliente)
+    noches = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name='Número de noches',
+        help_text='Calculado automáticamente: días - 1'
+    )
+    horas_adicionales = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name='Horas adicionales',
+        help_text='Diferencia entre hora_inicio y hora_fin'
+    )
+    precio_por_noche = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name='Precio por noche sugerido',
+        help_text='Precio base sugerido por noche del host'
+    )
+    precio_horas_adicionales = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        default=0,
+        verbose_name='Precio horas adicionales',
+        help_text='Costo adicional por horas extras'
+    )
+    tarifa_servicio = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        default=4990,
+        verbose_name='Tarifa de servicio ABCPet',
+        help_text='Tarifa fija de $4,990'
+    )
+    detalles_calculo = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name='Detalles del cálculo',
+        help_text='Desglose completo del cálculo de precios'
+    )
+    
     # Estado
     estado = models.CharField(
         max_length=20,
@@ -140,6 +194,22 @@ class SolicitudReserva(models.Model):
         if self.fecha_inicio and self.fecha_fin:
             return (self.fecha_fin - self.fecha_inicio).days + 1
         return 0
+    
+    def calcular_subtotal_noches(self):
+        """Calcula el subtotal de noches × precio"""
+        if self.noches and self.precio_por_noche:
+            return float(self.noches) * float(self.precio_por_noche)
+        return 0
+    
+    def calcular_ganancia_host(self):
+        """Calcula la ganancia neta del host (subtotal - 25% - $4,990)"""
+        subtotal = self.calcular_subtotal_noches()
+        if self.precio_horas_adicionales:
+            subtotal += float(self.precio_horas_adicionales)
+        
+        comision_25 = subtotal * 0.25
+        ganancia = subtotal - comision_25 - 4990
+        return max(0, ganancia)  # No puede ser negativo
     
     def marcar_como_leida(self):
         """Marca la solicitud como leída por el SuperAmigo"""

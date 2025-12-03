@@ -1197,49 +1197,131 @@
                 </h2>
                 <div class="info-grid">
                     <div class="info-item">
-                        <span class="info-label">Servicio</span>
+                        <span class="info-label">
+                            <i class="fas fa-concierge-bell" style="color: #059669; margin-right: 6px;"></i>
+                            Servicio
+                        </span>
                         <span class="info-value">{{ solicitud.get_servicio_tipo_display }}</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">Fechas</span>
+                        <span class="info-label">
+                            <i class="fas fa-calendar-alt" style="color: #059669; margin-right: 6px;"></i>
+                            Fechas
+                        </span>
                         <span class="info-value">{{ solicitud.fecha_inicio|date:"d M" }} - {{ solicitud.fecha_fin|date:"d M Y" }}</span>
                     </div>
                     {% if solicitud.hora_inicio %}
                     <div class="info-item">
-                        <span class="info-label">Hora de inicio</span>
+                        <span class="info-label">
+                            <i class="fas fa-clock" style="color: #f59e0b; margin-right: 6px;"></i>
+                            Hora de inicio
+                        </span>
                         <span class="info-value">{{ solicitud.hora_inicio|time:"H:i" }}</span>
                     </div>
                     {% endif %}
                     {% if solicitud.hora_fin %}
                     <div class="info-item">
-                        <span class="info-label">Hora de fin</span>
+                        <span class="info-label">
+                            <i class="fas fa-clock" style="color: #f59e0b; margin-right: 6px;"></i>
+                            Hora de fin
+                        </span>
                         <span class="info-value">{{ solicitud.hora_fin|time:"H:i" }}</span>
                     </div>
                     {% endif %}
+                    
+                    {% if es_superamigo %}
+                    <!-- Información extendida para el host -->
                     <div class="info-item">
-                        <span class="info-label">Duración</span>
+                        <span class="info-label">
+                            <i class="fas fa-moon" style="color: #6366f1; margin-right: 6px;"></i>
+                            Noches de servicio
+                        </span>
+                        <span class="info-value" style="font-weight: 700; color: #059669;">{{ solicitud.noches }} noche{{ solicitud.noches|pluralize }}</span>
+                    </div>
+                    
+                    {% if solicitud.horas_adicionales and solicitud.horas_adicionales > 0 %}
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-hourglass-half" style="color: #f59e0b; margin-right: 6px;"></i>
+                            Horas adicionales
+                        </span>
+                        <span class="info-value" style="font-weight: 700; color: #f59e0b;">{{ solicitud.horas_adicionales }}h</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-paw" style="color: #059669; margin-right: 6px;"></i>
+                            Mascotas
+                        </span>
+                        <span class="info-value">{{ solicitud.numero_mascotas }} mascota{{ solicitud.numero_mascotas|pluralize }}</span>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-money-bill-wave" style="color: #10b981; margin-right: 6px;"></i>
+                            Precio solicitado
+                        </span>
+                        <span class="info-value" style="font-size: 18px; font-weight: 700; color: #059669;">${{ solicitud.precio_por_noche|floatformat:0 }}/noche</span>
+                    </div>
+                    
+                    {% if solicitud.precio_total %}
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-calculator" style="color: #6366f1; margin-right: 6px;"></i>
+                            Total servicio cliente
+                        </span>
+                        <span class="info-value info-value-large">${{ solicitud.precio_total|floatformat:0 }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-hand-holding-usd" style="color: #10b981; margin-right: 6px;"></i>
+                            Tu ganancia estimada
+                        </span>
+                        <span class="info-value" style="font-size: 18px; font-weight: 700; color: #10b981;">
+                            ${{ solicitud.calcular_ganancia_host|floatformat:0 }}
+                        </span>
+                    </div>
+                    
+                    {% else %}
+                    <!-- Información básica para el cliente -->
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-history" style="color: #6366f1; margin-right: 6px;"></i>
+                            Duración
+                        </span>
                         <span class="info-value">{{ dias }} día{{ dias|pluralize }}</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">Mascotas</span>
+                        <span class="info-label">
+                            <i class="fas fa-paw" style="color: #059669; margin-right: 6px;"></i>
+                            Mascotas
+                        </span>
                         <span class="info-value">{{ solicitud.numero_mascotas }} mascota{{ solicitud.numero_mascotas|pluralize }}</span>
                     </div>
-                    {% if not es_superamigo %}
                     <div class="info-item">
-                        <span class="info-label">Precio estimado</span>
+                        <span class="info-label">
+                            <i class="fas fa-money-bill-wave" style="color: #10b981; margin-right: 6px;"></i>
+                            Precio estimado
+                        </span>
                         <span class="info-value info-value-large">${{ solicitud.precio_total|floatformat:0 }}</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">Estado</span>
+                        <span class="info-label">
+                            <i class="fas fa-info-circle" style="color: #6366f1; margin-right: 6px;"></i>
+                            Estado
+                        </span>
                         <span class="info-value">
                             {% if solicitud.estado == 'pendiente' %}
-                                <span style="color: #f59e0b;">⏳ Pendiente</span>
+                                <span style="color: #f59e0b;"><i class="fas fa-clock"></i> Pendiente</span>
                             {% elif solicitud.estado == 'aceptada' %}
-                                <span style="color: #10b981;">✓ Aceptada</span>
+                                <span style="color: #10b981;"><i class="fas fa-check-circle"></i> Aceptada</span>
                             {% elif solicitud.estado == 'rechazada' %}
-                                <span style="color: #ef4444;">✕ Rechazada</span>
+                                <span style="color: #ef4444;"><i class="fas fa-times-circle"></i> Rechazada</span>
                             {% elif solicitud.estado == 'completada' %}
-                                <span style="color: #10b981;">✓ Completada</span>
+                                <span style="color: #10b981;"><i class="fas fa-check-double"></i> Completada</span>
                             {% endif %}
                         </span>
                     </div>
@@ -1248,8 +1330,96 @@
 
                 {% if solicitud.mensaje_cliente %}
                 <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e5e5;">
-                    <span class="info-label" style="display: block; margin-bottom: 8px;">Tu mensaje</span>
+                    <span class="info-label" style="display: block; margin-bottom: 8px;">
+                        <i class="fas fa-comment-dots" style="color: #6366f1; margin-right: 6px;"></i>
+                        Mensaje del cliente
+                    </span>
                     <p style="font-size: 14px; color: #333; line-height: 1.6; margin: 0; background: #fafafa; padding: 12px; border-radius: 8px;">{{ solicitud.mensaje_cliente }}</p>
+                </div>
+                {% endif %}
+                
+                <!-- Desglose Financiero Detallado (Solo Host) -->
+                {% if es_superamigo and solicitud.detalles_calculo %}
+                <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid #e5e5e5;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+                        <i class="fas fa-chart-pie" style="color: #10b981; font-size: 18px;"></i>
+                        <span class="info-label" style="font-size: 15px; font-weight: 700; color: #1a1a1a;">Desglose Financiero de la Solicitud</span>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-left: 4px solid #10b981; padding: 16px; border-radius: 8px;">
+                        <!-- Cálculo base -->
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                            <span style="color: #666;">
+                                <i class="fas fa-moon" style="color: #6366f1; margin-right: 6px;"></i>
+                                {{ solicitud.noches }} noche{{ solicitud.noches|pluralize }} × ${{ solicitud.precio_por_noche|floatformat:0 }}
+                            </span>
+                            <span style="font-weight: 600; color: #1a1a1a;">
+                                ${{ solicitud.calcular_subtotal_noches|floatformat:0 }}
+                            </span>
+                        </div>
+                        
+                        {% if solicitud.horas_adicionales and solicitud.horas_adicionales > 0 %}
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                            <span style="color: #666;">
+                                <i class="fas fa-clock" style="color: #f59e0b; margin-right: 6px;"></i>
+                                Horas adicionales ({{ solicitud.horas_adicionales }}h)
+                            </span>
+                            <span style="font-weight: 600; color: #1a1a1a;">
+                                ${{ solicitud.precio_horas_adicionales|floatformat:0 }}
+                            </span>
+                        </div>
+                        {% endif %}
+                        
+                        <div style="height: 1px; background: #a7f3d0; margin: 12px 0;"></div>
+                        
+                        <!-- Subtotal -->
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                            <span style="color: #666; font-weight: 600;">Subtotal del servicio</span>
+                            <span style="font-weight: 700; color: #059669; font-size: 16px;">
+                                ${{ solicitud.calcular_subtotal_noches|floatformat:0 }}{% if solicitud.precio_horas_adicionales %} + ${{ solicitud.precio_horas_adicionales|floatformat:0 }}{% endif %}
+                            </span>
+                        </div>
+                        
+                        <!-- Tarifa administrativa -->
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                            <span style="color: #666;">
+                                <i class="fas fa-shield-alt" style="color: #6366f1; margin-right: 6px;"></i>
+                                Tarifa administrativa
+                            </span>
+                            <span style="font-weight: 600; color: #1a1a1a;">+$4.990</span>
+                        </div>
+                        
+                        <div style="height: 1px; background: #a7f3d0; margin: 12px 0;"></div>
+                        
+                        <!-- Total cliente -->
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 15px; padding: 10px; background: #fff; border-radius: 6px;">
+                            <span style="font-weight: 700; color: #059669;">
+                                <i class="fas fa-user" style="margin-right: 6px;"></i>
+                                Total que paga el cliente
+                            </span>
+                            <span style="font-weight: 800; color: #059669; font-size: 18px;">
+                                ${{ solicitud.precio_total|floatformat:0 }}
+                            </span>
+                        </div>
+                        
+                        <!-- Tu ganancia -->
+                        <div style="background: #fff; padding: 12px; border-radius: 6px; border: 2px dashed #10b981;">
+                            <div style="font-size: 13px; color: #666; margin-bottom: 6px;">Tu ganancia después de comisiones:</div>
+                            <div style="font-size: 12px; color: #888; margin-bottom: 4px;">
+                                <i class="fas fa-calculator" style="color: #10b981; margin-right: 4px;"></i>
+                                Subtotal - 25% comisión - $4.990 tarifa
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-weight: 700; color: #10b981; font-size: 14px;">
+                                    <i class="fas fa-hand-holding-usd" style="margin-right: 6px;"></i>
+                                    Recibirás:
+                                </span>
+                                <span style="font-weight: 800; color: #10b981; font-size: 22px;">
+                                    ${{ solicitud.calcular_ganancia_host|floatformat:0 }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 {% endif %}
                 
@@ -1262,7 +1432,7 @@
 
                 {% if es_superamigo and mascotas_info %}
                 <button class="ver-mascotas-btn" onclick="openMascotasModal()">
-                    🐾 Ver Perfil Completo de Mascotas
+                    <i class="fas fa-paw"></i> Ver Perfil Completo de Mascotas
                 </button>
                 {% endif %}
             </div>
@@ -1271,12 +1441,12 @@
             {% if cotizacion_pendiente %}
             <div class="card" style="margin-top: 24px; border: 2px solid #059669; background: #fff;">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #e5e5e5;">
-                    <h2 class="card-title" style="margin: 0; display: flex; align-items: center; gap: 8px;">
-                        <span style="font-size: 24px;">💰</span>
+                    <h2 class="card-title" style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-file-invoice-dollar" style="font-size: 28px; color: #059669;"></i>
                         <span>Cotización Personalizada</span>
                     </h2>
                     <span style="padding: 6px 14px; background: #059669; color: #fff; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
-                        Pendiente
+                        <i class="fas fa-clock"></i> Pendiente
                     </span>
                 </div>
 
@@ -1295,7 +1465,9 @@
                 <!-- Servicios Adicionales -->
                 {% if cotizacion_pendiente.servicios_adicionales %}
                 <div style="margin-bottom: 16px; padding: 14px; background: #f0f9ff; border-left: 3px solid #0284c7; border-radius: 6px;">
-                    <div style="font-size: 13px; color: #0369a1; font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">⭐ Servicios Incluidos</div>
+                    <div style="font-size: 13px; color: #0369a1; font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <i class="fas fa-star"></i> Servicios Incluidos
+                    </div>
                     {% for servicio in cotizacion_pendiente.servicios_adicionales %}
                     <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; {% if not forloop.last %}border-bottom: 1px solid #bae6fd;{% endif %}">
                         <span style="color: #0c4a6e;">{{ servicio.nombre }}</span>
@@ -1308,40 +1480,70 @@
                 <!-- Mensaje del SuperAmigo -->
                 {% if cotizacion_pendiente.mensaje_superamigo %}
                 <div style="margin-bottom: 16px; padding: 14px; background: #fef3c7; border-left: 3px solid #f59e0b; border-radius: 6px;">
-                    <div style="font-size: 13px; color: #92400e; font-weight: 600; margin-bottom: 6px;">💬 Mensaje del SuperAmigo</div>
+                    <div style="font-size: 13px; color: #92400e; font-weight: 600; margin-bottom: 6px;">
+                        <i class="fas fa-comment-dots"></i> Mensaje del SuperAmigo
+                    </div>
                     <p style="font-size: 14px; color: #78350f; line-height: 1.5; margin: 0;">{{ cotizacion_pendiente.mensaje_superamigo }}</p>
                 </div>
                 {% endif %}
 
-                <!-- Resumen de Totales - Compacto -->
-                <div style="background: #f8f9fa; padding: 16px; border-radius: 10px; margin-bottom: 16px;">
-                    <div style="font-size: 13px; color: #666; font-weight: 600; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Desglose de Costos</div>
-                    
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
-                        <span style="color: #666;">Subtotal</span>
-                        <span style="color: #1a1a1a; font-weight: 500;">${{ cotizacion_pendiente.subtotal|floatformat:0 }}</span>
+                <!-- Resumen de Totales - Simple y Limpio -->
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 16px;">
+                    <div style="font-size: 13px; color: #666; font-weight: 600; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <i class="fas fa-receipt"></i> Resumen de Cotización
                     </div>
-
-                    {% if cotizacion_pendiente.total_descuentos > 0 %}
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
-                        <span style="color: #059669;">💚 Descuento aplicado</span>
-                        <span style="color: #059669; font-weight: 600;">-${{ cotizacion_pendiente.total_descuentos|floatformat:0 }}</span>
+                    
+                    <!-- Precio base por noches -->
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px;">
+                        <span style="color: #666;">
+                            <i class="fas fa-calendar-alt" style="color: #059669; margin-right: 6px;"></i>
+                            {{ cotizacion_pendiente.numero_noches }} noche{{ cotizacion_pendiente.numero_noches|pluralize }} × ${{ cotizacion_pendiente.precio_por_noche|floatformat:0 }}
+                        </span>
+                        <span style="color: #1a1a1a; font-weight: 600;">
+                            ${% widthratio cotizacion_pendiente.precio_por_noche 1 cotizacion_pendiente.numero_noches %}
+                        </span>
+                    </div>
+                    
+                    <!-- Horas adicionales (si aplica) -->
+                    {% if cotizacion_pendiente.horas_adicionales and cotizacion_pendiente.horas_adicionales > 0 %}
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px;">
+                        <span style="color: #666;">
+                            <i class="fas fa-clock" style="color: #f59e0b; margin-right: 6px;"></i>
+                            Horas adicionales ({{ cotizacion_pendiente.horas_adicionales }}h)
+                        </span>
+                        <span style="color: #1a1a1a; font-weight: 600;">${{ cotizacion_pendiente.precio_horas_adicionales|floatformat:0 }}</span>
                     </div>
                     {% endif %}
 
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px;">
-                        <span style="color: #666;">Tarifa servicio (25%)</span>
-                        <span style="color: #1a1a1a; font-weight: 500;">${{ cotizacion_pendiente.total_tarifa_servicio|floatformat:0 }}</span>
+                    <!-- Descuento (si aplica) -->
+                    {% if cotizacion_pendiente.total_descuentos > 0 %}
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px;">
+                        <span style="color: #059669; font-weight: 600;">
+                            <i class="fas fa-tag" style="margin-right: 6px;"></i>
+                            Descuento aplicado
+                        </span>
+                        <span style="color: #059669; font-weight: 700;">-${{ cotizacion_pendiente.total_descuentos|floatformat:0 }}</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Tarifa Administrativa -->
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 15px;">
+                        <span style="color: #666;">
+                            <i class="fas fa-shield-alt" style="color: #6366f1; margin-right: 6px;"></i>
+                            Tarifa Administrativa
+                        </span>
+                        <span style="color: #1a1a1a; font-weight: 600;">$4.990</span>
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; padding-bottom: 12px; margin-bottom: 12px; font-size: 14px; border-bottom: 1px solid #d1d5db;">
-                        <span style="color: #666;">Tarifa admin.</span>
-                        <span style="color: #1a1a1a; font-weight: 500;">$4,990</span>
-                    </div>
+                    <div style="height: 1px; background: #d1d5db; margin: 16px 0;"></div>
 
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #fff; border-radius: 8px; border: 2px solid #059669;">
-                        <strong style="font-size: 16px; color: #1a1a1a;">TOTAL A PAGAR</strong>
-                        <strong style="font-size: 28px; color: #059669; letter-spacing: -0.5px;">${{ cotizacion_pendiente.total_final|floatformat:0 }}</strong>
+                    <!-- Total Final -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-radius: 8px; border: 2px solid #059669;">
+                        <strong style="font-size: 18px; color: #065f46; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-money-bill-wave"></i>
+                            Total a pagar por el cliente
+                        </strong>
+                        <strong style="font-size: 32px; color: #047857; letter-spacing: -0.5px; font-weight: 800;">${{ cotizacion_pendiente.total_final|floatformat:0 }}</strong>
                     </div>
                 </div>
 
@@ -1351,7 +1553,7 @@
                     <!-- Cliente tiene saldo suficiente -->
                     <div style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); padding: 16px; border-radius: 10px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; border: 1px solid #059669;">
                         <div style="background: #059669; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
-                            ✓
+                            <i class="fas fa-check-circle" style="color: #fff;"></i>
                         </div>
                         <div style="flex: 1;">
                             <div style="font-size: 15px; color: #065f46; font-weight: 700; margin-bottom: 2px;">¡Tienes créditos suficientes!</div>
@@ -1365,14 +1567,14 @@
                             {% csrf_token %}
                             <button type="submit" name="rechazar_cotizacion" value="{{ cotizacion_pendiente.id }}" 
                                     style="width: 100%; padding: 14px 12px; background: #fff; color: #666; border: 2px solid #e5e5e5; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;">
-                                ✗ Rechazar
+                                <i class="fas fa-times-circle"></i> Rechazar
                             </button>
                         </form>
                         <form method="post" onsubmit="return confirm('¿Confirmas aprobar esta cotización?\n\nSe descontarán ${{ cotizacion_pendiente.total_final|floatformat:0 }} de tu wallet.');">
                             {% csrf_token %}
                             <button type="submit" name="aprobar_cotizacion" value="{{ cotizacion_pendiente.id }}" 
                                     style="width: 100%; padding: 14px 20px; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3); transition: all 0.2s;">
-                                💳 Aprobar y Pagar
+                                <i class="fas fa-credit-card"></i> Aprobar y Pagar
                             </button>
                         </form>
                     </div>
@@ -1380,7 +1582,7 @@
                     <!-- Cliente NO tiene saldo suficiente -->
                     <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 16px; border-radius: 10px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; border: 1px solid #f59e0b;">
                         <div style="background: #f59e0b; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
-                            ⚠️
+                            <i class="fas fa-exclamation-triangle" style="color: #fff;"></i>
                         </div>
                         <div style="flex: 1;">
                             <div style="font-size: 15px; color: #92400e; font-weight: 700; margin-bottom: 2px;">Créditos insuficientes</div>
@@ -1397,12 +1599,12 @@
                             {% csrf_token %}
                             <button type="submit" name="rechazar_cotizacion" value="{{ cotizacion_pendiente.id }}" 
                                     style="width: 100%; padding: 14px 12px; background: #fff; color: #666; border: 2px solid #e5e5e5; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;">
-                                ✗ Rechazar
+                                <i class="fas fa-times-circle"></i> Rechazar
                             </button>
                         </form>
                         <a href="{% url 'purchase_credits' %}?required={{ cotizacion_pendiente.total_final }}&return={{ request.path }}" 
                            style="padding: 14px 20px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: #fff; border-radius: 8px; font-size: 15px; font-weight: 700; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);">
-                            💰 Comprar Créditos
+                            <i class="fas fa-wallet"></i> Comprar Créditos
                         </a>
                     </div>
                     {% endif %}
@@ -1410,7 +1612,7 @@
                 <!-- Usuario no tiene wallet (ERROR - no debería ocurrir) -->
                 <div style="background: #fee2e2; padding: 16px; border-radius: 10px; margin-bottom: 16px; border: 1px solid #ef4444;">
                     <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-                        <span style="font-size: 20px;">❌</span>
+                        <i class="fas fa-exclamation-circle" style="font-size: 20px; color: #ef4444;"></i>
                         <strong style="font-size: 15px; color: #991b1b;">Error de configuración</strong>
                     </div>
                     <p style="font-size: 13px; color: #b91c1c; margin: 0;">No pudimos acceder a tu monedero. Por favor recarga la página o contacta a soporte técnico.</p>
@@ -1923,12 +2125,15 @@
 
 <!-- Modal de Cotización de Servicio -->
 <div class="modal-overlay" id="modalCotizacion" style="display: none;">
-    <div class="modal-content" style="max-width: 700px;">
+    <div class="modal-content" style="max-width: 800px;">
         <div class="modal-header">
-            <h2 style="margin: 0; font-size: 24px; font-weight: 700; color: #1a1a1a;">
-                💰 Crear Cotización de Servicio
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700; color: #1a1a1a; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-file-invoice-dollar" style="color: #0c8599;"></i>
+                Crear Cotización de Servicio
             </h2>
-            <button type="button" class="modal-close" onclick="cerrarModalCotizacion()" aria-label="Cerrar">✕</button>
+            <button type="button" class="modal-close" onclick="cerrarModalCotizacion()" aria-label="Cerrar">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
         
         <div class="modal-body" style="padding: 24px;">
@@ -1936,30 +2141,250 @@
                 {% csrf_token %}
                 <input type="hidden" name="enviar_cotizacion" value="1">
                 
-                <!-- Información Base de la Solicitud -->
-                <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
-                    <h3 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 600; color: #1a1a1a;">
-                        📅 Información de la Reserva
+                <!-- Información del Cliente -->
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 24px; border: 1px solid #dee2e6;">
+                    <h3 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #212529; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-user-circle" style="color: #6c757d;"></i>
+                        Información del Cliente
                     </h3>
-                    <div class="cotizacion-form-row" style="gap: 12px;">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
                         <div>
-                            <span style="color: #666; font-size: 14px;">Fecha Inicio:</span>
-                            <strong style="display: block; color: #1a1a1a; margin-top: 4px;">{{ solicitud.fecha_inicio|date:"d/m/Y" }}</strong>
+                            <span style="color: #6c757d; font-size: 13px; display: block; margin-bottom: 4px;">Nombre:</span>
+                            <strong style="font-size: 15px; color: #212529;">{{ solicitud.cliente.get_full_name|default:solicitud.cliente.username }}</strong>
                         </div>
                         <div>
-                            <span style="color: #666; font-size: 14px;">Fecha Fin:</span>
-                            <strong style="display: block; color: #1a1a1a; margin-top: 4px;">{{ solicitud.fecha_fin|date:"d/m/Y" }}</strong>
+                            <span style="color: #6c757d; font-size: 13px; display: block; margin-bottom: 4px;">Email:</span>
+                            <strong style="font-size: 15px; color: #212529;">{{ solicitud.cliente.email }}</strong>
                         </div>
+                        {% if solicitud.cliente.phone_number %}
                         <div>
-                            <span style="color: #666; font-size: 14px;">Noches:</span>
-                            <strong style="display: block; color: #1a1a1a; margin-top: 4px;" id="numero_noches">-</strong>
+                            <span style="color: #6c757d; font-size: 13px; display: block; margin-bottom: 4px;">Teléfono:</span>
+                            <strong style="font-size: 15px; color: #212529;">{{ solicitud.cliente.phone_number }}</strong>
                         </div>
+                        {% endif %}
                         <div>
-                            <span style="color: #666; font-size: 14px;">Mascotas:</span>
-                            <strong style="display: block; color: #1a1a1a; margin-top: 4px;">{{ solicitud.mascotas.count }}</strong>
+                            <span style="color: #6c757d; font-size: 13px; display: block; margin-bottom: 4px;">Servicio:</span>
+                            <strong style="font-size: 15px; color: #212529; text-transform: capitalize;">{{ solicitud.servicio_tipo }}</strong>
                         </div>
                     </div>
                 </div>
+
+                <!-- Mascotas del Cliente -->
+                {% if solicitud.mascotas.all %}
+                <div style="background: #f8f9fa; padding: 16px; border-radius: 8px; margin-bottom: 24px; border: 1px solid #dee2e6;">
+                    <h3 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 600; color: #212529; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-paw" style="color: #6c757d;"></i>
+                        Mascotas ({{ solicitud.mascotas.count }})
+                    </h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
+                        {% for mascota in solicitud.mascotas.all %}
+                        <div style="background: white; padding: 12px; border-radius: 6px; border: 1px solid #dee2e6;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                <i class="fas fa-{% if mascota.especie == 'perro' %}dog{% elif mascota.especie == 'gato' %}cat{% else %}paw{% endif %}" style="color: #6c757d; font-size: 16px;"></i>
+                                <strong style="color: #212529; font-size: 15px;">{{ mascota.nombre }}</strong>
+                            </div>
+                            <div style="font-size: 13px; color: #6c757d;">
+                                {{ mascota.especie|title }} • {{ mascota.raza }}
+                            </div>
+                            {% if mascota.edad %}
+                            <div style="font-size: 12px; color: #adb5bd; margin-top: 4px;">
+                                {{ mascota.edad }} años
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Información de Fechas y Horarios -->
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 24px; border: 2px solid #e9ecef;">
+                    <h3 style="margin: 0 0 16px 0; font-size: 18px; font-weight: 700; color: #1a1a1a; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-calendar-alt"></i>
+                        Fechas y Horarios de la Reserva
+                    </h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;">
+                        <div>
+                            <span style="color: #666; font-size: 13px; display: block; margin-bottom: 4px;">
+                                <i class="fas fa-calendar-day"></i> Fecha Inicio:
+                            </span>
+                            <strong style="color: #1a1a1a; font-size: 16px; display: block;">{{ solicitud.fecha_inicio|date:"d/m/Y" }}</strong>
+                            {% if solicitud.hora_inicio %}
+                            <span style="color: #667eea; font-size: 14px; font-weight: 600; display: block; margin-top: 4px;">
+                                <i class="fas fa-clock"></i> {{ solicitud.hora_inicio }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <span style="color: #666; font-size: 13px; display: block; margin-bottom: 4px;">
+                                <i class="fas fa-calendar-check"></i> Fecha Fin:
+                            </span>
+                            <strong style="color: #1a1a1a; font-size: 16px; display: block;">{{ solicitud.fecha_fin|date:"d/m/Y" }}</strong>
+                            {% if solicitud.hora_fin %}
+                            <span style="color: #667eea; font-size: 14px; font-weight: 600; display: block; margin-top: 4px;">
+                                <i class="fas fa-clock"></i> {{ solicitud.hora_fin }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <span style="color: #666; font-size: 13px; display: block; margin-bottom: 4px;">
+                                <i class="fas fa-moon"></i> Noches:
+                            </span>
+                            <strong style="color: #10b981; font-size: 20px; font-weight: 700; display: block;" id="numero_noches">-</strong>
+                        </div>
+                        {% if solicitud.hora_inicio and solicitud.hora_fin %}
+                        <div>
+                            <span style="color: #666; font-size: 13px; display: block; margin-bottom: 4px;">
+                                <i class="fas fa-hourglass-half"></i> Horas Adicionales:
+                            </span>
+                            <strong style="color: #f59e0b; font-size: 16px; font-weight: 700; display: block;" id="horas_adicionales">0h</strong>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Pre-Cotización del Cliente -->
+                {% if solicitud.detalles_calculo %}
+                <div style="background: #f8f9fa; border: 2px solid #dee2e6; border-radius: 8px; padding: 24px; margin-bottom: 24px;">
+                    <h3 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #495057; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-clipboard-list" style="color: #6c757d;"></i>
+                        Solicitud del Cliente
+                    </h3>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+                        <tbody>
+                            <tr style="border-bottom: 1px solid #e9ecef;">
+                                <td style="padding: 10px 0; color: #6c757d; font-size: 14px;">
+                                    {{ solicitud.noches }} noche{{ solicitud.noches|pluralize }} × ${{ solicitud.precio_por_noche|floatformat:0 }} × {{ solicitud.numero_mascotas }} mascota{{ solicitud.numero_mascotas|pluralize }}
+                                </td>
+                                <td style="padding: 10px 0; text-align: right; font-weight: 600; color: #212529; font-size: 14px;">
+                                    ${{ solicitud.detalles_calculo.subtotal_noches|floatformat:0 }}
+                                </td>
+                            </tr>
+                            
+                            {% if solicitud.horas_adicionales and solicitud.horas_adicionales > 0 %}
+                            <tr style="border-bottom: 1px solid #e9ecef;">
+                                <td style="padding: 10px 0; color: #6c757d; font-size: 14px;">
+                                    Horas adicionales ({{ solicitud.horas_adicionales }}h)
+                                </td>
+                                <td style="padding: 10px 0; text-align: right; font-weight: 600; color: #212529; font-size: 14px;">
+                                    ${{ solicitud.precio_horas_adicionales|floatformat:0 }}
+                                </td>
+                            </tr>
+                            {% endif %}
+                            
+                            <tr style="border-bottom: 2px solid #dee2e6;">
+                                <td style="padding: 10px 0; color: #6c757d; font-size: 14px;">
+                                    Tarifa de servicio ABCPet
+                                </td>
+                                <td style="padding: 10px 0; text-align: right; font-weight: 600; color: #212529; font-size: 14px;">
+                                    ${{ solicitud.tarifa_servicio|floatformat:0 }}
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td style="padding: 12px 0 8px 0; color: #212529; font-size: 15px; font-weight: 700;">
+                                    Total Solicitado
+                                </td>
+                                <td style="padding: 12px 0 8px 0; text-align: right; font-weight: 700; color: #212529; font-size: 18px;">
+                                    ${{ solicitud.precio_total|floatformat:0 }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <!-- Cálculo de lo que recibirá el SuperAmigo -->
+                    <div style="background: #e7f5ff; border-left: 4px solid #339af0; padding: 16px; border-radius: 4px; margin-top: 16px;">
+                        <div style="font-size: 14px; color: #495057; margin-bottom: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-wallet" style="color: #0c8599;"></i>
+                            Tu ganancia por este servicio:
+                        </div>
+                        
+                        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                            <tbody>
+                                <tr style="border-bottom: 1px solid rgba(51, 154, 240, 0.2);">
+                                    <td style="padding: 6px 0; color: #495057;">
+                                        Precio base ({{ solicitud.noches }} noches)
+                                    </td>
+                                    <td style="padding: 6px 0; text-align: right; color: #212529; font-weight: 600;">
+                                        ${{ solicitud.detalles_calculo.subtotal_noches|floatformat:0 }}
+                                    </td>
+                                </tr>
+                                
+                                {% if solicitud.horas_adicionales and solicitud.horas_adicionales > 0 %}
+                                <tr style="border-bottom: 1px solid rgba(51, 154, 240, 0.2);">
+                                    <td style="padding: 6px 0; color: #495057;">
+                                        + Horas adicionales ({{ solicitud.horas_adicionales }}h)
+                                    </td>
+                                    <td style="padding: 6px 0; text-align: right; color: #212529; font-weight: 600;">
+                                        ${{ solicitud.precio_horas_adicionales|floatformat:0 }}
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                
+                                <tr style="border-bottom: 1px solid rgba(51, 154, 240, 0.4);">
+                                    <td style="padding: 8px 0; color: #212529; font-weight: 600;">
+                                        = Subtotal del servicio
+                                    </td>
+                                    <td style="padding: 8px 0; text-align: right; color: #212529; font-weight: 700;" id="subtotal_servicio_info">
+                                        $<span id="subtotal_value"></span>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style="padding: 6px 0; color: #6c757d;">
+                                        - Comisión ABCPet (25%)
+                                    </td>
+                                    <td style="padding: 6px 0; text-align: right; font-weight: 600; color: #dc3545;" id="comision_info">
+                                        -$<span id="comision_value"></span>
+                                    </td>
+                                </tr>
+                                
+                                <tr style="border-bottom: 2px solid rgba(51, 154, 240, 0.4);">
+                                    <td style="padding: 6px 0 10px 0; color: #6c757d;">
+                                        - Tarifa administrativa
+                                    </td>
+                                    <td style="padding: 6px 0 10px 0; text-align: right; font-weight: 600; color: #dc3545;">
+                                        -$4.990
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style="padding: 10px 0 0 0; font-size: 15px; font-weight: 700; color: #212529;">
+                                        = Recibirás por servicio
+                                    </td>
+                                    <td style="padding: 10px 0 0 0; text-align: right; font-size: 18px; font-weight: 700; color: #28a745;" id="ganancia_info">
+                                        $<span id="ganancia_value"></span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <script>
+                            // Calcular ganancia inicial
+                            (function() {
+                                const subtotal = {{ solicitud.detalles_calculo.subtotal_noches|default:0 }} + {{ solicitud.precio_horas_adicionales|default:0 }};
+                                const comision = Math.round(subtotal * 0.25);
+                                const ganancia = subtotal - comision - 4990;
+                                
+                                // Función para formatear números con puntos de miles
+                                function formatNumber(num) {
+                                    return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                                }
+                                
+                                document.getElementById('subtotal_value').textContent = formatNumber(subtotal);
+                                document.getElementById('comision_value').textContent = formatNumber(comision);
+                                document.getElementById('ganancia_value').textContent = formatNumber(ganancia);
+                            })();
+                        </script>
+                    </div>
+                    
+                    <p style="margin: 16px 0 0 0; font-size: 13px; color: #6c757d; line-height: 1.5; display: flex; gap: 6px;">
+                        <i class="fas fa-info-circle" style="color: #0c8599; margin-top: 2px;"></i>
+                        <span>Puedes ajustar el precio por noche, agregar servicios adicionales o aplicar descuentos. Los cálculos se actualizarán automáticamente.</span>
+                    </p>
+                </div>
+                {% endif %}
 
                 <!-- Precio por Noche -->
                 <div class="form-group" style="margin-bottom: 20px;">
@@ -1974,10 +2399,15 @@
                         min="0" 
                         step="1000"
                         placeholder="Ej: 15000"
+                        value="{% if solicitud.precio_por_noche %}{{ solicitud.precio_por_noche|floatformat:0 }}{% endif %}"
                         required
                         oninput="calcularTotalesCotizacion()">
                     <small style="color: #666; font-size: 13px; margin-top: 4px; display: block;">
+                        {% if solicitud.precio_por_noche %}
+                        💡 Valor sugerido basado en la solicitud del cliente: ${{ solicitud.precio_por_noche|floatformat:0 }}
+                        {% else %}
                         Precio base por cada noche de estadía
+                        {% endif %}
                     </small>
                 </div>
 
@@ -1991,14 +2421,15 @@
                         type="button" 
                         class="btn-add-servicio" 
                         onclick="agregarServicioAdicional()">
-                        ➕ Agregar Servicio
+                        <i class="fas fa-plus-circle"></i> Agregar Servicio
                     </button>
                 </div>
 
                 <!-- Descuentos -->
                 <div style="background: #fff8e6; padding: 16px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ffd966;">
-                    <h3 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 600; color: #1a1a1a;">
-                        🏷️ Aplicar Descuentos
+                    <h3 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 600; color: #1a1a1a; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-tags" style="color: #f59e0b;"></i>
+                        Aplicar Descuentos
                     </h3>
                     <div class="cotizacion-form-row">
                         <div class="form-group" style="margin-bottom: 0;">
@@ -2051,47 +2482,89 @@
                 </div>
 
                 <!-- Resumen de Cotización -->
-                <div class="cotizacion-resumen">
-                    <h3 style="margin: 0 0 16px 0; font-size: 18px; font-weight: 700; color: #1a1a1a;">
+                <div style="background: #fff; border: 2px solid #dee2e6; border-radius: 8px; padding: 20px; margin-top: 24px;">
+                    <h3 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #495057; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #dee2e6; padding-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-chart-line" style="color: #6c757d;"></i>
                         Resumen de Cotización
                     </h3>
                     
-                    <div class="resumen-row">
-                        <span class="resumen-label">Precio Base:</span>
-                        <span class="resumen-value">
-                            <span id="resumen_precio_base">$0</span> × <span id="resumen_noches">0</span> noches
-                        </span>
-                    </div>
-                    
-                    <div class="resumen-row" id="row_servicios" style="display: none;">
-                        <span class="resumen-label">Servicios Adicionales:</span>
-                        <span class="resumen-value" id="resumen_servicios">$0</span>
-                    </div>
-                    
-                    <div class="resumen-row" style="border-top: 1px solid #e5e5e5; padding-top: 12px; margin-top: 8px;">
-                        <span class="resumen-label">Subtotal:</span>
-                        <span class="resumen-value" id="resumen_subtotal">$0</span>
-                    </div>
-                    
-                    <div class="resumen-row" id="row_descuentos" style="display: none; color: #059669;">
-                        <span class="resumen-label">Descuentos:</span>
-                        <span class="resumen-value" id="resumen_descuentos">-$0</span>
-                    </div>
-                    
-                    <div class="resumen-row">
-                        <span class="resumen-label">Tarifa de Servicio (25%):</span>
-                        <span class="resumen-value" id="resumen_tarifa">$0</span>
-                    </div>
-                    
-                    <div class="resumen-row">
-                        <span class="resumen-label">Tarifa de Administración:</span>
-                        <span class="resumen-value">$4,990</span>
-                    </div>
-                    
-                    <div class="resumen-row total">
-                        <span class="resumen-label">Total Final:</span>
-                        <span class="resumen-value" id="resumen_total">$0</span>
-                    </div>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tbody>
+                            <tr style="border-bottom: 1px solid #e9ecef;">
+                                <td style="padding: 10px 0; color: #6c757d; font-size: 14px;">
+                                    <span id="resumen_noches">0</span> noches × <span id="resumen_precio_base">$0</span>
+                                </td>
+                                <td style="padding: 10px 0; text-align: right; font-weight: 600; color: #212529; font-size: 14px;" id="resumen_subtotal_base">
+                                    $0
+                                </td>
+                            </tr>
+                            
+                            <tr id="row_horas_adicionales" style="display: none; border-bottom: 1px solid #e9ecef;">
+                                <td style="padding: 10px 0; color: #6c757d; font-size: 14px;">
+                                    Horas adicionales
+                                </td>
+                                <td style="padding: 10px 0; text-align: right; font-weight: 600; color: #212529; font-size: 14px;" id="resumen_horas_adicionales">
+                                    $0
+                                </td>
+                            </tr>
+                            
+                            <tr id="row_servicios" style="display: none; border-bottom: 1px solid #e9ecef;">
+                                <td style="padding: 10px 0; color: #6c757d; font-size: 14px;">
+                                    Servicios adicionales
+                                </td>
+                                <td style="padding: 10px 0; text-align: right; font-weight: 600; color: #212529; font-size: 14px;" id="resumen_servicios">
+                                    $0
+                                </td>
+                            </tr>
+                            
+                            <tr id="row_descuentos" style="display: none; border-bottom: 1px solid #e9ecef;">
+                                <td style="padding: 10px 0; color: #28a745; font-size: 14px;">
+                                    Descuentos aplicados
+                                </td>
+                                <td style="padding: 10px 0; text-align: right; font-weight: 600; color: #28a745; font-size: 14px;" id="resumen_descuentos">
+                                    -$0
+                                </td>
+                            </tr>
+                            
+                            <tr style="border-bottom: 1px solid #e9ecef;">
+                                <td style="padding: 10px 0; color: #6c757d; font-size: 14px;">
+                                    Tarifa Administrativa
+                                </td>
+                                <td style="padding: 10px 0; text-align: right; font-weight: 600; color: #212529; font-size: 14px;">
+                                    $4,990
+                                </td>
+                            </tr>
+                            
+                            <tr style="border-bottom: 2px solid #dee2e6;">
+                                <td style="padding: 12px 0 8px 0; color: #212529; font-size: 15px; font-weight: 700;">
+                                    Total a pagar por el cliente
+                                </td>
+                                <td style="padding: 12px 0 8px 0; text-align: right; font-weight: 700; color: #212529; font-size: 18px;" id="resumen_total">
+                                    $0
+                                </td>
+                            </tr>
+                            
+                            <!-- Lo que recibirá el SuperAmigo -->
+                            <tr>
+                                <td colspan="2" style="padding-top: 16px;">
+                                    <div style="background: #e7f5ff; border-left: 4px solid #339af0; padding: 12px; border-radius: 4px;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span style="font-size: 14px; font-weight: 600; color: #495057; display: flex; align-items: center; gap: 6px;">
+                                                <i class="fas fa-hand-holding-usd" style="color: #28a745;"></i>
+                                                Recibirás por este servicio
+                                            </span>
+                                            <span style="font-size: 18px; font-weight: 700; color: #28a745;" id="resumen_ganancia_host">
+                                                $0
+                                            </span>
+                                        </div>
+                                        <div style="font-size: 12px; color: #6c757d; margin-top: 6px;">
+                                            Subtotal - 25% comisión - $4,990 tarifa administrativa
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
 
                 <!-- Botones de Acción -->
@@ -2106,8 +2579,9 @@
                     <button 
                         type="submit" 
                         class="btn-primary" 
-                        style="flex: 2;">
-                        📤 Enviar Cotización al Cliente
+                        style="flex: 2; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i class="fas fa-paper-plane"></i>
+                        Enviar Cotización al Cliente
                     </button>
                 </div>
             </form>
@@ -2139,7 +2613,8 @@ function calcularNumeroNoches() {
     const fechaInicio = new Date('{{ solicitud.fecha_inicio|date:"Y-m-d" }}');
     const fechaFin = new Date('{{ solicitud.fecha_fin|date:"Y-m-d" }}');
     const diffTime = Math.abs(fechaFin - fechaInicio);
-    numeroNoches = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const diasCalendario = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+    numeroNoches = diasCalendario - 1; // Noches = días calendario - 1
     
     const elementoNoches = document.getElementById('numero_noches');
     if (elementoNoches) {
@@ -2150,6 +2625,55 @@ function calcularNumeroNoches() {
     if (elementoResumenNoches) {
         elementoResumenNoches.textContent = numeroNoches;
     }
+    
+    // Calcular horas adicionales si hay horarios definidos
+    {% if solicitud.hora_inicio and solicitud.hora_fin %}
+    const horaInicio = '{{ solicitud.hora_inicio|time:"H:i" }}';
+    const horaFin = '{{ solicitud.hora_fin|time:"H:i" }}';
+    
+    if (horaInicio && horaFin && horaInicio !== horaFin) {
+        const partsInicio = horaInicio.split(':');
+        const partsFin = horaFin.split(':');
+        
+        if (partsInicio.length === 2 && partsFin.length === 2) {
+            const horaI = parseInt(partsInicio[0], 10);
+            const minI = parseInt(partsInicio[1], 10);
+            const horaF = parseInt(partsFin[0], 10);
+            const minF = parseInt(partsFin[1], 10);
+            
+            if (!isNaN(horaI) && !isNaN(minI) && !isNaN(horaF) && !isNaN(minF)) {
+                const minutosInicio = horaI * 60 + minI;
+                const minutosFin = horaF * 60 + minF;
+                
+                let diferenciaMinutos = 0;
+                
+                // Si hora fin es menor, significa que cruza medianoche (día siguiente)
+                if (minutosFin < minutosInicio) {
+                    diferenciaMinutos = (1440 - minutosInicio) + minutosFin; // 1440 = 24h en minutos
+                } else {
+                    diferenciaMinutos = minutosFin - minutosInicio;
+                }
+                
+                const horasAdicionales = Math.floor(diferenciaMinutos / 60);
+                const minutosRestantes = diferenciaMinutos % 60;
+                
+                const elementoHoras = document.getElementById('horas_adicionales');
+                if (elementoHoras) {
+                    if (minutosRestantes > 0) {
+                        elementoHoras.textContent = `${horasAdicionales}h ${minutosRestantes}m`;
+                    } else {
+                        elementoHoras.textContent = `${horasAdicionales}h`;
+                    }
+                }
+            }
+        }
+    }
+    {% else %}
+    const elementoHoras = document.getElementById('horas_adicionales');
+    if (elementoHoras) {
+        elementoHoras.textContent = '0h';
+    }
+    {% endif %}
 }
 
 // Abrir modal de cotización
@@ -2232,7 +2756,7 @@ function agregarServicioAdicional() {
                 class="btn-remove-servicio" 
                 onclick="removerServicio(${index})"
                 title="Eliminar servicio">
-                🗑️
+                <i class="fas fa-trash-alt"></i>
             </button>
         </div>
     `;
@@ -2255,8 +2779,16 @@ function calcularTotalesCotizacion() {
     // Obtener precio por noche
     const precioNoche = parseFloat(document.getElementById('precio_noche')?.value || 0);
     
-    // Calcular precio base
+    // Calcular precio base (noches × precio)
     const precioBase = precioNoche * numeroNoches;
+    
+    // Calcular horas adicionales si existen
+    let precioHorasAdicionales = 0;
+    {% if solicitud.horas_adicionales and solicitud.horas_adicionales > 0 %}
+    const horasAdicionales = {{ solicitud.horas_adicionales }};
+    const precioPorHora = precioNoche / 24; // Precio por hora basado en precio por noche
+    precioHorasAdicionales = horasAdicionales * precioPorHora;
+    {% endif %}
     
     // Calcular servicios adicionales
     let totalServicios = 0;
@@ -2266,8 +2798,8 @@ function calcularTotalesCotizacion() {
         totalServicios += precio;
     });
     
-    // Calcular subtotal
-    const subtotal = precioBase + totalServicios;
+    // Calcular subtotal (precio base + horas adicionales + servicios, sin tarifa ABCPet)
+    const subtotal = precioBase + precioHorasAdicionales + totalServicios;
     
     // Calcular descuentos
     const descuentoPorcentaje = parseFloat(document.getElementById('descuento_porcentaje')?.value || 0);
@@ -2284,38 +2816,64 @@ function calcularTotalesCotizacion() {
     // Calcular subtotal con descuento
     const subtotalConDescuento = Math.max(0, subtotal - totalDescuentos);
     
-    // Calcular tarifa de servicio (25%)
-    const tarifaServicio = subtotalConDescuento * 0.25;
-    
-    // Tarifa de administración fija
+    // Tarifa de administración fija (la paga el cliente)
     const tarifaAdmin = 4990;
     
-    // Total final
-    const totalFinal = subtotalConDescuento + tarifaServicio + tarifaAdmin;
+    // Total final que paga el cliente
+    const totalFinal = subtotalConDescuento + tarifaAdmin;
+    
+    // Calcular lo que recibirá el SuperAmigo
+    // Subtotal con descuento - 25% comisión - $4,990 tarifa admin
+    const comision25 = subtotalConDescuento * 0.25;
+    const gananciaHost = subtotalConDescuento - comision25 - tarifaAdmin;
     
     // Actualizar UI del resumen
     document.getElementById('resumen_precio_base').textContent = formatearPrecio(precioNoche);
+    document.getElementById('resumen_subtotal_base').textContent = formatearPrecio(precioBase);
+    
+    // Mostrar/ocultar horas adicionales
+    if (precioHorasAdicionales > 0) {
+        document.getElementById('row_horas_adicionales').style.display = 'table-row';
+        document.getElementById('resumen_horas_adicionales').textContent = formatearPrecio(precioHorasAdicionales);
+    } else {
+        document.getElementById('row_horas_adicionales').style.display = 'none';
+    }
     
     // Mostrar/ocultar servicios adicionales
     if (totalServicios > 0) {
-        document.getElementById('row_servicios').style.display = 'flex';
+        document.getElementById('row_servicios').style.display = 'table-row';
         document.getElementById('resumen_servicios').textContent = formatearPrecio(totalServicios);
     } else {
         document.getElementById('row_servicios').style.display = 'none';
     }
     
-    document.getElementById('resumen_subtotal').textContent = formatearPrecio(subtotal);
-    
     // Mostrar/ocultar descuentos
     if (totalDescuentos > 0) {
-        document.getElementById('row_descuentos').style.display = 'flex';
+        document.getElementById('row_descuentos').style.display = 'table-row';
         document.getElementById('resumen_descuentos').textContent = '-' + formatearPrecio(totalDescuentos);
     } else {
         document.getElementById('row_descuentos').style.display = 'none';
     }
     
-    document.getElementById('resumen_tarifa').textContent = formatearPrecio(tarifaServicio);
     document.getElementById('resumen_total').textContent = formatearPrecio(totalFinal);
+    document.getElementById('resumen_ganancia_host').textContent = formatearPrecio(Math.max(0, gananciaHost));
+    
+    // Actualizar también la sección de información de ganancia en la parte superior
+    // Usa el subtotal SIN descuentos para mostrar el cálculo base (noches + horas adicionales)
+    const subtotalElement = document.getElementById('subtotal_value');
+    const comisionElement = document.getElementById('comision_value');
+    const gananciaElement = document.getElementById('ganancia_value');
+    
+    if (subtotalElement && comisionElement && gananciaElement) {
+        // Subtotal sin servicios adicionales ni descuentos (solo noches + horas)
+        const subtotalBase = precioBase + precioHorasAdicionales;
+        const comisionBase = Math.round(subtotalBase * 0.25);
+        const gananciaBase = subtotalBase - comisionBase - tarifaAdmin;
+        
+        subtotalElement.textContent = Math.round(subtotalBase).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        comisionElement.textContent = Math.round(comisionBase).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        gananciaElement.textContent = Math.round(Math.max(0, gananciaBase)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
 }
 
 // Formatear precio a CLP

@@ -1,0 +1,2392 @@
+{% load static %}
+{% load mathfilters %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Dashboard | ABCPet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #E41E26;
+            --primary-dark: #c01a20;
+            --primary-light: #ff484e;
+            --secondary: #1D1D1D;
+            --background: #f8f9fa;
+            --surface: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header ABCPet Style */
+        .admin-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .header-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 2rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .logo-text span {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Navigation Menu */
+        .admin-nav {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .nav-item {
+            padding: 0.625rem 1rem;
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-item:hover {
+            background: var(--background);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: rgba(228, 30, 38, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            font-size: 1rem;
+        }
+
+        /* User Menu */
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            background: var(--background);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .user-info:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: var(--background);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .btn-icon:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Quick Actions Bar */
+        .quick-actions {
+            background: var(--surface);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .quick-actions-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover {
+            background: var(--background);
+            color: var(--primary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border-left: 4px solid;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            opacity: 0.05;
+            transform: translate(30%, -30%);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card:hover::before {
+            transform: translate(20%, -20%) scale(1.2);
+        }
+
+        .stat-card.red { border-left-color: var(--primary); }
+        .stat-card.red::before { background: var(--primary); }
+        
+        .stat-card.green { border-left-color: var(--success); }
+        .stat-card.green::before { background: var(--success); }
+        
+        .stat-card.blue { border-left-color: var(--info); }
+        .stat-card.blue::before { background: var(--info); }
+        
+        .stat-card.yellow { border-left-color: var(--warning); }
+        .stat-card.yellow::before { background: var(--warning); }
+        
+        .stat-card.purple { border-left-color: #8b5cf6; }
+        .stat-card.purple::before { background: #8b5cf6; }
+        
+        .stat-card.indigo { border-left-color: #6366f1; }
+        .stat-card.indigo::before { background: #6366f1; }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-label {
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-card.red .stat-icon { 
+            background: linear-gradient(135deg, rgba(228, 30, 38, 0.1), rgba(228, 30, 38, 0.2)); 
+            color: var(--primary);
+        }
+        .stat-card.green .stat-icon { 
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.2)); 
+            color: var(--success); 
+        }
+        .stat-card.blue .stat-icon { 
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.2)); 
+            color: var(--info); 
+        }
+        .stat-card.yellow .stat-icon { 
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.2)); 
+            color: var(--warning); 
+        }
+        .stat-card.purple .stat-icon { 
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(139, 92, 246, 0.2)); 
+            color: #8b5cf6; 
+        }
+        .stat-card.indigo .stat-icon { 
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.2)); 
+            color: #6366f1; 
+        }
+
+        .stat-value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .stat-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-subtitle.positive {
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .stat-subtitle.warning {
+            color: var(--warning);
+            font-weight: 500;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            font-size: 0.938rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+            white-space: nowrap;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+            background: rgba(228, 30, 38, 0.05);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: rgba(228, 30, 38, 0.05);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Section */
+        .section {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .section:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, rgba(228, 30, 38, 0.05), rgba(228, 30, 38, 0.1));
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem 1.25rem;
+            font-size: 0.813rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        td {
+            padding: 1.25rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.938rem;
+        }
+
+        tbody tr {
+            transition: all 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(228, 30, 38, 0.03);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* User Avatar in tables */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--border);
+            border: 2px solid var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .user-avatar.no-photo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            font-size: 1rem;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 0.125rem;
+        }
+
+        .user-email {
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.875rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.2));
+            color: var(--success);
+        }
+
+        .badge.warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.2));
+            color: var(--warning);
+        }
+
+        .badge.danger {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.2));
+            color: var(--danger);
+        }
+
+        .badge.info {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.2));
+            color: var(--info);
+        }
+
+        .badge.gray {
+            background: rgba(100, 116, 139, 0.1);
+            color: var(--text-secondary);
+        }
+
+        /* Action buttons in tables */
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            font-size: 0.813rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .action-btn.edit {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--info);
+        }
+
+        .action-btn.edit:hover {
+            background: var(--info);
+            color: white;
+        }
+
+        .action-btn.delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .action-btn.delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .action-btn.approve {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .action-btn.approve:hover {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Activity Badge */
+        .activity-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .activity-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Payment Status Badges */
+        .badge-pendiente {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.25));
+            color: #f59e0b;
+            padding: 0.375rem 0.875rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-procesando {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.25));
+            color: #3b82f6;
+            padding: 0.375rem 0.875rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-pagado {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.25));
+            color: #10b981;
+            padding: 0.375rem 0.875rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-anulado {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.25));
+            color: #ef4444;
+            padding: 0.375rem 0.875rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-reembolsado {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(139, 92, 246, 0.25));
+            color: #8b5cf6;
+            padding: 0.375rem 0.875rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: var(--background);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.938rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(228, 30, 38, 0.1);
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        .btn-primary {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 0.938rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            padding: 0.75rem 1.5rem;
+            background: var(--background);
+            color: var(--text-secondary);
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 0.938rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 1.5rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .tab {
+                white-space: nowrap;
+            }
+
+            table {
+                font-size: 0.813rem;
+            }
+
+            th, td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header ABCPet Style -->
+    <header class="admin-header">
+        <div class="header-container">
+            <!-- Logo -->
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>ABCPet Admin</h1>
+                    <span>Super Dashboard</span>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="admin-nav">
+                <a href="#" class="nav-item active" onclick="switchTab('overview'); return false;">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Resumen</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('users'); return false;">
+                    <i class="fas fa-users"></i>
+                    <span>Usuarios</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('superamigos'); return false;">
+                    <i class="fas fa-star"></i>
+                    <span>SuperAmigos</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('reservas'); return false;">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Reservas</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('finanzas'); return false;">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Finanzas</span>
+                </a>
+            </nav>
+
+            <!-- User Menu -->
+            <div class="user-menu">
+                <button class="btn-icon" title="Notificaciones">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <div class="user-info">
+                    <div class="user-avatar">SA</div>
+                    <div class="user-details">
+                        <div class="user-name">Super Admin</div>
+                        <div class="user-role">Root Access</div>
+                    </div>
+                </div>
+                <a href="{% url 'logout' %}" class="btn-icon" title="Cerrar Sesión">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Quick Actions Bar -->
+    <div class="quick-actions">
+        <div class="quick-actions-container">
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="alert('Crear Usuario')">
+                    <i class="fas fa-user-plus"></i>
+                    Crear Usuario
+                </button>
+                <button class="btn btn-outline" onclick="alert('Aprobar SuperAmigos')">
+                    <i class="fas fa-check-circle"></i>
+                    Aprobar SuperAmigos
+                </button>
+                <button class="btn btn-ghost" onclick="alert('Exportar Datos')">
+                    <i class="fas fa-download"></i>
+                    Exportar
+                </button>
+            </div>
+            <div class="action-buttons">
+                <a href="{% url 'dashboard' %}" class="btn btn-ghost">
+                    <i class="fas fa-home"></i>
+                    Dashboard Regular
+                </a>
+                <a href="/admin/" class="btn btn-ghost">
+                    <i class="fas fa-cog"></i>
+                    Django Admin
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Tab: Resumen -->
+        <div id="tab-overview" class="tab-content active">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <!-- Usuarios -->
+                <div class="stat-card red">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-label">Total Usuarios</div>
+                            <div class="stat-value">{{ total_usuarios|default:0 }}</div>
+                            <div class="stat-subtitle positive">+{{ usuarios_nuevos_mes|default:0 }} este mes</div>
+                        </div>
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    </div>
+                </div>
+
+                <!-- Usuarios Activos -->
+                <div class="stat-card green">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-label">Usuarios Activos</div>
+                            <div class="stat-value">{{ usuarios_activos_mes|default:0 }}</div>
+                            <div class="stat-subtitle">
+                                <span class="activity-badge">
+                                    <span class="activity-dot"></span>
+                                    {{ usuarios_activos_semana|default:0 }} esta semana
+                                </span>
+                            </div>
+                        </div>
+                        <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                    </div>
+                </div>
+
+                <!-- SuperAmigos -->
+                <div class="stat-card purple">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-label">SuperAmigos</div>
+                            <div class="stat-value">{{ total_superamigos|default:0 }}</div>
+                            <div class="stat-subtitle {% if superamigos_pendientes > 0 %}warning{% endif %}">
+                                {% if superamigos_pendientes > 0 %}
+                                    ⚠️ {{ superamigos_pendientes }} pendientes
+                                {% else %}
+                                    ✓ Sin pendientes
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    </div>
+                </div>
+
+                <!-- Mascotas -->
+                <div class="stat-card yellow">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-label">Mascotas Registradas</div>
+                            <div class="stat-value">{{ total_mascotas|default:0 }}</div>
+                            <div class="stat-subtitle">+{{ mascotas_nuevas_mes|default:0 }} este mes</div>
+                        </div>
+                        <div class="stat-icon"><i class="fas fa-paw"></i></div>
+                    </div>
+                </div>
+
+                <!-- Reservas -->
+                <div class="stat-card indigo">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-label">Reservas Totales</div>
+                            <div class="stat-value">{{ total_reservas|default:0 }}</div>
+                            <div class="stat-subtitle {% if reservas_pendientes > 0 %}warning{% endif %}">
+                                {{ reservas_pendientes|default:0 }} pendientes
+                            </div>
+                        </div>
+                        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                    </div>
+                </div>
+
+                <!-- Ingresos -->
+                <div class="stat-card green">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-label">Ingresos Totales</div>
+                            <div class="stat-value">${{ ingresos_brutos_totales|default:0|floatformat:0 }}</div>
+                            <div class="stat-subtitle positive">${{ ingresos_mes|default:0|floatformat:0 }} este mes</div>
+                        </div>
+                        <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+                    </div>
+                </div>
+
+                <!-- Comisión ABCPet -->
+                <div class="stat-card red">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-label">Comisión ABCPet (25%)</div>
+                            <div class="stat-value">${{ comision_abcpet|default:0|floatformat:0 }}</div>
+                            <div class="stat-subtitle">Neto: ${{ ingresos_netos|default:0|floatformat:0 }}</div>
+                        </div>
+                        <div class="stat-icon"><i class="fas fa-percentage"></i></div>
+                    </div>
+                </div>
+
+                <!-- Cotizaciones -->
+                <div class="stat-card blue">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-label">Cotizaciones</div>
+                            <div class="stat-value">{{ total_cotizaciones|default:0 }}</div>
+                            <div class="stat-subtitle">{{ cotizaciones_pagadas|default:0 }} pagadas</div>
+                        </div>
+                        <div class="stat-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-chart-line"></i>
+                        Ingresos Mensuales (Últimos 6 meses)
+                    </h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="incomeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Actividad del Sistema</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-label">Usuarios Online (7 días)</div>
+                        <div class="stat-value">{{ actividad_sistema.usuarios_online|default:0 }}</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-label">Reservas Activas</div>
+                        <div class="stat-value">{{ actividad_sistema.reservas_activas|default:0 }}</div>
+                    </div>
+                    <div class="stat-card yellow">
+                        <div class="stat-label">Cotizaciones Pendientes</div>
+                        <div class="stat-value">{{ actividad_sistema.cotizaciones_pendientes|default:0 }}</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-label">SuperAmigos Pendientes</div>
+                        <div class="stat-value">{{ actividad_sistema.superamigos_pendientes|default:0 }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Usuarios -->
+        <div id="tab-users" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Usuarios Recientes (Últimos 10)</h2>
+                    <a href="/admin/abcpet_app/customuser/" class="btn btn-light">Ver Todos</a>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuario</th>
+                                <th>Registro</th>
+                                <th>Último Login</th>
+                                <th>SuperAmigo</th>
+                                <th>Mascotas</th>
+                                <th>Reservas</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for usuario in usuarios_recientes %}
+                            <tr>
+                                <td>#{{ usuario.id }}</td>
+                                <td>
+                                    <div class="user-info">
+                                        {% if usuario.foto %}
+                                        <img src="{{ usuario.foto }}" alt="{{ usuario.nombre }}" class="user-avatar">
+                                        {% else %}
+                                        <div class="user-avatar no-photo">{{ usuario.nombre|first|upper }}</div>
+                                        {% endif %}
+                                        <div class="user-details">
+                                            <span class="user-name">{{ usuario.nombre }}</span>
+                                            <span class="user-email">{{ usuario.email }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ usuario.fecha_registro|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if usuario.ultimo_login %}
+                                        {{ usuario.ultimo_login|date:"d/m/Y H:i" }}
+                                    {% else %}
+                                        <span class="badge gray">Nunca</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if usuario.es_superamigo %}
+                                        <span class="badge success">✓ Sí</span>
+                                    {% else %}
+                                        <span class="badge gray">No</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ usuario.num_mascotas }}</td>
+                                <td>{{ usuario.num_reservas }}</td>
+                                <td>
+                                    {% if usuario.is_active %}
+                                        <span class="badge success">Activo</span>
+                                    {% else %}
+                                        <span class="badge danger">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8">
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon">📭</div>
+                                        <p>No hay usuarios registrados</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: SuperAmigos -->
+        <div id="tab-superamigos" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Top SuperAmigos por Ingresos</h2>
+                    <a href="/admin/host_registration/progresoregistrohost/" class="btn btn-light">Ver Todos</a>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ranking</th>
+                                <th>SuperAmigo</th>
+                                <th>Reservas Pagadas</th>
+                                <th>Ingresos Totales</th>
+                                <th>Fecha Aprobación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sa in superamigos_top %}
+                            <tr>
+                                <td>
+                                    <strong style="font-size: 1.25rem;">
+                                        {% if forloop.counter == 1 %}🥇
+                                        {% elif forloop.counter == 2 %}🥈
+                                        {% elif forloop.counter == 3 %}🥉
+                                        {% else %}#{{ forloop.counter }}
+                                        {% endif %}
+                                    </strong>
+                                </td>
+                                <td>
+                                    <div class="user-info">
+                                        {% if sa.foto %}
+                                        <img src="{{ sa.foto }}" alt="{{ sa.nombre }}" class="user-avatar">
+                                        {% else %}
+                                        <div class="user-avatar no-photo">{{ sa.nombre|first|upper }}</div>
+                                        {% endif %}
+                                        <div class="user-details">
+                                            <span class="user-name">{{ sa.nombre }}</span>
+                                            <span class="user-email">{{ sa.email }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><strong>{{ sa.reservas_pagadas }}</strong></td>
+                                <td><strong style="color: #10b981;">${{ sa.ingresos_total|floatformat:0 }}</strong></td>
+                                <td>{{ sa.fecha_aprobacion|date:"d/m/Y" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon">⭐</div>
+                                        <p>No hay SuperAmigos aprobados aún</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Reservas -->
+        <div id="tab-reservas" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Reservas Recientes (Últimas 15)</h2>
+                    <a href="/admin/host_registration/solicitudreserva/" class="btn btn-light">Ver Todas</a>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>SuperAmigo</th>
+                                <th>Servicio</th>
+                                <th>Fecha Inicio</th>
+                                <th>Fecha Fin</th>
+                                <th>Estado</th>
+                                <th>Pago</th>
+                                <th>Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reserva in reservas_recientes %}
+                            <tr>
+                                <td>#{{ reserva.id }}</td>
+                                <td>{{ reserva.cliente }}</td>
+                                <td>{{ reserva.superamigo }}</td>
+                                <td>{{ reserva.servicio }}</td>
+                                <td>{{ reserva.fecha_inicio|date:"d/m/Y" }}</td>
+                                <td>{{ reserva.fecha_fin|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if reserva.estado == 'aceptada' %}
+                                        <span class="badge success">Aceptada</span>
+                                    {% elif reserva.estado == 'pendiente' %}
+                                        <span class="badge warning">Pendiente</span>
+                                    {% elif reserva.estado == 'rechazada' %}
+                                        <span class="badge danger">Rechazada</span>
+                                    {% else %}
+                                        <span class="badge gray">{{ reserva.estado }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if reserva.estado_pago == 'pagada' %}
+                                        <span class="badge success">Pagada</span>
+                                    {% elif reserva.estado_pago == 'aprobada' %}
+                                        <span class="badge info">Aprobada</span>
+                                    {% elif reserva.estado_pago == 'pendiente' %}
+                                        <span class="badge warning">Pendiente</span>
+                                    {% else %}
+                                        <span class="badge gray">{{ reserva.estado_pago }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if reserva.monto %}
+                                        <strong>${{ reserva.monto|floatformat:0 }}</strong>
+                                    {% else %}
+                                        <span class="badge gray">Sin cotizar</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="9">
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon">📅</div>
+                                        <p>No hay reservas registradas</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Finanzas -->
+        <div id="tab-finanzas" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Resumen Financiero</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card green">
+                        <div class="stat-label">Ingresos Brutos Totales</div>
+                        <div class="stat-value">${{ ingresos_brutos_totales|default:0|floatformat:0 }}</div>
+                        <div class="stat-subtitle">Monto total facturado</div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-label">Comisión ABCPet (25%)</div>
+                        <div class="stat-value">${{ comision_abcpet|default:0|floatformat:0 }}</div>
+                        <div class="stat-subtitle">Ganancia de la plataforma</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-label">Ingresos Netos SuperAmigos</div>
+                        <div class="stat-value">${{ ingresos_netos|default:0|floatformat:0 }}</div>
+                        <div class="stat-subtitle">75% del total</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-label">Total en Wallets</div>
+                        <div class="stat-value">${{ total_en_wallets|default:0|floatformat:0 }}</div>
+                        <div class="stat-subtitle">Fondos en billeteras</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">Desglose de Comisiones</h2>
+                </div>
+                <div style="padding: 1rem;">
+                    <table style="width: 100%; max-width: 600px;">
+                        <tr>
+                            <td style="padding: 0.5rem; font-weight: 500;">Ingresos Brutos:</td>
+                            <td style="padding: 0.5rem; text-align: right; font-size: 1.125rem; font-weight: 600;">
+                                ${{ ingresos_brutos_totales|default:0|floatformat:0 }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.5rem; font-weight: 500; color: #ef4444;">Comisión ABCPet (25%):</td>
+                            <td style="padding: 0.5rem; text-align: right; font-size: 1.125rem; font-weight: 600; color: #ef4444;">
+                                - ${{ comision_abcpet|default:0|floatformat:0 }}
+                            </td>
+                        </tr>
+                        <tr style="border-top: 2px solid #e2e8f0;">
+                            <td style="padding: 0.5rem; font-weight: 600;">Ingresos Netos SuperAmigos:</td>
+                            <td style="padding: 0.5rem; text-align: right; font-size: 1.25rem; font-weight: 700; color: #10b981;">
+                                ${{ ingresos_netos|default:0|floatformat:0 }}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Gestión de Pagos a SuperAmigos -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-money-bill-transfer"></i> Gestión de Pagos a SuperAmigos
+                    </h2>
+                </div>
+
+                <!-- Métricas de Pagos -->
+                <div class="stats-grid" style="margin-bottom: 2rem;">
+                    <div class="stat-card" style="border-left: 4px solid #f59e0b;">
+                        <div class="stat-label">Pendiente de Pago</div>
+                        <div class="stat-value">${{ pagos_stats.total_pendiente|default:0|floatformat:0 }}</div>
+                        <div class="stat-subtitle">{{ pagos_stats.cantidad_pendiente }} cotizaciones</div>
+                    </div>
+                    <div class="stat-card" style="border-left: 4px solid #3b82f6;">
+                        <div class="stat-label">En Procesamiento</div>
+                        <div class="stat-value">${{ pagos_stats.total_procesando|default:0|floatformat:0 }}</div>
+                        <div class="stat-subtitle">{{ pagos_stats.cantidad_procesando }} cotizaciones</div>
+                    </div>
+                    <div class="stat-card" style="border-left: 4px solid #10b981;">
+                        <div class="stat-label">Pagados</div>
+                        <div class="stat-value">${{ pagos_stats.total_pagado|default:0|floatformat:0 }}</div>
+                        <div class="stat-subtitle">{{ pagos_stats.cantidad_pagado }} cotizaciones</div>
+                    </div>
+                    <div class="stat-card" style="border-left: 4px solid #ef4444;">
+                        <div class="stat-label">Anulados</div>
+                        <div class="stat-value">${{ pagos_stats.total_anulado|default:0|floatformat:0 }}</div>
+                        <div class="stat-subtitle">{{ pagos_stats.cantidad_anulado }} cotizaciones</div>
+                    </div>
+                </div>
+
+                <!-- Filtros -->
+                <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+                    <select id="filtro-estado" style="padding: 0.5rem 1rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.875rem;">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="procesando">Procesando</option>
+                        <option value="pagado">Pagado</option>
+                        <option value="anulado">Anulado</option>
+                        <option value="reembolsado">Reembolsado</option>
+                    </select>
+                    
+                    <input type="text" id="filtro-superamigo" placeholder="Buscar SuperAmigo..." style="padding: 0.5rem 1rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.875rem; flex: 1; min-width: 200px;">
+                    
+                    <button onclick="aplicarFiltrosPago()" style="padding: 0.5rem 1.5rem; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                        <i class="fas fa-filter"></i> Filtrar
+                    </button>
+                    
+                    <button onclick="limpiarFiltrosPago()" style="padding: 0.5rem 1.5rem; background: #6b7280; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                        <i class="fas fa-times"></i> Limpiar
+                    </button>
+                </div>
+
+                <!-- Tabla de Pagos -->
+                <div class="table-container">
+                    <table id="tabla-pagos">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>SuperAmigo</th>
+                                <th>Servicio</th>
+                                <th>Fecha Fin</th>
+                                <th>Método Pago</th>
+                                <th>Monto Bruto</th>
+                                <th>Comisión (25%)</th>
+                                <th>Monto Neto</th>
+                                <th>Estado</th>
+                                <th>Fecha Pago</th>
+                                <th>Comprobante</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pago in pagos_data %}
+                            <tr data-cotizacion-id="{{ pago.id }}" data-estado="{{ pago.estado_pago }}" data-superamigo="{{ pago.superamigo_nombre|lower }}">
+                                <td><strong>#{{ pago.id }}</strong></td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <div style="width: 32px; height: 32px; background: var(--primary-light); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.75rem;">
+                                            {{ pago.superamigo_nombre|first|upper }}
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 500;">{{ pago.superamigo_nombre }}</div>
+                                            <div style="font-size: 0.75rem; color: #6b7280;">{{ pago.superamigo_email }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ pago.servicio_tipo }}</td>
+                                <td>
+                                    {{ pago.fecha_fin|date:"d/m/Y" }}
+                                    {% if pago.en_retencion %}
+                                    <br><span style="background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600;">
+                                        <i class="fas fa-clock"></i> Retención
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if pago.metodo_pago_cliente == 'Webpay' %}
+                                        <span style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.25)); color: #3b82f6; padding: 0.375rem 0.75rem; border-radius: 50px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.375rem;">
+                                            <i class="fas fa-credit-card"></i> Webpay
+                                        </span>
+                                    {% elif pago.metodo_pago_cliente == 'Créditos' %}
+                                        <span style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(139, 92, 246, 0.25)); color: #8b5cf6; padding: 0.375rem 0.75rem; border-radius: 50px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.375rem;">
+                                            <i class="fas fa-coins"></i> Créditos
+                                        </span>
+                                    {% else %}
+                                        <span style="color: #9ca3af; font-size: 0.875rem;">{{ pago.metodo_pago_cliente }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>${{ pago.monto_bruto|floatformat:0 }}</strong></td>
+                                <td style="color: #ef4444;">-${{ pago.comision_abcpet|floatformat:0 }}</td>
+                                <td style="color: #10b981; font-weight: 600; font-size: 1rem;">${{ pago.monto_neto|floatformat:0 }}</td>
+                                <td>
+                                    <span class="badge badge-{{ pago.estado_pago }}">
+                                        {{ pago.estado_pago|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if pago.fecha_pago %}
+                                        {{ pago.fecha_pago|date:"d/m/Y H:i" }}
+                                    {% else %}
+                                        <span style="color: #9ca3af;">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if pago.comprobante_url %}
+                                        <a href="{{ pago.comprobante_url }}" target="_blank" class="btn-icon" title="Ver comprobante">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                    {% else %}
+                                        <span style="color: #9ca3af;">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <button onclick="abrirModalDetalleCotizacion({{ pago.id }})" class="btn-icon" title="Ver detalles completos" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button onclick="abrirModalEstadoPago({{ pago.id }}, '{{ pago.estado_pago }}', '{{ pago.superamigo_nombre }}')" class="btn-icon" title="Cambiar estado">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button onclick="abrirModalComprobante({{ pago.id }})" class="btn-icon" title="Subir comprobante">
+                                            <i class="fas fa-upload"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="11" style="text-align: center; padding: 2rem; color: #9ca3af;">
+                                    No hay pagos registrados
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Cambiar Estado de Pago -->
+    <div id="modal-estado-pago" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-edit"></i>
+                    Cambiar Estado de Pago
+                </h3>
+                <button class="modal-close" onclick="cerrarModalEstadoPago()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">SuperAmigo</label>
+                    <input type="text" id="modal-superamigo-nombre" class="form-control" readonly style="background: var(--background);">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nuevo Estado</label>
+                    <select id="modal-nuevo-estado" class="form-control">
+                        <option value="pendiente">Pendiente de Pago</option>
+                        <option value="procesando">Procesando</option>
+                        <option value="pagado">Pagado</option>
+                        <option value="anulado">Anulado</option>
+                        <option value="reembolsado">Reembolsado</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notas (opcional)</label>
+                    <textarea id="modal-notas" class="form-control" rows="3" placeholder="Agregar notas internas sobre el pago..."></textarea>
+                </div>
+                <input type="hidden" id="modal-cotizacion-id">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="cerrarModalEstadoPago()">Cancelar</button>
+                <button class="btn-primary" onclick="guardarEstadoPago()">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Subir Comprobante -->
+    <div id="modal-comprobante" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-upload"></i>
+                    Subir Comprobante de Pago
+                </h3>
+                <button class="modal-close" onclick="cerrarModalComprobante()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Archivo (PDF, JPG, PNG - Máx 5MB)</label>
+                    <input type="file" id="modal-archivo-comprobante" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+                </div>
+                <div id="mensaje-upload" style="margin-top: 1rem; padding: 0.75rem; border-radius: 6px; display: none;"></div>
+                <input type="hidden" id="modal-comprobante-cotizacion-id">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="cerrarModalComprobante()">Cancelar</button>
+                <button class="btn-primary" onclick="subirComprobante()">
+                    <i class="fas fa-cloud-upload-alt"></i> Subir Archivo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Detalle Completo de Cotización -->
+    <div id="modal-detalle-cotizacion" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3>
+                    <i class="fas fa-file-invoice"></i>
+                    Detalle Completo de Cotización
+                </h3>
+                <button class="modal-close" onclick="cerrarModalDetalleCotizacion()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="detalle-cotizacion-content" style="max-height: 70vh; overflow-y: auto;">
+                <div style="text-align: center; padding: 2rem; color: #9ca3af;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
+                    <p style="margin-top: 1rem;">Cargando información...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="cerrarModalDetalleCotizacion()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab Switching
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Show selected tab content
+            const targetTab = document.getElementById('tab-' + tabName);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+            
+            // Highlight active nav item
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        // Income Chart with ABCPet colors
+        const ctx = document.getElementById('incomeChart').getContext('2d');
+        const incomeData = {{ ingresos_mensuales|safe }};
+        const mesesLabels = {{ meses_labels|safe }};
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: mesesLabels,
+                datasets: [{
+                    label: 'Ingresos Mensuales',
+                    data: incomeData,
+                    borderColor: '#E41E26',
+                    backgroundColor: 'rgba(228, 30, 38, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 6,
+                    pointHoverRadius: 8,
+                    pointBackgroundColor: '#E41E26',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 3,
+                    borderWidth: 3,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(228, 30, 38, 0.95)',
+                        padding: 16,
+                        titleFont: {
+                            size: 14,
+                            weight: '600'
+                        },
+                        bodyFont: {
+                            size: 18,
+                            weight: 'bold'
+                        },
+                        borderColor: '#E41E26',
+                        borderWidth: 2,
+                        callbacks: {
+                            label: function(context) {
+                                return '$' + context.parsed.y.toLocaleString('es-CL', {maximumFractionDigits: 0});
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString('es-CL', {maximumFractionDigits: 0});
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // ===========================
+        // GESTIÓN DE PAGOS
+        // ===========================
+        
+        // Filtros de Pagos
+        function aplicarFiltrosPago() {
+            const estadoFiltro = document.getElementById('filtro-estado').value.toLowerCase();
+            const superamigoFiltro = document.getElementById('filtro-superamigo').value.toLowerCase();
+            const filas = document.querySelectorAll('#tabla-pagos tbody tr[data-cotizacion-id]');
+            
+            filas.forEach(fila => {
+                const estado = fila.getAttribute('data-estado');
+                const superamigo = fila.getAttribute('data-superamigo');
+                
+                const coincideEstado = !estadoFiltro || estado === estadoFiltro;
+                const coincideSuperamigo = !superamigoFiltro || superamigo.includes(superamigoFiltro);
+                
+                if (coincideEstado && coincideSuperamigo) {
+                    fila.style.display = '';
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+        }
+        
+        function limpiarFiltrosPago() {
+            document.getElementById('filtro-estado').value = '';
+            document.getElementById('filtro-superamigo').value = '';
+            aplicarFiltrosPago();
+        }
+        
+        // Modal Estado de Pago
+        function abrirModalEstadoPago(cotizacionId, estadoActual, superamigoNombre) {
+            document.getElementById('modal-cotizacion-id').value = cotizacionId;
+            document.getElementById('modal-superamigo-nombre').value = superamigoNombre;
+            document.getElementById('modal-nuevo-estado').value = estadoActual;
+            document.getElementById('modal-notas').value = '';
+            document.getElementById('modal-estado-pago').classList.add('active');
+        }
+        
+        function cerrarModalEstadoPago() {
+            document.getElementById('modal-estado-pago').classList.remove('active');
+        }
+        
+        function guardarEstadoPago() {
+            const cotizacionId = document.getElementById('modal-cotizacion-id').value;
+            const nuevoEstado = document.getElementById('modal-nuevo-estado').value;
+            const notas = document.getElementById('modal-notas').value;
+            
+            const formData = new FormData();
+            formData.append('cotizacion_id', cotizacionId);
+            formData.append('estado', nuevoEstado);
+            formData.append('notas', notas);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            
+            fetch('{% url "actualizar_estado_pago" %}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Actualizar la fila en la tabla
+                    const fila = document.querySelector(`tr[data-cotizacion-id="${cotizacionId}"]`);
+                    if (fila) {
+                        // Actualizar atributo data-estado
+                        fila.setAttribute('data-estado', nuevoEstado);
+                        
+                        // Actualizar badge de estado
+                        const badgeEstado = fila.querySelector('.badge');
+                        if (badgeEstado) {
+                            badgeEstado.className = 'badge badge-' + nuevoEstado;
+                            badgeEstado.textContent = nuevoEstado.charAt(0).toUpperCase() + nuevoEstado.slice(1);
+                        }
+                        
+                        // Actualizar fecha de pago si se marcó como pagado
+                        if (nuevoEstado === 'pagado' && data.fecha_pago) {
+                            const celdaFecha = fila.querySelectorAll('td')[8];
+                            if (celdaFecha) {
+                                celdaFecha.innerHTML = data.fecha_pago;
+                            }
+                        }
+                    }
+                    
+                    cerrarModalEstadoPago();
+                    alert('Estado actualizado correctamente');
+                    location.reload(); // Recargar para actualizar métricas
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al actualizar el estado');
+            });
+        }
+        
+        // Modal Comprobante
+        function abrirModalComprobante(cotizacionId) {
+            document.getElementById('modal-comprobante-cotizacion-id').value = cotizacionId;
+            document.getElementById('modal-archivo-comprobante').value = '';
+            document.getElementById('mensaje-upload').style.display = 'none';
+            document.getElementById('modal-comprobante').classList.add('active');
+        }
+        
+        function cerrarModalComprobante() {
+            document.getElementById('modal-comprobante').classList.remove('active');
+        }
+        
+        function subirComprobante() {
+            const cotizacionId = document.getElementById('modal-comprobante-cotizacion-id').value;
+            const archivoInput = document.getElementById('modal-archivo-comprobante');
+            const archivo = archivoInput.files[0];
+            const mensajeDiv = document.getElementById('mensaje-upload');
+            
+            if (!archivo) {
+                mensajeDiv.style.display = 'block';
+                mensajeDiv.style.background = '#fee2e2';
+                mensajeDiv.style.color = '#991b1b';
+                mensajeDiv.textContent = 'Por favor selecciona un archivo';
+                return;
+            }
+            
+            // Validar tamaño
+            if (archivo.size > 5 * 1024 * 1024) {
+                mensajeDiv.style.display = 'block';
+                mensajeDiv.style.background = '#fee2e2';
+                mensajeDiv.style.color = '#991b1b';
+                mensajeDiv.textContent = 'El archivo es demasiado grande (máximo 5MB)';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('cotizacion_id', cotizacionId);
+            formData.append('comprobante', archivo);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            
+            mensajeDiv.style.display = 'block';
+            mensajeDiv.style.background = '#dbeafe';
+            mensajeDiv.style.color = '#1e40af';
+            mensajeDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subiendo archivo...';
+            
+            fetch('{% url "subir_comprobante_pago" %}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    mensajeDiv.style.background = '#d1fae5';
+                    mensajeDiv.style.color = '#065f46';
+                    mensajeDiv.innerHTML = '<i class="fas fa-check-circle"></i> Archivo subido correctamente';
+                    
+                    // Actualizar la tabla
+                    const fila = document.querySelector(`tr[data-cotizacion-id="${cotizacionId}"]`);
+                    if (fila) {
+                        const celdaComprobante = fila.querySelectorAll('td')[9];
+                        if (celdaComprobante) {
+                            celdaComprobante.innerHTML = `
+                                <a href="${data.comprobante_url}" target="_blank" class="btn-icon" title="Ver comprobante">
+                                    <i class="fas fa-file-pdf"></i>
+                                </a>
+                            `;
+                        }
+                    }
+                    
+                    setTimeout(() => {
+                        cerrarModalComprobante();
+                    }, 2000);
+                } else {
+                    mensajeDiv.style.background = '#fee2e2';
+                    mensajeDiv.style.color = '#991b1b';
+                    mensajeDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error: ' + data.error;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                mensajeDiv.style.background = '#fee2e2';
+                mensajeDiv.style.color = '#991b1b';
+                mensajeDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error al subir el archivo';
+            });
+        }
+        
+        // Modal Detalle Cotización
+        function abrirModalDetalleCotizacion(cotizacionId) {
+            const modal = document.getElementById('modal-detalle-cotizacion');
+            const contentDiv = document.getElementById('detalle-cotizacion-content');
+            
+            // Mostrar loading
+            contentDiv.innerHTML = `
+                <div style="text-align: center; padding: 2rem; color: #9ca3af;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
+                    <p style="margin-top: 1rem;">Cargando información...</p>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+            
+            // Cargar datos
+            fetch(`/superadmin/detalle-cotizacion/${cotizacionId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        mostrarDetalleCotizacion(data);
+                    } else {
+                        contentDiv.innerHTML = `
+                            <div style="text-align: center; padding: 2rem; color: #ef4444;">
+                                <i class="fas fa-exclamation-circle" style="font-size: 2rem;"></i>
+                                <p style="margin-top: 1rem;">Error: ${data.error}</p>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    contentDiv.innerHTML = `
+                        <div style="text-align: center; padding: 2rem; color: #ef4444;">
+                            <i class="fas fa-exclamation-circle" style="font-size: 2rem;"></i>
+                            <p style="margin-top: 1rem;">Error al cargar la información</p>
+                        </div>
+                    `;
+                });
+        }
+        
+        function cerrarModalDetalleCotizacion() {
+            document.getElementById('modal-detalle-cotizacion').classList.remove('active');
+        }
+        
+        function mostrarDetalleCotizacion(data) {
+            const contentDiv = document.getElementById('detalle-cotizacion-content');
+            
+            // Construir HTML minimalista y ordenado con colores
+            let html = `
+                <div style="display: grid; gap: 1rem;">
+                    
+                    <!-- Header con IDs -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <div style="display: flex; gap: 2rem; align-items: center;">
+                            <div>
+                                <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Cotización</div>
+                                <div style="font-size: 20px; font-weight: 800; color: #E41E26;">#${data.cotizacion.id}</div>
+                            </div>
+                            <div style="width: 1px; height: 40px; background: #cbd5e1;"></div>
+                            <div>
+                                <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Solicitud</div>
+                                <div style="font-size: 20px; font-weight: 800; color: #475569;">#${data.solicitud.id}</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <span style="padding: 6px 16px; background: ${data.cotizacion.estado === 'pagada' ? '#dcfce7' : '#fef3c7'}; color: ${data.cotizacion.estado === 'pagada' ? '#166534' : '#854d0e'}; border-radius: 50px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+                                ${data.cotizacion.estado}
+                            </span>
+                            <span style="padding: 6px 16px; background: ${data.cotizacion.estado_pago === 'pagado' ? '#dcfce7' : '#fef3c7'}; color: ${data.cotizacion.estado_pago === 'pagado' ? '#166534' : '#854d0e'}; border-radius: 50px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+                                ${data.cotizacion.estado_pago}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Personas (Cliente y SuperAmigo) -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <!-- Cliente -->
+                        <div style="background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 1rem;">
+                                <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #3b82f6, #2563eb); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-user" style="color: #fff; font-size: 14px;"></i>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 700; color: #1e293b;">CLIENTE</div>
+                            </div>
+                            <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;">${data.cliente.nombre}</div>
+                            <div style="font-size: 13px; color: #64748b; margin-bottom: 4px;"><i class="fas fa-envelope" style="width: 16px;"></i> ${data.cliente.email}</div>
+                            <div style="font-size: 13px; color: #64748b;"><i class="fas fa-phone" style="width: 16px;"></i> ${data.cliente.telefono}</div>
+                        </div>
+
+                        <!-- SuperAmigo -->
+                        <div style="background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 1rem;">
+                                <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #E41E26, #b91c1c); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-star" style="color: #fff; font-size: 14px;"></i>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 700; color: #1e293b;">SUPERAMIGO</div>
+                            </div>
+                            <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;">${data.superamigo.nombre}</div>
+                            <div style="font-size: 13px; color: #64748b; margin-bottom: 4px;"><i class="fas fa-envelope" style="width: 16px;"></i> ${data.superamigo.email}</div>
+                            <div style="font-size: 13px; color: #64748b;"><i class="fas fa-phone" style="width: 16px;"></i> ${data.superamigo.telefono}</div>
+                        </div>
+                    </div>
+
+                    <!-- Servicio -->
+                    <div style="background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-calendar-check" style="color: #10b981;"></i>
+                            DETALLES DEL SERVICIO
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                            <div>
+                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Tipo</div>
+                                <div style="font-size: 14px; font-weight: 600; color: #0f172a; text-transform: capitalize;">${data.solicitud.servicio_tipo}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Inicio</div>
+                                <div style="font-size: 14px; font-weight: 600; color: #0f172a;">${data.solicitud.fecha_inicio}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Fin</div>
+                                <div style="font-size: 14px; font-weight: 600; color: #0f172a;">${data.solicitud.fecha_fin}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Noches</div>
+                                <div style="font-size: 14px; font-weight: 600; color: #0f172a;">${data.montos.numero_noches}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Desglose de Montos -->
+                    <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(16, 185, 129, 0.1)); padding: 1.5rem; border-radius: 8px; border-left: 4px solid #10b981;">
+                        <h4 style="margin: 0 0 1rem 0; color: #10b981; font-size: 1.125rem;">
+                            <i class="fas fa-calculator"></i> Desglose de Montos
+                        </h4>
+                        
+                        <!-- Método de Pago del Cliente -->
+                        <div style="margin-bottom: 1rem; padding: 1rem; background: white; border-radius: 6px; display: flex; align-items: center; justify-content: space-between;">
+                            <strong>Método de Pago (Cliente):</strong>
+                            ${data.montos.metodo_pago_cliente === 'Webpay' ? `
+    
+                    <!-- Desglose Financiero -->
+                    <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); padding: 1.5rem; border-radius: 8px; border: 2px solid #10b981;">
+                        <div style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <i class="fas fa-calculator" style="font-size: 16px;"></i>
+                                DESGLOSE FINANCIERO
+                            </div>
+                            ${data.montos.metodo_pago_cliente === 'Webpay' ? `
+                                <span style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-credit-card"></i> WEBPAY
+                                </span>
+                            ` : data.montos.metodo_pago_cliente === 'Créditos' ? `
+                                <span style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-coins"></i> CRÉDITOS
+                                </span>
+                            ` : `
+                                <span style="color: #64748b; font-size: 11px;">${data.montos.metodo_pago_cliente}</span>
+                            `}
+                        </div>
+                        
+                        <!-- Cálculos -->
+                        <div style="background: #fff; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                            <table style="width: 100%; font-size: 14px;">
+                                <tr>
+                                    <td style="padding: 8px 0; color: #475569;">
+                                        <i class="fas fa-moon" style="color: #6366f1; width: 20px;"></i>
+                                        ${data.montos.numero_noches} noches × $${data.montos.precio_por_noche.toLocaleString('es-CL')}
+                                    </td>
+                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">
+                                        $${data.montos.subtotal_noches.toLocaleString('es-CL')}
+                                    </td>
+                                </tr>
+                                ${data.montos.horas_adicionales > 0 ? `
+                                <tr>
+                                    <td style="padding: 8px 0; color: #475569;">
+                                        <i class="fas fa-clock" style="color: #f59e0b; width: 20px;"></i>
+                                        Horas adicionales (${data.montos.horas_adicionales}h)
+                                    </td>
+                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">
+                                        $${data.montos.precio_horas_adicionales.toLocaleString('es-CL')}
+                                    </td>
+                                </tr>
+                                ` : ''}
+                                <tr style="border-top: 2px solid #e2e8f0;">
+                                    <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">Subtotal del servicio</td>
+                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a; font-size: 15px;">
+                                        $${data.montos.subtotal.toLocaleString('es-CL')}
+                                    </td>
+                                </tr>
+                                ${data.montos.descuento > 0 ? `
+                                <tr>
+                                    <td style="padding: 8px 0; color: #f59e0b; font-weight: 600;">
+                                        <i class="fas fa-tag" style="width: 20px;"></i>
+                                        Descuentos aplicados
+                                    </td>
+                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #f59e0b;">
+                                        -$${data.montos.descuento.toLocaleString('es-CL')}
+                                    </td>
+                                </tr>
+                                <tr style="border-top: 1px solid #e2e8f0;">
+                                    <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">Subtotal con descuento</td>
+                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a; font-size: 15px;">
+                                        $${data.montos.subtotal_con_descuento.toLocaleString('es-CL')}
+                                    </td>
+                                </tr>
+                                ` : ''}
+                                <tr>
+                                    <td style="padding: 8px 0; color: #475569;">
+                                        <i class="fas fa-shield-alt" style="color: #6366f1; width: 20px;"></i>
+                                        Tarifa Administrativa
+                                    </td>
+                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">
+                                        +$${data.montos.tarifa_admin.toLocaleString('es-CL')}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Total Cliente -->
+                        <div style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border: 2px solid #E41E26; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="width: 36px; height: 36px; background: #E41E26; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-user" style="color: #fff; font-size: 16px;"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 11px; color: #991b1b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Total pagado</div>
+                                        <div style="font-size: 15px; font-weight: 700; color: #7f1d1d;">CLIENTE</div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 28px; font-weight: 900; color: #E41E26; letter-spacing: -1px;">
+                                    $${data.montos.total_final.toLocaleString('es-CL')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comisión y Neto Host -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <!-- Comisión ABCPet -->
+                            <div style="background: #fff; border: 1px solid #fecaca; border-radius: 8px; padding: 1rem;">
+                                <div style="font-size: 11px; color: #991b1b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Comisión ABCPet</div>
+                                <div style="font-size: 20px; font-weight: 800; color: #dc2626; margin-bottom: 2px;">-$${data.montos.comision_abcpet.toLocaleString('es-CL')}</div>
+                                <div style="font-size: 11px; color: #64748b;">25% del subtotal</div>
+                            </div>
+
+                            <!-- Monto Neto Host -->
+                            <div style="background: #fff; border: 2px solid #10b981; border-radius: 8px; padding: 1rem;">
+                                <div style="font-size: 11px; color: #166534; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Recibe SuperAmigo</div>
+                                <div style="font-size: 20px; font-weight: 800; color: #10b981; margin-bottom: 2px;">$${data.montos.monto_neto_superamigo.toLocaleString('es-CL')}</div>
+                                <div style="font-size: 11px; color: #64748b;">75% - Tarifa admin</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Estado de Pago -->
+                    <div style="background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-money-check-alt" style="color: #10b981;"></i>
+                            INFORMACIÓN DE PAGO
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                            <div>
+                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Estado</div>
+                                <span style="padding: 6px 16px; background: ${data.cotizacion.estado_pago === 'pagado' ? '#dcfce7' : '#fef3c7'}; color: ${data.cotizacion.estado_pago === 'pagado' ? '#166534' : '#854d0e'}; border-radius: 50px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-block;">
+                                    ${data.cotizacion.estado_pago}
+                                </span>
+                            </div>
+                            <div>
+                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Fecha de Pago</div>
+                                <div style="font-size: 14px; font-weight: 600; color: #0f172a;">${data.cotizacion.fecha_pago || 'Pendiente'}</div>
+                            </div>
+                        </div>
+                        ${data.cotizacion.notas_pago ? `
+                        <div style="margin-top: 1rem; padding: 0.75rem; background: #f8fafc; border-radius: 6px; border-left: 3px solid #3b82f6;">
+                            <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;">Notas:</div>
+                            <div style="font-size: 13px; color: #0f172a;">${data.cotizacion.notas_pago}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    ${data.transacciones.length > 0 ? `
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
+                        <h4 style="margin: 0 0 1rem 0; color: var(--text-primary); font-size: 1rem;">
+                            <i class="fas fa-receipt"></i> Historial de Transacciones
+                        </h4>
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border);">Fecha</th>
+                                        <th style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border);">Tipo</th>
+                                        <th style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border);">Método</th>
+                                        <th style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border);">N° Operación</th>
+                                        <th style="text-align: right; padding: 0.5rem; border-bottom: 2px solid var(--border);">Monto</th>
+                                        <th style="text-align: center; padding: 0.5rem; border-bottom: 2px solid var(--border);">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.transacciones.map(t => `
+                                        <tr>
+                                            <td style="padding: 0.5rem; font-size: 0.875rem;">${t.fecha}</td>
+                                            <td style="padding: 0.5rem;">${t.tipo}</td>
+                                            <td style="padding: 0.5rem;">${t.metodo_pago || 'N/A'}</td>
+                                            <td style="padding: 0.5rem; font-family: monospace;">${t.numero_operacion}</td>
+                                            <td style="padding: 0.5rem; text-align: right; font-weight: 600;">$${t.monto.toLocaleString('es-CL')}</td>
+                                            <td style="padding: 0.5rem; text-align: center;">
+                                                <span class="badge badge-${t.estado.toLowerCase()}">${t.estado}</span>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    ` : `
+                    <div style="background: #fef3c7; padding: 1rem; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                        <p style="margin: 0; color: #92400e;">
+                            <i class="fas fa-info-circle"></i> No se encontraron transacciones relacionadas con esta reserva.
+                        </p>
+                    </div>
+                    `}
+
+                    <!-- Mensajes -->
+                    ${data.mensaje_superamigo || data.mensaje_respuesta ? `
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
+                        <h4 style="margin: 0 0 1rem 0; color: var(--text-primary); font-size: 1rem;">
+                            <i class="fas fa-comments"></i> Mensajes
+                        </h4>
+                        ${data.mensaje_superamigo ? `
+                        <div style="margin-bottom: 1rem; padding: 1rem; background: rgba(228, 30, 38, 0.05); border-radius: 6px;">
+                            <strong>Mensaje del SuperAmigo:</strong>
+                            <p style="margin: 0.5rem 0 0 0;">${data.mensaje_superamigo}</p>
+                        </div>
+                        ` : ''}
+                        ${data.mensaje_respuesta ? `
+                        <div style="padding: 1rem; background: rgba(59, 130, 246, 0.05); border-radius: 6px;">
+                            <strong>Mensaje de Respuesta:</strong>
+                            <p style="margin: 0.5rem 0 0 0;">${data.mensaje_respuesta}</p>
+                        </div>
+                        ` : ''}
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            contentDiv.innerHTML = html;
+        }
+        
+        // Cerrar modales al hacer clic fuera
+        window.onclick = function(event) {
+            const modalEstado = document.getElementById('modal-estado-pago');
+            const modalComprobante = document.getElementById('modal-comprobante');
+            const modalDetalle = document.getElementById('modal-detalle-cotizacion');
+            
+            if (event.target === modalEstado) {
+                cerrarModalEstadoPago();
+            }
+            if (event.target === modalComprobante) {
+                cerrarModalComprobante();
+            }
+            if (event.target === modalDetalle) {
+                cerrarModalDetalleCotizacion();
+            }
+        }
+    </script>
+</body>
+</html>

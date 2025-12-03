@@ -754,6 +754,9 @@
                 <!-- Formulario de inicio de sesión -->
                 <form method="post" action="{% url 'login' %}" id="loginForm">
                     {% csrf_token %}
+                    {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
                     
                     <div class="input-group">
                         <input type="email" id="email" name="email" placeholder="Correo electrónico" required value="{{ prefill_email|default:'' }}">
