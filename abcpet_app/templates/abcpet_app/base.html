@@ -1634,7 +1634,6 @@
     
     {% block extra_css %}{% endblock %}
 </head>
-
 <body{% if es_superamigo_aprobado and not request.path|slice:":12" == "/superamigo/" %} class="has-superamigo-banner"{% endif %}>
     <!-- 🐾 Banner SuperAmigo - Solo visible para usuarios aprobados fuera de /superamigo/ -->
     {% if es_superamigo_aprobado and not request.path|slice:":12" == "/superamigo/" %}
