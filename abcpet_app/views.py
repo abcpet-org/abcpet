@@ -1712,10 +1712,10 @@ def provider_profile(request):
 
     print(f"🔍 DEBUG antecedentes_verificados: {antecedentes_verificados}")
 
-    # CAMBIO: Verificación de identidad solo requiere cédula
-    identidad_verificada = cedula_verificada
+    # CAMBIO: Verificación de identidad es OPCIONAL (no obligatoria)
+    identidad_verificada = True  # Siempre True - la cédula es opcional
 
-    print(f"🔍 DEBUG identidad_verificada: {identidad_verificada}")
+    print(f"🔍 DEBUG identidad_verificada: {identidad_verificada} (opcional)")
     print(f"🔍 DEBUG cedula_info: {cedula_info}")
     print(f"🔍 DEBUG antecedentes_info: {antecedentes_info}")
 

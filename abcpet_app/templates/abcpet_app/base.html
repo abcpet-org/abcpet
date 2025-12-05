@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>{% block title %}ABCPet{% endblock %}</title>
     <meta name="description" content="ABCPet - Cuidado excepcional para tus mascotas">
     
@@ -265,9 +265,15 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 2rem;
+            padding: 0 1.5rem;
             z-index: var(--z-sticky);
             transition: all 0.3s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 1rem;
+            }
         }
         
         [data-theme="dark"] .header {
@@ -296,12 +302,24 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            flex-shrink: 0;
+            min-width: 0;
         }
         
         .header-logo {
             height: 32px;
+            width: auto;
+            max-width: 120px;
             display: block;
             transition: all 0.2s ease;
+            object-fit: contain;
+        }
+        
+        @media (max-width: 768px) {
+            .header-logo {
+                height: 28px;
+                max-width: 100px;
+            }
         }
         
         .header-logo:hover {
@@ -497,7 +515,14 @@
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .header-actions {
+                gap: 0.5rem;
+            }
         }
         
         .action-btn {
@@ -513,6 +538,15 @@
             cursor: pointer;
             transition: all 0.2s ease;
             font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .action-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
         }
         
         .action-btn:hover {
@@ -545,6 +579,14 @@
             overflow: hidden;
             border: 2px solid #e5e5e5;
             transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .user-avatar {
+                width: 36px;
+                height: 36px;
+            }
         }
         
         .user-profile:hover .user-avatar {
@@ -604,6 +646,13 @@
             border: 1px solid transparent;
         }
         
+        @media (max-width: 768px) {
+            .user-dropdown {
+                padding: 4px 8px;
+                gap: 6px;
+            }
+        }
+        
         .user-dropdown:hover {
             background-color: #f5f5f5;
             border-color: #e5e5e5;
@@ -628,6 +677,7 @@
             top: calc(100% + 12px);
             right: 0;
             width: 280px;
+            max-width: calc(100vw - 2rem);
             background-color: #fff;
             border: 1px solid #e5e5e5;
             border-radius: 12px;
@@ -638,6 +688,15 @@
             transform: translateY(-8px);
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             z-index: var(--z-popover);
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .user-menu {
+                width: 260px;
+                right: -8px;
+            }
         }
         
         [data-theme="dark"] .user-menu {
@@ -978,6 +1037,7 @@
             top: calc(100% + 10px);
             right: 0;
             width: 350px;
+            max-width: calc(100vw - 2rem);
             background-color: var(--neutral-50);
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-lg);
@@ -987,6 +1047,14 @@
             transition: var(--transition-standard);
             z-index: var(--z-popover);
             overflow: hidden;
+            max-height: calc(100vh - 100px);
+        }
+        
+        @media (max-width: 768px) {
+            .notifications-menu {
+                width: 320px;
+                right: -8px;
+            }
         }
         
         [data-theme="dark"] .notifications-menu {
