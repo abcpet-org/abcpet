@@ -53,8 +53,8 @@ else:
         'abcpet.co',
         'abcpet-c7a6c0bbb4d4a5cz.eastus-01.azurewebsites.net'
     ]
-    SITE_DOMAIN = 'https://abcpet.co'
-    SITE_URL = 'https://abcpet.co'  # Para URLs de retorno de Transbank
+    SITE_DOMAIN = 'http://127.0.0.1:8001'
+    SITE_URL = 'http://127.0.0.1:8001'  # Para URLs de retorno de Transbank en desarrollo local
 
 # CSRF Configuration - Permitir HTTP en desarrollo
 CSRF_TRUSTED_ORIGINS = [
@@ -124,6 +124,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     'abcpet_app',
     'abcpet_app.host_registration',
     'multiupload',

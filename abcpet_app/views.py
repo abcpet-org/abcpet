@@ -50,6 +50,7 @@ from .models import CustomUser
 from .forms import CustomUserCreationForm  # Asegúrate de importar tu formulario de registro personalizado
 from django.views.decorators.cache import never_cache
 import logging
+logger = logging.getLogger(__name__)
 from .forms import CustomUserCreationForm  
 from .forms import CustomUserStep4Form
 from django.shortcuts import render, redirect
@@ -71,10 +72,13 @@ from .forms import UserPaymentForm
 from .models import UserPayment
 from .forms import UserPaymentForm
 # Importaciones para OCR real
-import pytesseract
-from PIL import Image
-import cv2
-import numpy as np
+try:
+    import pytesseract
+    from PIL import Image
+    import cv2
+    import numpy as np
+except ImportError:
+    pytesseract = None
 import tempfile
 from django import forms
 from decimal import Decimal
@@ -235,33 +239,38 @@ def index(request):
         # Contar elementos relevantes para mostrar en el dashboard
         mascotas_count = mascotas.count()
         
-        # Obtener las reservas activas del usuario (si existe un modelo para esto)
-        reservas_count = 0  # Por defecto sin reservas
+        # Obtener las reservas activas del usuario
+        from abcpet_app.host_registration.models import SolicitudReserva
+        try:
+            reservas_count = SolicitudReserva.objects.filter(
+                cliente=request.user,
+                estado__in=['pendiente', 'confirmada_host', 'aceptada']
+            ).count()
+        except Exception as e:
+            print(f"Error obteniendo reservas: {e}")
+            reservas_count = 0
         
         # Calcular calificación promedio (si tienes un modelo para esto)
         calificacion_promedio = 0.0  # Por defecto sin calificaciones
         
-        # Obtener créditos disponibles
-        creditos = 0  # Por defecto sin créditos
-        
+        # Calcular total pagado en reservas
+        from django.db.models import Sum
         try:
-            wallet = UserWallet.objects.filter(user=request.user).first()
-            if wallet:
-                creditos = wallet.balance
-            else:
-                # Crear wallet si no existe
-                wallet = UserWallet.objects.create(user=request.user, balance=0)
-                creditos = 0
+            total_pagado = SolicitudReserva.objects.filter(
+                cliente=request.user,
+                estado='aceptada',
+                transbank_transaction_id__isnull=False
+            ).aggregate(total=Sum('precio_total'))['total'] or 0
         except Exception as e:
-            print(f"Error obteniendo wallet: {e}")
-            creditos = 0
+            print(f"Error calculando total pagado: {e}")
+            total_pagado = 0
         
         context = {
             'mascotas': mascotas,
             'mascotas_count': mascotas_count,
             'reservas_count': reservas_count,
             'calificacion_promedio': calificacion_promedio,
-            'creditos': creditos,
+            'total_pagado': total_pagado,
             'actividad_reciente': [],  # Lista vacía por defecto
             'proximas_reservas': [],   # Lista vacía por defecto
             'notifications_count': 0,  # Por defecto sin notificaciones
@@ -1774,10 +1783,10 @@ def provider_profile(request):
         'all_fields_complete': is_profile_complete,  # Agregar esta variable que busca el template
     }
 
-    # Si el método es POST, procesar formulario de solicitud para ser host
+    # Si el método es POST, redirigir al nuevo flujo de registro
     if request.method == 'POST':
         if is_profile_complete:
-            return redirect('register_host')
+            return redirect('host_registration:bienvenida')
         else:
             messages.error(request, 'Debes completar tu perfil antes de convertirte en ABCPet Host.')
 
@@ -2382,13 +2391,16 @@ def login_step5(request):
                     otp.is_used = True
                     otp.save()
                     
-                    # Limpiar sesión
+                    # Autenticar al usuario (iniciar sesión automáticamente)
+                    login(request, user)
+                    
+                    # Limpiar datos temporales de registro de la sesión
                     for key in ['user_email', 'user_password', 'user_id']:
                         if key in request.session:
                             del request.session[key]
                     
-                    messages.success(request, "¡Tu cuenta ha sido verificada exitosamente!")
-                    return redirect('email_confirmed')
+                    messages.success(request, "¡Tu cuenta ha sido verificada exitosamente! Bienvenido a ABCPet.")
+                    return redirect('dashboard')
                 else:
                     messages.error(request, "Código incorrecto. Intenta nuevamente.")
             except OTPCode.DoesNotExist:
@@ -3336,11 +3348,14 @@ def solicitar_reserva(request, user_id):
             # Precio base (noches × precio_por_noche × número_mascotas)
             precio_noches = precio_base * noches * numero_mascotas
             
+            # Subtotal del servicio (sin tarifa ABCPet)
+            subtotal_servicio = precio_noches + precio_horas_adicionales
+            
             # Tarifa de servicio ABCPet
             tarifa_servicio = 4990
             
             # Total
-            precio_total = precio_noches + precio_horas_adicionales + tarifa_servicio
+            precio_total = subtotal_servicio + tarifa_servicio
             
             # Detalles del cálculo para almacenar
             detalles_calculo = {
@@ -3351,6 +3366,7 @@ def solicitar_reserva(request, user_id):
                 'subtotal_noches': precio_noches,
                 'horas_adicionales': horas_adicionales,
                 'precio_horas_adicionales': precio_horas_adicionales,
+                'subtotal_servicio': float(subtotal_servicio),
                 'tarifa_servicio': tarifa_servicio,
                 'precio_total': float(precio_total),
             }
@@ -3368,7 +3384,7 @@ def solicitar_reserva(request, user_id):
                 detalles_mascotas=detalles_mascotas_completo,
                 telefono_cliente=telefono_cliente,
                 mensaje_cliente=mensaje_cliente,
-                precio_base=precio_base,
+                precio_base=subtotal_servicio,  # CAMBIO: Guardar el subtotal del servicio, no el precio por noche
                 precio_upgrades=0,
                 precio_total=precio_total,
                 # Campos de pre-cotización
@@ -3686,69 +3702,62 @@ def detalle_reserva(request, solicitud_id):
     
     # Enviar mensaje (POST)
     if request.method == 'POST':
+        print(f"\n{'='*80}")
+        print(f"🔵 POST RECIBIDO EN detalle_reserva")
+        print(f"Usuario: {request.user.username} (ID: {request.user.id})")
+        print(f"Solicitud ID: {solicitud_id}")
+        print(f"POST data: {dict(request.POST)}")
+        print(f"Headers: X-Requested-With = {request.headers.get('X-Requested-With')}")
+        print(f"Content-Type: {request.content_type}")
+        print(f"{'='*80}\n")
+        
         if 'mensaje' in request.POST:
+            print(f"✅ 'mensaje' encontrado en POST")
+            
             # Verificar que la solicitud no esté rechazada
             if solicitud.estado == 'rechazada':
+                print(f"❌ Solicitud rechazada, bloqueando mensaje")
                 messages.error(request, 'No puedes enviar mensajes en una solicitud rechazada.')
                 return redirect('detalle_reserva', solicitud_id=solicitud_id)
             
             contenido = request.POST.get('mensaje')
+            print(f"📝 Contenido del mensaje: '{contenido}'")
+            
             if contenido:
-                # Importar el detector de contacto
-                from abcpet_app.utils.detector_contacto import DetectorContacto
-                from abcpet_app.host_registration.models import InfraccionMensaje, ConfiguracionFiltro
+                print(f"✅ Contenido válido, creando mensaje...")
                 
-                # Obtener configuración
-                config = ConfiguracionFiltro.get_config()
+                # FILTRO DESACTIVADO - Permitir envío libre de mensajes
+                # El filtro de información de contacto está completamente desactivado
+                # para permitir comunicación libre entre usuarios
                 
-                # Verificar si la solicitud ya fue aceptada
-                solicitud_aceptada = solicitud.estado == 'aceptada'
-                
-                # Solo filtrar si está activo y la solicitud NO ha sido aceptada
-                debe_filtrar = config.activo and config.bloquear_antes_aceptacion and not solicitud_aceptada
-                
-                if debe_filtrar:
-                    # Analizar el mensaje
-                    analisis = DetectorContacto.analizar_mensaje(contenido)
+                try:
+                    # Crear el mensaje sin validaciones
+                    nuevo_mensaje = MensajeSolicitud.objects.create(
+                        solicitud=solicitud,
+                        remitente=request.user,
+                        contenido=contenido
+                    )
+                    print(f"✅ Mensaje creado exitosamente - ID: {nuevo_mensaje.id}")
                     
-                    if analisis['contiene_contacto']:
-                        # Registrar la infracción
-                        InfraccionMensaje.objects.create(
-                            usuario=request.user,
-                            solicitud=solicitud,
-                            mensaje_original=contenido,
-                            mensaje_censurado=DetectorContacto.censurar_mensaje(contenido, analisis),
-                            tipo_infraccion=analisis['tipo_principal'],
-                            patrones_detectados={
-                                'telefonos': analisis['telefonos'],
-                                'emails': analisis['emails'],
-                                'palabras_telefono': analisis['palabras_telefono'],
-                                'palabras_email': analisis['palabras_email'],
-                                'palabras_direccion': analisis['palabras_direccion'],
-                                'palabras_redes': analisis['palabras_redes'],
-                            },
-                            gravedad=analisis['gravedad'],
-                            ip_address=request.META.get('REMOTE_ADDR'),
-                        )
-                        
-                        # Mostrar mensaje de error
-                        messages.error(
-                            request, 
-                            '⚠️ Mensaje bloqueado: Por políticas de seguridad de ABCPet, no está permitido '
-                            'compartir información de contacto (teléfono, email, dirección, redes sociales) '
-                            'antes de que se acepte la solicitud. Una vez aceptada la reserva, podrán compartir '
-                            'esta información libremente.'
-                        )
-                        return redirect('detalle_reserva', solicitud_id=solicitud_id)
-                
-                # Si pasa el filtro o está permitido, crear el mensaje
-                MensajeSolicitud.objects.create(
-                    solicitud=solicitud,
-                    remitente=request.user,
-                    contenido=contenido
-                )
-                messages.success(request, 'Mensaje enviado')
-                return redirect('detalle_reserva', solicitud_id=solicitud_id)
+                    # Si es AJAX, devolver JSON
+                    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+                    print(f"📡 Es AJAX: {is_ajax}")
+                    
+                    if is_ajax:
+                        print(f"✅ Devolviendo JSON response")
+                        return JsonResponse({'success': True, 'message': 'Mensaje enviado'})
+                    
+                    messages.success(request, 'Mensaje enviado')
+                    return redirect('detalle_reserva', solicitud_id=solicitud_id)
+                    
+                except Exception as e:
+                    print(f"❌ ERROR al crear mensaje: {str(e)}")
+                    import traceback
+                    traceback.print_exc()
+                    return JsonResponse({'success': False, 'error': str(e)})
+            else:
+                print(f"❌ Contenido vacío")
+                return JsonResponse({'success': False, 'error': 'Mensaje vacío'})
         
         # Enviar cotización (solo SuperAmigo)
         elif 'enviar_cotizacion' in request.POST and es_superamigo:
@@ -4016,11 +4025,14 @@ Puedes enviar una nueva cotización ajustada si deseas continuar con la negociac
     from abcpet_app.models import UserWallet
     from django.db.models import Avg
     
-    # Verificar si tiene cotización pagada
-    tiene_cotizacion_pagada = CotizacionServicio.objects.filter(
-        solicitud=solicitud,
-        estado='pagada'
-    ).exists()
+    # Verificar si tiene cotización pagada O si la reserva está aceptada (pago directo)
+    tiene_cotizacion_pagada = (
+        CotizacionServicio.objects.filter(
+            solicitud=solicitud,
+            estado='pagada'
+        ).exists() or 
+        solicitud.estado == 'aceptada'  # Pago directo de reserva
+    )
     
     # Obtener información del SuperAmigo para mostrar al cliente
     superamigo_info = None
@@ -4035,13 +4047,16 @@ Puedes enviar una nueva cotización ajustada si deseas continuar con la negociac
             
             superamigo_info = {
                 'id': solicitud.superamigo.id,
+                'nombre_completo': solicitud.superamigo.get_full_name(),
                 'nombre': solicitud.superamigo.get_full_name(),
+                'foto_principal': solicitud.superamigo.userprofile.profile_picture.url if hasattr(solicitud.superamigo, 'userprofile') and solicitud.superamigo.userprofile.profile_picture else None,
                 'foto': solicitud.superamigo.userprofile.profile_picture.url if hasattr(solicitud.superamigo, 'userprofile') and solicitud.superamigo.userprofile.profile_picture else None,
                 'comuna': info_basica.comuna,
                 'sobre_mi': info_basica.descripcion,  # Usar descripcion en lugar de sobre_mi
                 'valoracion': round(valoracion_promedio, 1) if valoracion_promedio else 5.0,
                 'total_resenas': total_resenas,
                 'experiencia_anos': info_basica.anos_experiencia or 0,  # Usar anos_experiencia de InformacionBasicaHost
+                'ubicacion': f"{info_basica.comuna}, {info_basica.region}" if info_basica.comuna and info_basica.region else info_basica.comuna or '',
             }
             
             # Agregar información de contacto solo si la reserva está pagada
@@ -4085,6 +4100,261 @@ Puedes enviar una nueva cotización ajustada si deseas continuar con la negociac
     
     return render(request, 'abcpet_app/detalle_reserva.html', context)
 
+
+def confirmar_reserva_host(request, solicitud_id):
+    """
+    Vista para que el SuperAmigo confirme la reservación
+    """
+    from django.http import JsonResponse
+    from abcpet_app.host_registration.models import SolicitudReserva, MensajeSolicitud
+    
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'Usuario no autenticado'}, status=401)
+    
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    
+    solicitud = get_object_or_404(SolicitudReserva, id=solicitud_id)
+    
+    # Verificar que el usuario es el SuperAmigo
+    if request.user != solicitud.superamigo:
+        return JsonResponse({'success': False, 'error': 'No tienes permisos'}, status=403)
+    
+    # Verificar que está en estado pendiente
+    if solicitud.estado != 'pendiente':
+        return JsonResponse({
+            'success': False, 
+            'error': f'La solicitud ya fue procesada. Estado actual: {solicitud.get_estado_display()}'
+        }, status=400)
+    
+    # Confirmar la reserva
+    solicitud.confirmar_host()
+    
+    # Crear mensaje automático notificando al cliente
+    mensaje_notificacion = f"""✅ **Reserva Confirmada por el ABCPet Amigo**
+
+¡Buenas noticias! He confirmado tu solicitud de reserva.
+
+**Número de Reserva:** {solicitud.numero_reserva}
+
+📅 **Fechas:** {solicitud.fecha_inicio.strftime('%d/%m/%Y')} - {solicitud.fecha_fin.strftime('%d/%m/%Y')}
+🌙 **Noches:** {solicitud.noches or solicitud.calcular_dias()}
+🐾 **Mascotas:** {solicitud.numero_mascotas}
+💵 **Total:** ${int(solicitud.precio_total):,} CLP
+
+Ahora necesitas confirmar y pagar la reserva con tus créditos ABCPet para completar el proceso.
+
+Una vez confirmada, podremos coordinar todos los detalles. ¡Espero con ansias cuidar de tus compañeros peludos! 🐕🐈"""
+    
+    MensajeSolicitud.objects.create(
+        solicitud=solicitud,
+        remitente=request.user,
+        contenido=mensaje_notificacion
+    )
+    
+    return JsonResponse({
+        'success': True,
+        'message': 'Reservación confirmada exitosamente',
+        'numero_reserva': solicitud.numero_reserva,
+        'estado': solicitud.get_estado_display()
+    })
+
+
+def confirmar_reserva_cliente(request, solicitud_id):
+    """
+    Vista para que el Cliente confirme y pague la reservación con sus créditos ABCPet
+    """
+    from django.http import JsonResponse
+    from abcpet_app.host_registration.models import SolicitudReserva, MensajeSolicitud
+    from abcpet_app.models import UserWallet, Transaccion
+    from decimal import Decimal
+    
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'Usuario no autenticado'}, status=401)
+    
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    
+    solicitud = get_object_or_404(SolicitudReserva, id=solicitud_id)
+    
+    # Verificar que el usuario es el Cliente
+    if request.user != solicitud.cliente:
+        return JsonResponse({'success': False, 'error': 'No tienes permisos'}, status=403)
+    
+    # Verificar que el host ya confirmó
+    if not solicitud.confirmada_por_host:
+        return JsonResponse({
+            'success': False, 
+            'error': 'El ABCPet Amigo aún no ha confirmado la reserva'
+        }, status=400)
+    
+    # Verificar que no está ya confirmada por el cliente
+    if solicitud.confirmada_por_cliente:
+        return JsonResponse({
+            'success': False, 
+            'error': 'Ya has confirmado esta reserva anteriormente'
+        }, status=400)
+    
+    # Obtener wallet del cliente
+    try:
+        wallet = UserWallet.objects.get(user=request.user)
+    except UserWallet.DoesNotExist:
+        return JsonResponse({
+            'success': False, 
+            'error': 'No tienes una billetera configurada'
+        }, status=400)
+    
+    # Verificar saldo suficiente
+    precio_total = Decimal(str(solicitud.precio_total))
+    if wallet.saldo < precio_total:
+        return JsonResponse({
+            'success': False, 
+            'error': f'Saldo insuficiente. Tienes ${int(wallet.saldo):,} CLP y necesitas ${int(precio_total):,} CLP',
+            'saldo_actual': float(wallet.saldo),
+            'monto_requerido': float(precio_total)
+        }, status=400)
+    
+    # Descontar créditos del cliente
+    wallet.saldo -= precio_total
+    wallet.save()
+    
+    # Registrar transacción
+    Transaccion.objects.create(
+        wallet=wallet,
+        tipo='debito',
+        monto=precio_total,
+        descripcion=f'Pago de reserva #{solicitud.numero_reserva} - {solicitud.superamigo.get_full_name()}',
+        metodo_pago='creditos_abcpet',
+        estado='completada'
+    )
+    
+    # Confirmar la reserva por parte del cliente
+    solicitud.confirmar_cliente()
+    
+    # Crear mensaje automático
+    mensaje_notificacion = f"""🎉 **¡Reserva Confirmada y Pagada!**
+
+**Número de Reserva:** {solicitud.numero_reserva}
+
+¡Perfecto! He confirmado y pagado la reserva con mis créditos ABCPet.
+
+💳 **Monto pagado:** ${int(precio_total):,} CLP
+📅 **Fechas:** {solicitud.fecha_inicio.strftime('%d/%m/%Y')} - {solicitud.fecha_fin.strftime('%d/%m/%Y')}
+🐾 **Mascotas:** {solicitud.numero_mascotas}
+
+La reserva está ahora completamente confirmada. ¡Espero con ansias que cuides de mis mascotas! 🐕🐈"""
+    
+    MensajeSolicitud.objects.create(
+        solicitud=solicitud,
+        remitente=request.user,
+        contenido=mensaje_notificacion
+    )
+    
+    return JsonResponse({
+        'success': True,
+        'message': 'Reserva confirmada y pagada exitosamente',
+        'numero_reserva': solicitud.numero_reserva,
+        'saldo_restante': float(wallet.saldo),
+        'estado': solicitud.get_estado_display()
+    })
+
+
+@login_required
+def iniciar_pago_reserva(request, solicitud_id):
+    """
+    Vista para iniciar el pago de una reserva con Transbank
+    """
+    from django.http import JsonResponse
+    from abcpet_app.host_registration.models import SolicitudReserva
+    from abcpet_app.services import TransbankService
+    from decimal import Decimal
+    
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    
+    solicitud = get_object_or_404(SolicitudReserva, id=solicitud_id)
+    
+    # Verificar que el usuario es el Cliente
+    if request.user != solicitud.cliente:
+        return JsonResponse({'success': False, 'error': 'No tienes permisos'}, status=403)
+    
+    # Verificar que la reserva está en estado que permite pago
+    if solicitud.estado not in ['pendiente', 'confirmada_host']:
+        return JsonResponse({
+            'success': False, 
+            'error': f'La reserva no puede ser pagada en este momento. Estado actual: {solicitud.get_estado_display()}'
+        }, status=400)
+    
+    try:
+        # Inicializar servicio de Transbank
+        transbank_service = TransbankService()
+        
+        # Crear pago con Transbank
+        # Usar transaction_type='booking_payment' para diferenciar de compra de créditos
+        precio_total = Decimal(str(solicitud.precio_total))
+        
+        result = transbank_service.create_payment(
+            user=request.user,
+            custom_amount=int(precio_total),  # Transbank requiere monto entero (pesos chilenos)
+            promo_code=None  # Podrías agregar soporte para códigos promocionales después
+        )
+        
+        logger.info(f"Resultado de create_payment: {result}")
+        
+        if result['success']:
+            transaction = result['transaction']
+            
+            logger.info(f"Payment URL: {result.get('payment_url')}")
+            logger.info(f"Token: {result.get('token')}")
+            
+            # Guardar referencia de la transacción en la solicitud
+            solicitud.transbank_transaction_id = transaction.transaction_id
+            solicitud.save()
+            
+            # Actualizar metadata de la transacción para asociarla con la reserva
+            transaction.transaction_type = 'booking_payment'
+            transaction.description = f'Pago de reserva #{solicitud.numero_reserva} - {solicitud.superamigo.get_full_name()}'
+            transaction.metadata = transaction.metadata or {}
+            transaction.metadata.update({
+                'reserva_id': solicitud.id,
+                'reserva_numero': solicitud.numero_reserva,
+                'superamigo_id': solicitud.superamigo.id,
+                'superamigo_nombre': solicitud.superamigo.get_full_name(),
+                'fecha_inicio': solicitud.fecha_inicio.isoformat(),
+                'fecha_fin': solicitud.fecha_fin.isoformat(),
+                'numero_mascotas': solicitud.numero_mascotas
+            })
+            transaction.save()
+            
+            # Construir URL completa de Transbank
+            payment_url = result['payment_url']
+            token = result['token']
+            
+            # Si la URL no incluye el token, agregarlo como parámetro
+            if 'token_ws=' not in payment_url and '?' not in payment_url:
+                payment_url = f"{payment_url}?token_ws={token}"
+            
+            logger.info(f"URL de pago completa: {payment_url}")
+            
+            return JsonResponse({
+                'success': True,
+                'payment_url': payment_url,
+                'token': token,
+                'transaction_id': transaction.transaction_id,
+                'message': 'Redirigiendo a Transbank...'
+            })
+        else:
+            return JsonResponse({
+                'success': False,
+                'error': result.get('error', 'Error al crear el pago')
+            }, status=500)
+            
+    except Exception as e:
+        logger.error(f"Error al iniciar pago de reserva {solicitud_id}: {str(e)}")
+        return JsonResponse({
+            'success': False,
+            'error': f'Error al procesar el pago: {str(e)}'
+        }, status=500)
 
 
 def detalle_host(request, anfitrion_id):
@@ -6450,11 +6720,12 @@ def finanzas_superamigo(request):
     
     hoy = timezone.now()
     
-    # Obtener todas las cotizaciones pagadas del SuperAmigo
-    cotizaciones_pagadas = CotizacionServicio.objects.filter(
-        solicitud__superamigo=request.user,
-        estado='pagada'
-    ).select_related('solicitud')
+    # Obtener todas las reservas pagadas del SuperAmigo
+    # Usar SolicitudReserva con estado 'aceptada' (que significa pagada y aceptada)
+    reservas_pagadas = SolicitudReserva.objects.filter(
+        superamigo=request.user,
+        estado='aceptada'
+    ).select_related('cliente').order_by('-fecha_creacion')
     
     # Variables contables
     ingresos_brutos_totales = Decimal('0')
@@ -6466,15 +6737,15 @@ def finanzas_superamigo(request):
     # Lista detallada de transacciones
     transacciones_detalle = []
     
-    for cotizacion in cotizaciones_pagadas.order_by('-fecha_respuesta'):
-        solicitud = cotizacion.solicitud
-        monto_bruto = cotizacion.total_final
+    for reserva in reservas_pagadas:
+        # Usar precio_total de la reserva
+        monto_bruto = Decimal(str(reserva.precio_total)) if reserva.precio_total else Decimal('0')
         comision = monto_bruto * COMISION_ABCPET
         monto_neto = monto_bruto - comision
         
         # Calcular si está disponible para retiro
         # Disponible 2 días después de la fecha_fin del servicio
-        fecha_fin_servicio = solicitud.fecha_fin
+        fecha_fin_servicio = reserva.fecha_fin
         fecha_disponibilidad = fecha_fin_servicio + timedelta(days=DIAS_RETENCION)
         
         dias_retencion_restantes = (fecha_disponibilidad - hoy.date()).days
@@ -6495,28 +6766,31 @@ def finanzas_superamigo(request):
         ingresos_netos_totales += monto_neto
         
         transacciones_detalle.append({
-            'id': solicitud.id,
-            'cliente_nombre': solicitud.cliente.get_full_name() or solicitud.cliente.username,
-            'fecha_inicio': solicitud.fecha_inicio,
-            'fecha_fin': solicitud.fecha_fin,
-            'fecha_pago': cotizacion.fecha_respuesta,
+            'id': reserva.id,
+            'numero_reserva': reserva.numero_reserva,
+            'cliente_nombre': reserva.cliente.get_full_name() or reserva.cliente.username,
+            'fecha_inicio': reserva.fecha_inicio,
+            'fecha_fin': reserva.fecha_fin,
+            'fecha_pago': reserva.fecha_creacion,
             'monto_bruto': monto_bruto,
             'comision_abcpet': comision,
             'monto_neto': monto_neto,
             'estado_fondo': estado_fondo,
             'dias_retencion': dias_retencion_restantes if estado_fondo == 'retenido' else 0,
             'fecha_disponibilidad': fecha_disponibilidad,
+            'transbank_transaction_id': reserva.transbank_transaction_id,
         })
     
     # Calcular ingresos del mes actual (netos)
     primer_dia_mes = hoy.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    ingresos_mes_actual_bruto = cotizaciones_pagadas.filter(
-        fecha_respuesta__gte=primer_dia_mes
-    ).aggregate(total=Sum('total_final'))['total'] or Decimal('0')
+    ingresos_mes_actual_bruto = Decimal('0')
+    for reserva in reservas_pagadas.filter(fecha_creacion__gte=primer_dia_mes):
+        if reserva.precio_total:
+            ingresos_mes_actual_bruto += Decimal(str(reserva.precio_total))
     ingresos_mes_actual_neto = ingresos_mes_actual_bruto * (Decimal('1') - COMISION_ABCPET)
     
     # Contar reservaciones
-    reservaciones_pagadas_count = cotizaciones_pagadas.count()
+    reservaciones_pagadas_count = reservas_pagadas.count()
     
     context = {
         'ingresos_brutos_totales': ingresos_brutos_totales,
@@ -6532,6 +6806,255 @@ def finanzas_superamigo(request):
     }
     
     return render(request, 'abcpet_app/finanzas_superamigo.html', context)
+
+
+@login_required
+def descargar_liquidacion_pdf(request, solicitud_id):
+    """
+    Vista para generar y descargar la liquidación de pago para el SuperAmigo en PDF
+    Muestra el detalle completo de ingresos, comisiones y monto neto a recibir
+    """
+    from django.http import HttpResponse
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.units import inch
+    from reportlab.lib import colors
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from io import BytesIO
+    from abcpet_app.host_registration.models import SolicitudReserva
+    from decimal import Decimal
+    from datetime import timedelta
+    from django.utils import timezone
+    
+    # Obtener la solicitud
+    solicitud = get_object_or_404(SolicitudReserva, id=solicitud_id)
+    
+    # Verificar permisos: solo el superamigo puede descargar su liquidación
+    if request.user != solicitud.superamigo:
+        messages.error(request, 'No tienes permisos para descargar esta liquidación.')
+        return redirect('dashboard')
+    
+    # Verificar que la reserva esté pagada/aceptada
+    if solicitud.estado != 'aceptada':
+        messages.error(request, 'Solo puedes descargar liquidaciones de reservas confirmadas.')
+        return redirect('superamigo:finanzas')
+    
+    # Calcular montos
+    COMISION_ABCPET = Decimal('0.25')  # 25%
+    monto_bruto = Decimal(str(solicitud.precio_total)) if solicitud.precio_total else Decimal('0')
+    comision = monto_bruto * COMISION_ABCPET
+    monto_neto = monto_bruto - comision
+    
+    # Calcular disponibilidad de retiro
+    hoy = timezone.now()
+    fecha_disponibilidad = solicitud.fecha_fin + timedelta(days=2)
+    dias_retencion = (fecha_disponibilidad - hoy.date()).days
+    estado_fondo = 'Disponible para retiro' if dias_retencion <= 0 else f'Retenido ({dias_retencion} días restantes)'
+    
+    # Crear el PDF en memoria
+    buffer = BytesIO()
+    
+    # Crear el documento PDF
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        rightMargin=0.75*inch,
+        leftMargin=0.75*inch,
+        topMargin=0.75*inch,
+        bottomMargin=0.75*inch
+    )
+    
+    # Contenedor para los elementos del PDF
+    elements = []
+    
+    # Estilos
+    styles = getSampleStyleSheet()
+    
+    # Estilo para el título
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=24,
+        textColor=colors.HexColor('#E41E26'),
+        spaceAfter=6,
+        alignment=TA_CENTER,
+        fontName='Helvetica-Bold'
+    )
+    
+    # Estilo para subtítulos
+    subtitle_style = ParagraphStyle(
+        'CustomSubtitle',
+        parent=styles['Normal'],
+        fontSize=12,
+        textColor=colors.HexColor('#666666'),
+        spaceAfter=20,
+        alignment=TA_CENTER
+    )
+    
+    # Estilo para encabezados de sección
+    section_style = ParagraphStyle(
+        'SectionTitle',
+        parent=styles['Heading2'],
+        fontSize=14,
+        textColor=colors.HexColor('#000000'),
+        spaceAfter=12,
+        spaceBefore=12,
+        fontName='Helvetica-Bold'
+    )
+    
+    # === ENCABEZADO ===
+    elements.append(Paragraph("LIQUIDACIÓN DE PAGO", title_style))
+    elements.append(Paragraph("ABCPet - Cuidado de Mascotas", subtitle_style))
+    elements.append(Spacer(1, 0.2*inch))
+    
+    # === INFORMACIÓN DE LA RESERVA ===
+    elements.append(Paragraph("Información de la Transacción", section_style))
+    
+    info_data = [
+        ['Número de Reserva:', solicitud.numero_reserva],
+        ['Fecha de Pago:', solicitud.fecha_creacion.strftime('%d/%m/%Y %H:%M')],
+        ['ID Transacción Transbank:', solicitud.transbank_transaction_id or 'N/A'],
+        ['Cliente:', solicitud.cliente.get_full_name() or solicitud.cliente.username],
+        ['Período de Servicio:', f"{solicitud.fecha_inicio.strftime('%d/%m/%Y')} - {solicitud.fecha_fin.strftime('%d/%m/%Y')}"],
+    ]
+    
+    info_table = Table(info_data, colWidths=[2.5*inch, 4*inch])
+    info_table.setStyle(TableStyle([
+        ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 10),
+        ('FONT', (1, 0), (1, -1), 'Helvetica', 10),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+        ('ALIGN', (0, 0), (0, -1), 'LEFT'),
+        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    
+    elements.append(info_table)
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # === DETALLE DE LIQUIDACIÓN ===
+    elements.append(Paragraph("Detalle de Liquidación", section_style))
+    
+    # Formatear montos en CLP
+    def format_clp(amount):
+        return f"${amount:,.0f}".replace(',', '.')
+    
+    liquidacion_data = [
+        ['Concepto', 'Monto (CLP)'],
+        ['Ingreso Bruto', format_clp(monto_bruto)],
+        ['Comisión ABCPet (25%)', f"-{format_clp(comision)}"],
+        ['', ''],
+        ['INGRESO NETO', format_clp(monto_neto)],
+    ]
+    
+    liquidacion_table = Table(liquidacion_data, colWidths=[4*inch, 2.5*inch])
+    liquidacion_table.setStyle(TableStyle([
+        # Encabezado
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#f5f5f5')),
+        ('FONT', (0, 0), (-1, 0), 'Helvetica-Bold', 11),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+        ('ALIGN', (0, 0), (0, 0), 'LEFT'),
+        ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
+        
+        # Contenido
+        ('FONT', (0, 1), (-1, 2), 'Helvetica', 10),
+        ('ALIGN', (0, 1), (0, 2), 'LEFT'),
+        ('ALIGN', (1, 1), (1, 2), 'RIGHT'),
+        
+        # Línea de separación
+        ('LINEABOVE', (0, 3), (-1, 3), 1, colors.HexColor('#e5e5e5')),
+        
+        # Total
+        ('BACKGROUND', (0, 4), (-1, 4), colors.HexColor('#00a699')),
+        ('FONT', (0, 4), (-1, 4), 'Helvetica-Bold', 12),
+        ('TEXTCOLOR', (0, 4), (-1, 4), colors.white),
+        ('ALIGN', (0, 4), (0, 4), 'LEFT'),
+        ('ALIGN', (1, 4), (1, 4), 'RIGHT'),
+        
+        # Bordes y padding
+        ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#e5e5e5')),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 10),
+    ]))
+    
+    elements.append(liquidacion_table)
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # === ESTADO DEL PAGO ===
+    elements.append(Paragraph("Estado del Pago", section_style))
+    
+    estado_data = [
+        ['Estado:', estado_fondo],
+        ['Fecha de Disponibilidad:', fecha_disponibilidad.strftime('%d/%m/%Y')],
+    ]
+    
+    estado_table = Table(estado_data, colWidths=[2.5*inch, 4*inch])
+    estado_table.setStyle(TableStyle([
+        ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 10),
+        ('FONT', (1, 0), (1, -1), 'Helvetica', 10),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+        ('ALIGN', (0, 0), (0, -1), 'LEFT'),
+        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    
+    elements.append(estado_table)
+    elements.append(Spacer(1, 0.4*inch))
+    
+    # === NOTA LEGAL ===
+    nota_style = ParagraphStyle(
+        'Nota',
+        parent=styles['Normal'],
+        fontSize=9,
+        textColor=colors.HexColor('#666666'),
+        alignment=TA_LEFT,
+        leading=12
+    )
+    
+    nota_text = """
+    <b>IMPORTANTE:</b> Los fondos estarán disponibles para retiro 2 días después de la fecha de finalización del servicio. 
+    Esto permite un período de garantía para resolver cualquier inconveniente. ABCPet retiene el 25% como comisión 
+    por el uso de la plataforma, servicios de pago y soporte. Para solicitar un retiro, ingresa a tu panel de finanzas 
+    en <b>http://abcpet.cl/superamigo/finanzas/</b>
+    """
+    
+    elements.append(Paragraph(nota_text, nota_style))
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # === PIE DE PÁGINA ===
+    footer_style = ParagraphStyle(
+        'Footer',
+        parent=styles['Normal'],
+        fontSize=8,
+        textColor=colors.HexColor('#999999'),
+        alignment=TA_CENTER
+    )
+    
+    footer_text = f"""
+    ABCPet - Cuidado de Mascotas<br/>
+    Documento generado el {timezone.now().strftime('%d/%m/%Y a las %H:%M')}<br/>
+    © 2025 ABCPet. Todos los derechos reservados.
+    """
+    
+    elements.append(Paragraph(footer_text, footer_style))
+    
+    # Construir el PDF
+    doc.build(elements)
+    
+    # Obtener el valor del buffer y crear la respuesta HTTP
+    pdf = buffer.getvalue()
+    buffer.close()
+    
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="liquidacion_reserva_{solicitud.numero_reserva}.pdf"'
+    response.write(pdf)
+    
+    return response
 
 
 from django.contrib.auth.decorators import user_passes_test
@@ -7049,6 +7572,7 @@ def detalle_cotizacion_pago(request, cotizacion_id):
     Obtiene el detalle completo de una cotización para mostrar en modal
     """
     from abcpet_app.host_registration.models import CotizacionServicio
+    from abcpet_app.models import UserWallet, Transaccion
     
     try:
         cotizacion = CotizacionServicio.objects.select_related(
@@ -7158,4 +7682,562 @@ def detalle_cotizacion_pago(request, cotizacion_id):
     except CotizacionServicio.DoesNotExist:
         return JsonResponse({'success': False, 'error': 'Cotización no encontrada'}, status=404)
     except Exception as e:
+        import traceback
+        print(f"❌ Error en detalle_cotizacion_pago: {str(e)}")
+        print(traceback.format_exc())
+        return JsonResponse({'success': False, 'error': f'Error interno: {str(e)}'}, status=500)
+
+
+@login_required
+def aprobar_cotizacion(request, cotizacion_id):
+    """
+    Vista para aprobar una cotización
+    """
+    from abcpet_app.host_registration.models import CotizacionServicio
+    from django.http import JsonResponse
+    
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    
+    try:
+        cotizacion = CotizacionServicio.objects.get(id=cotizacion_id)
+        
+        # Verificar que el usuario es el cliente de la solicitud
+        if request.user != cotizacion.solicitud.cliente:
+            return JsonResponse({'success': False, 'error': 'No tienes permisos'}, status=403)
+        
+        # Verificar que está pendiente
+        if cotizacion.estado != 'pendiente':
+            return JsonResponse({'success': False, 'error': 'La cotización no está pendiente'}, status=400)
+        
+        # Aprobar cotización
+        cotizacion.estado = 'aprobada'
+        cotizacion.fecha_respuesta = timezone.now()
+        cotizacion.save()
+        
+        # Actualizar estado de la solicitud
+        cotizacion.solicitud.estado = 'aceptada'
+        cotizacion.solicitud.save()
+        
+        return JsonResponse({'success': True, 'message': 'Cotización aprobada'})
+        
+    except CotizacionServicio.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Cotización no encontrada'}, status=404)
+    except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+def rechazar_cotizacion(request, cotizacion_id):
+    """
+    Vista para rechazar una cotización
+    """
+    from abcpet_app.host_registration.models import CotizacionServicio
+    from django.http import JsonResponse
+    
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    
+    try:
+        cotizacion = CotizacionServicio.objects.get(id=cotizacion_id)
+        
+        # Verificar que el usuario es el cliente de la solicitud
+        if request.user != cotizacion.solicitud.cliente:
+            return JsonResponse({'success': False, 'error': 'No tienes permisos'}, status=403)
+        
+        # Verificar que está pendiente
+        if cotizacion.estado != 'pendiente':
+            return JsonResponse({'success': False, 'error': 'La cotización no está pendiente'}, status=400)
+        
+        # Rechazar cotización
+        cotizacion.estado = 'rechazada'
+        cotizacion.fecha_respuesta = timezone.now()
+        cotizacion.save()
+        
+        return JsonResponse({'success': True, 'message': 'Cotización rechazada'})
+        
+    except CotizacionServicio.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Cotización no encontrada'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+def api_mensajes_ultimos(request, solicitud_id):
+    """
+    API para obtener los últimos mensajes (polling)
+    """
+    from abcpet_app.host_registration.models import SolicitudReserva, MensajeSolicitud
+    from django.http import JsonResponse
+    
+    try:
+        solicitud = SolicitudReserva.objects.get(id=solicitud_id)
+        
+        # Verificar permisos
+        if request.user != solicitud.cliente and request.user != solicitud.superamigo:
+            return JsonResponse({'success': False, 'error': 'No tienes permisos'}, status=403)
+        
+        # Obtener mensajes recientes (últimos 5 minutos)
+        from datetime import timedelta
+        tiempo_limite = timezone.now() - timedelta(minutes=5)
+        mensajes = MensajeSolicitud.objects.filter(
+            solicitud=solicitud,
+            fecha_envio__gte=tiempo_limite
+        ).order_by('fecha_envio')
+        
+        # Marcar como leídos
+        mensajes.filter(leido=False).exclude(remitente=request.user).update(leido=True)
+        
+        mensajes_data = []
+        for msg in mensajes:
+            mensajes_data.append({
+                'id': msg.id,
+                'contenido': msg.contenido,
+                'fecha': msg.fecha_envio.strftime('%d %b %Y, %H:%M'),
+                'es_mio': msg.remitente == request.user,
+                'leido': msg.leido
+            })
+        
+        return JsonResponse({'success': True, 'mensajes': mensajes_data})
+        
+    except SolicitudReserva.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Solicitud no encontrada'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+def crear_cotizacion(request, solicitud_id):
+    """
+    Vista para que el SuperAmigo cree una cotización
+    """
+    from abcpet_app.host_registration.models import SolicitudReserva, CotizacionServicio
+    
+    solicitud = get_object_or_404(SolicitudReserva, id=solicitud_id)
+    
+    # Verificar que es el SuperAmigo
+    if request.user != solicitud.superamigo:
+        messages.error(request, 'No tienes permisos para crear cotizaciones aquí.')
+        return redirect('dashboard')
+    
+    if request.method == 'POST':
+        from decimal import Decimal
+        
+        try:
+            precio_por_noche = Decimal(request.POST.get('precio_por_noche', 0))
+            horas_adicionales = Decimal(request.POST.get('horas_adicionales', 0) or 0)
+            precio_horas_adicionales = Decimal(request.POST.get('precio_horas_adicionales', 0) or 0)
+            descuento_monto = Decimal(request.POST.get('descuento_monto', 0) or 0)
+            mensaje = request.POST.get('mensaje_superamigo', '')
+            
+            # Calcular noches
+            numero_noches = (solicitud.fecha_fin - solicitud.fecha_inicio).days
+            if numero_noches <= 0:
+                numero_noches = 1
+            
+            # Crear cotización
+            cotizacion = CotizacionServicio.objects.create(
+                solicitud=solicitud,
+                precio_por_noche=precio_por_noche,
+                numero_noches=numero_noches,
+                horas_adicionales=horas_adicionales,
+                precio_horas_adicionales=precio_horas_adicionales,
+                descuento_monto=descuento_monto,
+                mensaje_superamigo=mensaje,
+                estado='pendiente',
+                tarifa_administracion=4990  # Fija
+            )
+
+            # Generar código público con formato AÑODDMM-ID (ej: 20250412-123)
+            try:
+                created = cotizacion
+                dt = created.fecha_creacion if created.fecha_creacion else timezone.now()
+                year = dt.year
+                day = dt.day
+                month = dt.month
+                created.codigo = f"{year}{month:02d}{day:02d}-{created.id}"
+                created.save()
+            except Exception:
+                # En caso de fallo, no bloqueamos la creación
+                pass
+
+            # Si es una petición AJAX devolvemos JSON para actualizar el frontend sin recargar
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.META.get('HTTP_X_REQUESTED_WITH') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'cotizacion_id': cotizacion.id,
+                    'codigo': cotizacion.codigo,
+                    'total_final': float(cotizacion.total_final)
+                })
+
+            messages.success(request, '✓ Cotización creada exitosamente')
+            return redirect('detalle_reserva', solicitud_id=solicitud_id)
+            
+        except Exception as e:
+            messages.error(request, f'Error al crear cotización: {str(e)}')
+    
+    context = {
+        'solicitud': solicitud,
+        'numero_noches': (solicitud.fecha_fin - solicitud.fecha_inicio).days,
+    }
+    return render(request, 'abcpet_app/crear_cotizacion.html', context)
+
+
+@login_required
+def pagar_cotizacion(request, cotizacion_id):
+    """
+    Vista para procesar el pago de una cotización con Transbank
+    """
+    from abcpet_app.host_registration.models import CotizacionServicio
+    
+    cotizacion = get_object_or_404(CotizacionServicio, id=cotizacion_id)
+    
+    # Verificar permisos
+    if request.user != cotizacion.solicitud.cliente:
+        messages.error(request, 'No tienes permisos para pagar esta cotización.')
+        return redirect('dashboard')
+    
+    # Verificar estado
+    if cotizacion.estado != 'aprobada':
+        messages.error(request, 'Esta cotización no está aprobada.')
+        return redirect('detalle_reserva', solicitud_id=cotizacion.solicitud.id)
+    
+    if cotizacion.estado_pago == 'pagado':
+        messages.info(request, 'Esta cotización ya ha sido pagada.')
+        return redirect('detalle_reserva', solicitud_id=cotizacion.solicitud.id)
+    
+    # Redirigir al sistema de pago existente (Transbank)
+    # Aquí debes integrar con tu vista de pago de Transbank
+    # Por ahora, redirijo al detalle con mensaje
+    messages.info(request, 'Redirigiendo al sistema de pago...')
+    return redirect('detalle_reserva', solicitud_id=cotizacion.solicitud.id)
+
+
+@login_required
+def descargar_recibo_pdf(request, solicitud_id):
+    """
+    Vista para generar y descargar el recibo de reserva en PDF
+    """
+    from django.http import HttpResponse
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.units import inch
+    from reportlab.lib import colors
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.pdfgen import canvas
+    from io import BytesIO
+    from abcpet_app.host_registration.models import SolicitudReserva, InformacionBasicaHost
+    from decimal import Decimal
+    import qrcode
+    
+    # Obtener la solicitud
+    solicitud = get_object_or_404(SolicitudReserva, id=solicitud_id)
+    
+    # Verificar permisos: solo el cliente o el superamigo pueden descargar
+    if request.user != solicitud.cliente and request.user != solicitud.superamigo:
+        messages.error(request, 'No tienes permisos para descargar este recibo.')
+        return redirect('dashboard')
+    
+    # Verificar que la reserva esté pagada/aceptada
+    if solicitud.estado != 'aceptada':
+        messages.error(request, 'Solo puedes descargar el recibo de reservas confirmadas.')
+        return redirect('detalle_reserva', solicitud_id=solicitud_id)
+    
+    # Crear el PDF en memoria
+    buffer = BytesIO()
+    
+    # Crear el documento PDF
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        rightMargin=0.75*inch,
+        leftMargin=0.75*inch,
+        topMargin=1*inch,
+        bottomMargin=1*inch,
+    )
+    
+    # Contenedor para los elementos del PDF
+    elements = []
+    
+    # Estilos
+    styles = getSampleStyleSheet()
+    
+    # Estilo para el título
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=24,
+        textColor=colors.HexColor('#000000'),
+        spaceAfter=6,
+        alignment=TA_CENTER,
+        fontName='Helvetica-Bold'
+    )
+    
+    # Estilo para subtítulos
+    subtitle_style = ParagraphStyle(
+        'CustomSubtitle',
+        parent=styles['Heading2'],
+        fontSize=12,
+        textColor=colors.HexColor('#717171'),
+        spaceAfter=20,
+        alignment=TA_CENTER,
+        fontName='Helvetica'
+    )
+    
+    # Estilo para secciones
+    section_style = ParagraphStyle(
+        'SectionTitle',
+        parent=styles['Heading2'],
+        fontSize=10,
+        textColor=colors.HexColor('#717171'),
+        spaceAfter=10,
+        fontName='Helvetica-Bold',
+        textTransform='uppercase',
+        letterSpacing=0.5
+    )
+    
+    # Estilo para contenido
+    content_style = ParagraphStyle(
+        'ContentStyle',
+        parent=styles['Normal'],
+        fontSize=10,
+        textColor=colors.HexColor('#000000'),
+        fontName='Helvetica'
+    )
+    
+    # === HEADER ===
+    title = Paragraph("RECIBO DE RESERVA", title_style)
+    elements.append(title)
+    
+    subtitle = Paragraph("ABCPet - Cuidado de Mascotas", subtitle_style)
+    elements.append(subtitle)
+    
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # === QR CODE (si existe número de reserva) ===
+    if solicitud.numero_reserva:
+        qr = qrcode.QRCode(version=1, box_size=10, border=2)
+        qr.add_data(f"ABCPet-{solicitud.numero_reserva}")
+        qr.make(fit=True)
+        
+        qr_img = qr.make_image(fill_color="black", back_color="white")
+        qr_buffer = BytesIO()
+        qr_img.save(qr_buffer, format='PNG')
+        qr_buffer.seek(0)
+        
+        qr_image = Image(qr_buffer, width=1.2*inch, height=1.2*inch)
+        
+        # Centrar el QR
+        qr_table = Table([[qr_image]], colWidths=[1.2*inch])
+        qr_table.setStyle(TableStyle([
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ]))
+        elements.append(qr_table)
+        elements.append(Spacer(1, 0.2*inch))
+    
+    # === INFORMACIÓN GENERAL ===
+    elements.append(Paragraph("INFORMACIÓN GENERAL", section_style))
+    
+    info_general_data = [
+        ['Número de Reserva:', f"#{solicitud.numero_reserva}"],
+        ['Estado:', 'Confirmada ✓'],
+        ['Cliente:', solicitud.cliente.get_full_name() or solicitud.cliente.email],
+        ['Correo:', solicitud.cliente.email],
+        ['Fecha de Emisión:', timezone.now().strftime('%d/%m/%Y %H:%M')],
+    ]
+    
+    info_general_table = Table(info_general_data, colWidths=[2*inch, 4*inch])
+    info_general_table.setStyle(TableStyle([
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#717171')),
+        ('TEXTCOLOR', (1, 0), (1, -1), colors.HexColor('#000000')),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    elements.append(info_general_table)
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # === FECHAS Y DURACIÓN ===
+    elements.append(Paragraph("FECHAS Y DURACIÓN", section_style))
+    
+    # Formatear fechas con horas si existen
+    if solicitud.hora_inicio:
+        fecha_inicio_str = f"{solicitud.fecha_inicio.strftime('%d/%m/%Y')} {solicitud.hora_inicio.strftime('%H:%M')}"
+    else:
+        fecha_inicio_str = solicitud.fecha_inicio.strftime('%d/%m/%Y')
+    
+    if solicitud.hora_fin:
+        fecha_fin_str = f"{solicitud.fecha_fin.strftime('%d/%m/%Y')} {solicitud.hora_fin.strftime('%H:%M')}"
+    else:
+        fecha_fin_str = solicitud.fecha_fin.strftime('%d/%m/%Y')
+    
+    # Calcular duración
+    dias = solicitud.calcular_dias()
+    if solicitud.noches:
+        duracion_str = f"{solicitud.noches} noche(s)"
+    elif dias:
+        duracion_str = f"{dias} día(s)"
+    else:
+        duracion_str = "No especificado"
+    
+    fechas_data = [
+        ['Check-in:', fecha_inicio_str],
+        ['Check-out:', fecha_fin_str],
+        ['Duración:', duracion_str],
+        ['Tipo de Servicio:', solicitud.get_servicio_tipo_display()],
+    ]
+    
+    fechas_table = Table(fechas_data, colWidths=[2*inch, 4*inch])
+    fechas_table.setStyle(TableStyle([
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#717171')),
+        ('TEXTCOLOR', (1, 0), (1, -1), colors.HexColor('#000000')),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    elements.append(fechas_table)
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # === MASCOTAS ===
+    elements.append(Paragraph("MASCOTAS", section_style))
+    
+    mascotas_data = [['Mascota', 'Tipo', 'Raza']]
+    for mascota in solicitud.mascotas.all():
+        # Determinar el tipo de mascota
+        tipo_display = mascota.tipo_mascota if hasattr(mascota, 'tipo_mascota') else 'No especificado'
+        
+        mascotas_data.append([
+            mascota.nombre_mascota,
+            tipo_display,
+            mascota.raza or 'Sin raza'
+        ])
+    
+    if len(mascotas_data) > 1:
+        mascotas_table = Table(mascotas_data, colWidths=[2*inch, 2*inch, 2*inch])
+        mascotas_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#fafafa')),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.HexColor('#717171')),
+            ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#000000')),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e5e5e5')),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        elements.append(mascotas_table)
+    else:
+        elements.append(Paragraph(f"Número de mascotas: {solicitud.numero_mascotas}", content_style))
+    
+    elements.append(Spacer(1, 0.3*inch))
+    
+    # === PAGO Y TRANSACCIÓN ===
+    elements.append(Paragraph("PAGO Y TRANSACCIÓN", section_style))
+    
+    pago_data = []
+    
+    if solicitud.transbank_transaction_id:
+        pago_data.append(['ID Transacción:', solicitud.transbank_transaction_id])
+    
+    pago_data.extend([
+        ['Método de Pago:', 'Transbank WebPay Plus'],
+        ['Fecha de Pago:', solicitud.fecha_actualizacion.strftime('%d/%m/%Y %H:%M')],
+    ])
+    
+    pago_table = Table(pago_data, colWidths=[2*inch, 4*inch])
+    pago_table.setStyle(TableStyle([
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#717171')),
+        ('TEXTCOLOR', (1, 0), (1, -1), colors.HexColor('#000000')),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    elements.append(pago_table)
+    elements.append(Spacer(1, 0.2*inch))
+    
+    # === TOTAL ===
+    total_data = [['TOTAL PAGADO', f"${int(solicitud.precio_total):,} CLP"]]
+    total_table = Table(total_data, colWidths=[3*inch, 3*inch])
+    total_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#fafafa')),
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 14),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#000000')),
+        ('ALIGN', (0, 0), (0, 0), 'LEFT'),
+        ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
+        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e5e5e5')),
+        ('TOPPADDING', (0, 0), (-1, -1), 12),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+    ]))
+    elements.append(total_table)
+    elements.append(Spacer(1, 0.4*inch))
+    
+    # === SUPERAMIGO ===
+    try:
+        info_superamigo = InformacionBasicaHost.objects.get(user=solicitud.superamigo)
+        elements.append(Paragraph("SUPERAMIGO ANFITRIÓN", section_style))
+        
+        # Construir ubicación desde los campos del modelo
+        ubicacion = f"{info_superamigo.comuna}, {info_superamigo.region}" if info_superamigo.comuna and info_superamigo.region else 'No especificada'
+        
+        superamigo_data = [
+            ['Nombre:', solicitud.superamigo.get_full_name()],
+            ['Ubicación:', ubicacion],
+            ['Email:', solicitud.superamigo.email],
+        ]
+        
+        if info_superamigo.telefono:
+            superamigo_data.append(['Teléfono:', info_superamigo.telefono])
+        
+        superamigo_table = Table(superamigo_data, colWidths=[2*inch, 4*inch])
+        superamigo_table.setStyle(TableStyle([
+            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
+            ('FONTSIZE', (0, 0), (-1, -1), 10),
+            ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#717171')),
+            ('TEXTCOLOR', (1, 0), (1, -1), colors.HexColor('#000000')),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        elements.append(superamigo_table)
+    except InformacionBasicaHost.DoesNotExist:
+        pass
+    
+    elements.append(Spacer(1, 0.4*inch))
+    
+    # === FOOTER ===
+    footer_text = """
+    <para align=center>
+    <font size=8 color="#717171">
+    Este es un documento oficial de ABCPet.<br/>
+    Para cualquier consulta, visita www.abcpet.co<br/>
+    Documento generado el {fecha}
+    </font>
+    </para>
+    """.format(fecha=timezone.now().strftime('%d/%m/%Y %H:%M'))
+    
+    footer = Paragraph(footer_text, content_style)
+    elements.append(footer)
+    
+    # Construir el PDF
+    doc.build(elements)
+    
+    # Obtener el valor del buffer
+    pdf = buffer.getvalue()
+    buffer.close()
+    
+    # Crear la respuesta HTTP
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="recibo_reserva_{solicitud.numero_reserva}.pdf"'
+    response.write(pdf)
+    
+    return response

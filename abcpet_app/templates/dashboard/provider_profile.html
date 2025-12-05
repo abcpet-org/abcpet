@@ -708,15 +708,12 @@
                 <p>Tu perfil está completo y listo para empezar a cuidar mascotas</p>
                 
                 <div class="action-section">
-                    <form method="post" action="{% url 'provider_profile' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn-primary">
-                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                            Comenzar a cuidar
-                        </button>
-                    </form>
+                    <a href="{% url 'host_registration:bienvenida' %}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        Comenzar a cuidar
+                    </a>
                 </div>
             </div>
         {% else %}

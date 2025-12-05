@@ -1,476 +1,342 @@
 {% extends 'abcpet_app/base.html' %}
 {% load static %}
 {% load mathfilters %}
+{% load humanize %}
 
 {% block title %}Finanzas - SuperAmigo{% endblock %}
 
 {% block extra_css %}
 <style>
-    body {
-        background-color: #fafafa;
-    }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: #fafafa;
+    color: #000;
+    line-height: 1.5;
+}
 
+.finanzas-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.finanzas-header {
+    margin-bottom: 32px;
+}
+
+.finanzas-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 8px;
+}
+
+.finanzas-subtitle {
+    font-size: 16px;
+    color: #717171;
+}
+
+/* Cards de resumen */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.stat-label {
+    font-size: 13px;
+    color: #717171;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 8px;
+}
+
+.stat-value.green {
+    color: #00a699;
+}
+
+.stat-value.red {
+    color: #e53935;
+}
+
+.stat-value.orange {
+    color: #ff9800;
+}
+
+.stat-description {
+    font-size: 13px;
+    color: #717171;
+}
+
+/* Sección de transacciones */
+.transactions-section {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #000;
+}
+
+.transaction-count {
+    font-size: 14px;
+    color: #717171;
+}
+
+/* Tabla de transacciones */
+.transactions-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.transactions-table thead th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: #717171;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 12px 16px;
+    border-bottom: 2px solid #e5e5e5;
+}
+
+.transactions-table tbody td {
+    padding: 16px;
+    border-bottom: 1px solid #f5f5f5;
+    font-size: 14px;
+}
+
+.transactions-table tbody tr:hover {
+    background: #fafafa;
+}
+
+.client-name {
+    font-weight: 500;
+    color: #000;
+    margin-bottom: 4px;
+}
+
+.transaction-date {
+    font-size: 12px;
+    color: #717171;
+}
+
+.service-dates {
+    font-size: 13px;
+    color: #717171;
+}
+
+.amount {
+    font-weight: 600;
+}
+
+.amount-positive {
+    color: #00a699;
+}
+
+.amount-negative {
+    color: #e53935;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-disponible {
+    background: #e8f5e9;
+    color: #00a699;
+}
+
+.status-retenido {
+    background: #fff3e0;
+    color: #e67700;
+}
+
+.retention-info {
+    font-size: 11px;
+    color: #999;
+    margin-top: 4px;
+}
+
+/* Botón de descarga PDF */
+.btn-download-pdf {
+    background: #000;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-download-pdf:hover {
+    background: #333;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    font-size: 48px;
+    color: #e5e5e5;
+    margin-bottom: 16px;
+}
+
+.empty-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 8px;
+}
+
+.empty-description {
+    font-size: 14px;
+    color: #717171;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
     .finanzas-container {
-        max-width: 1200px;
-        margin: 30px auto;
-        padding: 0 20px;
+        padding: 20px 16px;
     }
-
-    .finanzas-header {
-        margin-bottom: 30px;
-        border-bottom: 1px solid #e5e5e5;
-        padding-bottom: 20px;
+    
+    .finanzas-title {
+        font-size: 24px;
     }
-
-    .finanzas-header h1 {
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .transactions-table {
+        font-size: 12px;
+    }
+    
+    .transactions-table thead th,
+    .transactions-table tbody td {
+        padding: 12px 8px;
+    }
+    
+    .stat-value {
         font-size: 28px;
-        font-weight: 600;
-        color: #222;
-        margin-bottom: 4px;
     }
-
-    .finanzas-header p {
-        font-size: 14px;
-        color: #717171;
-    }
-
-    /* Resumen Contable - Minimalista */
-    .resumen-contable {
-        background: white;
-        border: 1px solid #e5e5e5;
-        border-radius: 8px;
-        padding: 24px;
-        margin-bottom: 20px;
-    }
-
-    .resumen-contable h2 {
-        font-size: 16px;
-        font-weight: 600;
-        color: #222;
-        margin-bottom: 20px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .resumen-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 20px;
-    }
-
-    .resumen-item {
-        border-bottom: 1px solid #f5f5f5;
-        padding-bottom: 12px;
-    }
-
-    .resumen-item:last-child {
-        border-bottom: none;
-    }
-
-    .resumen-label {
-        font-size: 13px;
-        color: #717171;
-        margin-bottom: 6px;
-    }
-
-    .resumen-valor {
-        font-size: 24px;
-        font-weight: 600;
-        color: #222;
-    }
-
-    .resumen-valor.negativo {
-        color: #d32f2f;
-    }
-
-    .resumen-valor.positivo {
-        color: #2e7d32;
-    }
-
-    /* Saldo Disponible - Destacado */
-    .saldo-disponible-card {
-        background: #f5f5f5;
-        border: 2px solid #222;
-        border-radius: 8px;
-        padding: 24px;
-        margin-bottom: 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .saldo-info {
-        flex: 1;
-    }
-
-    .saldo-label {
-        font-size: 14px;
-        color: #717171;
-        margin-bottom: 8px;
-        font-weight: 500;
-    }
-
-    .saldo-monto {
-        font-size: 36px;
-        font-weight: 700;
-        color: #222;
-        margin-bottom: 4px;
-    }
-
-    .saldo-detalle {
-        font-size: 13px;
-        color: #717171;
-    }
-
-    .btn-retiro {
-        background: #222;
-        color: white;
-        border: none;
-        padding: 14px 28px;
-        border-radius: 6px;
-        font-size: 15px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: background 0.2s;
-    }
-
-    .btn-retiro:hover {
-        background: #000;
-    }
-
-    .btn-retiro:disabled {
-        background: #e5e5e5;
-        color: #999;
-        cursor: not-allowed;
-    }
-
-    /* Saldo en Retención */
-    .saldo-retencion {
-        background: #fff9e6;
-        border: 1px solid #ffe082;
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 20px;
-    }
-
-    .saldo-retencion-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .saldo-retencion-label {
-        font-size: 14px;
-        color: #f57c00;
-        font-weight: 600;
-    }
-
-    .saldo-retencion-monto {
-        font-size: 24px;
-        font-weight: 700;
-        color: #222;
-    }
-
-    .saldo-retencion-info {
-        font-size: 13px;
-        color: #717171;
-        margin-top: 8px;
-    }
-
-    /* Tabla de Transacciones */
-    .transacciones-section {
-        background: white;
-        border: 1px solid #e5e5e5;
-        border-radius: 8px;
-        padding: 24px;
-    }
-
-    .transacciones-section h2 {
-        font-size: 16px;
-        font-weight: 600;
-        color: #222;
-        margin-bottom: 20px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .tabla-transacciones {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    .tabla-transacciones th {
-        padding: 12px 16px;
-        text-align: left;
-        font-size: 12px;
-        font-weight: 600;
-        color: #717171;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        border-bottom: 2px solid #e5e5e5;
-    }
-
-    .tabla-transacciones td {
-        padding: 16px;
-        border-bottom: 1px solid #f5f5f5;
-        font-size: 14px;
-        color: #222;
-    }
-
-    .tabla-transacciones tbody tr:hover {
-        background-color: #fafafa;
-    }
-
-    .cliente-cell {
-        font-weight: 500;
-    }
-
-    .fecha-cell {
-        color: #717171;
-        font-size: 13px;
-    }
-
-    .monto-cell {
-        text-align: right;
-        font-weight: 600;
-    }
-
-    .estado-badge {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 4px;
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .estado-badge.disponible {
-        background: #e8f5e9;
-        color: #2e7d32;
-    }
-
-    .estado-badge.retenido {
-        background: #fff9e6;
-        color: #f57c00;
-    }
-
-    .dias-retencion {
-        font-size: 12px;
-        color: #f57c00;
-        margin-top: 4px;
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: 60px 20px;
-        color: #999;
-    }
-
-    .empty-state p {
-        font-size: 15px;
-        margin-bottom: 8px;
-    }
-
-    /* Modal */
-    .modal-overlay {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0,0,0,0.5);
-        z-index: 9999;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .modal-content {
-        background: white;
-        border-radius: 8px;
-        padding: 32px;
-        max-width: 500px;
-        width: 90%;
-    }
-
-    .modal-title {
-        font-size: 20px;
-        font-weight: 600;
-        margin-bottom: 16px;
-    }
-
-    .modal-description {
-        color: #717171;
-        font-size: 14px;
-        margin-bottom: 24px;
-    }
-
-    .form-group {
-        margin-bottom: 20px;
-    }
-
-    .form-label {
-        display: block;
-        font-size: 13px;
-        font-weight: 600;
-        color: #222;
-        margin-bottom: 8px;
-    }
-
-    .form-input {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-        font-size: 16px;
-    }
-
-    .form-select {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-        font-size: 14px;
-    }
-
-    .modal-actions {
-        display: flex;
-        gap: 12px;
-    }
-
-    .btn-secondary {
-        flex: 1;
-        padding: 12px;
-        background: #f5f5f5;
-        border: none;
-        border-radius: 6px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .btn-primary {
-        flex: 1;
-        padding: 12px;
-        background: #222;
-        color: white;
-        border: none;
-        border-radius: 6px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-        .finanzas-header h1 {
-            font-size: 22px;
-        }
-
-        .resumen-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .saldo-disponible-card {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .btn-retiro {
-            margin-top: 20px;
-            width: 100%;
-        }
-
-        .tabla-transacciones {
-            font-size: 12px;
-        }
-
-        .tabla-transacciones th,
-        .tabla-transacciones td {
-            padding: 10px 8px;
-        }
-
-        .saldo-monto {
-            font-size: 28px;
-        }
-    }
+}
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="finanzas-container">
-    <!-- Header -->
     <div class="finanzas-header">
-        <h1>Finanzas</h1>
-        <p>Gestión contable y retiros - Comisión ABCPet: {{ comision_porcentaje }}%</p>
+        <h1 class="finanzas-title">Finanzas SuperAmigo</h1>
+        <p class="finanzas-subtitle">Control completo de tus ingresos y transacciones</p>
     </div>
 
-    <!-- Saldo Disponible para Retiro -->
-    <div class="saldo-disponible-card">
-        <div class="saldo-info">
-            <div class="saldo-label">SALDO DISPONIBLE PARA RETIRO</div>
-            <div class="saldo-monto">${{ saldo_disponible_retiro|floatformat:0 }}</div>
-            <div class="saldo-detalle">Disponible 2 días después de finalizar el servicio</div>
+    <!-- Resumen financiero -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Ingresos Brutos</div>
+            <div class="stat-value">${{ ingresos_brutos_totales|floatformat:0|intcomma|default:"0" }} CLP</div>
+            <div class="stat-description">Total facturado</div>
         </div>
-        <div>
-            {% if saldo_disponible_retiro > 0 %}
-                <button class="btn-retiro" onclick="solicitarRetiro()">Solicitar Retiro</button>
-            {% else %}
-                <button class="btn-retiro" disabled>Sin Saldo Disponible</button>
-            {% endif %}
-        </div>
-    </div>
 
-    <!-- Saldo en Retención -->
-    {% if saldo_en_retencion > 0 %}
-    <div class="saldo-retencion">
-        <div class="saldo-retencion-header">
-            <div>
-                <div class="saldo-retencion-label">⏳ SALDO EN RETENCIÓN</div>
-                <div class="saldo-retencion-monto">${{ saldo_en_retencion|floatformat:0 }}</div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-label">Comisión ABCPet ({{ comision_porcentaje }}%)</div>
+            <div class="stat-value red">-${{ comision_abcpet_total|floatformat:0|intcomma|default:"0" }} CLP</div>
+            <div class="stat-description">Comisión de plataforma</div>
         </div>
-        <div class="saldo-retencion-info">
-            Este saldo estará disponible {{ dias_retencion }} días después de finalizar cada servicio
-        </div>
-    </div>
-    {% endif %}
 
-    <!-- Resumen Contable -->
-    <div class="resumen-contable">
-        <h2>Resumen Contable</h2>
-        <div class="resumen-grid">
-            <div class="resumen-item">
-                <div class="resumen-label">Ingresos Brutos</div>
-                <div class="resumen-valor">${{ ingresos_brutos_totales|floatformat:0 }}</div>
-            </div>
-            <div class="resumen-item">
-                <div class="resumen-label">Comisión ABCPet ({{ comision_porcentaje }}%)</div>
-                <div class="resumen-valor negativo">-${{ comision_abcpet_total|floatformat:0 }}</div>
-            </div>
-            <div class="resumen-item">
-                <div class="resumen-label">Ingresos Netos</div>
-                <div class="resumen-valor positivo">${{ ingresos_netos_totales|floatformat:0 }}</div>
-            </div>
-            <div class="resumen-item">
-                <div class="resumen-label">Ingresos del Mes</div>
-                <div class="resumen-valor">${{ ingresos_mes_actual_neto|floatformat:0 }}</div>
-            </div>
-            <div class="resumen-item">
-                <div class="resumen-label">Total Reservaciones</div>
-                <div class="resumen-valor">{{ reservaciones_pagadas }}</div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-label">Ingresos Netos</div>
+            <div class="stat-value green">${{ ingresos_netos_totales|floatformat:0|intcomma|default:"0" }} CLP</div>
+            <div class="stat-description">Tu ganancia total</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Disponible para Retiro</div>
+            <div class="stat-value green">${{ saldo_disponible_retiro|floatformat:0|intcomma|default:"0" }} CLP</div>
+            <div class="stat-description">Listo para transferir</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">En Retención</div>
+            <div class="stat-value orange">${{ saldo_en_retencion|floatformat:0|intcomma|default:"0" }} CLP</div>
+            <div class="stat-description">Disponible en {{ dias_retencion }} días</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Ingresos Este Mes</div>
+            <div class="stat-value">${{ ingresos_mes_actual_neto|floatformat:0|intcomma|default:"0" }} CLP</div>
+            <div class="stat-description">Neto del mes actual</div>
         </div>
     </div>
 
-    <!-- Tabla de Transacciones -->
-    <div class="transacciones-section">
-        <h2>Historial de Transacciones</h2>
-        
+    <!-- Lista de transacciones -->
+    <div class="transactions-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fas fa-list"></i>
+                Historial de Transacciones
+            </h2>
+            <span class="transaction-count">
+                {{ transacciones_detalle|length }} transacción{{ transacciones_detalle|length|pluralize:"es" }}
+            </span>
+        </div>
+
         {% if transacciones_detalle %}
         <div style="overflow-x: auto;">
-            <table class="tabla-transacciones">
+            <table class="transactions-table">
                 <thead>
                     <tr>
                         <th>Cliente</th>
@@ -479,36 +345,53 @@
                         <th>Comisión</th>
                         <th>Monto Neto</th>
                         <th>Estado</th>
+                        <th>Liquidación</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for tx in transacciones_detalle %}
                     <tr>
                         <td>
-                            <div class="cliente-cell">{{ tx.cliente_nombre }}</div>
-                            <div class="fecha-cell">Pagado: {{ tx.fecha_pago|date:"d/m/Y" }}</div>
+                            <div class="client-name">{{ tx.cliente_nombre }}</div>
+                            <div class="transaction-date">
+                                <i class="fas fa-calendar"></i>
+                                Pagado: {{ tx.fecha_pago|date:"d/m/Y" }}
+                            </div>
                         </td>
                         <td>
-                            <div class="fecha-cell">
+                            <div class="service-dates">
+                                <i class="fas fa-paw"></i>
                                 {{ tx.fecha_inicio|date:"d/m/Y" }} - {{ tx.fecha_fin|date:"d/m/Y" }}
                             </div>
                         </td>
-                        <td class="monto-cell">${{ tx.monto_bruto|floatformat:0 }}</td>
-                        <td class="monto-cell" style="color: #d32f2f;">-${{ tx.comision_abcpet|floatformat:0 }}</td>
-                        <td class="monto-cell" style="color: #2e7d32;">${{ tx.monto_neto|floatformat:0 }}</td>
                         <td>
-                            <span class="estado-badge {{ tx.estado_fondo }}">
+                            <div class="amount">${{ tx.monto_bruto|floatformat:0|intcomma }} CLP</div>
+                        </td>
+                        <td>
+                            <div class="amount amount-negative">-${{ tx.comision_abcpet|floatformat:0|intcomma }} CLP</div>
+                        </td>
+                        <td>
+                            <div class="amount amount-positive">${{ tx.monto_neto|floatformat:0|intcomma }} CLP</div>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ tx.estado_fondo }}">
                                 {% if tx.estado_fondo == 'disponible' %}
-                                    ✓ Disponible
+                                    <i class="fas fa-check-circle"></i> Disponible
                                 {% else %}
-                                    ⏳ Retenido
+                                    <i class="fas fa-clock"></i> Retenido
                                 {% endif %}
                             </span>
                             {% if tx.estado_fondo == 'retenido' %}
-                                <div class="dias-retencion">
+                                <div class="retention-info">
                                     Disponible en {{ tx.dias_retencion }} día{{ tx.dias_retencion|pluralize }}
                                 </div>
                             {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'descargar_liquidacion_pdf' tx.id %}" class="btn-download-pdf" target="_blank">
+                                <i class="fas fa-file-pdf"></i>
+                                Descargar
+                            </a>
                         </td>
                     </tr>
                     {% endfor %}
@@ -517,100 +400,15 @@
         </div>
         {% else %}
         <div class="empty-state">
-            <p><strong>No hay transacciones registradas</strong></p>
-            <p>Tus transacciones aparecerán aquí cuando completes servicios pagados</p>
+            <div class="empty-icon">
+                <i class="fas fa-receipt"></i>
+            </div>
+            <h3 class="empty-title">No hay transacciones aún</h3>
+            <p class="empty-description">
+                Tus transacciones aparecerán aquí cuando completes servicios pagados
+            </p>
         </div>
         {% endif %}
     </div>
 </div>
-
-<!-- Modal para Solicitar Retiro -->
-<div id="modalRetiro" class="modal-overlay">
-    <div class="modal-content">
-        <h2 class="modal-title">Solicitar Retiro de Fondos</h2>
-        <p class="modal-description">
-            Ingresa el monto que deseas retirar de tu saldo disponible.
-        </p>
-        
-        <div class="form-group">
-            <label class="form-label">Saldo Disponible</label>
-            <div style="font-size: 28px; font-weight: 700; color: #2e7d32;">
-                ${{ saldo_disponible_retiro|floatformat:0 }}
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label class="form-label">Monto a Retirar</label>
-            <input type="number" id="montoRetiro" class="form-input"
-                   placeholder="Ingresa el monto"
-                   max="{{ saldo_disponible_retiro }}"
-                   min="0">
-        </div>
-
-        <div class="form-group">
-            <label class="form-label">Método de Pago</label>
-            <select id="metodoPago" class="form-select">
-                <option value="">Selecciona un método</option>
-                <option value="transferencia">Transferencia Bancaria</option>
-                <option value="paypal">PayPal</option>
-            </select>
-        </div>
-
-        <div class="modal-actions">
-            <button onclick="cerrarModalRetiro()" class="btn-secondary">
-                Cancelar
-            </button>
-            <button onclick="confirmarRetiro()" class="btn-primary">
-                Confirmar Retiro
-            </button>
-        </div>
-    </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    function solicitarRetiro() {
-        document.getElementById('modalRetiro').style.display = 'flex';
-    }
-
-    function cerrarModalRetiro() {
-        document.getElementById('modalRetiro').style.display = 'none';
-    }
-
-    function confirmarRetiro() {
-        const monto = document.getElementById('montoRetiro').value;
-        const metodo = document.getElementById('metodoPago').value;
-        const saldoDisponible = {{ saldo_disponible_retiro|floatformat:0 }};
-
-        if (!monto || monto <= 0) {
-            alert('Por favor ingresa un monto válido');
-            return;
-        }
-
-        if (parseFloat(monto) > saldoDisponible) {
-            alert('El monto supera tu saldo disponible');
-            return;
-        }
-
-        if (!metodo) {
-            alert('Por favor selecciona un método de pago');
-            return;
-        }
-
-        // Aquí enviarías la solicitud al servidor
-        alert(`Solicitud de retiro procesada:\nMonto: $${monto}\nMétodo: ${metodo}\n\nTu retiro será procesado en 24-48 horas.`);
-        cerrarModalRetiro();
-        
-        // TODO: Implementar llamada AJAX para procesar el retiro
-        // fetch('/api/solicitar-retiro/', { ... })
-    }
-
-    // Cerrar modal al hacer clic fuera
-    document.getElementById('modalRetiro').addEventListener('click', function(e) {
-        if (e.target === this) {
-            cerrarModalRetiro();
-        }
-    });
-</script>
 {% endblock %}

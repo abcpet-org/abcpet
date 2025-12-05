@@ -136,15 +136,16 @@
         }
         
         body {
-            font-family: var(--font-primary);
-            background-color: var(--neutral-100);
-            color: var(--neutral-800);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            background-color: #fafafa;
+            color: #000;
             min-height: 100vh;
             transition: var(--transition-standard);
             display: flex;
             flex-direction: column;
             padding-top: var(--header-height);
             overflow-x: hidden;
+            line-height: 1.5;
         }
         
         [data-theme="dark"] body {
@@ -244,26 +245,26 @@
             height: auto;
         }
         
-        /* Header Navigation */
+        /* Header Navigation - Modern Minimal */
         .header {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: var(--header-height);
-            background-color: var(--neutral-50);
-            box-shadow: var(--shadow-sm);
+            background-color: #fff;
+            border-bottom: 1px solid #e5e5e5;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 1.5rem;
+            padding: 0 2rem;
             z-index: var(--z-sticky);
-            transition: var(--transition-standard);
+            transition: all 0.3s ease;
         }
         
         [data-theme="dark"] .header {
             background-color: var(--neutral-100);
-            box-shadow: var(--shadow-md);
+            border-bottom-color: var(--neutral-200);
         }
         
         /* Mover header hacia abajo cuando hay banner SuperAmigo */
@@ -272,34 +273,38 @@
         }
         
         .header-scrolled {
-            box-shadow: var(--shadow-md);
-            height: calc(var(--header-height) - 10px);
-            backdrop-filter: blur(10px);
-            background-color: rgba(255, 255, 255, 0.95);
+            border-bottom-color: #000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            backdrop-filter: blur(20px);
+            background-color: rgba(255, 255, 255, 0.98);
         }
         
         [data-theme="dark"] .header-scrolled {
-            background-color: rgba(23, 23, 23, 0.95);
+            background-color: rgba(23, 23, 23, 0.98);
+            border-bottom-color: var(--neutral-300);
         }
         
         .header-brand {
             display: flex;
             align-items: center;
+            gap: 12px;
         }
         
         .header-logo {
-            height: 36px;
+            height: 32px;
             display: block;
-            transition: var(--transition-fast);
+            transition: all 0.2s ease;
         }
         
         .header-logo:hover {
-            transform: scale(1.05);
+            transform: scale(1.03);
+            opacity: 0.9;
         }
         
         .header-nav {
             display: flex;
             align-items: center;
+            gap: 2rem;
         }
         
         .header-nav-primary {
@@ -308,7 +313,7 @@
             margin: 0;
             padding: 0;
             list-style: none;
-            gap: 1rem;
+            gap: 0.5rem;
         }
         
         @media (max-width: 991px) {
@@ -316,16 +321,16 @@
                 position: fixed;
                 top: var(--header-height);
                 right: -100%;
-                width: 300px;
+                width: 320px;
                 height: calc(100vh - var(--header-height));
-                background-color: var(--neutral-50);
+                background-color: #fff;
                 flex-direction: column;
                 align-items: flex-start;
-                padding: 2rem;
-                transition: var(--transition-standard);
-                box-shadow: var(--shadow-lg);
+                padding: 2rem 1.5rem;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                box-shadow: -4px 0 24px rgba(0,0,0,0.12);
                 z-index: var(--z-dropdown);
-                gap: 1.5rem;
+                gap: 0.5rem;
                 overflow-y: auto;
             }
             
@@ -344,38 +349,37 @@
         
         .nav-link {
             font-weight: 500;
-            font-size: 0.95rem;
-            color: var(--neutral-700);
-            padding: 0.5rem 0.75rem;
-            border-radius: var(--radius-md);
-            transition: var(--transition-fast);
+            font-size: 15px;
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
             position: relative;
             display: inline-flex;
             align-items: center;
-            gap: 0.25rem;
+            gap: 8px;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
         }
         
         .nav-link:hover {
-            color: var(--primary);
-            background-color: var(--primary-transparent);
+            color: #000;
+            background-color: #f5f5f5;
         }
         
         .nav-link.active {
-            color: var(--primary);
-            background-color: var(--primary-transparent);
+            color: #000;
+            background-color: #f5f5f5;
             font-weight: 600;
         }
         
         .nav-link-icon {
-            font-size: 0.9rem;
-            margin-right: 0.25rem;
-            transition: var(--transition-fast);
+            font-size: 16px;
+            transition: all 0.2s ease;
         }
         
         .nav-link:hover .nav-link-icon,
         .nav-link.active .nav-link-icon {
-            transform: translateY(-1px);
-            color: var(--primary);
+            transform: scale(1.1);
         }
         
         .nav-dropdown {
@@ -495,19 +499,18 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background-color: var(--neutral-100);
-            color: var(--neutral-600);
+            background-color: #f5f5f5;
+            color: #000;
             border: none;
             cursor: pointer;
-            transition: var(--transition-fast);
-            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+            font-size: 18px;
         }
         
         .action-btn:hover {
-            background-color: var(--neutral-200);
-            color: var(--primary);
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
+            background-color: #e5e5e5;
+            color: #000;
+            transform: scale(1.05);
         }
         
         [data-theme="dark"] .action-btn {
@@ -532,9 +535,12 @@
             height: 40px;
             border-radius: 50%;
             overflow: hidden;
-            border: 2px solid var(--primary);
-            box-shadow: var(--shadow-sm);
-            transition: var(--transition-fast);
+            border: 2px solid #e5e5e5;
+            transition: all 0.2s ease;
+        }
+        
+        .user-profile:hover .user-avatar {
+            border-color: #000;
         }
         
         .user-avatar img {
@@ -546,18 +552,19 @@
         .user-avatar-placeholder {
             width: 100%;
             height: 100%;
-            background-color: var(--primary-light);
+            background: linear-gradient(135deg, #00a699 0%, #008d82 100%);
             color: white;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
-            font-size: 18px;
+            font-size: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
         }
         
         .user-info {
-            margin-left: 0.75rem;
-            margin-right: 0.5rem;
+            margin-left: 12px;
+            margin-right: 8px;
             display: none;
         }
         
@@ -569,26 +576,29 @@
         
         .user-name {
             font-weight: 600;
-            font-size: 0.9rem;
-            color: var(--neutral-800);
+            font-size: 14px;
+            color: #000;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
         }
         
         .user-role {
-            font-size: 0.75rem;
-            color: var(--neutral-500);
+            font-size: 12px;
+            color: #717171;
         }
         
         .user-dropdown {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            padding: 0.25rem;
-            border-radius: var(--radius-lg);
-            transition: var(--transition-fast);
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 24px;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
         }
         
         .user-dropdown:hover {
-            background-color: var(--neutral-100);
+            background-color: #f5f5f5;
+            border-color: #e5e5e5;
         }
         
         [data-theme="dark"] .user-dropdown:hover {
@@ -596,9 +606,9 @@
         }
         
         .user-dropdown-toggle {
-            font-size: 0.75rem;
-            color: var(--neutral-500);
-            transition: var(--transition-fast);
+            font-size: 12px;
+            color: #717171;
+            transition: all 0.2s ease;
         }
         
         .user-dropdown-toggle.rotate {
@@ -607,22 +617,24 @@
         
         .user-menu {
             position: absolute;
-            top: calc(100% + 10px);
+            top: calc(100% + 12px);
             right: 0;
-            width: 260px;
-            background-color: var(--neutral-50);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-lg);
-            padding: 0.5rem;
+            width: 280px;
+            background-color: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            padding: 8px;
             opacity: 0;
             visibility: hidden;
-            transform: translateY(10px);
-            transition: var(--transition-standard);
+            transform: translateY(-8px);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             z-index: var(--z-popover);
         }
         
         [data-theme="dark"] .user-menu {
             background-color: var(--neutral-100);
+            border-color: var(--neutral-200);
         }
         
         .user-profile.active .user-menu {
@@ -632,23 +644,26 @@
         }
         
         .user-menu-header {
-            padding: 1rem;
-            border-bottom: 1px solid var(--neutral-200);
+            padding: 16px;
+            border-bottom: 1px solid #e5e5e5;
+            margin-bottom: 8px;
         }
         
         .user-menu-name {
             font-weight: 600;
-            margin-bottom: 0.25rem;
-            color: var(--neutral-900);
+            font-size: 15px;
+            margin-bottom: 4px;
+            color: #000;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
         }
         
         .user-menu-email {
-            font-size: 0.85rem;
-            color: var(--neutral-500);
+            font-size: 13px;
+            color: #717171;
         }
         
         .user-menu-body {
-            padding: 0.5rem 0;
+            padding: 4px 0;
         }
         
         .user-menu-item {
@@ -658,18 +673,19 @@
         .user-menu-link {
             display: flex;
             align-items: center;
-            padding: 0.75rem 1rem;
-            border-radius: var(--radius-md);
-            color: var(--neutral-700);
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: #000;
             font-weight: 500;
-            font-size: 0.9rem;
-            gap: 0.75rem;
-            transition: var(--transition-fast);
+            font-size: 14px;
+            gap: 12px;
+            transition: all 0.2s ease;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
         }
         
         .user-menu-link:hover {
-            background-color: var(--primary-transparent);
-            color: var(--primary);
+            background-color: #f5f5f5;
+            color: #000;
         }
         
         .user-menu-icon {
@@ -678,48 +694,136 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
-            color: var(--neutral-500);
-            transition: var(--transition-fast);
+            font-size: 16px;
+            color: #717171;
+            transition: all 0.2s ease;
         }
         
         .user-menu-link:hover .user-menu-icon {
-            color: var(--primary);
+            color: #000;
+            transform: scale(1.1);
         }
         
         .user-menu-divider {
             height: 1px;
-            background-color: var(--neutral-200);
-            margin: 0.5rem 1rem;
+            background-color: #e5e5e5;
+            margin: 8px 12px;
             list-style: none;
+        }
+        
+        /* SuperAmigo Switch - Destacado */
+        .superamigo-switch-item {
+            margin: 8px 0;
+        }
+        
+        .superamigo-switch-link {
+            display: flex;
+            align-items: center;
+            padding: 14px 12px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #E41E26 0%, #c01a20 100%);
+            color: #fff !important;
+            font-weight: 600;
+            font-size: 14px;
+            gap: 10px;
+            transition: all 0.2s ease;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .superamigo-switch-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .superamigo-switch-link:hover::before {
+            left: 100%;
+        }
+        
+        .superamigo-switch-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(228, 30, 38, 0.4);
+        }
+        
+        .superamigo-switch-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #fff;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+        
+        .superamigo-switch-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .superamigo-switch-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .superamigo-switch-subtitle {
+            font-size: 11px;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        
+        .superamigo-switch-arrow {
+            font-size: 16px;
+            color: #fff;
+            transition: transform 0.2s ease;
+        }
+        
+        .superamigo-switch-link:hover .superamigo-switch-arrow {
+            transform: translateX(3px);
         }
         
         .badge-new {
             display: inline-block;
-            padding: 2px 8px;
+            padding: 3px 8px;
             margin-left: auto;
-            background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
+            background: linear-gradient(135deg, #00a699 0%, #008d82 100%);
             color: white;
             font-size: 10px;
-            font-weight: 600;
-            border-radius: 12px;
+            font-weight: 700;
+            border-radius: 6px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            animation: pulse-glow 2s infinite;
+            animation: pulse-badge 2s infinite;
         }
         
-        @keyframes pulse-glow {
+        @keyframes pulse-badge {
             0%, 100% {
-                box-shadow: 0 0 5px rgba(255, 56, 92, 0.5);
+                box-shadow: 0 0 0 rgba(0, 166, 153, 0.4);
             }
             50% {
-                box-shadow: 0 0 15px rgba(255, 56, 92, 0.8), 0 0 25px rgba(255, 56, 92, 0.4);
+                box-shadow: 0 0 8px rgba(0, 166, 153, 0.6);
             }
         }
         
         .user-menu-footer {
-            border-top: 1px solid var(--neutral-200);
-            padding: 0.75rem;
+            border-top: 1px solid #e5e5e5;
+            padding: 8px;
+            margin-top: 8px;
         }
         
         .btn-logout {
@@ -727,15 +831,24 @@
             align-items: center;
             justify-content: center;
             width: 100%;
-            padding: 0.75rem 1rem;
-            background-color: var(--neutral-100);
-            color: var(--neutral-700);
+            padding: 10px 12px;
+            background-color: #000;
+            color: #fff;
             border: none;
-            border-radius: var(--radius-md);
-            font-weight: 500;
-            gap: 0.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            gap: 8px;
             cursor: pointer;
-            transition: var(--transition-fast);
+            transition: all 0.2s ease;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+        }
+        
+        .btn-logout:hover {
+            background-color: #262626;
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
         
         .btn-logout:hover {
@@ -1766,8 +1879,8 @@
                                 </li>
                                 <li class="user-menu-item">
                                     <a href="{% url 'wallet_dashboard' %}" class="user-menu-link">
-                                        <span class="user-menu-icon"><i class="fas fa-wallet"></i></span>
-                                        Mi Monedero
+                                        <span class="user-menu-icon"><i class="fas fa-credit-card"></i></span>
+                                        Historial Financiero
                                     </a>
                                 </li>
                                 <li class="user-menu-item">
@@ -1777,23 +1890,33 @@
                                     </a>
                                 </li>
                                 <li class="user-menu-item">
-                                    <a href="#" class="user-menu-link">
-                                        <span class="user-menu-icon"><i class="fas fa-calendar-alt"></i></span>
+                                    <a href="{% url 'reservas_usuario' %}" class="user-menu-link">
+                                        <span class="user-menu-icon"><i class="fas fa-calendar-check"></i></span>
                                         Mis Reservas
                                     </a>
                                 </li>
                                 <li class="user-menu-item">
-                                    <a href="#" class="user-menu-link">
+                                    <a href="{% url 'reservas_usuario' %}" class="user-menu-link">
                                         <span class="user-menu-icon"><i class="fas fa-comments"></i></span>
                                         Mensajes
                                     </a>
                                 </li>
                                 {% if es_superamigo_aprobado %}
                                     <li class="user-menu-divider"></li>
-                                    <li class="user-menu-item">
-                                        <a href="{% url 'superamigo:dashboard' %}" class="user-menu-link" style="color: #667eea; font-weight: 600;">
-                                            <span class="user-menu-icon"><i class="fas fa-paw"></i></span>
-                                            🐾 Cambiar a Vista SuperAmigo
+                                    <li class="user-menu-item superamigo-switch-item">
+                                        <a href="{% url 'superamigo:dashboard' %}" class="superamigo-switch-link">
+                                            <span class="superamigo-switch-icon">
+                                                <i class="fas fa-star"></i>
+                                            </span>
+                                            <div class="superamigo-switch-content">
+                                                <span class="superamigo-switch-title">
+                                                    🐾 Modo SuperAmigo
+                                                </span>
+                                                <span class="superamigo-switch-subtitle">
+                                                    Administra tu servicio de cuidado
+                                                </span>
+                                            </div>
+                                            <i class="fas fa-arrow-right superamigo-switch-arrow"></i>
                                         </a>
                                     </li>
                                 {% else %}
@@ -1805,20 +1928,7 @@
                                     </li>
                                 {% endif %}
                                 <li class="user-menu-item">
-                                    <a href="#" class="user-menu-link">
-                                        <span class="user-menu-icon"><i class="fas fa-star"></i></span>
-                                        Mis Reseñas
-                                    </a>
-                                </li>
-                                <li class="user-menu-item">
-                                    <a href="#" class="user-menu-link" onclick="event.preventDefault(); toggleAIChat();">
-                                        <span class="user-menu-icon"><i class="fas fa-robot"></i></span>
-                                        IA ABCPet
-                                        <span class="badge-new">NUEVO</span>
-                                    </a>
-                                </li>
-                                <li class="user-menu-item">
-                                    <a href="#" class="user-menu-link">
+                                    <a href="/edit_profile/" class="user-menu-link">
                                         <span class="user-menu-icon"><i class="fas fa-cog"></i></span>
                                         Configuración
                                     </a>

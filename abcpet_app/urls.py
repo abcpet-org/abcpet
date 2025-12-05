@@ -29,7 +29,10 @@ from .views import (
     user_management_view, site_settings_view, edit_user_view, add_new_item,
 
     # Vistas de recuperación de contraseña
-    send_reset_code, verify_code, change_password, password_changed
+    send_reset_code, verify_code, change_password, password_changed,
+    
+    # Vistas de reservas y pagos
+    iniciar_pago_reserva
 )
 
 # Importar vistas del wallet
@@ -117,6 +120,18 @@ urlpatterns = [
     path('superamigo/finanzas/', views.finanzas_superamigo, name='finanzas_superamigo'),
     path('reserva/<int:solicitud_id>/', views.detalle_reserva, name='detalle_reserva'),
     path('reserva/<int:solicitud_id>/rechazar/', views.rechazar_solicitud, name='rechazar_solicitud'),
+    path('reserva/<int:solicitud_id>/confirmar-host/', views.confirmar_reserva_host, name='confirmar_reserva_host'),
+    path('reserva/<int:solicitud_id>/confirmar-cliente/', views.confirmar_reserva_cliente, name='confirmar_reserva_cliente'),
+    path('reserva/<int:solicitud_id>/pagar/', iniciar_pago_reserva, name='iniciar_pago_reserva'),
+    path('reserva/<int:solicitud_id>/recibo-pdf/', views.descargar_recibo_pdf, name='descargar_recibo_pdf'),
+    path('reserva/<int:solicitud_id>/liquidacion-pdf/', views.descargar_liquidacion_pdf, name='descargar_liquidacion_pdf'),
+    
+    # APIs de cotizaciones y mensajes
+    path('aprobar-cotizacion/<int:cotizacion_id>/', views.aprobar_cotizacion, name='aprobar_cotizacion'),
+    path('rechazar-cotizacion/<int:cotizacion_id>/', views.rechazar_cotizacion, name='rechazar_cotizacion'),
+    path('crear-cotizacion/<int:solicitud_id>/', views.crear_cotizacion, name='crear_cotizacion'),
+    path('pagar-cotizacion/<int:cotizacion_id>/', views.pagar_cotizacion, name='pagar_cotizacion'),
+    path('api/mensajes/<int:solicitud_id>/ultimos/', views.api_mensajes_ultimos, name='api_mensajes_ultimos'),
     
     # Super Admin Dashboard
     path('superadmin/', views.superadmin_dashboard, name='superadmin_dashboard'),

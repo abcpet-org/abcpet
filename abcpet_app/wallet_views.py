@@ -53,55 +53,59 @@ def wallet_balance_api(request):
 
 @login_required
 def wallet_dashboard(request):
-    """Dashboard principal del monedero"""
+    """Dashboard de historial financiero - Pagos procesados con Transbank"""
+    from abcpet_app.host_registration.models import SolicitudReserva
+    from django.db.models import Sum, Count, Q
+    from datetime import datetime, timedelta
+    from django.utils import timezone
+    
     user = request.user
     
-    # Obtener monedero - usar filter().first() para evitar MultipleObjectsReturned
-    wallet = UserWallet.objects.filter(user=user).order_by('id').first()
+    # Obtener todas las reservas pagadas del usuario (estado aceptada)
+    reservas_pagadas = SolicitudReserva.objects.filter(
+        cliente=user,
+        estado='aceptada',
+        transbank_transaction_id__isnull=False
+    ).order_by('-fecha_creacion')
     
-    # Si no existe, crear uno
-    if not wallet:
-        wallet = UserWallet.objects.create(user=user, balance=Decimal('0'))
-    
-    # Obtener estadísticas extendidas
-    wallet_extended = UserWalletExtended.objects.filter(user=user).first()
-    if not wallet_extended:
-        wallet_extended = UserWalletExtended.objects.create(
-            user=user,
-            total_credits_purchased=Decimal('0'),
-            total_amount_spent=Decimal('0'),
-            total_credits_used=Decimal('0')
-        )
-    
-    # Transacciones recientes - INCLUIR PROCESSING CON CRÉDITOS ASIGNADOS
-    recent_transactions = WalletTransaction.objects.filter(
-        user=user,
-        credits_amount__gt=0  # Solo transacciones que tienen créditos asignados
-    ).order_by('-created_at')[:10]
-    
-    # Estadísticas de transacciones - INCLUIR PROCESSING CON CRÉDITOS
-    transaction_stats = WalletTransaction.objects.filter(
-        user=user,
-        credits_amount__gt=0  # Solo transacciones que agregaron créditos
-    ).aggregate(
-        total_spent=Sum('amount_clp'),
-        total_credits_bought=Sum('credits_amount')
+    # Calcular estadísticas
+    stats = reservas_pagadas.aggregate(
+        total_pagado=Sum('precio_total'),
+        total_transacciones=Count('id')
     )
     
-    # Paquetes de créditos disponibles
-    credit_packages = CreditPackage.objects.filter(is_active=True).order_by('display_order')
+    # Transacciones este mes
+    inicio_mes = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    transacciones_mes = reservas_pagadas.filter(
+        fecha_creacion__gte=inicio_mes
+    ).count()
     
-    # Formularios
-    promo_form = PromoCodeApplicationForm(user=user)
+    # Último pago
+    ultimo_pago = reservas_pagadas.first() if reservas_pagadas.exists() else None
+    
+    # Preparar datos de transacciones para el template
+    transacciones = []
+    for reserva in reservas_pagadas:
+        transacciones.append({
+            'transaction_id': reserva.transbank_transaction_id or reserva.numero_reserva,
+            'fecha_pago': reserva.fecha_creacion,
+            'monto': reserva.precio_total,
+            'solicitud': reserva,
+            'metodo_pago': 'Webpay Plus',
+            'tipo_tarjeta': None,  # TODO: Guardar esto en el modelo si Transbank lo provee
+            'ultimos_4_digitos': None,  # TODO: Guardar esto en el modelo
+        })
     
     context = {
-        'wallet': wallet,
-        'wallet_extended': wallet_extended,
-        'recent_transactions': recent_transactions,
-        'transaction_stats': transaction_stats,
-        'credit_packages': credit_packages,
-        'promo_form': promo_form,
-        'page_title': 'Mi Monedero',
+        'total_pagado': stats['total_pagado'] or 0,
+        'total_transacciones': stats['total_transacciones'] or 0,
+        'transacciones_mes': transacciones_mes,
+        'ultimo_pago': {
+            'monto': ultimo_pago.precio_total,
+            'fecha': ultimo_pago.fecha_creacion
+        } if ultimo_pago else None,
+        'transacciones': transacciones,
+        'page_title': 'Historial Financiero',
     }
     
     return render(request, 'wallet/dashboard.html', context)
@@ -181,6 +185,97 @@ def payment_return(request):
             login(request, transaction_user, backend='django.contrib.auth.backends.ModelBackend')
             logger.info(f"Usuario {transaction_user.email} re-autenticado después del pago exitoso")
         
+        # Verificar si es un pago de reserva
+        is_booking_payment = transaction.transaction_type == 'booking_payment'
+        
+        if is_booking_payment and transaction.metadata:
+            # Es un pago de reserva - actualizar estado de la solicitud
+            from abcpet_app.host_registration.models import SolicitudReserva, MensajeSolicitud
+            
+            reserva_id = transaction.metadata.get('reserva_id')
+            if reserva_id:
+                try:
+                    solicitud = SolicitudReserva.objects.get(id=reserva_id)
+                    
+                    # Actualizar estado de la reserva a 'aceptada' (pago completado)
+                    solicitud.estado = 'aceptada'
+                    solicitud.confirmada_por_cliente = True
+                    solicitud.fecha_confirmacion_cliente = timezone.now()
+                    solicitud.save()
+                    
+                    # Obtener detalles de la transacción Transbank
+                    transbank_data = transaction.transbank_response or {}
+                    card_number = transbank_data.get('card_detail', {}).get('card_number', 'N/A')
+                    payment_type = transbank_data.get('payment_type_code', '')
+                    
+                    # Determinar tipo de tarjeta
+                    if payment_type == 'VD':
+                        card_type = '💳 Visa Débito'
+                    elif payment_type == 'VN':
+                        card_type = '💳 Visa Crédito'
+                    elif payment_type == 'MC':
+                        card_type = '💳 Mastercard Crédito'
+                    elif payment_type == 'MD':
+                        card_type = '💳 Mastercard Débito'
+                    else:
+                        card_type = '💳 Tarjeta'
+                    
+                    # Determinar si usó créditos (si el monto en CLP es menor al precio total)
+                    precio_total = solicitud.precio_total or transaction.amount_clp
+                    uso_creditos = transaction.metadata.get('credits_used', 0) > 0
+                    creditos_texto = f"\n💰 **Créditos utilizados:** {int(transaction.metadata.get('credits_used', 0)):,} CLP" if uso_creditos else ""
+                    
+                    # Crear mensaje automático mejorado
+                    mensaje_pago = f"""🎉 **¡PAGO CONFIRMADO EXITOSAMENTE!** 🎉
+
+Tu reserva ha sido procesada y confirmada completamente.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 **DETALLES DE LA RESERVA**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔢 **Número de Reserva:** `{solicitud.numero_reserva}`
+💵 **Monto Total Pagado:** ${int(transaction.amount_clp):,} CLP{creditos_texto}
+📅 **Fecha de Pago:** {timezone.now().strftime('%d/%m/%Y a las %H:%M')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+💳 **INFORMACIÓN DE PAGO**
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+{card_type}
+🔒 **Tarjeta terminada en:** {card_number}
+🏦 **Método:** Webpay Plus (Transbank)
+✅ **Estado:** Aprobado
+🆔 **ID Transacción:** `{transaction.transaction_id}`
+📝 **Orden de Compra:** `{transaction.transbank_buy_order or 'N/A'}`
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ **Tu reserva está 100% confirmada**
+¡Nos vemos pronto para cuidar a tu mascota! 🐕🐈💙
+
+¿Necesitas coordinar algo? ¡Escríbeme por aquí! 💬"""
+                    
+                    MensajeSolicitud.objects.create(
+                        solicitud=solicitud,
+                        remitente=transaction_user,
+                        contenido=mensaje_pago
+                    )
+                    
+                    messages.success(
+                        request, 
+                        f"¡Pago exitoso! Tu reserva #{solicitud.numero_reserva} está confirmada"
+                    )
+                    
+                    logger.info(f"Pago de reserva exitoso: Reserva #{solicitud.numero_reserva}, Usuario {transaction_user.email}")
+                    
+                    # Redirigir al detalle de la reserva
+                    return redirect('detalle_reserva', solicitud_id=solicitud.id)
+                    
+                except SolicitudReserva.DoesNotExist:
+                    logger.error(f"No se encontró la reserva {reserva_id} para la transacción {transaction.transaction_id}")
+        
+        # Si no es pago de reserva, es compra de créditos
         messages.success(
             request, 
             f"¡Pago exitoso! Se agregaron {transaction.credits_amount} créditos a tu monedero"

@@ -1,5 +1,6 @@
 {% load static %}
 {% load mathfilters %}
+<!-- Version: 2024-12-04-04:05 - Modal detalle limpio -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -970,6 +971,356 @@
     </style>
 </head>
 <body>
+    <!-- JavaScript Functions - Must be loaded first -->
+    <script>
+        // ===========================
+        // TAB SWITCHING
+        // ===========================
+        function switchTab(tabName, element) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const targetTab = document.getElementById('tab-' + tabName);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+            if (element) {
+                const navItem = element.closest('.nav-item');
+                if (navItem) {
+                    navItem.classList.add('active');
+                }
+            }
+        }
+
+        // ===========================
+        // GESTIÓN DE PAGOS - FILTROS
+        // ===========================
+        function aplicarFiltrosPago() {
+            const estadoFiltro = document.getElementById('filtro-estado').value.toLowerCase();
+            const superamigoFiltro = document.getElementById('filtro-superamigo').value.toLowerCase();
+            const filas = document.querySelectorAll('#tabla-pagos tbody tr[data-cotizacion-id]');
+            
+            filas.forEach(fila => {
+                const estado = fila.getAttribute('data-estado');
+                const superamigo = fila.getAttribute('data-superamigo');
+                const coincideEstado = !estadoFiltro || estado === estadoFiltro;
+                const coincideSuperamigo = !superamigoFiltro || superamigo.includes(superamigoFiltro);
+                
+                if (coincideEstado && coincideSuperamigo) {
+                    fila.style.display = '';
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+        }
+        
+        function limpiarFiltrosPago() {
+            document.getElementById('filtro-estado').value = '';
+            document.getElementById('filtro-superamigo').value = '';
+            aplicarFiltrosPago();
+        }
+
+        // ===========================
+        // MODAL ESTADO DE PAGO
+        // ===========================
+        function abrirModalEstadoPago(cotizacionId, estadoActual, superamigoNombre) {
+            document.getElementById('modal-cotizacion-id').value = cotizacionId;
+            document.getElementById('modal-superamigo-nombre').value = superamigoNombre;
+            document.getElementById('modal-nuevo-estado').value = estadoActual;
+            document.getElementById('modal-notas').value = '';
+            document.getElementById('modal-estado-pago').classList.add('active');
+        }
+        
+        function cerrarModalEstadoPago() {
+            document.getElementById('modal-estado-pago').classList.remove('active');
+        }
+        
+        function guardarEstadoPago() {
+            const cotizacionId = document.getElementById('modal-cotizacion-id').value;
+            const nuevoEstado = document.getElementById('modal-nuevo-estado').value;
+            const notas = document.getElementById('modal-notas').value;
+            
+            const formData = new FormData();
+            formData.append('cotizacion_id', cotizacionId);
+            formData.append('estado', nuevoEstado);
+            formData.append('notas', notas);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            
+            fetch('{% url "actualizar_estado_pago" %}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    cerrarModalEstadoPago();
+                    alert('Estado actualizado correctamente');
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al actualizar el estado');
+            });
+        }
+
+        // ===========================
+        // MODAL COMPROBANTE
+        // ===========================
+        function abrirModalComprobante(cotizacionId) {
+            document.getElementById('modal-comprobante-cotizacion-id').value = cotizacionId;
+            document.getElementById('modal-archivo-comprobante').value = '';
+            document.getElementById('mensaje-upload').style.display = 'none';
+            document.getElementById('modal-comprobante').classList.add('active');
+        }
+        
+        function cerrarModalComprobante() {
+            document.getElementById('modal-comprobante').classList.remove('active');
+        }
+        
+        function subirComprobante() {
+            const cotizacionId = document.getElementById('modal-comprobante-cotizacion-id').value;
+            const archivoInput = document.getElementById('modal-archivo-comprobante');
+            const archivo = archivoInput.files[0];
+            const mensajeDiv = document.getElementById('mensaje-upload');
+            
+            if (!archivo) {
+                mensajeDiv.style.display = 'block';
+                mensajeDiv.style.background = '#fee2e2';
+                mensajeDiv.style.color = '#991b1b';
+                mensajeDiv.textContent = 'Por favor selecciona un archivo';
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('cotizacion_id', cotizacionId);
+            formData.append('comprobante', archivo);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            
+            mensajeDiv.style.display = 'block';
+            mensajeDiv.style.background = '#dbeafe';
+            mensajeDiv.style.color = '#1e40af';
+            mensajeDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subiendo archivo...';
+            
+            fetch('{% url "subir_comprobante_pago" %}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    mensajeDiv.style.background = '#d1fae5';
+                    mensajeDiv.style.color = '#065f46';
+                    mensajeDiv.innerHTML = '<i class="fas fa-check-circle"></i> Archivo subido correctamente';
+                    setTimeout(() => { cerrarModalComprobante(); }, 2000);
+                } else {
+                    mensajeDiv.style.background = '#fee2e2';
+                    mensajeDiv.style.color = '#991b1b';
+                    mensajeDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error: ' + data.error;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                mensajeDiv.style.background = '#fee2e2';
+                mensajeDiv.style.color = '#991b1b';
+                mensajeDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error al subir el archivo';
+            });
+        }
+
+        // ===========================
+        // FUNCIÓN PARA MOSTRAR DETALLE EN MODAL
+        // ===========================
+        window.mostrarDetalleCotizacionModal = function(data) {
+            const contentDiv = document.getElementById('detalle-cotizacion-content');
+            const pagado = data.cotizacion.estado_pago === 'pagado';
+            const colorEstado = pagado ? '#10b981' : '#f59e0b';
+            const bgEstado = pagado ? '#d1fae5' : '#fef3c7';
+            const textEstado = pagado ? '#065f46' : '#92400e';
+            
+            let html = '<div style="display:flex;flex-direction:column;gap:1.5rem">';
+            html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:1.5rem;background:linear-gradient(135deg,#f8fafc,#f1f5f9);border-radius:12px;border:2px solid #e2e8f0">';
+            html += '<div style="display:flex;gap:2rem;align-items:center">';
+            html += '<div><div style="font-size:10px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Cotización</div>';
+            html += '<div style="font-size:24px;font-weight:900;color:#E41E26">#' + data.cotizacion.id + '</div></div>';
+            html += '<div style="width:2px;height:50px;background:linear-gradient(180deg,#cbd5e1,#e2e8f0)"></div>';
+            html += '<div><div style="font-size:10px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Solicitud</div>';
+            html += '<div style="font-size:24px;font-weight:900;color:#475569">#' + data.solicitud.id + '</div></div></div>';
+            html += '<span style="padding:8px 20px;background:' + bgEstado + ';color:' + textEstado + ';border-radius:50px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;border:2px solid ' + colorEstado + '">';
+            html += '<i class="fas fa-' + (pagado ? 'check-circle' : 'clock') + '"></i> ' + data.cotizacion.estado_pago + '</span></div></div>';
+            html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">';
+            html += '<div style="background:linear-gradient(135deg,#eff6ff,#dbeafe);padding:1.5rem;border-radius:12px;border:2px solid #3b82f6">';
+            html += '<div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem">';
+            html += '<div style="width:40px;height:40px;background:linear-gradient(135deg,#3b82f6,#2563eb);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 6px rgba(59,130,246,0.3)">';
+            html += '<i class="fas fa-user" style="color:#fff;font-size:16px"></i></div>';
+            html += '<div style="font-size:11px;font-weight:800;color:#1e40af;text-transform:uppercase;letter-spacing:1px">Cliente</div></div>';
+            html += '<div style="font-size:18px;font-weight:800;color:#1e3a8a;margin-bottom:0.75rem">' + data.cliente.nombre + '</div>';
+            html += '<div style="font-size:13px;color:#1e40af;margin-bottom:6px"><i class="fas fa-envelope" style="width:18px;color:#3b82f6"></i> ' + data.cliente.email + '</div>';
+            html += '<div style="font-size:13px;color:#1e40af"><i class="fas fa-phone" style="width:18px;color:#3b82f6"></i> ' + data.cliente.telefono + '</div></div>';
+            html += '<div style="background:linear-gradient(135deg,#fee2e2,#fecaca);padding:1.5rem;border-radius:12px;border:2px solid #E41E26">';
+            html += '<div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem">';
+            html += '<div style="width:40px;height:40px;background:linear-gradient(135deg,#E41E26,#b91c1c);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 6px rgba(228,30,38,0.3)">';
+            html += '<i class="fas fa-star" style="color:#fff;font-size:16px"></i></div>';
+            html += '<div style="font-size:11px;font-weight:800;color:#991b1b;text-transform:uppercase;letter-spacing:1px">SuperAmigo</div></div>';
+            html += '<div style="font-size:18px;font-weight:800;color:#7f1d1d;margin-bottom:0.75rem">' + data.superamigo.nombre + '</div>';
+            html += '<div style="font-size:13px;color:#991b1b;margin-bottom:6px"><i class="fas fa-envelope" style="width:18px;color:#E41E26"></i> ' + data.superamigo.email + '</div>';
+            html += '<div style="font-size:13px;color:#991b1b"><i class="fas fa-phone" style="width:18px;color:#E41E26"></i> ' + data.superamigo.telefono + '</div></div></div>';
+            html += '<div style="background:#fff;padding:1.5rem;border-radius:12px;border:2px solid #e2e8f0">';
+            html += '<div style="font-size:13px;font-weight:800;color:#1e293b;margin-bottom:1.25rem;display:flex;align-items:center;gap:10px">';
+            html += '<i class="fas fa-calendar-check" style="color:#10b981;font-size:18px"></i>';
+            html += '<span style="text-transform:uppercase;letter-spacing:1px">Detalles del Servicio</span></div>';
+            html += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem">';
+            html += '<div><div style="font-size:10px;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;font-weight:600">Tipo</div>';
+            html += '<div style="font-size:16px;font-weight:700;color:#0f172a;text-transform:capitalize">' + data.solicitud.servicio_tipo + '</div></div>';
+            html += '<div><div style="font-size:10px;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;font-weight:600">Inicio</div>';
+            html += '<div style="font-size:16px;font-weight:700;color:#0f172a">' + data.solicitud.fecha_inicio + '</div></div>';
+            html += '<div><div style="font-size:10px;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;font-weight:600">Fin</div>';
+            html += '<div style="font-size:16px;font-weight:700;color:#0f172a">' + data.solicitud.fecha_fin + '</div></div>';
+            html += '<div><div style="font-size:10px;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;font-weight:600">Noches</div>';
+            html += '<div style="font-size:16px;font-weight:700;color:#0f172a">' + data.montos.numero_noches + '</div></div></div></div>';
+            html += '<div style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);padding:1.75rem;border-radius:12px;border:3px solid #10b981">';
+            html += '<h4 style="margin:0 0 1.5rem 0;color:#065f46;font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:10px">';
+            html += '<i class="fas fa-calculator" style="font-size:20px"></i> Desglose Financiero</h4>';
+            html += '<div style="background:#fff;padding:1.5rem;border-radius:10px;margin-bottom:1.25rem;box-shadow:0 2px 4px rgba(0,0,0,0.05)">';
+            html += '<table style="width:100%;border-collapse:collapse">';
+            html += '<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#64748b;font-size:14px"><i class="fas fa-moon" style="color:#3b82f6;width:20px"></i> ' + data.montos.numero_noches + ' noches × $' + data.montos.precio_por_noche.toLocaleString('es-CL') + '</td>';
+            html += '<td style="padding:10px 0;text-align:right;font-weight:700;color:#0f172a;font-size:15px">$' + data.montos.subtotal_noches.toLocaleString('es-CL') + '</td></tr>';
+            if (data.montos.horas_adicionales > 0) {
+                html += '<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#64748b;font-size:14px"><i class="fas fa-clock" style="color:#8b5cf6;width:20px"></i> ' + data.montos.horas_adicionales.toFixed(2) + ' horas adicionales</td>';
+                html += '<td style="padding:10px 0;text-align:right;font-weight:700;color:#0f172a;font-size:15px">$' + data.montos.precio_horas_adicionales.toLocaleString('es-CL') + '</td></tr>';
+            }
+            if (data.montos.descuento > 0) {
+                html += '<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:10px 0;color:#f59e0b;font-size:14px"><i class="fas fa-tag" style="color:#f59e0b;width:20px"></i> Descuento</td>';
+                html += '<td style="padding:10px 0;text-align:right;font-weight:700;color:#f59e0b;font-size:15px">-$' + data.montos.descuento.toLocaleString('es-CL') + '</td></tr>';
+            }
+            html += '<tr style="border-bottom:2px solid #e2e8f0"><td style="padding:10px 0;color:#64748b;font-size:14px"><i class="fas fa-file-invoice" style="color:#64748b;width:20px"></i> Tarifa administrativa</td>';
+            html += '<td style="padding:10px 0;text-align:right;font-weight:700;color:#0f172a;font-size:15px">$' + data.montos.tarifa_admin.toLocaleString('es-CL') + '</td></tr></table></div>';
+            html += '<div style="background:linear-gradient(135deg,#E41E26,#b91c1c);padding:1.5rem;border-radius:10px;margin-bottom:1.25rem;text-align:center;box-shadow:0 4px 8px rgba(228,30,38,0.3)">';
+            html += '<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px">';
+            html += '<i class="fas fa-user-circle" style="color:rgba(255,255,255,0.9);font-size:24px"></i>';
+            html += '<div><div style="font-size:11px;color:rgba(255,255,255,0.8);font-weight:700;text-transform:uppercase;letter-spacing:1px">Total Pagado</div>';
+            html += '<div style="font-size:13px;color:rgba(255,255,255,0.9);font-weight:600">CLIENTE</div></div></div>';
+            html += '<div style="font-size:32px;font-weight:900;color:#fff;letter-spacing:-1px">$' + data.montos.total_final.toLocaleString('es-CL') + '</div>';
+            html += '<div style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:8px;font-weight:600"><i class="fas fa-credit-card"></i> ' + data.montos.metodo_pago_cliente + '</div></div>';
+            
+            // Calcular total ABCPet (comisión + tarifa administrativa)
+            const totalAbcpet = data.montos.comision_abcpet + data.montos.tarifa_admin;
+            
+            html += '<div style="background:#fff;padding:1.5rem;border-radius:10px;border:2px solid #64748b;margin-bottom:1.25rem">';
+            html += '<div style="font-size:12px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem;text-align:center">';
+            html += '<i class="fas fa-chart-pie" style="color:#64748b"></i> Distribución del Pago del Cliente</div>';
+            html += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem">';
+            
+            html += '<div style="text-align:center;padding:1rem;background:#f0fdf4;border-radius:8px;border:2px solid #10b981">';
+            html += '<div style="font-size:10px;color:#065f46;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">SuperAmigo Recibe</div>';
+            html += '<div style="font-size:20px;font-weight:900;color:#10b981;margin-bottom:4px">$' + data.montos.monto_neto_superamigo.toLocaleString('es-CL') + '</div>';
+            html += '<div style="font-size:9px;color:#065f46;font-weight:600">75% del subtotal</div></div>';
+            
+            html += '<div style="text-align:center;padding:1rem;background:#fef2f2;border-radius:8px;border:2px solid #dc2626">';
+            html += '<div style="font-size:10px;color:#991b1b;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Comisión 25%</div>';
+            html += '<div style="font-size:20px;font-weight:900;color:#dc2626;margin-bottom:4px">$' + data.montos.comision_abcpet.toLocaleString('es-CL') + '</div>';
+            html += '<div style="font-size:9px;color:#991b1b;font-weight:600">25% del subtotal</div></div>';
+            
+            html += '<div style="text-align:center;padding:1rem;background:#f8fafc;border-radius:8px;border:2px solid #64748b">';
+            html += '<div style="font-size:10px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Tarifa Admin</div>';
+            html += '<div style="font-size:20px;font-weight:900;color:#64748b;margin-bottom:4px">$' + data.montos.tarifa_admin.toLocaleString('es-CL') + '</div>';
+            html += '<div style="font-size:9px;color:#475569;font-weight:600">Fija por transacción</div></div>';
+            
+            html += '</div>';
+            html += '<div style="margin-top:1rem;padding-top:1rem;border-top:2px solid #e2e8f0;text-align:center">';
+            html += '<div style="font-size:11px;color:#64748b;margin-bottom:6px;font-weight:600">Total ABCPet (Comisión + Tarifa)</div>';
+            html += '<div style="font-size:20px;font-weight:900;color:#E41E26">$' + totalAbcpet.toLocaleString('es-CL') + '</div></div></div>';
+            
+            // Verificación que cuadra
+            const subtotalConDescuento = data.montos.subtotal_con_descuento;
+            html += '<div style="background:#eff6ff;padding:1rem;border-radius:10px;border-left:4px solid #3b82f6;margin-bottom:1rem">';
+            html += '<div style="font-size:11px;color:#1e40af;font-weight:700;margin-bottom:8px"><i class="fas fa-check-double"></i> Verificación del Pago:</div>';
+            html += '<div style="font-size:12px;color:#1e3a8a;line-height:1.8">';
+            html += '<strong>Subtotal con descuento:</strong> $' + subtotalConDescuento.toLocaleString('es-CL') + '<br>';
+            html += '→ 75% SuperAmigo: $' + (subtotalConDescuento * 0.75).toLocaleString('es-CL') + '<br>';
+            html += '→ 25% Comisión ABCPet: $' + data.montos.comision_abcpet.toLocaleString('es-CL') + '<br>';
+            html += '→ Tarifa Admin (la paga el cliente): +$' + data.montos.tarifa_admin.toLocaleString('es-CL') + '<br>';
+            html += '<div style="margin-top:8px;padding-top:8px;border-top:2px solid #3b82f6">';
+            html += '<strong>SuperAmigo recibe:</strong> 75% de $' + subtotalConDescuento.toLocaleString('es-CL') + ' = <strong style="color:#10b981">$' + data.montos.monto_neto_superamigo.toLocaleString('es-CL') + '</strong><br>';
+            html += '<strong>ABCPet recibe:</strong> $' + data.montos.comision_abcpet.toLocaleString('es-CL') + ' + $' + data.montos.tarifa_admin.toLocaleString('es-CL') + ' = <strong style="color:#E41E26">$' + totalAbcpet.toLocaleString('es-CL') + '</strong><br>';
+            html += '<strong style="color:#475569">TOTAL CLIENTE:</strong> $' + subtotalConDescuento.toLocaleString('es-CL') + ' + $' + data.montos.tarifa_admin.toLocaleString('es-CL') + ' = <strong style="color:#E41E26;font-size:16px">$' + data.montos.total_final.toLocaleString('es-CL') + ' ✓</strong>';
+            html += '</div></div></div></div>';
+            if (data.cotizacion.fecha_pago) {
+                html += '<div style="background:' + bgEstado + ';padding:1.5rem;border-radius:12px;border:2px solid ' + colorEstado + '">';
+                html += '<div style="font-size:13px;font-weight:800;color:' + textEstado + ';margin-bottom:1rem;display:flex;align-items:center;gap:10px">';
+                html += '<i class="fas fa-check-circle" style="font-size:18px"></i><span style="text-transform:uppercase;letter-spacing:1px">Información de Pago</span></div>';
+                html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem">';
+                html += '<div><div style="font-size:10px;color:' + textEstado + ';margin-bottom:6px;text-transform:uppercase;font-weight:600;opacity:0.8">Fecha de Pago</div>';
+                html += '<div style="font-size:16px;font-weight:700;color:' + textEstado + '">' + data.cotizacion.fecha_pago + '</div></div>';
+                if (data.cotizacion.notas_pago) {
+                    html += '<div><div style="font-size:10px;color:' + textEstado + ';margin-bottom:6px;text-transform:uppercase;font-weight:600;opacity:0.8">Notas</div>';
+                    html += '<div style="font-size:14px;font-weight:600;color:' + textEstado + '">' + data.cotizacion.notas_pago + '</div></div>';
+                }
+                html += '</div></div>';
+            }
+            if (data.mensaje_respuesta) {
+                html += '<div style="background:#eff6ff;padding:1.5rem;border-radius:12px;border-left:4px solid #3b82f6">';
+                html += '<div style="font-size:11px;color:#1e40af;margin-bottom:8px;text-transform:uppercase;font-weight:700;letter-spacing:1px"><i class="fas fa-comment-dots"></i> Mensaje</div>';
+                html += '<div style="font-size:14px;color:#1e3a8a;line-height:1.6">' + data.mensaje_respuesta + '</div></div>';
+            }
+            html += '</div>';
+            contentDiv.innerHTML = html;
+        };
+
+        // ===========================
+        // MODAL DETALLE COTIZACIÓN
+        // ===========================
+        function abrirModalDetalleCotizacion(cotizacionId) {
+            const modal = document.getElementById('modal-detalle-cotizacion');
+            const contentDiv = document.getElementById('detalle-cotizacion-content');
+            
+            contentDiv.innerHTML = '<div style="text-align: center; padding: 2rem;"><i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i><p style="margin-top: 1rem;">Cargando...</p></div>';
+            modal.classList.add('active');
+            
+            fetch(`/superadmin/detalle-cotizacion/${cotizacionId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Datos recibidos:', data);
+                    if (data.success) {
+                        // Verificar si la función está disponible
+                        console.log('¿Función disponible?', typeof window.mostrarDetalleCotizacionModal);
+                        
+                        // Intentar varias veces con intervalos
+                        let intentos = 0;
+                        const maxIntentos = 10;
+                        const intervalo = setInterval(() => {
+                            intentos++;
+                            if (typeof window.mostrarDetalleCotizacionModal === 'function') {
+                                clearInterval(intervalo);
+                                console.log('Función encontrada, mostrando detalle...');
+                                window.mostrarDetalleCotizacionModal(data);
+                            } else if (intentos >= maxIntentos) {
+                                clearInterval(intervalo);
+                                console.error('No se pudo cargar la función después de', maxIntentos, 'intentos');
+                                contentDiv.innerHTML = '<div style="text-align: center; padding: 2rem; color: #ef4444;"><p>Error: No se pudo cargar la visualización. Por favor recarga la página (F5).</p></div>';
+                            } else {
+                                console.log('Intento', intentos, '- función aún no disponible');
+                            }
+                        }, 100);
+                    } else {
+                        contentDiv.innerHTML = `<div style="text-align: center; padding: 2rem; color: #ef4444;"><i class="fas fa-exclamation-circle" style="font-size: 2rem;"></i><p style="margin-top: 1rem;">Error: ${data.error || 'Desconocido'}</p></div>`;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error en fetch:', error);
+                    contentDiv.innerHTML = '<div style="text-align: center; padding: 2rem; color: #ef4444;"><i class="fas fa-exclamation-circle" style="font-size: 2rem;"></i><p style="margin-top: 1rem;">Error de conexión</p></div>';
+                });
+        }
+        
+        function cerrarModalDetalleCotizacion() {
+            document.getElementById('modal-detalle-cotizacion').classList.remove('active');
+        }
+    </script>
+
     <!-- Header ABCPet Style -->
     <header class="admin-header">
         <div class="header-container">
@@ -986,23 +1337,23 @@
 
             <!-- Navigation -->
             <nav class="admin-nav">
-                <a href="#" class="nav-item active" onclick="switchTab('overview'); return false;">
+                <a href="#" class="nav-item active" onclick="switchTab('overview', this); return false;">
                     <i class="fas fa-chart-line"></i>
                     <span>Resumen</span>
                 </a>
-                <a href="#" class="nav-item" onclick="switchTab('users'); return false;">
+                <a href="#" class="nav-item" onclick="switchTab('users', this); return false;">
                     <i class="fas fa-users"></i>
                     <span>Usuarios</span>
                 </a>
-                <a href="#" class="nav-item" onclick="switchTab('superamigos'); return false;">
+                <a href="#" class="nav-item" onclick="switchTab('superamigos', this); return false;">
                     <i class="fas fa-star"></i>
                     <span>SuperAmigos</span>
                 </a>
-                <a href="#" class="nav-item" onclick="switchTab('reservas'); return false;">
+                <a href="#" class="nav-item" onclick="switchTab('reservas', this); return false;">
                     <i class="fas fa-calendar-check"></i>
                     <span>Reservas</span>
                 </a>
-                <a href="#" class="nav-item" onclick="switchTab('finanzas'); return false;">
+                <a href="#" class="nav-item" onclick="switchTab('finanzas', this); return false;">
                     <i class="fas fa-money-bill-wave"></i>
                     <span>Finanzas</span>
                 </a>
@@ -1745,30 +2096,11 @@
     </div>
 
     <script>
-        // Tab Switching
-        function switchTab(tabName) {
-            // Hide all tab contents
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
-            
-            // Remove active from all nav items
-            document.querySelectorAll('.nav-item').forEach(item => {
-                item.classList.remove('active');
-            });
-
-            // Show selected tab content
-            const targetTab = document.getElementById('tab-' + tabName);
-            if (targetTab) {
-                targetTab.classList.add('active');
-            }
-            
-            // Highlight active nav item
-            event.target.closest('.nav-item').classList.add('active');
-        }
-
-        // Income Chart with ABCPet colors
-        const ctx = document.getElementById('incomeChart').getContext('2d');
+        console.log('🔧 Script principal del dashboard cargando...');
+        
+        try {
+            // Income Chart with ABCPet colors
+            const ctx = document.getElementById('incomeChart').getContext('2d');
         const incomeData = {{ ingresos_mensuales|safe }};
         const mesesLabels = {{ meses_labels|safe }};
 
@@ -1838,538 +2170,8 @@
                 }
             }
         });
-
-        // ===========================
-        // GESTIÓN DE PAGOS
-        // ===========================
         
-        // Filtros de Pagos
-        function aplicarFiltrosPago() {
-            const estadoFiltro = document.getElementById('filtro-estado').value.toLowerCase();
-            const superamigoFiltro = document.getElementById('filtro-superamigo').value.toLowerCase();
-            const filas = document.querySelectorAll('#tabla-pagos tbody tr[data-cotizacion-id]');
-            
-            filas.forEach(fila => {
-                const estado = fila.getAttribute('data-estado');
-                const superamigo = fila.getAttribute('data-superamigo');
-                
-                const coincideEstado = !estadoFiltro || estado === estadoFiltro;
-                const coincideSuperamigo = !superamigoFiltro || superamigo.includes(superamigoFiltro);
-                
-                if (coincideEstado && coincideSuperamigo) {
-                    fila.style.display = '';
-                } else {
-                    fila.style.display = 'none';
-                }
-            });
-        }
-        
-        function limpiarFiltrosPago() {
-            document.getElementById('filtro-estado').value = '';
-            document.getElementById('filtro-superamigo').value = '';
-            aplicarFiltrosPago();
-        }
-        
-        // Modal Estado de Pago
-        function abrirModalEstadoPago(cotizacionId, estadoActual, superamigoNombre) {
-            document.getElementById('modal-cotizacion-id').value = cotizacionId;
-            document.getElementById('modal-superamigo-nombre').value = superamigoNombre;
-            document.getElementById('modal-nuevo-estado').value = estadoActual;
-            document.getElementById('modal-notas').value = '';
-            document.getElementById('modal-estado-pago').classList.add('active');
-        }
-        
-        function cerrarModalEstadoPago() {
-            document.getElementById('modal-estado-pago').classList.remove('active');
-        }
-        
-        function guardarEstadoPago() {
-            const cotizacionId = document.getElementById('modal-cotizacion-id').value;
-            const nuevoEstado = document.getElementById('modal-nuevo-estado').value;
-            const notas = document.getElementById('modal-notas').value;
-            
-            const formData = new FormData();
-            formData.append('cotizacion_id', cotizacionId);
-            formData.append('estado', nuevoEstado);
-            formData.append('notas', notas);
-            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
-            
-            fetch('{% url "actualizar_estado_pago" %}', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    // Actualizar la fila en la tabla
-                    const fila = document.querySelector(`tr[data-cotizacion-id="${cotizacionId}"]`);
-                    if (fila) {
-                        // Actualizar atributo data-estado
-                        fila.setAttribute('data-estado', nuevoEstado);
-                        
-                        // Actualizar badge de estado
-                        const badgeEstado = fila.querySelector('.badge');
-                        if (badgeEstado) {
-                            badgeEstado.className = 'badge badge-' + nuevoEstado;
-                            badgeEstado.textContent = nuevoEstado.charAt(0).toUpperCase() + nuevoEstado.slice(1);
-                        }
-                        
-                        // Actualizar fecha de pago si se marcó como pagado
-                        if (nuevoEstado === 'pagado' && data.fecha_pago) {
-                            const celdaFecha = fila.querySelectorAll('td')[8];
-                            if (celdaFecha) {
-                                celdaFecha.innerHTML = data.fecha_pago;
-                            }
-                        }
-                    }
-                    
-                    cerrarModalEstadoPago();
-                    alert('Estado actualizado correctamente');
-                    location.reload(); // Recargar para actualizar métricas
-                } else {
-                    alert('Error: ' + data.error);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error al actualizar el estado');
-            });
-        }
-        
-        // Modal Comprobante
-        function abrirModalComprobante(cotizacionId) {
-            document.getElementById('modal-comprobante-cotizacion-id').value = cotizacionId;
-            document.getElementById('modal-archivo-comprobante').value = '';
-            document.getElementById('mensaje-upload').style.display = 'none';
-            document.getElementById('modal-comprobante').classList.add('active');
-        }
-        
-        function cerrarModalComprobante() {
-            document.getElementById('modal-comprobante').classList.remove('active');
-        }
-        
-        function subirComprobante() {
-            const cotizacionId = document.getElementById('modal-comprobante-cotizacion-id').value;
-            const archivoInput = document.getElementById('modal-archivo-comprobante');
-            const archivo = archivoInput.files[0];
-            const mensajeDiv = document.getElementById('mensaje-upload');
-            
-            if (!archivo) {
-                mensajeDiv.style.display = 'block';
-                mensajeDiv.style.background = '#fee2e2';
-                mensajeDiv.style.color = '#991b1b';
-                mensajeDiv.textContent = 'Por favor selecciona un archivo';
-                return;
-            }
-            
-            // Validar tamaño
-            if (archivo.size > 5 * 1024 * 1024) {
-                mensajeDiv.style.display = 'block';
-                mensajeDiv.style.background = '#fee2e2';
-                mensajeDiv.style.color = '#991b1b';
-                mensajeDiv.textContent = 'El archivo es demasiado grande (máximo 5MB)';
-                return;
-            }
-            
-            const formData = new FormData();
-            formData.append('cotizacion_id', cotizacionId);
-            formData.append('comprobante', archivo);
-            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
-            
-            mensajeDiv.style.display = 'block';
-            mensajeDiv.style.background = '#dbeafe';
-            mensajeDiv.style.color = '#1e40af';
-            mensajeDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Subiendo archivo...';
-            
-            fetch('{% url "subir_comprobante_pago" %}', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    mensajeDiv.style.background = '#d1fae5';
-                    mensajeDiv.style.color = '#065f46';
-                    mensajeDiv.innerHTML = '<i class="fas fa-check-circle"></i> Archivo subido correctamente';
-                    
-                    // Actualizar la tabla
-                    const fila = document.querySelector(`tr[data-cotizacion-id="${cotizacionId}"]`);
-                    if (fila) {
-                        const celdaComprobante = fila.querySelectorAll('td')[9];
-                        if (celdaComprobante) {
-                            celdaComprobante.innerHTML = `
-                                <a href="${data.comprobante_url}" target="_blank" class="btn-icon" title="Ver comprobante">
-                                    <i class="fas fa-file-pdf"></i>
-                                </a>
-                            `;
-                        }
-                    }
-                    
-                    setTimeout(() => {
-                        cerrarModalComprobante();
-                    }, 2000);
-                } else {
-                    mensajeDiv.style.background = '#fee2e2';
-                    mensajeDiv.style.color = '#991b1b';
-                    mensajeDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error: ' + data.error;
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                mensajeDiv.style.background = '#fee2e2';
-                mensajeDiv.style.color = '#991b1b';
-                mensajeDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error al subir el archivo';
-            });
-        }
-        
-        // Modal Detalle Cotización
-        function abrirModalDetalleCotizacion(cotizacionId) {
-            const modal = document.getElementById('modal-detalle-cotizacion');
-            const contentDiv = document.getElementById('detalle-cotizacion-content');
-            
-            // Mostrar loading
-            contentDiv.innerHTML = `
-                <div style="text-align: center; padding: 2rem; color: #9ca3af;">
-                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
-                    <p style="margin-top: 1rem;">Cargando información...</p>
-                </div>
-            `;
-            
-            modal.classList.add('active');
-            
-            // Cargar datos
-            fetch(`/superadmin/detalle-cotizacion/${cotizacionId}/`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        mostrarDetalleCotizacion(data);
-                    } else {
-                        contentDiv.innerHTML = `
-                            <div style="text-align: center; padding: 2rem; color: #ef4444;">
-                                <i class="fas fa-exclamation-circle" style="font-size: 2rem;"></i>
-                                <p style="margin-top: 1rem;">Error: ${data.error}</p>
-                            </div>
-                        `;
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    contentDiv.innerHTML = `
-                        <div style="text-align: center; padding: 2rem; color: #ef4444;">
-                            <i class="fas fa-exclamation-circle" style="font-size: 2rem;"></i>
-                            <p style="margin-top: 1rem;">Error al cargar la información</p>
-                        </div>
-                    `;
-                });
-        }
-        
-        function cerrarModalDetalleCotizacion() {
-            document.getElementById('modal-detalle-cotizacion').classList.remove('active');
-        }
-        
-        function mostrarDetalleCotizacion(data) {
-            const contentDiv = document.getElementById('detalle-cotizacion-content');
-            
-            // Construir HTML minimalista y ordenado con colores
-            let html = `
-                <div style="display: grid; gap: 1rem;">
-                    
-                    <!-- Header con IDs -->
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius: 8px; border: 1px solid #e2e8f0;">
-                        <div style="display: flex; gap: 2rem; align-items: center;">
-                            <div>
-                                <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Cotización</div>
-                                <div style="font-size: 20px; font-weight: 800; color: #E41E26;">#${data.cotizacion.id}</div>
-                            </div>
-                            <div style="width: 1px; height: 40px; background: #cbd5e1;"></div>
-                            <div>
-                                <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Solicitud</div>
-                                <div style="font-size: 20px; font-weight: 800; color: #475569;">#${data.solicitud.id}</div>
-                            </div>
-                        </div>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <span style="padding: 6px 16px; background: ${data.cotizacion.estado === 'pagada' ? '#dcfce7' : '#fef3c7'}; color: ${data.cotizacion.estado === 'pagada' ? '#166534' : '#854d0e'}; border-radius: 50px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
-                                ${data.cotizacion.estado}
-                            </span>
-                            <span style="padding: 6px 16px; background: ${data.cotizacion.estado_pago === 'pagado' ? '#dcfce7' : '#fef3c7'}; color: ${data.cotizacion.estado_pago === 'pagado' ? '#166534' : '#854d0e'}; border-radius: 50px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
-                                ${data.cotizacion.estado_pago}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Personas (Cliente y SuperAmigo) -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <!-- Cliente -->
-                        <div style="background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0;">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 1rem;">
-                                <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #3b82f6, #2563eb); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fas fa-user" style="color: #fff; font-size: 14px;"></i>
-                                </div>
-                                <div style="font-size: 13px; font-weight: 700; color: #1e293b;">CLIENTE</div>
-                            </div>
-                            <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;">${data.cliente.nombre}</div>
-                            <div style="font-size: 13px; color: #64748b; margin-bottom: 4px;"><i class="fas fa-envelope" style="width: 16px;"></i> ${data.cliente.email}</div>
-                            <div style="font-size: 13px; color: #64748b;"><i class="fas fa-phone" style="width: 16px;"></i> ${data.cliente.telefono}</div>
-                        </div>
-
-                        <!-- SuperAmigo -->
-                        <div style="background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0;">
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 1rem;">
-                                <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #E41E26, #b91c1c); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fas fa-star" style="color: #fff; font-size: 14px;"></i>
-                                </div>
-                                <div style="font-size: 13px; font-weight: 700; color: #1e293b;">SUPERAMIGO</div>
-                            </div>
-                            <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;">${data.superamigo.nombre}</div>
-                            <div style="font-size: 13px; color: #64748b; margin-bottom: 4px;"><i class="fas fa-envelope" style="width: 16px;"></i> ${data.superamigo.email}</div>
-                            <div style="font-size: 13px; color: #64748b;"><i class="fas fa-phone" style="width: 16px;"></i> ${data.superamigo.telefono}</div>
-                        </div>
-                    </div>
-
-                    <!-- Servicio -->
-                    <div style="background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0;">
-                        <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-calendar-check" style="color: #10b981;"></i>
-                            DETALLES DEL SERVICIO
-                        </div>
-                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
-                            <div>
-                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Tipo</div>
-                                <div style="font-size: 14px; font-weight: 600; color: #0f172a; text-transform: capitalize;">${data.solicitud.servicio_tipo}</div>
-                            </div>
-                            <div>
-                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Inicio</div>
-                                <div style="font-size: 14px; font-weight: 600; color: #0f172a;">${data.solicitud.fecha_inicio}</div>
-                            </div>
-                            <div>
-                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Fin</div>
-                                <div style="font-size: 14px; font-weight: 600; color: #0f172a;">${data.solicitud.fecha_fin}</div>
-                            </div>
-                            <div>
-                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Noches</div>
-                                <div style="font-size: 14px; font-weight: 600; color: #0f172a;">${data.montos.numero_noches}</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Desglose de Montos -->
-                    <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(16, 185, 129, 0.1)); padding: 1.5rem; border-radius: 8px; border-left: 4px solid #10b981;">
-                        <h4 style="margin: 0 0 1rem 0; color: #10b981; font-size: 1.125rem;">
-                            <i class="fas fa-calculator"></i> Desglose de Montos
-                        </h4>
-                        
-                        <!-- Método de Pago del Cliente -->
-                        <div style="margin-bottom: 1rem; padding: 1rem; background: white; border-radius: 6px; display: flex; align-items: center; justify-content: space-between;">
-                            <strong>Método de Pago (Cliente):</strong>
-                            ${data.montos.metodo_pago_cliente === 'Webpay' ? `
-    
-                    <!-- Desglose Financiero -->
-                    <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); padding: 1.5rem; border-radius: 8px; border: 2px solid #10b981;">
-                        <div style="font-size: 13px; font-weight: 700; color: #166534; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <i class="fas fa-calculator" style="font-size: 16px;"></i>
-                                DESGLOSE FINANCIERO
-                            </div>
-                            ${data.montos.metodo_pago_cliente === 'Webpay' ? `
-                                <span style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                                    <i class="fas fa-credit-card"></i> WEBPAY
-                                </span>
-                            ` : data.montos.metodo_pago_cliente === 'Créditos' ? `
-                                <span style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                                    <i class="fas fa-coins"></i> CRÉDITOS
-                                </span>
-                            ` : `
-                                <span style="color: #64748b; font-size: 11px;">${data.montos.metodo_pago_cliente}</span>
-                            `}
-                        </div>
-                        
-                        <!-- Cálculos -->
-                        <div style="background: #fff; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
-                            <table style="width: 100%; font-size: 14px;">
-                                <tr>
-                                    <td style="padding: 8px 0; color: #475569;">
-                                        <i class="fas fa-moon" style="color: #6366f1; width: 20px;"></i>
-                                        ${data.montos.numero_noches} noches × $${data.montos.precio_por_noche.toLocaleString('es-CL')}
-                                    </td>
-                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">
-                                        $${data.montos.subtotal_noches.toLocaleString('es-CL')}
-                                    </td>
-                                </tr>
-                                ${data.montos.horas_adicionales > 0 ? `
-                                <tr>
-                                    <td style="padding: 8px 0; color: #475569;">
-                                        <i class="fas fa-clock" style="color: #f59e0b; width: 20px;"></i>
-                                        Horas adicionales (${data.montos.horas_adicionales}h)
-                                    </td>
-                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">
-                                        $${data.montos.precio_horas_adicionales.toLocaleString('es-CL')}
-                                    </td>
-                                </tr>
-                                ` : ''}
-                                <tr style="border-top: 2px solid #e2e8f0;">
-                                    <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">Subtotal del servicio</td>
-                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a; font-size: 15px;">
-                                        $${data.montos.subtotal.toLocaleString('es-CL')}
-                                    </td>
-                                </tr>
-                                ${data.montos.descuento > 0 ? `
-                                <tr>
-                                    <td style="padding: 8px 0; color: #f59e0b; font-weight: 600;">
-                                        <i class="fas fa-tag" style="width: 20px;"></i>
-                                        Descuentos aplicados
-                                    </td>
-                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #f59e0b;">
-                                        -$${data.montos.descuento.toLocaleString('es-CL')}
-                                    </td>
-                                </tr>
-                                <tr style="border-top: 1px solid #e2e8f0;">
-                                    <td style="padding: 8px 0; color: #0f172a; font-weight: 600;">Subtotal con descuento</td>
-                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a; font-size: 15px;">
-                                        $${data.montos.subtotal_con_descuento.toLocaleString('es-CL')}
-                                    </td>
-                                </tr>
-                                ` : ''}
-                                <tr>
-                                    <td style="padding: 8px 0; color: #475569;">
-                                        <i class="fas fa-shield-alt" style="color: #6366f1; width: 20px;"></i>
-                                        Tarifa Administrativa
-                                    </td>
-                                    <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">
-                                        +$${data.montos.tarifa_admin.toLocaleString('es-CL')}
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-
-                        <!-- Total Cliente -->
-                        <div style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border: 2px solid #E41E26; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <div style="width: 36px; height: 36px; background: #E41E26; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                                        <i class="fas fa-user" style="color: #fff; font-size: 16px;"></i>
-                                    </div>
-                                    <div>
-                                        <div style="font-size: 11px; color: #991b1b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Total pagado</div>
-                                        <div style="font-size: 15px; font-weight: 700; color: #7f1d1d;">CLIENTE</div>
-                                    </div>
-                                </div>
-                                <div style="font-size: 28px; font-weight: 900; color: #E41E26; letter-spacing: -1px;">
-                                    $${data.montos.total_final.toLocaleString('es-CL')}
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Comisión y Neto Host -->
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                            <!-- Comisión ABCPet -->
-                            <div style="background: #fff; border: 1px solid #fecaca; border-radius: 8px; padding: 1rem;">
-                                <div style="font-size: 11px; color: #991b1b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Comisión ABCPet</div>
-                                <div style="font-size: 20px; font-weight: 800; color: #dc2626; margin-bottom: 2px;">-$${data.montos.comision_abcpet.toLocaleString('es-CL')}</div>
-                                <div style="font-size: 11px; color: #64748b;">25% del subtotal</div>
-                            </div>
-
-                            <!-- Monto Neto Host -->
-                            <div style="background: #fff; border: 2px solid #10b981; border-radius: 8px; padding: 1rem;">
-                                <div style="font-size: 11px; color: #166534; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Recibe SuperAmigo</div>
-                                <div style="font-size: 20px; font-weight: 800; color: #10b981; margin-bottom: 2px;">$${data.montos.monto_neto_superamigo.toLocaleString('es-CL')}</div>
-                                <div style="font-size: 11px; color: #64748b;">75% - Tarifa admin</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Estado de Pago -->
-                    <div style="background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e2e8f0;">
-                        <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-money-check-alt" style="color: #10b981;"></i>
-                            INFORMACIÓN DE PAGO
-                        </div>
-                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
-                            <div>
-                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Estado</div>
-                                <span style="padding: 6px 16px; background: ${data.cotizacion.estado_pago === 'pagado' ? '#dcfce7' : '#fef3c7'}; color: ${data.cotizacion.estado_pago === 'pagado' ? '#166534' : '#854d0e'}; border-radius: 50px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-block;">
-                                    ${data.cotizacion.estado_pago}
-                                </span>
-                            </div>
-                            <div>
-                                <div style="font-size: 11px; color: #94a3b8; margin-bottom: 4px;">Fecha de Pago</div>
-                                <div style="font-size: 14px; font-weight: 600; color: #0f172a;">${data.cotizacion.fecha_pago || 'Pendiente'}</div>
-                            </div>
-                        </div>
-                        ${data.cotizacion.notas_pago ? `
-                        <div style="margin-top: 1rem; padding: 0.75rem; background: #f8fafc; border-radius: 6px; border-left: 3px solid #3b82f6;">
-                            <div style="font-size: 11px; color: #64748b; margin-bottom: 4px;">Notas:</div>
-                            <div style="font-size: 13px; color: #0f172a;">${data.cotizacion.notas_pago}</div>
-                        </div>
-                        ` : ''}
-                    </div>
-
-                    ${data.transacciones.length > 0 ? `
-                    <div style="background: white; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
-                        <h4 style="margin: 0 0 1rem 0; color: var(--text-primary); font-size: 1rem;">
-                            <i class="fas fa-receipt"></i> Historial de Transacciones
-                        </h4>
-                        <div style="overflow-x: auto;">
-                            <table style="width: 100%;">
-                                <thead>
-                                    <tr>
-                                        <th style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border);">Fecha</th>
-                                        <th style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border);">Tipo</th>
-                                        <th style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border);">Método</th>
-                                        <th style="text-align: left; padding: 0.5rem; border-bottom: 2px solid var(--border);">N° Operación</th>
-                                        <th style="text-align: right; padding: 0.5rem; border-bottom: 2px solid var(--border);">Monto</th>
-                                        <th style="text-align: center; padding: 0.5rem; border-bottom: 2px solid var(--border);">Estado</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${data.transacciones.map(t => `
-                                        <tr>
-                                            <td style="padding: 0.5rem; font-size: 0.875rem;">${t.fecha}</td>
-                                            <td style="padding: 0.5rem;">${t.tipo}</td>
-                                            <td style="padding: 0.5rem;">${t.metodo_pago || 'N/A'}</td>
-                                            <td style="padding: 0.5rem; font-family: monospace;">${t.numero_operacion}</td>
-                                            <td style="padding: 0.5rem; text-align: right; font-weight: 600;">$${t.monto.toLocaleString('es-CL')}</td>
-                                            <td style="padding: 0.5rem; text-align: center;">
-                                                <span class="badge badge-${t.estado.toLowerCase()}">${t.estado}</span>
-                                            </td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    ` : `
-                    <div style="background: #fef3c7; padding: 1rem; border-radius: 8px; border-left: 4px solid #f59e0b;">
-                        <p style="margin: 0; color: #92400e;">
-                            <i class="fas fa-info-circle"></i> No se encontraron transacciones relacionadas con esta reserva.
-                        </p>
-                    </div>
-                    `}
-
-                    <!-- Mensajes -->
-                    ${data.mensaje_superamigo || data.mensaje_respuesta ? `
-                    <div style="background: white; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
-                        <h4 style="margin: 0 0 1rem 0; color: var(--text-primary); font-size: 1rem;">
-                            <i class="fas fa-comments"></i> Mensajes
-                        </h4>
-                        ${data.mensaje_superamigo ? `
-                        <div style="margin-bottom: 1rem; padding: 1rem; background: rgba(228, 30, 38, 0.05); border-radius: 6px;">
-                            <strong>Mensaje del SuperAmigo:</strong>
-                            <p style="margin: 0.5rem 0 0 0;">${data.mensaje_superamigo}</p>
-                        </div>
-                        ` : ''}
-                        ${data.mensaje_respuesta ? `
-                        <div style="padding: 1rem; background: rgba(59, 130, 246, 0.05); border-radius: 6px;">
-                            <strong>Mensaje de Respuesta:</strong>
-                            <p style="margin: 0.5rem 0 0 0;">${data.mensaje_respuesta}</p>
-                        </div>
-                        ` : ''}
-                    </div>
-                    ` : ''}
-                </div>
-            `;
-            
-            contentDiv.innerHTML = html;
-        }
+        console.log('✅ Función mostrarDetalleCotizacionModal REGISTRADA en window');
         
         // Cerrar modales al hacer clic fuera
         window.onclick = function(event) {
@@ -2386,7 +2188,7 @@
             if (event.target === modalDetalle) {
                 cerrarModalDetalleCotizacion();
             }
-        }
+        };
     </script>
 </body>
 </html>

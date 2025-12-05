@@ -8,11 +8,7 @@
     :root {
         --danger-color: #F44336;
         --primary-color: #E53935;
-        --text-col            <a href="{% url 'purchase_credits' %}" class="btn btn-primary">
-                <i class="fas fa-credit-card"></i>
-                Intentar Nuevamente
-            </a>
-            <a href="{% url 'wallet_dashboard' %}" class="btn btn-outline">333333;
+        --text-color: #333333;
         --text-light: #666666;
         --background-color: #F8F9FA;
         --border-radius: 16px;
@@ -243,11 +239,11 @@
         </div>
         
         <div class="action-buttons">
-            <a href="{% url 'wallet:purchase_credits' %}" class="btn btn-primary">
+            <a href="{% url 'purchase_credits' %}" class="btn btn-primary">
                 <i class="fas fa-redo"></i>
                 Intentar Nuevamente
             </a>
-            <a href="{% url 'wallet:dashboard' %}" class="btn btn-outline">
+            <a href="{% url 'wallet_dashboard' %}" class="btn btn-outline">
                 <i class="fas fa-wallet"></i>
                 Volver al Monedero
             </a>

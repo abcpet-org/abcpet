@@ -121,6 +121,7 @@ class TransbankService:
             
             # URLs de retorno
             return_url = self.get_return_url()
+            logger.info(f"URL de retorno configurada: {return_url}")
             
             # Crear transacción en Transbank
             response = self.transaction.create(
@@ -537,16 +538,17 @@ class TransbankService:
         from django.conf import settings
         
         # Si estamos en producción, usar el dominio real
-        if hasattr(settings, 'RENDER_EXTERNAL_HOSTNAME'):
+        if hasattr(settings, 'RENDER_EXTERNAL_HOSTNAME') and settings.RENDER_EXTERNAL_HOSTNAME and settings.RENDER_EXTERNAL_HOSTNAME.strip():
             # En Render, usar la URL de producción
             base_url = f"https://{settings.RENDER_EXTERNAL_HOSTNAME}"
-        elif hasattr(settings, 'SITE_URL'):
+        elif hasattr(settings, 'SITE_URL') and settings.SITE_URL and settings.SITE_URL.strip():
             # Si hay una configuración personalizada
             base_url = settings.SITE_URL
         else:
-            # Fallback para desarrollo local
-            base_url = "http://127.0.0.1:8000"
+            # Fallback para desarrollo local - usar puerto 8001
+            base_url = "http://127.0.0.1:8001"
         
+        # Retornar a la vista de procesamiento de pago
         return f"{base_url}/wallet/payment-return/"
 
 

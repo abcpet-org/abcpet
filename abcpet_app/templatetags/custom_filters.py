@@ -17,13 +17,13 @@ def calcular_comision_25(value):
 def calcular_ganancia_superamigo(subtotal):
     """
     Calcula lo que recibirá el SuperAmigo:
-    Subtotal - 25% comisión - $4,990 tarifa
+    75% del subtotal (25% es comisión ABCPet)
+    La tarifa administrativa la paga el cliente, NO se descuenta aquí
     """
     try:
         valor = Decimal(str(subtotal))
-        comision = valor * Decimal('0.25')
-        tarifa_admin = Decimal('4990')
-        ganancia = valor - comision - tarifa_admin
+        # SuperAmigo recibe 75% del subtotal
+        ganancia = valor * Decimal('0.75')
         return round(ganancia, 0)
     except (ValueError, TypeError):
         return 0
@@ -36,3 +36,11 @@ def format_currency(value):
         return f"{valor:,}".replace(',', '.')
     except (ValueError, TypeError):
         return "0"
+
+@register.filter(name='mul')
+def mul(value, arg):
+    """Multiplica el valor por el argumento"""
+    try:
+        return float(value) * float(arg)
+    except (ValueError, TypeError):
+        return 0

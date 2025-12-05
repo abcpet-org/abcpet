@@ -5,2110 +5,403 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-{% endblock %}
-
-{% block content %}
-<!-- Dashboard Container -->
-<div class="dashboard-container">
-    <!-- Top Navigation Bar -->
-    <div class="dashboard-header">
-        <div class="header-content">
-            <div class="header-left">
-                <h1 class="dashboard-title">¡Hola, {{ user.first_name }}! 👋</h1>
-                <p class="dashboard-subtitle">Bienvenido de vuelta a tu centro de control</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main Content Grid -->
-    <div class="dashboard-grid">
-        <!-- Stats Overview -->
-        <div class="stats-section">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-paw"></i>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-number">{{ mascotas_count|default:"0" }}</div>
-                        <div class="stat-label">Mis Mascotas</div>
-                        <div class="stat-change positive">
-                            <i class="fas fa-arrow-up"></i>
-                            Activas
-                        </div>
-                    </div>
-                    <div class="stat-progress">
-                        <div class="progress-bar" style="width: {{ mascotas_count|default:0|floatformat:0 }}0%"></div>
-                    </div>
-                </div>
-
-                <div class="stat-card" onclick="window.location.href='{% url 'reservas_usuario' %}'">
-                    <div class="stat-icon">
-                        <i class="fas fa-calendar-check"></i>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-number" style="{% if reservas_count > 0 %}color: #0b17;{% endif %}">{{ reservas_count|default:0 }}</div>
-                        <div class="stat-label">Reservas Activas</div>
-                        <div class="stat-change {% if reservas_count > 0 %}positive{% else %}neutral{% endif %}">
-                            <i class="fas fa-{% if reservas_count > 0 %}check{% else %}minus{% endif %}"></i>
-                            {% if reservas_count > 0 %}Ver reservas{% else %}Sin reservas{% endif %}
-                        </div>
-                    </div>
-                    {% if reservas_count > 0 %}
-                    <div style="position: absolute; top: 12px; right: 12px; background: #ef4444; color: #fff; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;">{{ reservas_count }}</div>
-                    {% endif %}
-                </div>
-
-                <div class="stat-card" onclick="window.location.href='/wallet/'">
-                    <div class="stat-icon">
-                        <i class="fas fa-coins"></i>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-number">$0</div>
-                        <div class="stat-label">Créditos</div>
-                        <div class="stat-change neutral">
-                            <i class="fas fa-plus"></i>
-                            Disponible ahora
-                        </div>
-                    </div>
-                </div>
-
-                <div class="stat-card" onclick="window.location.href='/resultados_busqueda/'">
-                    <div class="stat-icon">
-                        <i class="fas fa-calendar-plus"></i>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-number">+</div>
-                        <div class="stat-label">Hacer Reserva</div>
-                        <div class="stat-change positive">
-                            <i class="fas fa-search"></i>
-                            Buscar ahora
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Actions -->
-        <div class="quick-actions-section">
-            <div class="section-header">
-                <h2 class="section-title">
-                    <i class="fas fa-bolt"></i>
-                    Acciones Rápidas
-                </h2>
-                <span class="section-badge">Disponible ahora</span>
-            </div>
-            <div class="quick-actions-grid">
-                <a href="{% url 'crear_mascota' %}" class="quick-action-card available">
-                    <div class="action-icon">
-                        <i class="fas fa-plus"></i>
-                    </div>
-                    <div class="action-content">
-                        <h3>Agregar Mascota</h3>
-                        <p>Registra una nueva mascota en tu perfil</p>
-                    </div>
-                    <div class="action-arrow">
-                        <i class="fas fa-arrow-right"></i>
-                    </div>
-                </a>
-
-                <a href="/detalle_mascota/" class="quick-action-card available">
-                    <div class="action-icon">
-                        <i class="fas fa-paw"></i>
-                    </div>
-                    <div class="action-content">
-                        <h3>Ver Mascotas</h3>
-                        <p>Gestiona los perfiles de tus mascotas</p>
-                    </div>
-                    <div class="action-arrow">
-                        <i class="fas fa-arrow-right"></i>
-                    </div>
-                </a>
-
-                <a href="{% url 'reservas_usuario' %}" class="quick-action-card available" style="position: relative;">
-                    <div class="action-icon">
-                        <i class="fas fa-comments"></i>
-                    </div>
-                    <div class="action-content">
-                        <h3>
-                            Mensajes
-                            {% if mensajes_count > 0 %}
-                            <span style="background: #ef4444; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 11px; margin-left: 8px;">{{ mensajes_count }}</span>
-                            {% endif %}
-                        </h3>
-                        <p>{% if mensajes_count > 0 %}{{ mensajes_count }} mensaje{{ mensajes_count|pluralize }} sin leer{% else %}Ver conversaciones{% endif %}</p>
-                    </div>
-                    <div class="action-arrow">
-                        <i class="fas fa-arrow-right"></i>
-                    </div>
-                </a>
-
-                <a href="/soporte/" class="quick-action-card available">
-                    <div class="action-icon">
-                        <i class="fas fa-headset"></i>
-                    </div>
-                    <div class="action-content">
-                        <h3>Centro de Soporte</h3>
-                        <p>Obtén ayuda y soporte técnico</p>
-                    </div>
-                    <div class="action-arrow">
-                        <i class="fas fa-arrow-right"></i>
-                    </div>
-                </a>
-            </div>
-        </div>
-
-        <!-- Settings Quick Access -->
-        <div class="settings-section">
-            <div class="section-header">
-                <h2 class="section-title">
-                    <i class="fas fa-cog"></i>
-                    Configuración Rápida
-                </h2>
-            </div>
-            <div class="settings-grid">
-                <a href="/edit_profile/" class="setting-item available">
-                    <div class="setting-icon">
-                        <i class="fas fa-user-edit"></i>
-                    </div>
-                    <div class="setting-content">
-                        <h4>Editar Perfil</h4>
-                        <p>Actualiza tu información personal</p>
-                    </div>
-                    <i class="fas fa-arrow-right"></i>
-                </a>
-
-                <a href="/reset_password/" class="setting-item available">
-                    <div class="setting-icon">
-                        <i class="fas fa-lock"></i>
-                    </div>
-                    <div class="setting-content">
-                        <h4>Seguridad</h4>
-                        <p>Cambiar contraseña y seguridad</p>
-                    </div>
-                    <i class="fas fa-arrow-right"></i>
-                </a>
-
-                <div class="setting-item locked" onclick="showComingSoon('Notificaciones')">
-                    <div class="setting-icon">
-                        <i class="fas fa-bell"></i>
-                    </div>
-                    <div class="setting-content">
-                        <h4>Notificaciones</h4>
-                        <p>Gestionar alertas y avisos</p>
-                    </div>
-                    <i class="fas fa-lock lock-mini"></i>
-                </div>
-
-                <div class="setting-item locked" onclick="showComingSoon('Privacidad')">
-                    <div class="setting-icon">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <div class="setting-content">
-                        <h4>Privacidad</h4>
-                        <p>Control de datos y privacidad</p>
-                    </div>
-                    <i class="fas fa-lock lock-mini"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Asistente IA ABCPet -->
-<button class="ai-chat-button" id="ai-chat-button" onclick="toggleAIChat()" title="Asistente IA ABCPet">
-    <i class="fas fa-robot"></i>
-</button>
-
-<div class="ai-chat-window" id="ai-chat-window">
-    <div class="ai-chat-header">
-        <div class="ai-chat-avatar">
-            <img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet">
-        </div>
-        <div class="ai-chat-info">
-            <h3>Asistente ABCPet</h3>
-            <p>Estoy aquí para ayudarte 🐾</p>
-        </div>
-        <button onclick="clearChat()" class="ai-clear-button" title="Limpiar conversación">
-            <i class="fas fa-trash-alt"></i>
-        </button>
-    </div>
-    
-    <div class="ai-messages" id="ai-messages">
-        <!-- El mensaje de bienvenida se carga dinámicamente o desde localStorage -->
-        <div class="ai-welcome-message">
-            <div class="ai-welcome-avatar">
-                <img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet">
-            </div>
-            <div class="ai-welcome-content">
-                <h3>¡Hola {{ user.first_name|default:"Usuario" }}! 👋</h3>
-                <p>Soy el Asistente Virtual de ABCPet. Estoy aquí para ayudarte con:</p>
-                <ul>
-                    <li>• Información sobre cómo funciona ABCPet</li>
-                    <li>• Guía para registrar mascotas</li>
-                    <li>• Cómo convertirte en anfitrión</li>
-                    <li>• Ayuda con reservas y pagos</li>
-                    <li>• Cualquier duda que tengas</li>
-                </ul>
-                <p>¿En qué puedo ayudarte hoy? 🐕🐱</p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="ai-chat-input">
-        <input 
-            type="text" 
-            id="ai-message-input" 
-            placeholder="Escribe tu mensaje aquí..." 
-            autocomplete="off"
-        />
-        <button class="ai-chat-send-btn" onclick="sendAIMessage()">
-            <i class="fas fa-paper-plane"></i>
-        </button>
-    </div>
-</div>
-
-<!-- Coming Soon Modal -->
-<div id="comingSoonModal" class="modal-overlay">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>
-                <i class="fas fa-rocket"></i>
-                Próximamente
-            </h3>
-            <button class="modal-close" onclick="closeComingSoonModal()">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        <div class="modal-body">
-            <div class="modal-icon">
-                <i class="fas fa-cog fa-spin"></i>
-            </div>
-            <h4 id="featureName">Esta función</h4>
-            <p>Estamos trabajando en esta característica increíble. Mantente atento para las próximas actualizaciones.</p>
-            <div class="progress-indicator">
-                <div class="progress-bar-modal"></div>
-            </div>
-            <p class="eta">Disponible en las próximas semanas</p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn-primary" onclick="closeComingSoonModal()">
-                Entendido
-            </button>
-        </div>
-    </div>
-</div>
-
 <style>
-/* Reset y variables CSS - Use base.html variables */
-/* Override only when necessary, use base.html variables by default */
-.dashboard-container {
-    --white: var(--neutral-50);
-}
-
 * {
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: var(--neutral-50);
-    margin: 0;
-    padding: 0;
-    line-height: 1.6;
-    color: var(--neutral-800);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: #fafafa;
+    color: #000;
+    line-height: 1.5;
 }
 
-/* Dashboard Container */
 .dashboard-container {
-    min-height: 100vh;
-    padding: 24px;
-    max-width: 1400px;
+    max-width: 1200px;
     margin: 0 auto;
-    /* Ensure content doesn't overlap with fixed header */
-    padding-top: calc(var(--header-height) + 24px);
+    padding: 40px 20px;
 }
 
-/* Header */
 .dashboard-header {
-    background: var(--white);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow);
-    margin-bottom: 24px;
-    border: 1px solid var(--neutral-200);
-}
-
-.header-content {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    padding: 24px;
-}
-
-.header-left {
-    flex: 1;
+    margin-bottom: 32px;
 }
 
 .dashboard-title {
-    font-size: 28px;
+    font-size: 32px;
     font-weight: 700;
-    color: var(--neutral-900);
-    margin: 0 0 8px 0;
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: #000;
+    margin-bottom: 8px;
 }
 
 .dashboard-subtitle {
-    font-size: 16px;
-    color: var(--neutral-600);
-    margin: 0;
-    font-weight: 400;
-}
-
-/* Dashboard Grid */
-.dashboard-grid {
-    display: grid;
-    gap: 24px;
-    grid-template-columns: 1fr;
-}
-
-/* Stats Section */
-.stats-section {
-    grid-column: 1 / -1;
+    font-size: 15px;
+    color: #717171;
 }
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-    margin-bottom: 0;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
 }
 
 .stat-card {
-    background: white;
-    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
     padding: 24px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
-    border: 2px solid #ffcccb;
+    transition: all 0.2s;
+    cursor: pointer;
     position: relative;
-    overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    cursor: default;
-}
-
-.stat-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(135deg, rgba(255, 204, 203, 0.1), rgba(255, 204, 203, 0.05));
-    z-index: 0;
-}
-
-.stat-card > * {
-    position: relative;
-    z-index: 1;
 }
 
 .stat-card:hover {
-    transform: translateY(-8px) scale(1.02);
-    box-shadow: 0 15px 35px rgba(255, 204, 203, 0.3);
-    border-color: #ff9999;
-}
-
-.stat-card.locked-card {
-    cursor: pointer;
-    opacity: 0.85;
-    position: relative;
-}
-
-.coming-soon-overlay {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    background: linear-gradient(135deg, #ff9999 0%, #ffb3b3 100%);
-    color: white;
-    padding: 6px 10px;
-    border-radius: 12px;
-    font-size: 10px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    box-shadow: 0 4px 12px rgba(255, 153, 153, 0.4);
-    z-index: 2;
+    border-color: #000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
 .stat-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
+    width: 48px;
+    height: 48px;
+    background: #f5f5f5;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
     margin-bottom: 16px;
-    background: rgba(255, 204, 203, 0.2);
-    color: #cc6666;
-    border: 1px solid rgba(255, 204, 203, 0.4);
+}
+
+.stat-icon i {
+    font-size: 24px;
+    color: #000;
 }
 
 .stat-number {
-    font-size: 42px;
-    font-weight: 900;
-    margin-bottom: 6px;
-    font-variant-numeric: tabular-nums;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    color: #333;
+    font-size: 32px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 4px;
 }
 
 .stat-label {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 13px;
+    color: #717171;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
     margin-bottom: 8px;
-    line-height: 1.2;
-    color: #666;
 }
 
 .stat-change {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 6px;
     font-size: 13px;
-    font-weight: 600;
-    padding: 4px 8px;
-    border-radius: 8px;
-    background: rgba(255, 204, 203, 0.15);
-    border: 1px solid rgba(255, 204, 203, 0.3);
-    width: fit-content;
-    color: #cc6666;
+    color: #717171;
 }
 
 .stat-change.positive {
-    background: rgba(46, 204, 113, 0.15);
-    color: #27ae60;
-    border: 1px solid rgba(46, 204, 113, 0.3);
+    color: #00a699;
 }
 
-.stat-change.neutral {
-    background: rgba(255, 204, 203, 0.15);
-    color: #cc6666;
-}
-
-.stat-progress {
+.stat-badge {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 6px;
-    background: rgba(255, 204, 203, 0.2);
-    z-index: 1;
-}
-
-.progress-bar {
-    height: 100%;
-    background: linear-gradient(90deg, #ff9999, #ffcccc);
-    transition: width 0.8s ease;
-    border-radius: 0 0 20px 20px;
-}
-
-/* Section Headers */
-.section-header {
+    top: 12px;
+    right: 12px;
+    background: #ef4444;
+    color: #fff;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.section {
+    margin-bottom: 40px;
+}
+
+.section-header {
+    margin-bottom: 20px;
 }
 
 .section-title {
     font-size: 20px;
-    font-weight: 700;
-    color: var(--neutral-900);
+    font-weight: 600;
+    color: #000;
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 0;
+    gap: 10px;
 }
 
-.section-title i {
-    color: var(--primary);
-}
-
-.section-badge {
-    background: var(--success);
-    color: var(--neutral-50);
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.section-status {
-    background: var(--warning);
-    color: var(--neutral-50);
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-/* Quick Actions */
-.quick-actions-section {
-    background: var(--neutral-50);
-    border-radius: var(--radius-lg);
-    padding: 24px;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--neutral-200);
-}
-
-.quick-actions-grid {
+.actions-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 16px;
 }
 
-.quick-action-card {
+.action-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 20px;
     display: flex;
     align-items: center;
-    padding: 20px;
-    border: 2px solid var(--gray-200);
-    border-radius: var(--border-radius);
+    gap: 16px;
+    transition: all 0.2s;
     text-decoration: none;
     color: inherit;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
 }
 
-.quick-action-card.available:hover {
-    border-color: var(--primary);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-}
-
-.quick-action-card.locked {
-    opacity: 0.6;
-    cursor: pointer;
+.action-card:hover {
+    border-color: #000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
 .action-icon {
     width: 48px;
     height: 48px;
-    border-radius: 12px;
-    background: var(--primary-transparent);
-    color: var(--primary);
+    background: #f5f5f5;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    margin-right: 16px;
     flex-shrink: 0;
+}
+
+.action-icon i {
+    font-size: 20px;
+    color: #000;
 }
 
 .action-content {
     flex: 1;
 }
 
-.action-content h3 {
-    font-size: 16px;
+.action-title {
+    font-size: 15px;
     font-weight: 600;
-    margin: 0 0 4px 0;
-    color: var(--neutral-900);
+    color: #000;
+    margin-bottom: 4px;
 }
 
-.action-content p {
-    font-size: 14px;
-    color: var(--neutral-600);
-    margin: 0;
+.action-description {
+    font-size: 13px;
+    color: #717171;
 }
 
 .action-arrow {
-    color: var(--neutral-400);
-    transition: all 0.3s ease;
+    font-size: 16px;
+    color: #717171;
 }
 
-.quick-action-card.available:hover .action-arrow {
-    color: var(--primary);
-    transform: translateX(4px);
+.action-badge {
+    background: #ef4444;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 8px;
 }
 
-.lock-overlay {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    background: var(--gray-300);
-    color: var(--gray-700);
-    padding: 6px;
-    border-radius: 6px;
-    font-size: 12px;
-}
-
-/* Settings Section */
-.settings-section {
-    background: var(--white);
-    border-radius: var(--border-radius);
-    padding: 24px;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--gray-200);
-}
-
-.settings-grid {
-    display: grid;
+.settings-list {
+    display: flex;
+    flex-direction: column;
     gap: 12px;
 }
 
 .setting-item {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 16px 20px;
     display: flex;
     align-items: center;
-    padding: 16px;
-    border: 1px solid var(--gray-200);
-    border-radius: 8px;
+    gap: 16px;
+    transition: all 0.2s;
     text-decoration: none;
     color: inherit;
-    transition: all 0.2s ease;
-    position: relative;
 }
 
-.setting-item.available:hover {
-    background: var(--gray-50);
-    border-color: var(--primary-color);
-}
-
-.setting-item.locked {
-    opacity: 0.6;
-    cursor: pointer;
+.setting-item:hover {
+    border-color: #000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
 .setting-icon {
     width: 40px;
     height: 40px;
-    border-radius: 10px;
-    background: var(--gray-100);
-    color: var(--gray-600);
+    background: #f5f5f5;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
-    margin-right: 16px;
     flex-shrink: 0;
+}
+
+.setting-icon i {
+    font-size: 18px;
+    color: #000;
 }
 
 .setting-content {
     flex: 1;
 }
 
-.setting-content h4 {
-    font-size: 14px;
+.setting-title {
+    font-size: 15px;
     font-weight: 600;
-    margin: 0 0 2px 0;
-    color: var(--gray-900);
+    color: #000;
+    margin-bottom: 2px;
 }
 
-.setting-content p {
+.setting-description {
     font-size: 13px;
-    color: var(--gray-600);
-    margin: 0;
+    color: #717171;
 }
 
-.lock-mini {
-    color: var(--gray-400);
-    font-size: 14px;
-}
-
-/* Modal */
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: var(--z-modal);
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s ease;
-    backdrop-filter: blur(4px);
-}
-
-.modal-overlay.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-.modal-content {
-    background: var(--white);
-    border-radius: var(--radius-lg);
-    max-width: 480px;
-    width: 90%;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: var(--shadow-xl);
-    transform: scale(0.9) translateY(20px);
-    transition: all 0.3s ease;
-}
-
-.modal-overlay.active .modal-content {
-    transform: scale(1) translateY(0);
-}
-
-.modal-header {
-    padding: 24px 24px 0 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.modal-header h3 {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--gray-900);
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.modal-header h3 i {
-    color: var(--primary-color);
-}
-
-.modal-close {
-    background: none;
-    border: none;
-    font-size: 20px;
-    color: var(--gray-400);
-    cursor: pointer;
-    padding: 8px;
-    border-radius: 6px;
-    transition: all 0.2s ease;
-}
-
-.modal-close:hover {
-    background: var(--gray-100);
-    color: var(--gray-600);
-}
-
-.modal-body {
-    padding: 24px;
-    text-align: center;
-}
-
-.modal-icon {
-    font-size: 64px;
-    color: var(--primary-color);
-    margin-bottom: 20px;
-}
-
-.modal-body h4 {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--gray-900);
-    margin: 0 0 12px 0;
-}
-
-.modal-body p {
-    font-size: 14px;
-    color: var(--gray-600);
-    line-height: 1.6;
-    margin: 0 0 24px 0;
-}
-
-.progress-indicator {
-    background: var(--gray-200);
-    height: 6px;
-    border-radius: 3px;
-    overflow: hidden;
-    margin-bottom: 16px;
-}
-
-.progress-bar-modal {
-    background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
-    height: 100%;
-    width: 65%;
-    border-radius: 3px;
-    animation: pulse 2s ease-in-out infinite;
-}
-
-.eta {
-    font-size: 12px;
-    color: var(--gray-500);
-    font-weight: 500;
-    margin: 0;
-}
-
-.modal-footer {
-    padding: 0 24px 24px 24px;
-    display: flex;
-    justify-content: center;
-}
-
-.btn-primary {
-    background: var(--primary-color);
-    color: var(--white);
-    border: none;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-size: 14px;
-}
-
-.btn-primary:hover {
-    background: var(--primary-dark);
-    transform: translateY(-1px);
-}
-
-/* Responsive Design */
-@media (max-width: 1200px) {
-    .stats-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-    }
-}
-
-@media (max-width: 1024px) {
-    .header-content {
-        padding: 20px;
-    }
-    
-    .stats-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-    }
-    
-    .dashboard-container {
-        padding: 20px;
-    }
+.setting-arrow {
+    font-size: 16px;
+    color: #717171;
 }
 
 @media (max-width: 768px) {
     .dashboard-container {
-        padding: 16px;
-        padding-top: calc(var(--header-height) + 16px);
+        padding: 24px 16px;
     }
-    
     .dashboard-title {
         font-size: 24px;
     }
-    
-    .dashboard-subtitle {
-        font-size: 14px;
-    }
-    
     .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-    }
-    
-    .stat-card {
-        padding: 20px 16px;
-        text-align: center;
-    }
-    
-    .stat-icon {
-        width: 48px;
-        height: 48px;
-        font-size: 20px;
-        margin: 0 auto 12px auto;
-    }
-    
-    .stat-number {
-        font-size: 32px;
-    }
-    
-    .stat-label {
-        font-size: 13px;
-        line-height: 1.3;
-    }
-    
-    .stat-change {
-        font-size: 11px;
-        margin: 8px auto 0 auto;
-    }
-    
-    .coming-soon-overlay {
-        top: 8px;
-        right: 8px;
-        padding: 4px 6px;
-        font-size: 9px;
-    }
-    
-    .quick-actions-grid {
         grid-template-columns: 1fr;
     }
-    
-    .section-title {
-        font-size: 18px;
+    .actions-grid {
+        grid-template-columns: 1fr;
     }
-}
-
-@media (max-width: 600px) {
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-    }
-    
-    .stat-card {
-        padding: 16px 12px;
-    }
-    
-    .stat-icon {
-        width: 40px;
-        height: 40px;
-        font-size: 18px;
-        margin-bottom: 8px;
-    }
-    
-    .stat-number {
-        font-size: 28px;
-        margin-bottom: 4px;
-    }
-    
-    .stat-label {
-        font-size: 12px;
-        margin-bottom: 6px;
-    }
-}
-
-@media (max-width: 480px) {
-    .dashboard-container {
-        padding: 12px;
-        padding-top: calc(var(--header-height) + 12px);
-    }
-    
-    .header-content {
-        padding: 16px;
-    }
-    
-    .dashboard-title {
-        font-size: 20px;
-    }
-    
-    .dashboard-subtitle {
-        font-size: 13px;
-    }
-    
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-    }
-    
-    .stat-card {
-        padding: 14px 10px;
-        border-radius: 16px;
-    }
-    
-    .stat-icon {
-        width: 36px;
-        height: 36px;
-        font-size: 16px;
-        margin-bottom: 8px;
-    }
-    
-    .stat-number {
-        font-size: 24px;
-        font-weight: 800;
-        margin-bottom: 2px;
-    }
-    
-    .stat-label {
-        font-size: 11px;
-        font-weight: 600;
-        line-height: 1.1;
-        margin-bottom: 4px;
-    }
-    
-    .stat-change {
-        font-size: 10px;
-        margin-top: 2px;
-        padding: 2px 6px;
-        border-radius: 6px;
-    }
-    
-    .coming-soon-overlay {
-        top: 4px;
-        right: 4px;
-        padding: 2px 4px;
-        font-size: 8px;
-        border-radius: 8px;
-    }
-    
-    .modal-content {
-        width: 95%;
-        margin: 20px;
-    }
-    
-    .section-title {
-        font-size: 16px;
-    }
-}
-
-@media (max-width: 360px) {
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-    }
-    
-    .stat-card {
-        padding: 12px 8px;
-        border-radius: 14px;
-    }
-    
-    .stat-icon {
-        width: 32px;
-        height: 32px;
-        font-size: 14px;
-        margin-bottom: 6px;
-    }
-    
-    .stat-number {
-        font-size: 20px;
-        margin-bottom: 2px;
-    }
-    
-    .stat-label {
-        font-size: 10px;
-        line-height: 1.0;
-    }
-    
-    .stat-change {
-        font-size: 9px;
-        padding: 1px 4px;
-    }
-    
-    .dashboard-title {
-        font-size: 18px;
-    }
-}
-
-/* Animations */
-@keyframes pulse {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.7;
-    }
-}
-
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes slideInLeft {
-    from {
-        opacity: 0;
-        transform: translateX(-30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-.stat-card {
-    animation: slideInLeft 0.6s ease forwards;
-}
-
-.stat-card:nth-child(1) { animation-delay: 0.1s; }
-.stat-card:nth-child(2) { animation-delay: 0.2s; }
-.stat-card:nth-child(3) { animation-delay: 0.3s; }
-.stat-card:nth-child(4) { animation-delay: 0.4s; }
-
-/* Scroll behavior */
-html {
-    scroll-behavior: smooth;
 }
 </style>
+{% endblock %}
 
-<script>
-// Dashboard JavaScript
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize dashboard
-    initializeDashboard();
-    
-    // Animate stats on load
-    animateStats();
-    
-    // Setup observers for scroll animations
-    setupScrollAnimations();
-});
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">¡Hola, {{ user.first_name|default:"Usuario" }}! 👋</h1>
+        <p class="dashboard-subtitle">Bienvenido de vuelta a tu centro de control</p>
+    </div>
 
-function initializeDashboard() {
-    // Add loading states
-    const interactiveElements = document.querySelectorAll('.quick-action-card.available, .setting-item.available');
-    
-    interactiveElements.forEach(element => {
-        element.addEventListener('click', function(e) {
-            // Add loading state briefly
-            this.classList.add('loading');
-            setTimeout(() => {
-                this.classList.remove('loading');
-            }, 300);
-        });
-    });
-}
+    <div class="stats-grid">
+        <div class="stat-card" onclick="window.location.href='/detalle_mascota/'">
+            <div class="stat-icon"><i class="fas fa-paw"></i></div>
+            <div class="stat-number">{{ mascotas_count|default:0 }}</div>
+            <div class="stat-label">Mis Mascotas</div>
+            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> Activas</div>
+        </div>
 
-function animateStats() {
-    const statNumbers = document.querySelectorAll('.stat-number');
-    
-    statNumbers.forEach(stat => {
-        const target = parseInt(stat.textContent) || 0;
-        if (target > 0) {
-            animateValue(stat, 0, target, 1500);
-        }
-    });
-}
-
-function animateValue(element, start, end, duration) {
-    let startTimestamp = null;
-    const step = (timestamp) => {
-        if (!startTimestamp) startTimestamp = timestamp;
-        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-        
-        const current = Math.floor(progress * (end - start) + start);
-        element.textContent = current;
-        
-        if (progress < 1) {
-            window.requestAnimationFrame(step);
-        }
-    };
-    window.requestAnimationFrame(step);
-}
-
-function setupScrollAnimations() {
-    const observerOptions = {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.1
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-    
-    // Observe sections for scroll animations
-    const animatedSections = document.querySelectorAll('.stats-section, .quick-actions-section, .settings-section');
-    animatedSections.forEach(section => {
-        section.style.opacity = '0';
-        observer.observe(section);
-    });
-}
-
-function showComingSoon(featureName) {
-    const modal = document.getElementById('comingSoonModal');
-    const featureNameElement = document.getElementById('featureName');
-    
-    featureNameElement.textContent = featureName;
-    modal.classList.add('active');
-    
-    // Prevent body scroll
-    document.body.style.overflow = 'hidden';
-    
-    // Add escape key listener
-    document.addEventListener('keydown', handleEscapeKey);
-}
-
-function closeComingSoonModal() {
-    const modal = document.getElementById('comingSoonModal');
-    modal.classList.remove('active');
-    
-    // Restore body scroll
-    document.body.style.overflow = '';
-    
-    // Remove escape key listener
-    document.removeEventListener('keydown', handleEscapeKey);
-}
-
-function handleEscapeKey(event) {
-    if (event.key === 'Escape') {
-        closeComingSoonModal();
-    }
-}
-
-// Close modal when clicking outside
-document.getElementById('comingSoonModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeComingSoonModal();
-    }
-});
-
-// Add hover effects for stat cards
-document.querySelectorAll('.stat-card').forEach(card => {
-    card.addEventListener('mouseenter', function() {
-        if (!this.classList.contains('locked-card')) return;
-        
-        this.style.transform = 'translateY(-2px) scale(1.02)';
-    });
-    
-    card.addEventListener('mouseleave', function() {
-        this.style.transform = '';
-    });
-});
-
-// Progress bar animation
-function animateProgressBars() {
-    const progressBars = document.querySelectorAll('.progress-bar');
-    
-    progressBars.forEach(bar => {
-        const width = bar.style.width;
-        bar.style.width = '0%';
-        
-        setTimeout(() => {
-            bar.style.width = width;
-        }, 500);
-    });
-}
-
-// Initialize progress bars when page loads
-setTimeout(animateProgressBars, 1000);
-
-// Add ripple effect to clickable elements
-function createRipple(event) {
-    const button = event.currentTarget;
-    const rect = button.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    
-    const ripple = document.createElement('span');
-    ripple.style.position = 'absolute';
-    ripple.style.borderRadius = '50%';
-    ripple.style.background = 'rgba(255, 255, 255, 0.3)';
-    ripple.style.transform = 'scale(0)';
-    ripple.style.animation = 'ripple 0.6s linear';
-    ripple.style.left = x + 'px';
-    ripple.style.top = y + 'px';
-    ripple.style.width = '10px';
-    ripple.style.height = '10px';
-    ripple.style.marginLeft = '-5px';
-    ripple.style.marginTop = '-5px';
-    
-    button.appendChild(ripple);
-    
-    setTimeout(() => {
-        ripple.remove();
-    }, 600);
-}
-
-// Add ripple effect to buttons
-document.querySelectorAll('.btn-primary, .start-btn').forEach(btn => {
-    btn.style.position = 'relative';
-    btn.style.overflow = 'hidden';
-    btn.addEventListener('click', createRipple);
-});
-
-// Add CSS for ripple animation
-const style = document.createElement('style');
-style.textContent = `
-@keyframes ripple {
-    to {
-        transform: scale(4);
-        opacity: 0;
-    }
-}
-`;
-document.head.appendChild(style);
-
-// ========================================
-// ASISTENTE IA ABCPET
-// ========================================
-
-// Estado del chat
-let chatHistory = [];
-let isChatOpen = false;
-
-// Cargar historial del chat desde localStorage al iniciar
-function loadChatHistory() {
-    const saved = localStorage.getItem('abcpet_chat_history');
-    if (saved) {
-        try {
-            chatHistory = JSON.parse(saved);
-            if (chatHistory.length > 0) {
-                // Ocultar mensaje de bienvenida
-                const welcomeMsg = document.querySelector('.ai-welcome-message');
-                if (welcomeMsg) welcomeMsg.style.display = 'none';
-                
-                // Renderizar mensajes guardados
-                chatHistory.forEach(msg => {
-                    addMessageToChatUI(msg.role, msg.content);
-                });
-            }
-        } catch (e) {
-            console.error('Error al cargar historial:', e);
-            chatHistory = [];
-        }
-    }
-}
-
-// Guardar historial en localStorage
-function saveChatHistory() {
-    try {
-        localStorage.setItem('abcpet_chat_history', JSON.stringify(chatHistory));
-    } catch (e) {
-        console.error('Error al guardar historial:', e);
-    }
-}
-
-// Limpiar todo el chat
-function clearChat() {
-    if (confirm('¿Estás seguro de que deseas eliminar todo el historial del chat?')) {
-        chatHistory = [];
-        localStorage.removeItem('abcpet_chat_history');
-        document.getElementById('ai-messages').innerHTML = `
-            <div class="ai-welcome-message">
-                <div class="ai-welcome-avatar">
-                    <img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet">
-                </div>
-                <div class="ai-welcome-content">
-                    <h3>¡Hola {{ user.first_name|default:"Usuario" }}! 👋</h3>
-                    <p>Soy el Asistente Virtual de ABCPet. Estoy aquí para ayudarte con:</p>
-                    <ul>
-                        <li>• Información sobre cómo funciona ABCPet</li>
-                        <li>• Guía para registrar mascotas</li>
-                        <li>• Cómo convertirte en anfitrión</li>
-                        <li>• Ayuda con reservas y pagos</li>
-                        <li>• Cualquier duda que tengas</li>
-                    </ul>
-                    <p>¿En qué puedo ayudarte hoy? 🐕🐱</p>
-                </div>
+        <div class="stat-card" onclick="window.location.href='{% url 'reservas_usuario' %}'">
+            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-number">{{ reservas_count|default:0 }}</div>
+            <div class="stat-label">Reservas Activas</div>
+            <div class="stat-change {% if reservas_count > 0 %}positive{% endif %}">
+                <i class="fas fa-{% if reservas_count > 0 %}check{% else %}minus{% endif %}"></i>
+                {% if reservas_count > 0 %}Ver reservas{% else %}Sin reservas{% endif %}
             </div>
-        `;
-    }
-}
-// Toggle chat window
-function toggleAIChat() {
-    const chatWindow = document.getElementById('ai-chat-window');
-    const chatButton = document.getElementById('ai-chat-button');
-    
-    isChatOpen = !isChatOpen;
-    
-    if (isChatOpen) {
-        chatWindow.style.display = 'flex';
-        chatButton.innerHTML = '<i class="fas fa-times"></i>';
-        
-        // Cargar historial si es la primera vez que se abre
-        if (chatHistory.length === 0) {
-            loadChatHistory();
-        }
-        
-        // Focus en el input
-        document.getElementById('ai-message-input').focus();
-    } else {
-        chatWindow.style.display = 'none';
-        chatButton.innerHTML = '<i class="fas fa-robot"></i>';
-    }
-}
-
-// Enviar mensaje al asistente IA
-async function sendAIMessage() {
-    const input = document.getElementById('ai-message-input');
-    const message = input.value.trim();
-    
-    if (!message) return;
-    
-    // Agregar mensaje del usuario al chat
-    addMessageToChat('user', message);
-    input.value = '';
-    
-    // Mostrar indicador de escritura
-    showTypingIndicator();
-    
-    try {
-        const response = await fetch('/ai/chat/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': getCookie('csrftoken')
-            },
-            body: JSON.stringify({
-                message: message,
-                history: chatHistory
-            })
-        });
-        
-        const data = await response.json();
-        
-        // Remover indicador de escritura
-        removeTypingIndicator();
-        
-        console.log('Respuesta del servidor:', data); // Debug
-        
-        if (data.success) {
-            // Agregar respuesta del asistente
-            addMessageToChat('assistant', data.message);
-            
-            // Actualizar historial y guardar
-            chatHistory.push({role: 'user', content: message});
-            chatHistory.push({role: 'assistant', content: data.message});
-            saveChatHistory();
-        } else {
-            // Mostrar el mensaje de error específico si existe
-            const errorMessage = data.message || data.error || 'Lo siento, ocurrió un error. Por favor intenta de nuevo.';
-            addMessageToChat('assistant', errorMessage);
-            console.error('Error del servidor:', data);
-        }
-    } catch (error) {
-        removeTypingIndicator();
-        addMessageToChat('assistant', 'Error de conexión. Por favor verifica tu internet e intenta de nuevo.');
-        console.error('Error:', error);
-    }
-}
-
-// Agregar mensaje al chat (con guardado en historial)
-function addMessageToChat(role, message) {
-    // Ocultar mensaje de bienvenida si existe
-    const welcomeMsg = document.querySelector('.ai-welcome-message');
-    if (welcomeMsg) welcomeMsg.style.display = 'none';
-    
-    addMessageToChatUI(role, message);
-}
-
-// Agregar mensaje solo a la UI (sin duplicar en historial)
-function addMessageToChatUI(role, message) {
-    const messagesContainer = document.getElementById('ai-messages');
-    const messageDiv = document.createElement('div');
-    messageDiv.className = `ai-message ai-message-${role}`;
-    
-    const avatar = document.createElement('div');
-    avatar.className = 'ai-message-avatar';
-    
-    if (role === 'user') {
-        avatar.innerHTML = '<i class="fas fa-user"></i>';
-    } else {
-        avatar.innerHTML = '<img src="{% static "abcpet_app/images/logo.png" %}" alt="ABCPet">';
-    }
-    
-    const content = document.createElement('div');
-    content.className = 'ai-message-content';
-    content.innerHTML = formatMessage(message);
-    
-    messageDiv.appendChild(avatar);
-    messageDiv.appendChild(content);
-    messagesContainer.appendChild(messageDiv);
-    
-    // Scroll suave al nuevo mensaje (al principio de la respuesta)
-    setTimeout(() => {
-        messageDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
-}
-
-// Formatear mensaje con Markdown mejorado
-function formatMessage(message) {
-    let formatted = message;
-    
-    // Encabezados
-    formatted = formatted.replace(/###\s+(.*?)(\n|$)/g, '<h3 class="ai-heading-3">$1</h3>');
-    formatted = formatted.replace(/##\s+(.*?)(\n|$)/g, '<h2 class="ai-heading-2">$1</h2>');
-    formatted = formatted.replace(/#\s+(.*?)(\n|$)/g, '<h1 class="ai-heading-1">$1</h1>');
-    
-    // Listas con viñetas
-    formatted = formatted.replace(/^\s*[-•]\s+(.+)$/gm, '<li class="ai-list-item">$1</li>');
-    
-    // Listas numeradas
-    formatted = formatted.replace(/^\s*\d+\.\s+(.+)$/gm, '<li class="ai-list-item-numbered">$1</li>');
-    
-    // Envolver listas consecutivas
-    formatted = formatted.replace(/(<li class="ai-list-item">.*?<\/li>\s*)+/gs, '<ul class="ai-list">$&</ul>');
-    formatted = formatted.replace(/(<li class="ai-list-item-numbered">.*?<\/li>\s*)+/gs, '<ol class="ai-list-numbered">$&</ol>');
-    
-    // Negrita y cursiva
-    formatted = formatted.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
-    formatted = formatted.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    formatted = formatted.replace(/\*(.+?)\*/g, '<em>$1</em>');
-    
-    // Código inline
-    formatted = formatted.replace(/`(.+?)`/g, '<code class="ai-code-inline">$1</code>');
-    
-    // Bloques de código
-    formatted = formatted.replace(/```(.*?)\n([\s\S]+?)```/g, '<pre class="ai-code-block"><code>$2</code></pre>');
-    
-    // Saltos de línea
-    formatted = formatted.replace(/\n\n/g, '</p><p class="ai-paragraph">');
-    formatted = formatted.replace(/\n/g, '<br>');
-    
-    // Envolver en párrafo si no está en otro elemento
-    if (!formatted.startsWith('<')) {
-        formatted = '<p class="ai-paragraph">' + formatted + '</p>';
-    }
-    
-    return formatted;
-}
-
-// Mostrar indicador de escritura
-function showTypingIndicator() {
-    const messagesContainer = document.getElementById('ai-messages');
-    const indicator = document.createElement('div');
-    indicator.id = 'typing-indicator';
-    indicator.className = 'ai-message ai-message-assistant';
-    indicator.innerHTML = `
-        <div class="ai-message-avatar">
-            <img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet">
+            {% if reservas_count > 0 %}<span class="stat-badge">{{ reservas_count }}</span>{% endif %}
         </div>
-        <div class="ai-message-content typing-dots">
-            <span></span><span></span><span></span>
+
+        <div class="stat-card" onclick="window.location.href='/wallet/'">
+            <div class="stat-icon"><i class="fas fa-credit-card"></i></div>
+            <div class="stat-number">${{ total_pagado|default:0|floatformat:0 }}</div>
+            <div class="stat-label">Total Pagado</div>
+            <div class="stat-change {% if total_pagado > 0 %}positive{% endif %}">
+                <i class="fas fa-{% if total_pagado > 0 %}check{% else %}credit-card{% endif %}"></i>
+                {% if total_pagado > 0 %}Ver historial{% else %}Sin pagos{% endif %}
+            </div>
         </div>
-    `;
-    messagesContainer.appendChild(indicator);
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-}
 
-// Remover indicador de escritura
-function removeTypingIndicator() {
-    const indicator = document.getElementById('typing-indicator');
-    if (indicator) indicator.remove();
-}
-
-// Manejar Enter en el input
-document.addEventListener('DOMContentLoaded', function() {
-    const input = document.getElementById('ai-message-input');
-    if (input) {
-        input.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendAIMessage();
-            }
-        });
-    }
-});
-
-// Obtener cookie CSRF
-function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
-    }
-    return cookieValue;
-}
-</script>
-
-<!-- Estilos para el chat IA -->
-<style>
-/* Botón flotante del chat IA */
-.ai-chat-button {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
-    color: white;
-    border: none;
-    box-shadow: 0 4px 20px rgba(255, 56, 92, 0.4);
-    cursor: pointer;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    transition: all 0.3s ease;
-    animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-    0%, 100% {
-        transform: translateY(0px);
-    }
-    50% {
-        transform: translateY(-10px);
-    }
-}
-
-.ai-chat-button:hover {
-    transform: scale(1.1) translateY(0) !important;
-    box-shadow: 0 6px 30px rgba(255, 56, 92, 0.6);
-    animation: none;
-}
-
-/* Ventana del chat */
-.ai-chat-window {
-    position: fixed;
-    bottom: 100px;
-    right: 30px;
-    width: 400px;
-    height: 600px;
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-    display: none;
-    flex-direction: column;
-    z-index: 999;
-    overflow: hidden;
-    animation: slideUp 0.3s ease-out;
-}
-
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Header del chat */
-.ai-chat-header {
-    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
-    color: white;
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    box-shadow: 0 2px 10px rgba(255, 56, 92, 0.2);
-    position: relative;
-}
-
-.ai-clear-button {
-    margin-left: auto;
-    background: rgba(255, 255, 255, 0.2);
-    border: none;
-    color: white;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-}
-
-.ai-clear-button:hover {
-    background: rgba(255, 255, 255, 0.3);
-    transform: scale(1.1);
-}
-
-.ai-clear-button:active {
-    transform: scale(0.95);
-}
-
-.ai-chat-avatar {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.ai-chat-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 5px;
-}
-
-.ai-chat-info h3 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-}
-
-.ai-chat-info p {
-    margin: 0;
-    font-size: 12px;
-    opacity: 0.9;
-}
-
-/* Mensajes del chat */
-.ai-messages {
-    flex: 1;
-    overflow-y: auto;
-    padding: 20px;
-    background: #f8f9fa;
-}
-
-/* Mensaje de bienvenida */
-.ai-welcome-message {
-    background: white;
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    animation: slideIn 0.5s ease;
-}
-
-.ai-welcome-avatar {
-    width: 60px;
-    height: 60px;
-    margin: 0 auto 16px;
-    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(255, 56, 92, 0.3);
-}
-
-.ai-welcome-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 8px;
-}
-
-.ai-welcome-content {
-    text-align: center;
-}
-
-.ai-welcome-content h3 {
-    color: #222;
-    font-size: 20px;
-    font-weight: 600;
-    margin: 0 0 16px 0;
-}
-
-.ai-welcome-content p {
-    color: #666;
-    font-size: 14px;
-    line-height: 1.6;
-    margin: 12px 0;
-}
-
-.ai-welcome-content ul {
-    list-style: none;
-    padding: 0;
-    margin: 16px 0;
-    text-align: left;
-}
-
-.ai-welcome-content li {
-    color: #444;
-    font-size: 14px;
-    padding: 6px 0;
-    line-height: 1.5;
-}
-
-
-.ai-message {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 15px;
-    animation: slideIn 0.3s ease;
-}
-
-.ai-message-user {
-    flex-direction: row-reverse;
-}
-
-.ai-message-avatar {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    background: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 16px;
-    flex-shrink: 0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-}
-
-.ai-message-assistant .ai-message-avatar {
-    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
-}
-
-.ai-message-assistant .ai-message-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 3px;
-}
-
-.ai-message-user .ai-message-avatar {
-    background: linear-gradient(135deg, #222222 0%, #484848 100%);
-}
-
-.ai-message-content {
-    max-width: 70%;
-    padding: 12px 16px;
-    border-radius: 18px;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    line-height: 1.6;
-    font-size: 14px;
-    word-wrap: break-word;
-    transition: all 0.2s ease;
-}
-
-.ai-message-content:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.ai-message-user .ai-message-content {
-    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
-    color: white;
-    box-shadow: 0 2px 12px rgba(255, 56, 92, 0.2);
-}
-
-/* Estilos para contenido Markdown */
-.ai-message-content .ai-paragraph {
-    margin: 0 0 12px 0;
-}
-
-.ai-message-content .ai-paragraph:last-child {
-    margin-bottom: 0;
-}
-
-.ai-message-content .ai-heading-1,
-.ai-message-content .ai-heading-2,
-.ai-message-content .ai-heading-3 {
-    margin: 16px 0 8px 0;
-    font-weight: 600;
-    line-height: 1.3;
-}
-
-.ai-message-content .ai-heading-1 {
-    font-size: 20px;
-}
-
-.ai-message-content .ai-heading-2 {
-    font-size: 18px;
-}
-
-.ai-message-content .ai-heading-3 {
-    font-size: 16px;
-}
-
-.ai-message-content .ai-list,
-.ai-message-content .ai-list-numbered {
-    margin: 12px 0;
-    padding-left: 0;
-    list-style: none;
-}
-
-.ai-message-content .ai-list-item,
-.ai-message-content .ai-list-item-numbered {
-    padding: 4px 0 4px 24px;
-    position: relative;
-}
-
-.ai-message-content .ai-list-item::before {
-    content: "•";
-    position: absolute;
-    left: 8px;
-    color: #FF385C;
-    font-weight: bold;
-}
-
-.ai-message-user .ai-message-content .ai-list-item::before {
-    color: rgba(255, 255, 255, 0.8);
-}
-
-.ai-message-content .ai-list-numbered {
-    counter-reset: item;
-}
-
-.ai-message-content .ai-list-item-numbered {
-    counter-increment: item;
-}
-
-.ai-message-content .ai-list-item-numbered::before {
-    content: counter(item) ".";
-    position: absolute;
-    left: 4px;
-    color: #FF385C;
-    font-weight: bold;
-}
-
-.ai-message-user .ai-message-content .ai-list-item-numbered::before {
-    color: rgba(255, 255, 255, 0.8);
-}
-
-.ai-message-content .ai-code-inline {
-    background: rgba(0, 0, 0, 0.05);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: 'Monaco', 'Courier New', monospace;
-    font-size: 13px;
-}
-
-.ai-message-user .ai-message-content .ai-code-inline {
-    background: rgba(255, 255, 255, 0.2);
-}
-
-.ai-message-content .ai-code-block {
-    background: #2d2d2d;
-    color: #f8f8f8;
-    padding: 12px;
-    border-radius: 8px;
-    overflow-x: auto;
-    margin: 12px 0;
-    font-family: 'Monaco', 'Courier New', monospace;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.ai-message-content strong {
-    font-weight: 600;
-    color: inherit;
-}
-
-.ai-message-content em {
-    font-style: italic;
-}
-
-
-/* Indicador de escritura */
-.typing-dots {
-    display: flex;
-    gap: 4px;
-    padding: 10px;
-}
-
-.typing-dots span {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #FF385C;
-    animation: typing 1.4s infinite;
-}
-
-.typing-dots span:nth-child(2) {
-    animation-delay: 0.2s;
-}
-
-.typing-dots span:nth-child(3) {
-    animation-delay: 0.4s;
-}
-
-@keyframes typing {
-    0%, 60%, 100% {
-        transform: translateY(0);
-        opacity: 0.7;
-    }
-    30% {
-        transform: translateY(-10px);
-        opacity: 1;
-    }
-}
-
-/* Input del chat */
-.ai-chat-input {
-    display: flex;
-    gap: 10px;
-    padding: 20px;
-    background: white;
-    border-top: 1px solid #e9ecef;
-}
-
-.ai-chat-input input {
-    flex: 1;
-    padding: 12px 16px;
-    border: 1px solid #e9ecef;
-    border-radius: 25px;
-    outline: none;
-    font-size: 14px;
-    transition: border-color 0.3s;
-}
-
-.ai-chat-input input:focus {
-    border-color: #FF385C;
-    box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.1);
-}
-
-.ai-chat-send-btn {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
-    color: white;
-    border: none;
-    cursor: pointer;
-    font-size: 18px;
-    transition: all 0.2s;
-    box-shadow: 0 2px 8px rgba(255, 56, 92, 0.3);
-}
-
-.ai-chat-send-btn:hover {
-    transform: scale(1.1);
-    box-shadow: 0 4px 12px rgba(255, 56, 92, 0.4);
-}
-
-.ai-chat-send-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* Animaciones */
-@keyframes slideIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Estilos para headings en mensajes */
-.ai-heading {
-    margin: 10px 0 5px 0;
-    color: #FF385C;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-/* Listas en mensajes */
-.ai-message-content li {
-    margin-left: 20px;
-    margin-bottom: 5px;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .ai-chat-window {
-        width: calc(100% - 20px);
-        height: calc(100% - 120px);
-        right: 10px;
-        left: 10px;
-        bottom: 80px;
-    }
-    
-    .ai-chat-button {
-        bottom: 15px;
-        right: 15px;
-    }
-}
-</style>
-</script>
+        <div class="stat-card" onclick="window.location.href='/resultados_busqueda/'">
+            <div class="stat-icon"><i class="fas fa-calendar-plus"></i></div>
+            <div class="stat-number">+</div>
+            <div class="stat-label">Hacer Reserva</div>
+            <div class="stat-change positive"><i class="fas fa-search"></i> Buscar ahora</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <h2 class="section-title"><i class="fas fa-bolt"></i> Acciones Rápidas</h2>
+        </div>
+        <div class="actions-grid">
+            <a href="{% url 'crear_mascota' %}" class="action-card">
+                <div class="action-icon"><i class="fas fa-plus"></i></div>
+                <div class="action-content">
+                    <div class="action-title">Agregar Mascota</div>
+                    <div class="action-description">Registra una nueva mascota en tu perfil</div>
+                </div>
+                <i class="fas fa-arrow-right action-arrow"></i>
+            </a>
+
+            <a href="/detalle_mascota/" class="action-card">
+                <div class="action-icon"><i class="fas fa-paw"></i></div>
+                <div class="action-content">
+                    <div class="action-title">Ver Mascotas</div>
+                    <div class="action-description">Gestiona los perfiles de tus mascotas</div>
+                </div>
+                <i class="fas fa-arrow-right action-arrow"></i>
+            </a>
+
+            <a href="{% url 'reservas_usuario' %}" class="action-card">
+                <div class="action-icon"><i class="fas fa-comments"></i></div>
+                <div class="action-content">
+                    <div class="action-title">
+                        Mensajes{% if mensajes_count > 0 %}<span class="action-badge">{{ mensajes_count }}</span>{% endif %}
+                    </div>
+                    <div class="action-description">
+                        {% if mensajes_count > 0 %}{{ mensajes_count }} mensaje{{ mensajes_count|pluralize }} sin leer{% else %}Ver conversaciones{% endif %}
+                    </div>
+                </div>
+                <i class="fas fa-arrow-right action-arrow"></i>
+            </a>
+
+            <a href="/resultados_busqueda/" class="action-card">
+                <div class="action-icon"><i class="fas fa-search"></i></div>
+                <div class="action-content">
+                    <div class="action-title">Buscar SuperAmigos</div>
+                    <div class="action-description">Encuentra el cuidador perfecto</div>
+                </div>
+                <i class="fas fa-arrow-right action-arrow"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <h2 class="section-title"><i class="fas fa-cog"></i> Configuración</h2>
+        </div>
+        <div class="settings-list">
+            <a href="/edit_profile/" class="setting-item">
+                <div class="setting-icon"><i class="fas fa-user-edit"></i></div>
+                <div class="setting-content">
+                    <div class="setting-title">Editar Perfil</div>
+                    <div class="setting-description">Actualiza tu información personal</div>
+                </div>
+                <i class="fas fa-arrow-right setting-arrow"></i>
+            </a>
+
+            <a href="/reset_password/" class="setting-item">
+                <div class="setting-icon"><i class="fas fa-lock"></i></div>
+                <div class="setting-content">
+                    <div class="setting-title">Seguridad</div>
+                    <div class="setting-description">Cambiar contraseña y configuración de seguridad</div>
+                </div>
+                <i class="fas fa-arrow-right setting-arrow"></i>
+            </a>
+        </div>
+    </div>
+</div>
 {% endblock %}

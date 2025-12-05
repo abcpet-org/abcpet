@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth import get_user_model
 from django.utils import timezone
+import random
 
 User = get_user_model()
 
@@ -11,6 +12,8 @@ class SolicitudReserva(models.Model):
     """
     ESTADO_CHOICES = [
         ('pendiente', 'Pendiente'),
+        ('confirmada_host', 'Confirmada por Host'),
+        ('confirmada_cliente', 'Confirmada por Cliente'),
         ('aceptada', 'Aceptada'),
         ('rechazada', 'Rechazada'),
         ('cancelada', 'Cancelada'),
@@ -25,6 +28,16 @@ class SolicitudReserva(models.Model):
         ('visitas', 'Visitas'),
         ('entrenamiento', 'Entrenamiento'),
     ]
+    
+    # Número único de reserva (10 dígitos)
+    numero_reserva = models.CharField(
+        max_length=10,
+        unique=True,
+        null=True,
+        blank=True,
+        verbose_name='Número de Reserva',
+        help_text='Número correlativo único de 10 dígitos'
+    )
     
     # Relaciones
     cliente = models.ForeignKey(
@@ -180,6 +193,21 @@ class SolicitudReserva(models.Model):
     # Control
     leida_por_superamigo = models.BooleanField(default=False, verbose_name='Leída por SuperAmigo')
     
+    # Confirmación de reserva
+    confirmada_por_host = models.BooleanField(default=False, verbose_name='Confirmada por Host')
+    fecha_confirmacion_host = models.DateTimeField(null=True, blank=True, verbose_name='Fecha confirmación host')
+    confirmada_por_cliente = models.BooleanField(default=False, verbose_name='Confirmada por Cliente')
+    fecha_confirmacion_cliente = models.DateTimeField(null=True, blank=True, verbose_name='Fecha confirmación cliente')
+    
+    # Pago con Transbank
+    transbank_transaction_id = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True,
+        verbose_name='ID Transacción Transbank',
+        help_text='ID de la transacción de pago en el sistema de wallet'
+    )
+    
     class Meta:
         verbose_name = 'Solicitud de Reserva'
         verbose_name_plural = 'Solicitudes de Reserva'
@@ -187,7 +215,24 @@ class SolicitudReserva(models.Model):
         ordering = ['-fecha_creacion']
     
     def __str__(self):
-        return f"Solicitud #{self.id} - {self.cliente.get_full_name()} → {self.superamigo.get_full_name()}"
+        numero = f" #{self.numero_reserva}" if self.numero_reserva else f" (ID: {self.id})"
+        return f"Solicitud{numero} - {self.cliente.get_full_name()} → {self.superamigo.get_full_name()}"
+    
+    def save(self, *args, **kwargs):
+        """Genera automáticamente el número de reserva si no existe"""
+        if not self.numero_reserva:
+            self.numero_reserva = self._generar_numero_reserva()
+        super().save(*args, **kwargs)
+    
+    @staticmethod
+    def _generar_numero_reserva():
+        """Genera un número único de 10 dígitos para la reserva"""
+        while True:
+            # Generar número aleatorio de 10 dígitos (empezando con 1 para que siempre tenga 10 dígitos)
+            numero = str(random.randint(1000000000, 9999999999))
+            # Verificar que no exista
+            if not SolicitudReserva.objects.filter(numero_reserva=numero).exists():
+                return numero
     
     def calcular_dias(self):
         """Calcula el número de días entre fecha_inicio y fecha_fin"""
@@ -202,13 +247,16 @@ class SolicitudReserva(models.Model):
         return 0
     
     def calcular_ganancia_host(self):
-        """Calcula la ganancia neta del host (subtotal - 25% - $4,990)"""
+        """
+        Calcula la ganancia neta del host (75% del subtotal)
+        La tarifa administrativa la paga el cliente, NO se descuenta del host
+        """
         subtotal = self.calcular_subtotal_noches()
         if self.precio_horas_adicionales:
             subtotal += float(self.precio_horas_adicionales)
         
-        comision_25 = subtotal * 0.25
-        ganancia = subtotal - comision_25 - 4990
+        # SuperAmigo recibe 75% del subtotal (25% es comisión ABCPet)
+        ganancia = subtotal * 0.75
         return max(0, ganancia)  # No puede ser negativo
     
     def marcar_como_leida(self):
@@ -229,6 +277,25 @@ class SolicitudReserva(models.Model):
         self.mensaje_respuesta = mensaje_respuesta
         self.fecha_respuesta = timezone.now()
         self.save()
+    
+    def confirmar_host(self):
+        """Host confirma la reservación"""
+        self.confirmada_por_host = True
+        self.fecha_confirmacion_host = timezone.now()
+        self.estado = 'confirmada_host'
+        self.save()
+        return True
+    
+    def confirmar_cliente(self):
+        """Cliente confirma y paga la reservación con sus créditos"""
+        self.confirmada_por_cliente = True
+        self.fecha_confirmacion_cliente = timezone.now()
+        self.estado = 'confirmada_cliente'
+        # Si ambas partes confirmaron, marcar como aceptada
+        if self.confirmada_por_host:
+            self.estado = 'aceptada'
+        self.save()
+        return True
 
 
 class MensajeSolicitud(models.Model):

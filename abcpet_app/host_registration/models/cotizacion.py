@@ -196,6 +196,14 @@ class CotizacionServicio(models.Model):
         blank=True,
         verbose_name='Mensaje de Respuesta del Cliente'
     )
+    # Código público único (ej: 20250412-123)
+    codigo = models.CharField(
+        max_length=40,
+        blank=True,
+        null=True,
+        verbose_name='Código público',
+        help_text='Código único visible para el usuario (ej: AÑODDMM-ID)'
+    )
     
     class Meta:
         verbose_name = 'Cotización de Servicio'
@@ -257,21 +265,18 @@ class CotizacionServicio(models.Model):
     
     def calcular_monto_superamigo(self):
         """
-        Calcula el monto neto a pagar al SuperAmigo (después de descontar comisión Y tarifa admin)
-        Fórmula: (subtotal_con_descuento × 75%) - tarifa_administrativa
+        Calcula el monto neto a pagar al SuperAmigo (75% del subtotal)
+        Fórmula: subtotal_con_descuento × 75%
         
         El SuperAmigo recibe:
         - 75% del subtotal con descuento (después de aplicar descuentos)
-        - MENOS la tarifa administrativa de $4,990
+        - La tarifa administrativa la paga el CLIENTE, no se descuenta aquí
         """
         # Subtotal con descuento es la base para el cálculo
         subtotal_con_descuento = self.subtotal - self.total_descuentos
         
         # El SuperAmigo recibe 75% del subtotal con descuento
-        monto_75_porciento = subtotal_con_descuento * Decimal('0.75')
-        
-        # Restar la tarifa administrativa
-        monto_neto = monto_75_porciento - Decimal(self.tarifa_administracion)
+        monto_neto = subtotal_con_descuento * Decimal('0.75')
         
         return monto_neto
     

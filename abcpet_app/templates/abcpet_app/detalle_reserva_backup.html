@@ -1,992 +1,119 @@
 {% extends 'abcpet_app/base.html' %}
 {% load static %}
+{% load custom_filters %}
 
 {% block title %}Detalles de la Solicitud - ABC Pet{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{% static 'abcpet_app/css/detalle_reserva_airbnb.css' %}">
 <style>
-    .main {
-        max-width: 900px !important;
-        padding: 40px 24px !important;
-    }
-
+    /* Override container to make fullscreen */
     body {
-        background: #fafafa;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        overflow: hidden;
     }
-
-    .solicitud-header {
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 12px;
-        padding: 24px;
-        margin-bottom: 24px;
+    .container, .container-fluid {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
     }
-
-    .solicitud-title {
-        font-size: 24px;
-        font-weight: 700;
-        color: #000;
-        margin: 0 0 16px 0;
+    .airbnb-layout {
+        height: calc(100vh - 70px);
+        margin-top: 0;
     }
-
-    .solicitud-info {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 16px;
-        margin-bottom: 16px;
-    }
-
-    .info-item {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .info-label {
-        font-size: 12px;
-        color: #666;
-        text-transform: uppercase;
-        font-weight: 600;
-    }
-
-    .info-value {
-        font-size: 15px;
-        color: #000;
-        font-weight: 500;
-    }
-
-    .estado-badge {
-        display: inline-block;
-        padding: 8px 16px;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        margin-top: 16px;
-    }
-
-    .estado-pendiente {
-        background: #fef3c7;
-        color: #92400e;
-    }
-
-    .estado-aceptada {
-        background: #d1fae5;
-        color: #065f46;
-    }
-
-    .estado-rechazada {
-        background: #fee2e2;
-        color: #991b1b;
-    }
-
-    .mascotas-section {
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 12px;
-        padding: 24px;
-        margin-bottom: 24px;
-    }
-
-    .section-title {
-        font-size: 18px;
-        font-weight: 600;
-        color: #000;
-        margin: 0 0 16px 0;
-    }
-
-    .mascotas-detalles {
-        background: #f9fafb;
-        border: 1px solid #e5e7eb;
-        border-radius: 8px;
-        padding: 16px;
-        white-space: pre-wrap;
-        font-size: 14px;
-        color: #333;
-        line-height: 1.6;
-    }
-
-    .chat-container {
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 12px;
-        padding: 24px;
-        margin-bottom: 24px;
-    }
-
-    .mensajes-lista {
-        max-height: 500px;
-        overflow-y: auto;
-        padding: 16px 0;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .mensaje {
-        display: flex;
-        flex-direction: column;
-        max-width: 70%;
-    }
-
-    .mensaje-propio {
-        align-self: flex-end;
-    }
-
-    .mensaje-otro {
-        align-self: flex-start;
-    }
-
-    .mensaje-contenido {
-        padding: 12px 16px;
-        border-radius: 12px;
-        font-size: 14px;
-        line-height: 1.5;
-    }
-
-    .mensaje-propio .mensaje-contenido {
-        background: #000;
-        color: #fff;
-    }
-
-    .mensaje-otro .mensaje-contenido {
-        background: #f3f4f6;
-        color: #000;
-    }
-
-    .mensaje-fecha {
-        font-size: 11px;
-        color: #999;
-        margin-top: 4px;
-        padding: 0 8px;
-    }
-
-    .mensaje-form {
-        display: flex;
-        gap: 12px;
-        margin-top: 16px;
-        padding-top: 16px;
-        border-top: 1px solid #e5e5e5;
-    }
-
-    .mensaje-input {
-        flex: 1;
-        padding: 12px 16px;
-        border: 1px solid #e5e5e5;
-        border-radius: 24px;
-        font-size: 14px;
-        outline: none;
-    }
-
-    .mensaje-input:focus {
-        border-color: #000;
-    }
-
-    .mensaje-btn {
-        background: #000;
-        color: #fff;
-        border: none;
-        padding: 12px 24px;
-        border-radius: 24px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-    .mensaje-btn:hover {
-        background: #333;
-    }
-
-    .acciones-superamigo {
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 12px;
-        padding: 24px;
-    }
-
-    .accion-btn {
-        width: 100%;
-        padding: 14px 24px;
-        border: none;
-        border-radius: 8px;
-        font-size: 15px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
-        margin-bottom: 12px;
-    }
-
-    .btn-aceptar {
-        background: #059669;
-        color: #fff;
-    }
-
-    .btn-aceptar:hover {
-        background: #047857;
-    }
-
-    .btn-rechazar {
-        background: #ef4444;
-        color: #fff;
-    }
-
-    .btn-rechazar:hover {
-        background: #dc2626;
-    }
-
-    .mensaje-respuesta-area {
-        width: 100%;
-        padding: 12px 16px;
-        border: 1px solid #e5e5e5;
-        border-radius: 8px;
-        font-size: 14px;
-        margin-bottom: 12px;
-        font-family: inherit;
-        resize: vertical;
-        min-height: 80px;
-    }
-
-    /* Estilos para alerta de bloqueo */
-    .alerta-bloqueo {
-        margin-bottom: 20px;
-        animation: slideDown 0.3s ease-out;
-    }
-
-    @keyframes slideDown {
-        from {
-            opacity: 0;
-            transform: translateY(-20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    .alerta-contenido {
-        background: #fef2f2;
-        border: 2px solid #ef4444;
-        border-radius: 12px;
-        padding: 20px;
-        display: flex;
-        align-items: flex-start;
-        gap: 16px;
-        position: relative;
-    }
-
-    .alerta-icono {
-        font-size: 32px;
-        flex-shrink: 0;
-        animation: pulse 2s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-        0%, 100% {
-            transform: scale(1);
-        }
-        50% {
-            transform: scale(1.1);
-        }
-    }
-
-    .alerta-texto {
-        flex: 1;
-    }
-
-    .alerta-texto strong {
-        display: block;
-        color: #dc2626;
-        font-size: 16px;
-        margin-bottom: 8px;
-        font-weight: 700;
-    }
-
-    .alerta-texto p {
-        color: #991b1b;
-        font-size: 14px;
-        margin: 0 0 8px 0;
-        line-height: 1.5;
-    }
-
-    .alerta-info {
-        background: #fee2e2;
-        padding: 10px 12px;
-        border-radius: 6px;
-        margin-top: 12px !important;
-        font-size: 13px !important;
-        color: #7f1d1d !important;
-        font-weight: 500;
-    }
-
-    .alerta-cerrar {
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        background: transparent;
-        border: none;
-        font-size: 24px;
-        color: #991b1b;
-        cursor: pointer;
-        padding: 4px 8px;
-        line-height: 1;
-        transition: all 0.2s;
-    }
-
-    .alerta-cerrar:hover {
-        color: #dc2626;
-        transform: scale(1.2);
-    }
-
-    .empty-chat {
-        text-align: center;
-        padding: 40px 20px;
-        color: #999;
-    }
-
-    .precio-total {
-        font-size: 28px;
-        font-weight: 700;
-        color: #000;
-        text-align: right;
-    }
-
-    .respuesta-section {
-        background: #f9fafb;
-        border: 1px solid #e5e7eb;
-        border-radius: 8px;
-        padding: 16px;
-        margin-top: 16px;
-    }
-
-    .respuesta-label {
-        font-size: 13px;
-        font-weight: 600;
-        color: #666;
-        margin-bottom: 8px;
-    }
-
-    .respuesta-texto {
-        font-size: 14px;
-        color: #333;
-        line-height: 1.6;
-    }
-
-    /* Botón Ver Mascotas */
-    .btn-ver-mascotas {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 16px;
-        background: #000;
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
-        margin-left: 12px;
-    }
-
-    .btn-ver-mascotas:hover {
-        background: #333;
-    }
-
-    /* Modal de Mascotas */
-    .modal-overlay {
-        display: none;
-        position: fixed;
+    /* Hide navbar for fullscreen experience */
+    nav.navbar {
+        position: sticky;
         top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.7);
-        z-index: 9999;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-    }
-
-    .modal-overlay.active {
-        display: flex;
-    }
-
-    .modal-content {
-        background: #fff;
-        border-radius: 16px;
-        max-width: 600px;
-        width: 100%;
-        max-height: 90vh;
-        overflow-y: auto;
-        position: relative;
-        animation: modalSlideIn 0.3s ease;
-    }
-
-    @keyframes modalSlideIn {
-        from {
-            transform: translateY(50px);
-            opacity: 0;
-        }
-        to {
-            transform: translateY(0);
-            opacity: 1;
-        }
-    }
-
-    .modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 24px;
-        border-bottom: 1px solid #e5e5e5;
-    }
-
-    .modal-title {
-        font-size: 20px;
-        font-weight: 700;
-        color: #000;
-        margin: 0;
-    }
-
-    .modal-close {
-        width: 32px;
-        height: 32px;
-        border: none;
-        background: #f3f4f6;
-        border-radius: 50%;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        transition: all 0.2s;
-    }
-
-    .modal-close:hover {
-        background: #e5e7eb;
-    }
-
-    .modal-body {
-        padding: 24px;
-    }
-
-    .mascota-card-modal {
-        background: #fafafa;
-        border: 1px solid #e5e5e5;
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 16px;
-    }
-
-    .mascota-header-modal {
-        display: flex;
-        gap: 16px;
-        margin-bottom: 16px;
-    }
-
-    .mascota-foto-modal {
-        width: 80px;
-        height: 80px;
-        border-radius: 12px;
-        object-fit: cover;
-        border: 2px solid #e5e5e5;
-    }
-
-    .mascota-foto-placeholder-modal {
-        width: 80px;
-        height: 80px;
-        border-radius: 12px;
-        background: #e5e5e5;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 32px;
-    }
-
-    .mascota-info-modal {
-        flex: 1;
-    }
-
-    .mascota-nombre-modal {
-        font-size: 18px;
-        font-weight: 700;
-        color: #000;
-        margin: 0 0 4px 0;
-    }
-
-    .mascota-tipo-modal {
-        font-size: 14px;
-        color: #666;
-        margin: 0 0 8px 0;
-    }
-
-    .mascota-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    .mascota-tag {
-        padding: 4px 10px;
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-        font-size: 12px;
-        color: #333;
-        font-weight: 500;
-    }
-
-    .mascota-detalles-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-        margin-bottom: 16px;
-    }
-
-    .mascota-detalle-item {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .detalle-label {
-        font-size: 11px;
-        color: #999;
-        text-transform: uppercase;
-        font-weight: 600;
-    }
-
-    .detalle-value {
-        font-size: 14px;
-        color: #000;
-        font-weight: 500;
-    }
-
-    .mascota-fotos-galeria {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-        margin-top: 16px;
-    }
-
-    .foto-galeria-item {
-        width: 100%;
-        height: 120px;
-        border-radius: 8px;
-        object-fit: cover;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-
-    .foto-galeria-item:hover {
-        transform: scale(1.05);
+        z-index: 1000;
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="solicitud-header">
-    <h1 class="solicitud-title">
-        {% if es_superamigo %}
-            Solicitud de {{ solicitud.cliente.get_full_name }}
-        {% else %}
-            Solicitud a {{ solicitud.superamigo.get_full_name }}
-        {% endif %}
-    </h1>
-    
-    <div class="solicitud-info">
-        <div class="info-item">
-            <span class="info-label">Servicio</span>
-            <span class="info-value">{{ solicitud.get_servicio_tipo_display }}</span>
+<div class="airbnb-layout">
+    <div class="messages-sidebar">
+        <div class="messages-header">
+            <h2>Mensajes</h2>
+            <div class="messages-tabs">
+                <button class="tab-button active" data-filter="all">Todos</button>
+                <button class="tab-button" data-filter="unread">No leído</button>
+            </div>
         </div>
-        
-        <div class="info-item">
-            <span class="info-label">Fechas</span>
-            <span class="info-value">{{ solicitud.fecha_inicio|date:"d M" }} - {{ solicitud.fecha_fin|date:"d M Y" }}</span>
-        </div>
-        
-        <div class="info-item">
-            <span class="info-label">Duración</span>
-            <span class="info-value">{{ dias }} día{{ dias|pluralize }}</span>
-        </div>
-        
-        <div class="info-item">
-            <span class="info-label">Mascotas</span>
-            <span class="info-value">{{ solicitud.numero_mascotas }} mascota{{ solicitud.numero_mascotas|pluralize }}</span>
+        <div class="messages-list">
+            <div class="message-item active">
+                <div class="message-avatar">{{ solicitud.cliente.get_full_name.0|default:'U'|upper }}</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="message-name">{{ solicitud.cliente.get_full_name|default:solicitud.cliente.username }}</span>
+                        <span class="message-time">Hace 2h</span>
+                    </div>
+                    <div class="message-preview">{{ solicitud.mensaje_cliente|default:"Nueva solicitud"|truncatewords:8 }}</div>
+                </div>
+            </div>
         </div>
     </div>
-    
-    <div class="precio-total">${{ solicitud.precio_total|floatformat:0 }}</div>
-    
-    <div style="display: flex; align-items: center; flex-wrap: wrap;">
-        <span class="estado-badge estado-{{ solicitud.estado }}">
-            {% if solicitud.estado == 'pendiente' %}⏳ Pendiente de respuesta
-            {% elif solicitud.estado == 'aceptada' %}✓ Solicitud aceptada
-            {% elif solicitud.estado == 'rechazada' %}✗ Solicitud rechazada
+    <div class="chat-main">
+        <div class="chat-header">
+            <div class="chat-header-avatar">{{ solicitud.cliente.get_full_name.0|default:'U'|upper }}</div>
+            <div class="chat-header-info">
+                <h3>{{ solicitud.cliente.get_full_name|default:solicitud.cliente.username }}</h3>
+                <p>{{ solicitud.get_servicio_tipo_display }} • {{ solicitud.fecha_inicio|date:"d M" }} - {{ solicitud.fecha_fin|date:"d M Y" }}</p>
+            </div>
+        </div>
+        <div class="chat-messages">
+            {% if solicitud.mensaje_cliente %}
+            <div class="message-bubble received">
+                {{ solicitud.mensaje_cliente }}
+                <span class="message-bubble-time">{{ solicitud.fecha_solicitud|date:"d M Y, H:i" }}</span>
+            </div>
             {% endif %}
-        </span>
-        
-        {% if es_superamigo and mascotas_info %}
-        <button class="btn-ver-mascotas" onclick="openMascotasModal()">
-            🐾 Ver Perfil de Mascotas
-        </button>
-        {% endif %}
-    </div>
-    
-    {% if solicitud.mensaje_respuesta %}
-    <div class="respuesta-section">
-        <div class="respuesta-label">
-            {% if solicitud.estado == 'aceptada' %}Mensaje de aceptación{% else %}Mensaje de rechazo{% endif %}
         </div>
-        <div class="respuesta-texto">{{ solicitud.mensaje_respuesta }}</div>
-    </div>
-    {% endif %}
-</div>
-
-<div class="mascotas-section">
-    <h2 class="section-title">🐾 Detalles de las Mascotas</h2>
-    <div class="mascotas-detalles">{{ solicitud.detalles_mascotas }}</div>
-    
-    {% if solicitud.mensaje_cliente %}
-    <div style="margin-top: 16px;">
-        <div class="respuesta-label">Mensaje del cliente:</div>
-        <div class="respuesta-texto">{{ solicitud.mensaje_cliente }}</div>
-    </div>
-    {% endif %}
-</div>
-
-<div class="chat-container">
-    <h2 class="section-title">💬 Mensajes</h2>
-    
-    <!-- Alerta de bloqueo de contacto -->
-    <div id="alerta-bloqueo" class="alerta-bloqueo" style="display: none;">
-        <div class="alerta-contenido">
-            <div class="alerta-icono">⚠️</div>
-            <div class="alerta-texto">
-                <strong>Mensaje bloqueado</strong>
-                <p>Por políticas de seguridad de ABCPet, no está permitido compartir información de contacto (teléfono, email, dirección, redes sociales) antes de que se acepte la solicitud.</p>
-                <p class="alerta-info">Una vez aceptada la reserva, podrán compartir esta información libremente.</p>
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <textarea class="chat-input" placeholder="Escribe un mensaje..." rows="1"></textarea>
+                <button class="chat-send-button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
             </div>
-            <button class="alerta-cerrar" onclick="cerrarAlerta()">✕</button>
         </div>
     </div>
-    
-    <div class="mensajes-lista" id="mensajes-lista">
-        {% if mensajes %}
-            {% for mensaje in mensajes %}
-            <div class="mensaje {% if mensaje.remitente == request.user %}mensaje-propio{% else %}mensaje-otro{% endif %}">
-                <div class="mensaje-contenido">{{ mensaje.contenido }}</div>
-                <div class="mensaje-fecha">{{ mensaje.fecha_envio|date:"d M, H:i" }}</div>
-            </div>
-            {% endfor %}
-        {% else %}
-            <div class="empty-chat">
-                <div style="font-size: 48px; opacity: 0.2; margin-bottom: 8px;">💬</div>
-                <p>No hay mensajes aún. ¡Inicia la conversación!</p>
-            </div>
-        {% endif %}
-    </div>
-    
-    <form method="post" class="mensaje-form" id="mensaje-form" onsubmit="return validarMensaje(event)">
-        {% csrf_token %}
-        <input type="text" name="mensaje" id="mensaje-input" class="mensaje-input" placeholder="Escribe un mensaje..." required>
-        <button type="submit" class="mensaje-btn">Enviar</button>
-    </form>
-</div>
-
-{% if es_superamigo and solicitud.estado == 'pendiente' %}
-<div class="acciones-superamigo">
-    <h2 class="section-title">Responder a la Solicitud</h2>
-    
-    <form method="post" onsubmit="return confirm('¿Estás seguro de que quieres aceptar esta solicitud?');">
-        {% csrf_token %}
-        <textarea name="mensaje_respuesta" class="mensaje-respuesta-area" placeholder="Mensaje para el cliente (opcional)..."></textarea>
-        <button type="submit" name="aceptar" class="accion-btn btn-aceptar">✓ Aceptar Solicitud</button>
-    </form>
-    
-    <form method="post" onsubmit="return confirm('¿Estás seguro de que quieres rechazar esta solicitud?');">
-        {% csrf_token %}
-        <textarea name="mensaje_respuesta" class="mensaje-respuesta-area" placeholder="Mensaje para el cliente (opcional)..." required></textarea>
-        <button type="submit" name="rechazar" class="accion-btn btn-rechazar">✗ Rechazar Solicitud</button>
-    </form>
-</div>
-{% endif %}
-
-<!-- Modal de Mascotas -->
-{% if es_superamigo and mascotas_info %}
-<div class="modal-overlay" id="mascotasModal" onclick="closeMascotasModal(event)">
-    <div class="modal-content" onclick="event.stopPropagation()">
-        <div class="modal-header">
-            <h2 class="modal-title">🐾 Perfil de Mascotas</h2>
-            <button class="modal-close" onclick="closeMascotasModal()">✕</button>
+    <div class="reservation-sidebar">
+        <div class="reservation-images">
+            {% if solicitud.superamigo.perfil_host.fotos_espacio.exists %}
+                <img src="{{ solicitud.superamigo.perfil_host.fotos_espacio.first.foto.url }}" alt="Espacio">
+            {% else %}
+                <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800" alt="ABC Pet">
+            {% endif %}
         </div>
-        <div class="modal-body">
-            {% for mascota in mascotas_info %}
-            <div class="mascota-card-modal">
-                <div class="mascota-header-modal">
-                    {% if mascota.foto_principal %}
-                    <img src="{{ mascota.foto_principal }}" alt="{{ mascota.nombre }}" class="mascota-foto-modal">
-                    {% else %}
-                    <div class="mascota-foto-placeholder-modal">
-                        {% if mascota.tipo == 'Perro' %}🐕{% else %}🐱{% endif %}
-                    </div>
-                    {% endif %}
-                    
-                    <div class="mascota-info-modal">
-                        <h3 class="mascota-nombre-modal">{{ mascota.nombre }}</h3>
-                        <p class="mascota-tipo-modal">{{ mascota.tipo }} • {{ mascota.raza }}</p>
-                        <div class="mascota-tags">
-                            <span class="mascota-tag">{{ mascota.sexo }}</span>
-                            {% if mascota.esterilizado %}
-                            <span class="mascota-tag">✓ Esterilizado</span>
-                            {% endif %}
-                            {% if mascota.vacunas_al_dia %}
-                            <span class="mascota-tag">✓ Vacunas</span>
-                            {% endif %}
-                            {% if mascota.con_microchip %}
-                            <span class="mascota-tag">🔍 Microchip</span>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Información Básica -->
-                <div class="mascota-detalles-grid">
-                    <div class="mascota-detalle-item">
-                        <span class="detalle-label">Edad</span>
-                        <span class="detalle-value">{{ mascota.edad }} {% if mascota.edad == 1 %}año{% else %}años{% endif %}</span>
-                    </div>
-                    <div class="mascota-detalle-item">
-                        <span class="detalle-label">Peso</span>
-                        <span class="detalle-value">{{ mascota.peso }} kg</span>
-                    </div>
-                    <div class="mascota-detalle-item">
-                        <span class="detalle-label">Fecha Nacimiento</span>
-                        <span class="detalle-value">{{ mascota.fecha_nacimiento|date:"d/m/Y" }}</span>
-                    </div>
-                    <div class="mascota-detalle-item">
-                        <span class="detalle-label">Nivel de Energía</span>
-                        <span class="detalle-value">{{ mascota.nivel_energia }}</span>
-                    </div>
-                </div>
-                
-                <!-- Comportamiento -->
-                <div style="margin-top: 16px; padding: 12px; background: #fff; border-radius: 8px;">
-                    <h4 style="font-size: 14px; font-weight: 600; margin: 0 0 8px 0; color: #000;">🐾 Comportamiento</h4>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        {% if mascota.amigable_con_ninos %}
-                        <span class="mascota-tag">👶 Amigable con niños</span>
-                        {% endif %}
-                        {% if mascota.amigable_con_perros %}
-                        <span class="mascota-tag">🐕 Amigable con perros</span>
-                        {% endif %}
-                        <span class="mascota-tag">⏰ Puede estar solo: {{ mascota.puede_dejar_solo }}</span>
-                    </div>
-                </div>
-                
-                <!-- Alimentación -->
-                {% if mascota.horarios_alimentacion %}
-                <div style="margin-top: 12px; padding: 12px; background: #fff; border-radius: 8px;">
-                    <h4 style="font-size: 14px; font-weight: 600; margin: 0 0 8px 0; color: #000;">🍽️ Alimentación</h4>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        {% for horario in mascota.horarios_alimentacion %}
-                        <span class="mascota-tag">{{ horario }}</span>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-                
-                <!-- Medicación -->
-                {% if mascota.consume_medicacion %}
-                <div style="margin-top: 12px; padding: 12px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px;">
-                    <h4 style="font-size: 14px; font-weight: 600; margin: 0 0 8px 0; color: #856404;">💊 Medicación</h4>
-                    <p style="font-size: 13px; margin: 0 0 4px 0; color: #856404;"><strong>Medicamentos:</strong> {{ mascota.medicamentos }}</p>
-                    {% if mascota.detalles_medicacion %}
-                    <p style="font-size: 13px; margin: 0; color: #856404;">{{ mascota.detalles_medicacion }}</p>
-                    {% endif %}
-                </div>
-                {% endif %}
-                
-                <!-- Sobre la mascota -->
-                {% if mascota.sobre_mascota %}
-                <div style="margin-top: 12px; padding: 12px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px;">
-                    <h4 style="font-size: 14px; font-weight: 600; margin: 0 0 8px 0; color: #15803d;">📝 Sobre {{ mascota.nombre }}</h4>
-                    <p style="font-size: 13px; margin: 0; color: #15803d; line-height: 1.5;">{{ mascota.sobre_mascota }}</p>
-                </div>
-                {% endif %}
-                
-                <!-- Información Veterinaria -->
-                {% if mascota.informacion_veterinaria %}
-                <div style="margin-top: 12px; padding: 12px; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px;">
-                    <h4 style="font-size: 14px; font-weight: 600; margin: 0 0 8px 0; color: #1e40af;">🏥 Información Veterinaria</h4>
-                    <p style="font-size: 13px; margin: 0; color: #1e40af; line-height: 1.5;">{{ mascota.informacion_veterinaria }}</p>
-                </div>
-                {% endif %}
-                
-                <!-- Algo más que deba saber -->
-                {% if mascota.algo_mas_saber %}
-                <div style="margin-top: 12px; padding: 12px; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px;">
-                    <h4 style="font-size: 14px; font-weight: 600; margin: 0 0 8px 0; color: #991b1b;">⚠️ Importante</h4>
-                    <p style="font-size: 13px; margin: 0; color: #991b1b; line-height: 1.5;">{{ mascota.algo_mas_saber }}</p>
-                </div>
-                {% endif %}
-                
-                <!-- Galería de Fotos -->
-                {% if mascota.fotos %}
-                <div class="mascota-fotos-galeria">
-                    {% for foto in mascota.fotos %}
-                    <img src="{{ foto.url }}" alt="Foto de {{ mascota.nombre }}" class="foto-galeria-item">
-                    {% endfor %}
-                </div>
-                {% endif %}
+        <div class="reservation-details">
+            <div class="reservation-header">
+                <h2>Reservación</h2>
             </div>
-            {% endfor %}
+            <p class="reservation-service">{{ solicitud.get_servicio_tipo_display }}</p>
+            <div class="detail-section">
+                <h3 class="detail-section-title">Fechas</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Check-in</span>
+                    <span class="detail-value">{{ solicitud.fecha_inicio|date:"d M Y" }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Check-out</span>
+                    <span class="detail-value">{{ solicitud.fecha_fin|date:"d M Y" }}</span>
+                </div>
+            </div>
+            <div class="detail-section">
+                <h3 class="detail-section-title">Precio</h3>
+                <div class="total-price">
+                    <div class="total-price-row">
+                        <span class="total-label">Total</span>
+                        <span class="total-amount">${{ solicitud.precio_total|floatformat:0 }}</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
-{% endif %}
-
-<script>
-// Auto-scroll al último mensaje
-const mensajesList = document.getElementById('mensajes-lista');
-if (mensajesList) {
-    mensajesList.scrollTop = mensajesList.scrollHeight;
-}
-
-// Funciones para el modal de mascotas
-function openMascotasModal() {
-    document.getElementById('mascotasModal').classList.add('active');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeMascotasModal(event) {
-    if (!event || event.target.id === 'mascotasModal') {
-        document.getElementById('mascotasModal').classList.remove('active');
-        document.body.style.overflow = '';
-    }
-}
-
-// Cerrar modal con tecla Escape
-document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-        closeMascotasModal();
-    }
-});
-
-// Sistema de detección de información de contacto
-const PATRONES_TELEFONO = [
-    /\+?56\s?9\s?\d{4}\s?\d{4}/gi,  // +56 9 1234 5678
-    /9\s?\d{4}\s?\d{4}/gi,           // 9 1234 5678
-    /9\d{8}/gi,                      // 912345678
-    /\b\d{8,10}\b/gi                 // 8-10 dígitos
-];
-
-const PATRONES_EMAIL = [
-    /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gi,
-    /\b\w+\s*@\s*\w+\s*\.\s*\w+\b/gi,  // con espacios
-    /\b\w+\s*arroba\s*\w+\s*punto\s*\w+\b/gi  // "arroba"/"punto"
-];
-
-const PALABRAS_CLAVE = [
-    /\btelefono\b/gi, /\bcelular\b/gi, /\bwhatsapp\b/gi, /\bwsp\b/gi,
-    /\bmail\b/gi, /\bemail\b/gi, /\bcorreo\b/gi, /\barroba\b/gi,
-    /\bdireccion\b/gi, /\bcasa\b/gi, /\bvivo en\b/gi, /\bcalle\b/gi,
-    /\binstagram\b/gi, /\bfacebook\b/gi, /\btelegram\b/gi,
-    /\bllamar\b/gi, /\bcontactar\b/gi, /\bescribeme\b/gi,
-    /\bpuedes? venir\b/gi, /\bven a\b/gi
-];
-
-const solicitudAceptada = {{ solicitud.estado|yesno:"true,false" }} === 'aceptada';
-const filtroActivo = true; // Desde configuración
-
-function detectarContacto(texto) {
-    // Si la solicitud ya fue aceptada, permitir
-    if (solicitudAceptada) {
-        return { detectado: false };
-    }
-    
-    // Detectar teléfonos
-    for (let patron of PATRONES_TELEFONO) {
-        if (patron.test(texto)) {
-            return { detectado: true, tipo: 'teléfono' };
-        }
-    }
-    
-    // Detectar emails
-    for (let patron of PATRONES_EMAIL) {
-        if (patron.test(texto)) {
-            return { detectado: true, tipo: 'email' };
-        }
-    }
-    
-    // Detectar palabras clave
-    for (let patron of PALABRAS_CLAVE) {
-        if (patron.test(texto)) {
-            return { detectado: true, tipo: 'palabras prohibidas' };
-        }
-    }
-    
-    return { detectado: false };
-}
-
-function mostrarAlerta() {
-    const alerta = document.getElementById('alerta-bloqueo');
-    alerta.style.display = 'block';
-    
-    // Scroll hacia la alerta
-    alerta.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    
-    // Auto-ocultar después de 10 segundos
-    setTimeout(() => {
-        if (alerta.style.display !== 'none') {
-            cerrarAlerta();
-        }
-    }, 10000);
-}
-
-function cerrarAlerta() {
-    const alerta = document.getElementById('alerta-bloqueo');
-    alerta.style.animation = 'slideUp 0.3s ease-out';
-    setTimeout(() => {
-        alerta.style.display = 'none';
-        alerta.style.animation = '';
-    }, 300);
-}
-
-function validarMensaje(event) {
-    const input = document.getElementById('mensaje-input');
-    const mensaje = input.value.trim();
-    
-    const resultado = detectarContacto(mensaje);
-    
-    if (resultado.detectado) {
-        event.preventDefault();
-        mostrarAlerta();
-        
-        // Limpiar el campo
-        input.value = '';
-        
-        return false;
-    }
-    
-    return true;
-}
-
-// Agregar animación de slideUp
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideUp {
-        from {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        to {
-            opacity: 0;
-            transform: translateY(-20px);
-        }
-    }
-`;
-document.head.appendChild(style);
-</script>
 {% endblock %}
