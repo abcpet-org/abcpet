@@ -126,6 +126,9 @@ urlpatterns = [
     path('reserva/<int:solicitud_id>/recibo-pdf/', views.descargar_recibo_pdf, name='descargar_recibo_pdf'),
     path('reserva/<int:solicitud_id>/liquidacion-pdf/', views.descargar_liquidacion_pdf, name='descargar_liquidacion_pdf'),
     
+    # API de códigos promocionales
+    path('api/validar-codigo-promo/', views.validar_codigo_promo, name='validar_codigo_promo'),
+    
     # APIs de cotizaciones y mensajes
     path('aprobar-cotizacion/<int:cotizacion_id>/', views.aprobar_cotizacion, name='aprobar_cotizacion'),
     path('rechazar-cotizacion/<int:cotizacion_id>/', views.rechazar_cotizacion, name='rechazar_cotizacion'),

@@ -4371,6 +4371,112 @@ def iniciar_pago_reserva(request, solicitud_id):
         }, status=500)
 
 
+def validar_codigo_promo(request):
+    """
+    API para validar y aplicar códigos promocionales a una reserva
+    """
+    from django.http import JsonResponse
+    from abcpet_app.host_registration.models import SolicitudReserva
+    from abcpet_app.models import PromoCode, PromoCodeUsage
+    from decimal import Decimal
+    import json
+    
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'Debes iniciar sesión'}, status=401)
+    
+    try:
+        data = json.loads(request.body)
+        codigo = data.get('codigo', '').strip().lower()
+        reserva_id = data.get('reserva_id')
+        
+        if not codigo:
+            return JsonResponse({'success': False, 'error': 'Código vacío'}, status=400)
+        
+        if not reserva_id:
+            return JsonResponse({'success': False, 'error': 'ID de reserva requerido'}, status=400)
+        
+        # Obtener la reserva
+        solicitud = get_object_or_404(SolicitudReserva, id=reserva_id)
+        
+        # Verificar que el usuario es el cliente
+        if request.user != solicitud.cliente:
+            return JsonResponse({'success': False, 'error': 'No tienes permisos'}, status=403)
+        
+        # Buscar el código promocional
+        try:
+            promo_code = PromoCode.objects.get(code__iexact=codigo)
+        except PromoCode.DoesNotExist:
+            return JsonResponse({'success': False, 'error': 'Código no encontrado'}, status=404)
+        
+        # Validar que el código esté activo y vigente
+        if not promo_code.is_valid():
+            if not promo_code.is_active:
+                return JsonResponse({'success': False, 'error': 'Código inactivo'}, status=400)
+            elif promo_code.usage_limit and promo_code.usage_count >= promo_code.usage_limit:
+                return JsonResponse({'success': False, 'error': 'Código agotado'}, status=400)
+            else:
+                return JsonResponse({'success': False, 'error': 'Código expirado'}, status=400)
+        
+        # Verificar compra mínima
+        if solicitud.precio_total < promo_code.min_purchase_amount:
+            return JsonResponse({
+                'success': False,
+                'error': f'Compra mínima de ${promo_code.min_purchase_amount:,.0f} requerida'
+            }, status=400)
+        
+        # Calcular descuento
+        precio_original = Decimal(str(solicitud.precio_total))
+        descuento = promo_code.calculate_discount(float(precio_original))
+        
+        if promo_code.discount_type == 'bonus_credits':
+            # Si es bonus de créditos, no aplicar descuento al precio
+            return JsonResponse({
+                'success': True,
+                'tipo': 'bonus_credits',
+                'bonus': float(descuento),
+                'message': f'Recibirás ${descuento:,.0f} en créditos bonus'
+            })
+        
+        # Calcular nuevo precio
+        nuevo_precio = max(0, precio_original - Decimal(str(descuento)))
+        
+        # Guardar el código en la solicitud
+        solicitud.codigo_promocional = promo_code.code
+        solicitud.descuento_aplicado = descuento
+        solicitud.precio_con_descuento = nuevo_precio
+        solicitud.save()
+        
+        # Registrar uso (se confirmará al completar el pago)
+        PromoCodeUsage.objects.create(
+            user=request.user,
+            promo_code=promo_code,
+            discount_applied=descuento
+        )
+        
+        # Incrementar contador de uso
+        promo_code.usage_count += 1
+        promo_code.save()
+        
+        return JsonResponse({
+            'success': True,
+            'descuento': float(promo_code.discount_value) if promo_code.discount_type == 'percentage' else float(descuento),
+            'tipo_descuento': promo_code.discount_type,
+            'precio_original': float(precio_original),
+            'precio_final': float(nuevo_precio),
+            'ahorro': float(descuento),
+            'message': f'Código aplicado correctamente. Ahorras ${descuento:,.0f}'
+        })
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'JSON inválido'}, status=400)
+    except Exception as e:
+        logger.error(f"Error al validar código promocional: {str(e)}")
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
 def detalle_host(request, anfitrion_id):
     
     # Obtener el objeto del anfitrión

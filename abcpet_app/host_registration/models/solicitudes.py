@@ -208,6 +208,32 @@ class SolicitudReserva(models.Model):
         help_text='ID de la transacción de pago en el sistema de wallet'
     )
     
+    # Código Promocional
+    codigo_promocional = models.CharField(
+        max_length=50,
+        null=True,
+        blank=True,
+        verbose_name='Código Promocional',
+        help_text='Código promocional aplicado a esta reserva'
+    )
+    descuento_aplicado = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        default=0,
+        verbose_name='Descuento Aplicado',
+        help_text='Monto del descuento en pesos'
+    )
+    precio_con_descuento = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name='Precio con Descuento',
+        help_text='Precio final después del descuento'
+    )
+    
     class Meta:
         verbose_name = 'Solicitud de Reserva'
         verbose_name_plural = 'Solicitudes de Reserva'

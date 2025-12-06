@@ -7,7 +7,8 @@ from .models import (
     UserProfile, CedulaChilena, AntecedentesPenales,
     UserPayment, UserWallet, Transaccion,
     Mascota, MascotaFoto,
-    Testimonio, BlogPost, AppMovilDownload, PreguntaFrecuente
+    Testimonio, BlogPost, AppMovilDownload, PreguntaFrecuente,
+    PromoCode, PromoCodeUsage
 )
 
 # Importar configuración del sistema de soporte
@@ -404,4 +405,125 @@ class PreguntaFrecuenteAdmin(admin.ModelAdmin):
         }),
     )
 
+
+@admin.register(PromoCode)
+class PromoCodeAdmin(admin.ModelAdmin):
+    list_display = [
+        'code',
+        'discount_type',
+        'discount_value',
+        'usage_count',
+        'usage_limit',
+        'valid_from',
+        'valid_until',
+        'is_active',
+        'display_status'
+    ]
+    list_filter = [
+        'discount_type',
+        'is_active',
+        'valid_from',
+        'valid_until'
+    ]
+    search_fields = [
+        'code',
+        'description'
+    ]
+    readonly_fields = [
+        'usage_count',
+        'created_at',
+        'updated_at'
+    ]
+    ordering = ['-created_at']
+    date_hierarchy = 'valid_from'
+    
+    fieldsets = (
+        ('Información del Código', {
+            'fields': ('code', 'description')
+        }),
+        ('Configuración de Descuento', {
+            'fields': (
+                'discount_type',
+                'discount_value',
+                'min_purchase_amount',
+                'max_discount_amount'
+            )
+        }),
+        ('Límites de Uso', {
+            'fields': (
+                'usage_limit',
+                'usage_count'
+            )
+        }),
+        ('Validez', {
+            'fields': (
+                'valid_from',
+                'valid_until',
+                'is_active'
+            )
+        }),
+        ('Metadatos', {
+            'fields': (
+                'created_at',
+                'updated_at'
+            ),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    def display_status(self, obj):
+        """Muestra el estado del código promocional"""
+        if obj.is_valid():
+            return mark_safe('<span style="color: green; font-weight: bold;">✓ Válido</span>')
+        elif not obj.is_active:
+            return mark_safe('<span style="color: red;">✗ Inactivo</span>')
+        elif obj.usage_limit and obj.usage_count >= obj.usage_limit:
+            return mark_safe('<span style="color: orange;">⚠ Límite alcanzado</span>')
+        else:
+            return mark_safe('<span style="color: gray;">⏱ Expirado</span>')
+    
+    display_status.short_description = 'Estado'
+    
+    actions = ['activate_codes', 'deactivate_codes']
+    
+    def activate_codes(self, request, queryset):
+        count = queryset.update(is_active=True)
+        self.message_user(request, f'{count} código(s) activado(s) exitosamente.')
+    activate_codes.short_description = 'Activar códigos seleccionados'
+    
+    def deactivate_codes(self, request, queryset):
+        count = queryset.update(is_active=False)
+        self.message_user(request, f'{count} código(s) desactivado(s) exitosamente.')
+    deactivate_codes.short_description = 'Desactivar códigos seleccionados'
+
+
+@admin.register(PromoCodeUsage)
+class PromoCodeUsageAdmin(admin.ModelAdmin):
+    list_display = [
+        'user',
+        'promo_code',
+        'discount_applied',
+        'used_at'
+    ]
+    list_filter = [
+        'used_at',
+        'promo_code'
+    ]
+    search_fields = [
+        'user__email',
+        'user__username',
+        'promo_code__code'
+    ]
+    readonly_fields = [
+        'user',
+        'promo_code',
+        'discount_applied',
+        'used_at'
+    ]
+    ordering = ['-used_at']
+    date_hierarchy = 'used_at'
+    
+    def has_add_permission(self, request):
+        """No permitir crear usos manualmente"""
+        return False
 
