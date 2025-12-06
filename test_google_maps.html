@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Google Maps Autocomplete</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #e53e3e;
+        }
+        .help-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        .pac-container {
+            z-index: 10000 !important;
+        }
+    </style>
+</head>
+<body>
+    <h1>🗺️ Test Google Maps Autocomplete</h1>
+    <p>Este es un test para verificar que la API de Google Maps funciona correctamente.</p>
+    
+    <div class="form-group">
+        <label for="address">Busca tu dirección en Chile:</label>
+        <input type="text" id="address" placeholder="Ej: Avenida Providencia 1234, Santiago">
+        <div class="help-text">Escribe una dirección y selecciona de las sugerencias</div>
+    </div>
+    
+    <div class="results" id="results" style="display: none;">
+        <h3>✅ Dirección seleccionada:</h3>
+        <p><strong>Dirección completa:</strong> <span id="fullAddress"></span></p>
+        <p><strong>Calle:</strong> <span id="street"></span></p>
+        <p><strong>Número:</strong> <span id="number"></span></p>
+        <p><strong>Comuna:</strong> <span id="comuna"></span></p>
+        <p><strong>Región:</strong> <span id="region"></span></p>
+        <p><strong>Latitud:</strong> <span id="lat"></span></p>
+        <p><strong>Longitud:</strong> <span id="lng"></span></p>
+    </div>
+
+    <script>
+        let autocomplete;
+
+        function initAutocomplete() {
+            const input = document.getElementById('address');
+            
+            autocomplete = new google.maps.places.Autocomplete(input, {
+                componentRestrictions: { country: 'cl' },
+                fields: ['address_components', 'geometry', 'formatted_address', 'name'],
+                types: ['address']
+            });
+            
+            autocomplete.addListener('place_changed', showPlace);
+            
+            console.log('✅ Autocomplete inicializado');
+        }
+        
+        function showPlace() {
+            const place = autocomplete.getPlace();
+            
+            if (!place.geometry) {
+                alert('No se encontró información para esta dirección');
+                return;
+            }
+            
+            let street = '';
+            let streetNumber = '';
+            let comuna = '';
+            let region = '';
+            
+            for (const component of place.address_components) {
+                const type = component.types[0];
+                
+                switch (type) {
+                    case 'street_number':
+                        streetNumber = component.long_name;
+                        break;
+                    case 'route':
+                        street = component.long_name;
+                        break;
+                    case 'locality':
+                    case 'administrative_area_level_3':
+                        comuna = component.long_name;
+                        break;
+                    case 'administrative_area_level_1':
+                        region = component.long_name;
+                        break;
+                }
+            }
+            
+            // Mostrar resultados
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('fullAddress').textContent = place.formatted_address;
+            document.getElementById('street').textContent = street || 'N/A';
+            document.getElementById('number').textContent = streetNumber || 'N/A';
+            document.getElementById('comuna').textContent = comuna || 'N/A';
+            document.getElementById('region').textContent = region || 'N/A';
+            document.getElementById('lat').textContent = place.geometry.location.lat();
+            document.getElementById('lng').textContent = place.geometry.location.lng();
+            
+            console.log('Lugar seleccionado:', place);
+        }
+    </script>
+    
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCTqY6mupNwC4OOQWVBpAFcAGrAvG_9bwg&libraries=places&callback=initAutocomplete" async defer></script>
+</body>
+</html>

@@ -147,7 +147,7 @@ class SolicitudReservaAdmin(admin.ModelAdmin):
             'fields': ('numero_reserva', 'estado', 'servicio_tipo')
         }),
         ('Participantes', {
-            'fields': ('cliente', 'superamigo')
+            'fields': ('cliente', 'superamigo', 'telefono_cliente')
         }),
         ('Fechas', {
             'fields': (
@@ -165,18 +165,30 @@ class SolicitudReservaAdmin(admin.ModelAdmin):
             'fields': (
                 'numero_mascotas',
                 'detalles_mascotas',
-                'necesidades_especiales'
+                'upgrades_seleccionados'
             )
         }),
         ('Información Financiera', {
             'fields': (
+                'precio_base',
+                'precio_upgrades',
                 'precio_total',
-                'metodo_pago',
-                'pago_confirmado'
+                'codigo_promocional',
+                'descuento_aplicado',
+                'precio_con_descuento',
+                'tarifa_servicio',
+                'transbank_transaction_id'
             )
         }),
         ('Mensajes', {
-            'fields': ('mensaje_cliente', 'mensaje_superamigo')
+            'fields': ('mensaje_cliente', 'mensaje_respuesta')
+        }),
+        ('Control', {
+            'fields': (
+                'leida_por_superamigo',
+                'confirmada_por_host',
+                'confirmada_por_cliente'
+            )
         }),
     )
     
