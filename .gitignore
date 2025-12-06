@@ -86,3 +86,8 @@ Desktop.ini
 node_modules/
 npm-debug.log.venv/
 .venv
+
+# AWS Credentials - NO SUBIR
+AWS_CREDENTIALS_PRIVATE.md
+*.pem
+*.key
