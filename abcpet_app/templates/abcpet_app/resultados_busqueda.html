@@ -1331,12 +1331,17 @@ function initMap() {
     const superamigos = [
         {% for host in resultados %}
         {
-            nombre: "{{ host.nombre }}",
+            nombre: "{{ host.nombre|escapejs }}",
             titulo: "{{ host.titulo|escapejs }}",
-            comuna: "{{ host.comuna }}",
-            precio: {{ host.precio_desde }},
+            comuna: "{{ host.comuna|escapejs }}",
+            precio: {{ host.precio_desde|default:0 }},
             url: "{% url 'perfil_superamigo' host.user_id %}",
-            fotoUrl: "{% if host.foto_perfil_url %}{{ host.foto_perfil_url }}{% else %}https://via.placeholder.com/80{% endif %}",
+            fotoUrl: "{% if host.foto_perfil_url %}{{ host.foto_perfil_url|escapejs }}{% else %}https://via.placeholder.com/80{% endif %}",
+            servicios: [
+                {% for servicio in host.servicios %}
+                { nombre: "{{ servicio.nombre|escapejs }}", icono: "{{ servicio.icon|escapejs }}" }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
             {% if host.latitude and host.longitude %}
             // Coordenadas aproximadas (con offset de seguridad de ~200-500m)
             lat: {{ host.latitude }},
@@ -1370,58 +1375,80 @@ function initMap() {
         
         const infoWindow = new google.maps.InfoWindow({
             content: `
-                <div style="padding: 0; width: 320px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; border-radius: 12px; overflow: hidden;">
-                    <!-- Sección de perfil -->
-                    <div style="padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div style="position: relative; padding: 0; width: 300px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; background: white;">
+                    <!-- Botón cerrar -->
+                    <button onclick="closeInfoWindow${index}()" style="position: absolute; top: 12px; right: 12px; background: white; border: 1px solid #e0e0e0; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: all 0.2s;" onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background='white'">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                    
+                    <!-- Foto y nombre -->
+                    <div style="padding: 20px; border-bottom: 1px solid #e0e0e0;">
                         <div style="display: flex; align-items: center; gap: 16px;">
                             <img src="${superamigo.fotoUrl}" 
                                  alt="${superamigo.nombre}"
-                                 style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-                            <div style="flex: 1; color: white;">
-                                <h3 style="margin: 0 0 6px 0; font-size: 20px; font-weight: 700;">${superamigo.nombre}</h3>
-                                <p style="margin: 0; font-size: 14px; opacity: 0.95; line-height: 1.4;">${superamigo.titulo}</p>
+                                 style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #000;">
+                            <div style="flex: 1;">
+                                <h3 style="margin: 0 0 4px 0; font-size: 18px; font-weight: 700; color: #000;">${superamigo.nombre}</h3>
+                                <p style="margin: 0; font-size: 13px; color: #666; line-height: 1.4;">${superamigo.titulo}</p>
                             </div>
                         </div>
                     </div>
                     
-                    <!-- Sección de ubicación -->
-                    <div style="padding: 16px 20px; background: white; border-bottom: 1px solid #eee;">
-                        <div style="display: flex; align-items: center; gap: 10px; color: #666;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Servicios disponibles -->
+                    ${superamigo.servicios.length > 0 ? `
+                    <div style="padding: 16px 20px; border-bottom: 1px solid #e0e0e0;">
+                        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #999; margin-bottom: 10px;">Servicios</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            ${superamigo.servicios.map(s => `
+                                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 12px; font-weight: 500; color: #000;">
+                                    <span style="font-size: 14px;">${s.icono}</span>
+                                    ${s.nombre}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <!-- Ubicación -->
+                    <div style="padding: 16px 20px; border-bottom: 1px solid #e0e0e0;">
+                        <div style="display: flex; align-items: center; gap: 8px; color: #666;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                                 <circle cx="12" cy="10" r="3"></circle>
                             </svg>
-                            <span style="font-size: 15px; font-weight: 500;">${superamigo.comuna}</span>
-                            <span style="font-size: 12px; background: #f0f0f0; padding: 4px 8px; border-radius: 12px; color: #666; margin-left: auto;">Ubicación aproximada</span>
+                            <span style="font-size: 13px; font-weight: 500; color: #000;">${superamigo.comuna}</span>
+                            <span style="font-size: 11px; background: #f5f5f5; padding: 3px 8px; border-radius: 10px; color: #666; margin-left: auto;">Ubicación aproximada</span>
                         </div>
                     </div>
                     
-                    <!-- Sección de precio y CTA -->
-                    <div style="padding: 20px; background: white;">
+                    <!-- Precio y botón -->
+                    <div style="padding: 20px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
                             <div>
-                                <div style="font-size: 12px; color: #999; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">Desde</div>
-                                <div style="display: flex; align-items: baseline; gap: 4px;">
-                                    <span style="font-size: 28px; font-weight: 700; color: #1a1a1a;">$${superamigo.precio.toLocaleString('es-CL')}</span>
-                                </div>
-                                <div style="font-size: 13px; color: #666; margin-top: 2px;">por noche</div>
+                                <div style="font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Desde</div>
+                                <div style="font-size: 24px; font-weight: 700; color: #000;">$${superamigo.precio.toLocaleString('es-CL')}</div>
+                                <div style="font-size: 12px; color: #666;">por noche</div>
                             </div>
                             <a href="${superamigo.url}" 
-                               style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                               style="background: #000; 
                                       color: white; 
-                                      padding: 14px 24px; 
-                                      border-radius: 12px; 
+                                      padding: 12px 20px; 
+                                      border-radius: 8px; 
                                       text-decoration: none; 
-                                      font-size: 15px; 
+                                      font-size: 14px; 
                                       font-weight: 600; 
                                       white-space: nowrap;
-                                      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-                                      transition: transform 0.2s;
+                                      transition: all 0.2s;
                                       display: inline-flex;
                                       align-items: center;
-                                      gap: 8px;">
+                                      gap: 6px;"
+                               onmouseover="this.style.background='#333'"
+                               onmouseout="this.style.background='#000'">
                                 Ver perfil
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                     <line x1="5" y1="12" x2="19" y2="12"></line>
                                     <polyline points="12 5 19 12 12 19"></polyline>
                                 </svg>
@@ -1431,6 +1458,11 @@ function initMap() {
                 </div>
             `
         });
+        
+        // Función para cerrar el InfoWindow
+        window['closeInfoWindow' + index] = function() {
+            infoWindow.close();
+        };
         
         marker.addListener('click', () => {
             infoWindow.open(map, marker);
@@ -1511,12 +1543,11 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
-    }
 });
 </script>
 
 <!-- Cargar Google Maps API -->
-<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCTqY6mupNwC4OOQWVBpAFcAGrAvG_9bwg&callback=initMap&libraries=places"></script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCTqY6mupNwC4OOQWVBpAFcAGrAvG_9bwg&callback=initMap&libraries=places&loading=async"></script>
 {% endblock %}
 
 {% block footer %}
