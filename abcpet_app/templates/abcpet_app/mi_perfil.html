@@ -2766,6 +2766,8 @@ body {
                         <label class="form-label" for="address">Calle y número</label>
                         <gmp-place-autocomplete id="addressAutocomplete" 
                                                placeholder="Busca tu dirección..."
+                                               country="cl"
+                                               type="address"
                                                style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 16px;">
                         </gmp-place-autocomplete>
                         <input type="hidden" class="form-control" id="address" name="calle_numero" 
@@ -4270,9 +4272,8 @@ function initGoogleMapsAutocomplete() {
         return;
     }
     
-    // Configurar restricciones para Chile
-    placeAutocomplete.componentRestrictions = { country: ['cl'] };
-    placeAutocomplete.types = ['address'];
+    // Las restricciones de país y tipo ya están configuradas como atributos HTML
+    // No es necesario configurarlas aquí con la nueva API
     
     // Listener cuando se selecciona un lugar
     placeAutocomplete.addEventListener('gmp-placeselect', async (event) => {
