@@ -737,29 +737,64 @@
                 <input type="hidden" name="form_type" value="location_info">
                 <div class="info-grid">
                     <div class="info-item" style="grid-column: 1 / -1;">
-                        <label class="info-label">Dirección</label>
-                        <div class="info-value">
-                            <input type="text" name="direccion" value="{{ superamigo.direccion }}">
+                        <label class="info-label">
+                            <i class="fas fa-map-marker-alt" style="margin-right: 8px; color: #FF385C;"></i>
+                            Dirección
+                        </label>
+                        <div class="info-value" style="position: relative;">
+                            <!-- Campo visible donde se mostrará la dirección seleccionada -->
+                            <input type="text" 
+                                   id="direccion" 
+                                   name="direccion" 
+                                   value="{{ superamigo.direccion }}"
+                                   placeholder="Calle y número"
+                                   readonly
+                                   style="width: 100%; padding: 12px 16px; border: 1px solid #B0B0B0; border-radius: 8px; 
+                                          font-size: 16px; background-color: #F7F7F7; margin-bottom: 12px; cursor: not-allowed;">
+                            
+                            <!-- Autocompletado de Google Maps -->
+                            <input type="text" 
+                                   id="direccionAutocomplete"
+                                   placeholder="Busca tu dirección en Google Maps..."
+                                   style="width: 100%; padding: 12px 16px; border: 2px solid #4285F4; border-radius: 8px; 
+                                          font-size: 16px; font-family: inherit;">
+                            
+                            <!-- Campos ocultos para coordenadas -->
+                            <input type="hidden" id="latitude" name="latitude" value="{{ superamigo.latitude|default:'' }}">
+                            <input type="hidden" id="longitude" name="longitude" value="{{ superamigo.longitude|default:'' }}">
+                            
+                            <p style="font-size: 13px; color: #717171; margin-top: 8px;">
+                                <i class="fas fa-info-circle"></i> 
+                                Busca tu dirección en el campo azul. Se detectarán automáticamente la región y comuna.
+                            </p>
                         </div>
                     </div>
                     <div class="info-item">
                         <label class="info-label">Región</label>
                         <div class="info-value">
-                            <select name="region" class="form-control">
+                            <select id="region" name="region" class="form-control" style="padding: 12px 16px; border: 1px solid #B0B0B0; border-radius: 8px; font-size: 16px; background-color: #F7F7F7;">
+                                <option value="">Selecciona una región</option>
                                 {% for key, value in regiones %}
                                 <option value="{{ key }}" {% if superamigo.region == key %}selected{% endif %}>{{ value }}</option>
                                 {% endfor %}
                             </select>
+                            <p style="font-size: 13px; color: #717171; margin-top: 4px;">
+                                <i class="fas fa-magic"></i> Se completará automáticamente
+                            </p>
                         </div>
                     </div>
                     <div class="info-item">
                         <label class="info-label">Comuna</label>
                         <div class="info-value">
-                            <select name="comuna" class="form-control">
+                            <select id="comuna" name="comuna" class="form-control" style="padding: 12px 16px; border: 1px solid #B0B0B0; border-radius: 8px; font-size: 16px; background-color: #F7F7F7;">
+                                <option value="">Selecciona una comuna</option>
                                 {% for key, value in comunas %}
                                 <option value="{{ key }}" {% if superamigo.comuna == key %}selected{% endif %}>{{ value }}</option>
                                 {% endfor %}
                             </select>
+                            <p style="font-size: 13px; color: #717171; margin-top: 4px;">
+                                <i class="fas fa-magic"></i> Se completará automáticamente
+                            </p>
                         </div>
                     </div>
                     <div class="info-item">
@@ -1197,6 +1232,15 @@ function toggleEdit(section) {
     if (form.style.display === 'none') {
         form.style.display = 'block';
         display.style.display = 'none';
+        
+        // Si es el formulario de ubicación, inicializar el autocomplete
+        if (section === 'location' && typeof google !== 'undefined' && google.maps && google.maps.places) {
+            setTimeout(() => {
+                if (!autocomplete) {
+                    initGoogleMapsAutocomplete();
+                }
+            }, 100);
+        }
     } else {
         form.style.display = 'none';
         display.style.display = 'block';
@@ -1366,5 +1410,221 @@ function toggleDateAvailability(dateString, dayElement) {
         alert('Error al actualizar la disponibilidad');
     });
 }
+
+// ============================================================================
+// GOOGLE MAPS AUTOCOMPLETE - Autocompletado de direcciones
+// ============================================================================
+
+let autocomplete;
+let direccionField;
+
+function initGoogleMapsAutocomplete() {
+    console.log('🔍 Iniciando Google Maps Autocomplete para SuperAmigo...');
+    
+    const autocompleteInput = document.getElementById('direccionAutocomplete');
+    direccionField = document.getElementById('direccion');
+    
+    if (!autocompleteInput) {
+        console.log('⚠️ Campo de autocompletado no encontrado');
+        return;
+    }
+    
+    console.log('✅ Campos encontrados');
+    
+    // Crear el autocompletado limitado a Chile usando la API clásica
+    autocomplete = new google.maps.places.Autocomplete(autocompleteInput, {
+        componentRestrictions: { country: 'cl' },
+        fields: ['address_components', 'geometry', 'formatted_address', 'name'],
+        types: ['address']
+    });
+    
+    console.log('✅ Autocomplete creado');
+    
+    // Listener cuando se selecciona una dirección
+    autocomplete.addListener('place_changed', fillInAddress);
+    
+    console.log('✅ Listener configurado');
+}
+
+function fillInAddress() {
+    console.log('🎯 Evento place_changed disparado');
+    
+    const place = autocomplete.getPlace();
+    
+    if (!place.geometry) {
+        console.log('⚠️ No se encontró información geográfica para esta dirección');
+        alert('No se pudo obtener la ubicación de esta dirección. Por favor, selecciona una opción de la lista de sugerencias.');
+        return;
+    }
+    
+    console.log('� Lugar seleccionado:', place);
+    
+    // Extraer componentes de la dirección
+    let street = '';
+    let streetNumber = '';
+    let comuna = '';
+    let region = '';
+    
+    for (const component of place.address_components) {
+        const componentType = component.types[0];
+        console.log('🏷️ Componente:', componentType, '=', component.long_name);
+        
+        switch (componentType) {
+            case 'street_number':
+                streetNumber = component.long_name;
+                break;
+            case 'route':
+                street = component.long_name;
+                break;
+            case 'locality':
+            case 'administrative_area_level_3':
+                comuna = component.long_name;
+                break;
+            case 'administrative_area_level_1':
+                region = component.long_name;
+                break;
+        }
+    }
+    
+    console.log('📌 Extraídos:', { street, streetNumber, comuna, region });
+    
+    // Rellenar el campo de dirección visible
+    const fullAddress = street + (streetNumber ? ' ' + streetNumber : '');
+    if (direccionField) {
+        direccionField.value = fullAddress || place.formatted_address;
+        direccionField.style.borderColor = '#10b981';
+        direccionField.style.backgroundColor = '#f0fdf4';
+        console.log('✅ Dirección guardada:', direccionField.value);
+    }
+    
+    // Guardar coordenadas
+    const latField = document.getElementById('latitude');
+    const lngField = document.getElementById('longitude');
+    
+    if (latField && lngField) {
+        latField.value = place.geometry.location.lat();
+        lngField.value = place.geometry.location.lng();
+        console.log('✅ Coordenadas guardadas:', {
+            lat: place.geometry.location.lat(),
+            lng: place.geometry.location.lng()
+        });
+    }
+    
+    // Actualizar región
+    if (region) {
+        console.log('🔍 Buscando región:', region);
+        const regionSelect = document.getElementById('region');
+        if (regionSelect) {
+            let encontrada = false;
+            for (let i = 0; i < regionSelect.options.length; i++) {
+                const option = regionSelect.options[i];
+                if (option.text.toLowerCase().includes(region.toLowerCase()) || 
+                    option.value.toLowerCase().includes(region.toLowerCase())) {
+                    regionSelect.value = option.value;
+                    regionSelect.style.borderColor = '#10b981';
+                    regionSelect.style.backgroundColor = '#f0fdf4';
+                    console.log('✅ Región actualizada a:', option.value);
+                    encontrada = true;
+                    break;
+                }
+            }
+            if (!encontrada) {
+                console.log('⚠️ Región no encontrada en el select');
+            }
+        }
+    }
+    
+    // Actualizar comuna
+    if (comuna) {
+        console.log('🔍 Buscando comuna:', comuna);
+        const comunaSelect = document.getElementById('comuna');
+        if (comunaSelect) {
+            let encontrada = false;
+            for (let i = 0; i < comunaSelect.options.length; i++) {
+                const option = comunaSelect.options[i];
+                if (option.text.toLowerCase().includes(comuna.toLowerCase()) || 
+                    option.value.toLowerCase().includes(comuna.toLowerCase())) {
+                    comunaSelect.value = option.value;
+                    comunaSelect.style.borderColor = '#10b981';
+                    comunaSelect.style.backgroundColor = '#f0fdf4';
+                    console.log('✅ Comuna actualizada a:', option.value);
+                    encontrada = true;
+                    break;
+                }
+            }
+            if (!encontrada) {
+                console.log('⚠️ Comuna no encontrada en el select');
+            }
+        }
+    }
+    
+    // Feedback visual
+    setTimeout(() => {
+        if (direccionField) {
+            direccionField.style.borderColor = '';
+            direccionField.style.backgroundColor = '';
+        }
+        const regionSelect = document.getElementById('region');
+        const comunaSelect = document.getElementById('comuna');
+        if (regionSelect) {
+            regionSelect.style.borderColor = '';
+            regionSelect.style.backgroundColor = '';
+        }
+        if (comunaSelect) {
+            comunaSelect.style.borderColor = '';
+            comunaSelect.style.backgroundColor = '';
+        }
+    }, 3000);
+    
+    console.log('✅ Dirección completada correctamente');
+}
+
+// Inicializar cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 DOM Cargado, esperando Google Maps...');
+    
+    // Intentar inicializar cada 500ms hasta que Google Maps esté disponible
+    let attempts = 0;
+    const maxAttempts = 20;
+    
+    const initInterval = setInterval(() => {
+        attempts++;
+        
+        if (typeof google !== 'undefined' && google.maps && google.maps.places) {
+            clearInterval(initInterval);
+            console.log('✅ Google Maps cargado después de', attempts, 'intentos');
+            
+            // Observar cuando se muestre el formulario de ubicación
+            const formLocation = document.getElementById('form-location');
+            if (formLocation) {
+                const observer = new MutationObserver((mutations) => {
+                    mutations.forEach((mutation) => {
+                        if (mutation.target.id === 'form-location' && 
+                            mutation.target.style.display !== 'none') {
+                            if (!autocomplete) {
+                                setTimeout(initGoogleMapsAutocomplete, 100);
+                            }
+                        }
+                    });
+                });
+                
+                observer.observe(formLocation, { 
+                    attributes: true, 
+                    attributeFilter: ['style'] 
+                });
+                
+                console.log('✅ Observer configurado para el formulario de ubicación');
+            }
+        } else if (attempts >= maxAttempts) {
+            clearInterval(initInterval);
+            console.error('❌ Google Maps no se cargó después de', maxAttempts, 'intentos');
+        }
+    }, 500);
+});
+
 </script>
+
+<!-- Google Maps API con Places Library (Nueva API) -->
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCTqY6mupNwC4OOQWVBpAFcAGrAvG_9bwg&libraries=places&loading=async&callback=Function.prototype" async defer></script>
+
 {% endblock %}

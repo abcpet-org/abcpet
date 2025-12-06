@@ -15,6 +15,10 @@ class InformacionBasicaHost(models.Model):
     comuna = models.CharField(max_length=100, verbose_name='Comuna')
     region = models.CharField(max_length=100, verbose_name='Región')
     
+    # Coordenadas geográficas para Google Maps
+    latitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True, verbose_name='Latitud')
+    longitude = models.DecimalField(max_digits=10, decimal_places=7, null=True, blank=True, verbose_name='Longitud')
+    
     telefono = models.CharField(max_length=20, verbose_name='Teléfono')
     telefono_emergencia = models.CharField(max_length=20, verbose_name='Teléfono emergencia')
     contacto_emergencia_nombre = models.CharField(max_length=100, verbose_name='Nombre contacto emergencia')

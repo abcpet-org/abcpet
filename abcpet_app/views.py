@@ -2932,6 +2932,17 @@ def resultados_busqueda(request):
                 if precio_max and precio_desde > float(precio_max):
                     continue
             
+            # Obtener coordenadas aproximadas (agregar offset aleatorio para privacidad)
+            latitude_aprox = None
+            longitude_aprox = None
+            if info_basica.latitude and info_basica.longitude:
+                import random
+                # Offset aleatorio de ~200-500 metros (0.002 - 0.005 grados aprox)
+                offset_lat = random.uniform(0.002, 0.005) * random.choice([-1, 1])
+                offset_lng = random.uniform(0.002, 0.005) * random.choice([-1, 1])
+                latitude_aprox = float(info_basica.latitude) + offset_lat
+                longitude_aprox = float(info_basica.longitude) + offset_lng
+            
             # Agregar a resultados
             resultados.append({
                 'user_id': progreso.user.id,
@@ -2942,8 +2953,11 @@ def resultados_busqueda(request):
                 'region': info_basica.region,
                 'anos_experiencia': info_basica.anos_experiencia,
                 'foto_url': foto_principal.imagen.url if foto_principal else None,
+                'foto_perfil_url': foto_principal.imagen.url if foto_principal else None,  # Para el InfoWindow
                 'servicios': servicios_disponibles,
                 'precio_desde': precio_desde,
+                'latitude': latitude_aprox,
+                'longitude': longitude_aprox,
                 'tiene_jardin': False,  # TODO: Agregar al modelo
                 'acepta_cachorros': False,  # TODO: Obtener de configuración
             })

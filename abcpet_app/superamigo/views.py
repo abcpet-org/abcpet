@@ -183,16 +183,52 @@ def configuracion_view(request):
         # Formulario de ubicación y disponibilidad
         elif form_type == 'location_info':
             try:
+                # Debug: imprimir datos recibidos
+                print("=" * 50)
+                print("📍 DATOS RECIBIDOS EN EL FORMULARIO:")
+                print(f"direccion: {request.POST.get('direccion', '')}")
+                print(f"region: {request.POST.get('region', '')}")
+                print(f"comuna: {request.POST.get('comuna', '')}")
+                print(f"latitude: {request.POST.get('latitude', '')}")
+                print(f"longitude: {request.POST.get('longitude', '')}")
+                print(f"disponible_fines_semana: {request.POST.get('disponible_fines_semana')}")
+                print(f"disponible_festivos: {request.POST.get('disponible_festivos')}")
+                print("=" * 50)
+                
                 info_basica, _ = InformacionBasicaHost.objects.get_or_create(user=request.user)
+                
+                # Guardar valores
                 info_basica.direccion = request.POST.get('direccion', '')
                 info_basica.region = request.POST.get('region', '')
                 info_basica.comuna = request.POST.get('comuna', '')
+                
+                # Guardar coordenadas de Google Maps
+                latitude = request.POST.get('latitude', '')
+                longitude = request.POST.get('longitude', '')
+                if latitude and longitude:
+                    info_basica.latitude = latitude
+                    info_basica.longitude = longitude
+                    print(f"✅ Coordenadas guardadas: lat={latitude}, lng={longitude}")
+                
                 info_basica.disponible_fines_semana = request.POST.get('disponible_fines_semana') == 'on'
                 info_basica.disponible_festivos = request.POST.get('disponible_festivos') == 'on'
                 info_basica.save()
                 
+                # Debug: verificar que se guardó
+                print("=" * 50)
+                print("💾 VALORES GUARDADOS EN LA BASE DE DATOS:")
+                print(f"direccion: {info_basica.direccion}")
+                print(f"region: {info_basica.region}")
+                print(f"comuna: {info_basica.comuna}")
+                print(f"latitude: {info_basica.latitude}")
+                print(f"longitude: {info_basica.longitude}")
+                print("=" * 50)
+                
                 messages.success(request, '¡Ubicación y disponibilidad actualizadas correctamente!')
             except Exception as e:
+                print(f"❌ ERROR: {str(e)}")
+                import traceback
+                traceback.print_exc()
                 messages.error(request, f'Error al actualizar la información: {str(e)}')
             return redirect('superamigo:configuracion')
         

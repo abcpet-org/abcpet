@@ -635,11 +635,12 @@ class EditProfileForm(forms.ModelForm):
     
     class Meta:
         model = UserProfile
-        fields = ['calle_numero', 'info_adicional', 'comuna', 'region', 'postal_code', 'country', 'profile_picture', 'phone_number', 'rut', 'fecha_nacimiento', 'genero', 'newsletter_email', 'newsletter_telefono']
+        fields = ['calle_numero', 'info_adicional', 'comuna', 'region', 'postal_code', 'country', 'profile_picture', 'phone_number', 'rut', 'fecha_nacimiento', 'genero', 'newsletter_email', 'newsletter_telefono', 'latitude', 'longitude']
         widgets = {
             'fecha_nacimiento': forms.DateInput(attrs={'type': 'date'}),
             'last_name': forms.HiddenInput(),
-            
+            'latitude': forms.HiddenInput(),
+            'longitude': forms.HiddenInput(),
             # Otros widgets según sea necesario
         }
         

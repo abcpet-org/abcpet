@@ -5,6 +5,11 @@
 
 {% block extra_css %}
 <style>
+    /* Ocultar el footer en esta página */
+    .footer {
+        display: none !important;
+    }
+    
     /* Override base.html main container */
     .main {
         max-width: none !important;
@@ -14,11 +19,10 @@
     }
 
     body {
-        background: #ffffff;
+        background: #f8f9fa;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
         margin: 0;
         padding: 0;
-        overflow: hidden;
     }
 
     /* Container Principal - Full Screen */
@@ -33,20 +37,42 @@
         left: 0;
     }
 
-    /* Sidebar Filtros - 20% */
+    /* Sidebar Filtros - 25% */
     .filters-sidebar {
-        width: 20%;
-        min-width: 280px;
+        width: 25%;
+        min-width: 320px;
+        max-width: 380px;
         background: #fff;
-        border-right: 1px solid #e5e5e5;
+        border-right: 1px solid #ddd;
         overflow-y: auto;
-        padding: 24px 16px;
+        padding: 0;
         height: 100vh;
+        box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+    }
+    
+    .filters-header {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        padding: 20px 24px;
+        border-bottom: 1px solid #e5e5e5;
+        z-index: 10;
+    }
+    
+    .filters-header h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        color: #000;
+    }
+    
+    .filters-content {
+        padding: 20px 24px;
     }
 
     .filter-section {
-        margin-bottom: 32px;
-        padding-bottom: 24px;
+        margin-bottom: 28px;
+        padding-bottom: 20px;
         border-bottom: 1px solid #e5e5e5;
     }
 
@@ -55,35 +81,51 @@
     }
 
     .filter-title {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 600;
-        color: #000;
+        color: #222;
         margin: 0 0 16px 0;
-        letter-spacing: -0.3px;
+        letter-spacing: -0.2px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .filter-title-icon {
+        font-size: 18px;
     }
 
-    .filter-input {
+    .filter-input,
+    .filter-select {
         width: 100%;
-        padding: 10px 12px;
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-        font-size: 14px;
+        padding: 12px 16px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 15px;
         margin-bottom: 8px;
+        transition: all 0.2s;
+        background: #fff;
     }
 
-    .filter-input:focus {
+    .filter-input:hover,
+    .filter-select:hover {
+        border-color: #999;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
         outline: none;
-        border-color: #000;
+        border-color: #FF385C;
+        box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.1);
     }
 
     .filter-select {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid #e5e5e5;
-        border-radius: 6px;
-        font-size: 14px;
-        background: #fff;
         cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23666' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        padding-right: 44px;
     }
 
     .filter-checkbox-group {
@@ -94,9 +136,402 @@
 
     .filter-checkbox-label {
         display: flex;
-        align-items: center;
-        gap: 10px;
+        align-items: flex-start;
+        gap: 12px;
         font-size: 14px;
+        color: #444;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+    
+    .filter-checkbox-label:hover {
+        background: #f8f9fa;
+    }
+
+    .filter-checkbox-label input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+
+    .size-buttons {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .size-btn {
+        padding: 12px 8px;
+        border: 2px solid #e5e5e5;
+        border-radius: 8px;
+        background: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+    }
+
+    .size-btn:hover {
+        border-color: #FF385C;
+        background: #fff5f7;
+    }
+
+    .size-btn.active {
+        background: #FF385C;
+        color: #fff;
+        border-color: #FF385C;
+        font-weight: 600;
+    }
+
+    .price-range {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+    }
+
+    .price-input {
+        flex: 1;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        text-align: center;
+    }
+    
+    .price-label {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .apply-filters-btn {
+        width: 100%;
+        padding: 14px;
+        background: #FF385C;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 12px;
+    }
+
+    .apply-filters-btn:hover {
+        background: #E31C5F;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255, 56, 92, 0.3);
+    }
+
+    .reset-filters-btn {
+        width: 100%;
+        padding: 12px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #666;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .reset-filters-btn:hover {
+        background: #f8f9fa;
+        border-color: #999;
+        color: #000;
+    }
+
+    /* Results Column - 45% */
+    .results-column {
+        width: 45%;
+        overflow-y: auto;
+        padding: 24px;
+        background: #f8f9fa;
+        height: 100vh;
+    }
+
+    .results-header {
+        background: #fff;
+        padding: 20px 24px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .results-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #000;
+        margin: 0 0 8px 0;
+    }
+
+    .results-subtitle {
+        font-size: 15px;
+        color: #666;
+        margin: 0;
+    }
+
+    /* Sitter Card */
+    .sitter-card {
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 16px;
+        padding: 0;
+        margin-bottom: 20px;
+        transition: all 0.3s;
+        cursor: pointer;
+        overflow: hidden;
+    }
+
+    .sitter-card:hover {
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        transform: translateY(-2px);
+        border-color: #FF385C;
+    }
+
+    .sitter-header {
+        display: flex;
+        gap: 20px;
+        padding: 24px;
+    }
+
+    .sitter-photo {
+        width: 100px;
+        height: 100px;
+        border-radius: 12px;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 3px solid #f0f0f0;
+    }
+
+    .sitter-photo-placeholder {
+        width: 100px;
+        height: 100px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #FF385C 0%, #FF6B8A 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        flex-shrink: 0;
+        border: 3px solid #f0f0f0;
+    }
+
+    .sitter-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .sitter-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #000;
+        margin: 0 0 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sitter-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .verified-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: #22c55e;
+        font-weight: 500;
+        margin-top: 4px;
+    }
+
+    .sitter-title {
+        font-size: 15px;
+        color: #444;
+        margin: 8px 0;
+        line-height: 1.5;
+    }
+
+    .sitter-location {
+        font-size: 14px;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .sitter-price {
+        text-align: right;
+        padding-right: 8px;
+    }
+
+    .price-from {
+        font-size: 12px;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .price-amount {
+        font-size: 28px;
+        font-weight: 700;
+        color: #FF385C;
+        display: block;
+        line-height: 1.2;
+    }
+
+    .price-period {
+        font-size: 13px;
+        color: #666;
+    }
+
+    .sitter-stats {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        padding: 16px 24px;
+        background: #f8f9fa;
+        border-top: 1px solid #e5e5e5;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: #444;
+    }
+
+    .star-rating {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        color: #000;
+    }
+
+    .sitter-availability {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        border-top: 1px solid #86efac;
+        padding: 12px 24px;
+        font-size: 14px;
+        color: #166534;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Map Column - 30% */
+    .map-column {
+        width: 30%;
+        position: relative;
+        background: #e5e5e5;
+        height: 100vh;
+    }
+
+    #map {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .empty-icon {
+        font-size: 72px;
+        opacity: 0.3;
+        margin-bottom: 20px;
+    }
+
+    .empty-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #000;
+        margin: 0 0 12px 0;
+    }
+
+    .empty-description {
+        font-size: 15px;
+        color: #666;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    /* Scrollbar personalizado */
+    .filters-sidebar::-webkit-scrollbar,
+    .results-column::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .filters-sidebar::-webkit-scrollbar-track,
+    .results-column::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .filters-sidebar::-webkit-scrollbar-thumb,
+    .results-column::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 4px;
+    }
+
+    .filters-sidebar::-webkit-scrollbar-thumb:hover,
+    .results-column::-webkit-scrollbar-thumb:hover {
+        background: #999;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .search-layout {
+            flex-direction: column;
+            height: auto;
+        }
+
+        .filters-sidebar {
+            width: 100%;
+            max-width: none;
+            border-right: none;
+            border-bottom: 1px solid #e5e5e5;
+            height: auto;
+        }
+
+        .results-column {
+            width: 100%;
+        }
+
+        .map-column {
+            width: 100%;
+            height: 400px;
+        }
+    }
+</style>
+{% endblock %}
         color: #333;
         cursor: pointer;
     }
@@ -436,168 +871,280 @@
             height: 400px;
         }
     }
-</style>
 
-<!-- Leaflet CSS for Map -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-{% endblock %}
+    /* Responsive para móvil */
+    @media (max-width: 768px) {
+        body {
+            overflow-y: auto !important;
+        }
+
+        .search-layout {
+            position: relative !important;
+            height: auto !important;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        .filters-sidebar {
+            width: 100% !important;
+            min-width: unset !important;
+            max-width: unset !important;
+            border-right: none;
+            border-bottom: 1px solid #e1e4e8;
+            max-height: none !important;
+            position: relative !important;
+            height: auto !important;
+        }
+
+        .filters-header h2 {
+            cursor: pointer;
+            position: relative;
+            padding-right: 30px;
+        }
+
+        .filters-header h2::after {
+            content: '▼';
+            position: absolute;
+            right: 10px;
+            transition: transform 0.3s;
+        }
+
+        .filters-sidebar.collapsed .filters-header h2::after {
+            transform: rotate(-90deg);
+        }
+
+        .filters-sidebar.collapsed .filters-content {
+            display: none;
+        }
+
+        .results-column {
+            width: 100% !important;
+            padding: 15px;
+            overflow-y: visible !important;
+            height: auto !important;
+        }
+
+        .map-column {
+            width: 100% !important;
+            height: 300px;
+            position: relative !important;
+            order: -1;
+            margin-bottom: 15px;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            touch-action: pan-y;
+        }
+
+        .result-card {
+            flex-direction: column;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+        }
+
+        .card-content {
+            width: 100%;
+        }
+    }
+
+    /* Responsive para tablet */
+    @media (min-width: 769px) and (max-width: 1024px) {
+        .filter-sidebar {
+            width: 30%;
+        }
+
+        .results-column {
+            width: 70%;
+        }
+
+        .map-column {
+            position: fixed;
+            right: 0;
+            top: 70px;
+            width: 35%;
+            height: calc(100vh - 70px);
+        }
+
+        .results-main {
+            padding-right: 35%;
+        }
+    }
+
+    /* Responsive para pantallas grandes */
+    @media (min-width: 1400px) {
+        .results-main {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+    }
+</style>
 
 {% block content %}
 <div class="search-layout">
-    <!-- Sidebar Filtros (20%) -->
+    <!-- Sidebar Filtros (25%) -->
     <div class="filters-sidebar">
-        <form method="GET" id="filter-form">
-            <!-- Cuántas mascotas -->
-            <div class="filter-section">
-                <h3 class="filter-title">¿Cuántas mascotas?</h3>
-                <input type="number" name="num_mascotas" class="filter-input" placeholder="Número de mascotas" min="1" value="1">
-            </div>
-
-            <!-- Tipo de servicio -->
-            <div class="filter-section">
-                <h3 class="filter-title">Tipo de servicio</h3>
-                <select name="servicio" class="filter-select">
-                    <option value="">Todos los servicios</option>
-                    <option value="hospedaje" {% if servicio == 'hospedaje' %}selected{% endif %}>Hospedaje - en casa del cuidador</option>
-                    <option value="cuidado_casa" {% if servicio == 'cuidado_casa' %}selected{% endif %}>Cuidado en Casa - el cuidador va a tu casa</option>
-                    <option value="guarderia" {% if servicio == 'guarderia' %}selected{% endif %}>Guardería - cuidado diurno</option>
-                    <option value="paseos" {% if servicio == 'paseos' %}selected{% endif %}>Paseos</option>
-                    <option value="visitas" {% if servicio == 'visitas' %}selected{% endif %}>Visitas</option>
-                    <option value="entrenamiento" {% if servicio == 'entrenamiento' %}selected{% endif %}>Entrenamiento</option>
-                </select>
-            </div>
-
-            <!-- Dirección -->
-            <div class="filter-section">
-                <h3 class="filter-title">Dirección</h3>
-                <input type="text" name="comuna" class="filter-input" placeholder="Comuna" value="{{ comuna }}">
-            </div>
-
-            <!-- Fechas -->
-            <div class="filter-section">
-                <h3 class="filter-title">Fechas</h3>
-                <label style="font-size: 13px; color: #666; margin-bottom: 4px; display: block;">Entrada</label>
-                <input type="date" name="fecha_inicio" class="filter-input" value="{{ fecha_inicio }}">
-                <label style="font-size: 13px; color: #666; margin-bottom: 4px; display: block; margin-top: 8px;">Salida</label>
-                <input type="date" name="fecha_fin" class="filter-input" value="{{ fecha_fin }}">
-            </div>
-
-            <!-- Tamaño del perro -->
-            <div class="filter-section">
-                <h3 class="filter-title">Tamaño del perro (kg)</h3>
-                <div class="size-buttons">
-                    <button type="button" class="size-btn" data-size="pequeno">0-10kg</button>
-                    <button type="button" class="size-btn" data-size="mediano">11-25kg</button>
-                    <button type="button" class="size-btn" data-size="grande">26-40kg</button>
-                    <button type="button" class="size-btn" data-size="gigante">41kg+</button>
+        <div class="filters-header">
+            <h2>🔍 Filtros</h2>
+        </div>
+        
+        <div class="filters-content">
+            <form method="GET" id="filter-form">
+                <!-- Tipo de servicio -->
+                <div class="filter-section">
+                    <h3 class="filter-title">
+                        <span class="filter-title-icon">🏠</span>
+                        Tipo de servicio
+                    </h3>
+                    <select name="servicio" class="filter-select">
+                        <option value="">Todos los servicios</option>
+                        <option value="hospedaje" {% if servicio == 'hospedaje' %}selected{% endif %}>🏠 Hospedaje</option>
+                        <option value="cuidado_casa" {% if servicio == 'cuidado_casa' %}selected{% endif %}>🏡 Cuidado en Casa</option>
+                        <option value="guarderia" {% if servicio == 'guarderia' %}selected{% endif %}>🎒 Guardería</option>
+                        <option value="paseos" {% if servicio == 'paseos' %}selected{% endif %}>🐕 Paseos</option>
+                        <option value="visitas" {% if servicio == 'visitas' %}selected{% endif %}>🚪 Visitas</option>
+                        <option value="entrenamiento" {% if servicio == 'entrenamiento' %}selected{% endif %}>🎓 Entrenamiento</option>
+                    </select>
                 </div>
-                <input type="hidden" name="tamano" id="tamano-input">
-            </div>
 
-            <!-- Precio por noche -->
-            <div class="filter-section">
-                <h3 class="filter-title">Precio por noche</h3>
-                <div class="price-range">
-                    <input type="number" name="precio_min" class="price-input" placeholder="$10,000" value="{{ precio_min }}">
-                    <span>-</span>
-                    <input type="number" name="precio_max" class="price-input" placeholder="$100,000" value="{{ precio_max }}">
+                <!-- Dirección -->
+                <div class="filter-section">
+                    <h3 class="filter-title">
+                        <span class="filter-title-icon">📍</span>
+                        Ubicación
+                    </h3>
+                    <input type="text" name="comuna" class="filter-input" placeholder="Ej: Las Condes, Providencia..." value="{{ comuna }}">
                 </div>
-            </div>
 
-            <!-- Condiciones de vivienda -->
-            <div class="filter-section">
-                <h3 class="filter-title">Condiciones de vivienda</h3>
-                <div class="filter-checkbox-group">
-                    <label class="filter-checkbox-label">
-                        <input type="checkbox" name="tiene_casa" value="1">
-                        <span>Tiene casa (no departamento)</span>
-                    </label>
-                    <label class="filter-checkbox-label">
-                        <input type="checkbox" name="jardin_cercado" value="1">
-                        <span>Tiene jardín cercado</span>
-                    </label>
+                <!-- Fechas -->
+                <div class="filter-section">
+                    <h3 class="filter-title">
+                        <span class="filter-title-icon">📅</span>
+                        Fechas
+                    </h3>
+                    <label class="price-label">Fecha de entrada</label>
+                    <input type="date" name="fecha_inicio" class="filter-input" value="{{ fecha_inicio }}">
+                    <label class="price-label" style="margin-top: 12px;">Fecha de salida</label>
+                    <input type="date" name="fecha_fin" class="filter-input" value="{{ fecha_fin }}">
                 </div>
-                <div class="expandable-filter">Más opciones...</div>
-            </div>
 
-            <!-- Mascotas en el hogar -->
-            <div class="filter-section">
-                <h3 class="filter-title">Mascotas en el hogar</h3>
-                <div class="filter-checkbox-group">
-                    <label class="filter-checkbox-label">
-                        <input type="checkbox" name="sin_perros" value="1">
-                        <span>No tiene perros</span>
-                    </label>
-                    <label class="filter-checkbox-label">
-                        <input type="checkbox" name="sin_gatos" value="1">
-                        <span>No tiene gatos</span>
-                    </label>
-                    <label class="filter-checkbox-label">
-                        <input type="checkbox" name="solo_un_cliente" value="1">
-                        <span>Acepta solo un cliente a la vez</span>
-                    </label>
+                <!-- Número de mascotas -->
+                <div class="filter-section">
+                    <h3 class="filter-title">
+                        <span class="filter-title-icon">🐾</span>
+                        Número de mascotas
+                    </h3>
+                    <input type="number" name="num_mascotas" class="filter-input" placeholder="¿Cuántas mascotas?" min="1" max="10" value="{{ num_mascotas|default:'1' }}">
                 </div>
-                <div class="expandable-filter">Más opciones...</div>
-            </div>
 
-            <!-- Niños en el hogar -->
-            <div class="filter-section">
-                <h3 class="filter-title">Niños en el hogar</h3>
-                <div class="filter-checkbox-group">
-                    <label class="filter-checkbox-label">
-                        <input type="checkbox" name="sin_ninos" value="1">
-                        <span>No tiene niños</span>
-                    </label>
+                <!-- Tamaño del perro -->
+                <div class="filter-section">
+                    <h3 class="filter-title">
+                        <span class="filter-title-icon">📏</span>
+                        Tamaño del perro
+                    </h3>
+                    <div class="size-buttons">
+                        <button type="button" class="size-btn" data-size="pequeno">
+                            0-10kg<br><small style="opacity: 0.7;">Pequeño</small>
+                        </button>
+                        <button type="button" class="size-btn" data-size="mediano">
+                            11-25kg<br><small style="opacity: 0.7;">Mediano</small>
+                        </button>
+                        <button type="button" class="size-btn" data-size="grande">
+                            26-40kg<br><small style="opacity: 0.7;">Grande</small>
+                        </button>
+                        <button type="button" class="size-btn" data-size="gigante">
+                            41kg+<br><small style="opacity: 0.7;">Gigante</small>
+                        </button>
+                    </div>
+                    <input type="hidden" name="tamano" id="tamano-input">
                 </div>
-                <div class="expandable-filter">Más opciones...</div>
-            </div>
 
-            <!-- Otros -->
-            <div class="filter-section">
-                <h3 class="filter-title">Otros</h3>
-                <div class="filter-checkbox-group">
-                    <label class="filter-checkbox-label">
-                        <input type="checkbox" name="acepta_hembras" value="1">
-                        <span>Acepta hembras sin esterilizar</span>
-                    </label>
-                    <label class="filter-checkbox-label">
-                        <input type="checkbox" name="acepta_machos" value="1">
-                        <span>Acepta machos sin castrar</span>
-                    </label>
-                    <label class="filter-checkbox-label">
-                        <input type="checkbox" name="bano_grooming" value="1">
-                        <span>Baño / Peluquería</span>
-                    </label>
-                    <label class="filter-checkbox-label">
-                        <input type="checkbox" name="primeros_auxilios" value="1">
-                        <span>Primeros auxilios / RCP canino</span>
-                    </label>
+                <!-- Precio por noche -->
+                <div class="filter-section">
+                    <h3 class="filter-title">
+                        <span class="filter-title-icon">💰</span>
+                        Rango de precio
+                    </h3>
+                    <label class="price-label">Precio mínimo (CLP)</label>
+                    <input type="number" name="precio_min" class="filter-input" placeholder="Ej: 10000" value="{{ precio_min }}" step="1000">
+                    <label class="price-label" style="margin-top: 12px;">Precio máximo (CLP)</label>
+                    <input type="number" name="precio_max" class="filter-input" placeholder="Ej: 100000" value="{{ precio_max }}" step="1000">
                 </div>
-            </div>
 
-            <!-- Botón Reset -->
-            <button type="button" class="reset-filters-btn" onclick="document.getElementById('filter-form').reset();">
-                Restablecer filtros
-            </button>
-        </form>
+                <!-- Condiciones de vivienda -->
+                <div class="filter-section">
+                    <h3 class="filter-title">
+                        <span class="filter-title-icon">🏘️</span>
+                        Condiciones de vivienda
+                    </h3>
+                    <div class="filter-checkbox-group">
+                        <label class="filter-checkbox-label">
+                            <input type="checkbox" name="tiene_casa" value="1">
+                            <span>Tiene casa (no departamento)</span>
+                        </label>
+                        <label class="filter-checkbox-label">
+                            <input type="checkbox" name="jardin_cercado" value="1">
+                            <span>Tiene jardín cercado</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Mascotas en el hogar -->
+                <div class="filter-section">
+                    <h3 class="filter-title">
+                        <span class="filter-title-icon">🐕</span>
+                        Mascotas en el hogar
+                    </h3>
+                    <div class="filter-checkbox-group">
+                        <label class="filter-checkbox-label">
+                            <input type="checkbox" name="sin_perros" value="1">
+                            <span>No tiene perros</span>
+                        </label>
+                        <label class="filter-checkbox-label">
+                            <input type="checkbox" name="sin_gatos" value="1">
+                            <span>No tiene gatos</span>
+                        </label>
+                        <label class="filter-checkbox-label">
+                            <input type="checkbox" name="solo_un_cliente" value="1">
+                            <span>Solo un cliente a la vez</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <button type="submit" class="apply-filters-btn">
+                    Aplicar filtros
+                </button>
+                <button type="button" class="reset-filters-btn" onclick="window.location.href='/resultados_busqueda/';">
+                    Limpiar filtros
+                </button>
+            </form>
+        </div>
     </div>
 
-    <!-- Results Column (50%) -->
+    <!-- Results Column (45%) -->
     <div class="results-column">
         <div class="results-header">
-            <h1 class="results-title">Encuentra tu SuperAmigo</h1>
+            <h1 class="results-title">🐾 SuperAmigos Disponibles</h1>
             <p class="results-subtitle">
                 {% if resultados %}
-                    {{ total_resultados }} SuperAmigo{{ total_resultados|pluralize }} disponible{{ total_resultados|pluralize }}
+                    Mostrando {{ total_resultados }} SuperAmigo{{ total_resultados|pluralize }} disponible{{ total_resultados|pluralize }}
+                    {% if comuna %} en {{ comuna }}{% endif %}
                 {% else %}
-                    Agrega fechas y mascotas para ver cuidadores disponibles
+                    Usa los filtros para encontrar al SuperAmigo perfecto para tu mascota
                 {% endif %}
             </p>
         </div>
 
         {% if resultados %}
             {% for host in resultados %}
-            <div class="sitter-card" onclick="window.location.href='/host/{{ host.user_id }}/'">
+            <div class="sitter-card" onclick="window.location.href='{% url 'perfil_superamigo' host.user_id %}'">
                 <div class="sitter-header">
                     {% if host.foto_url %}
                     <img src="{{ host.foto_url }}" alt="{{ host.nombre }}" class="sitter-photo">
@@ -609,15 +1156,15 @@
                         <h3 class="sitter-name">
                             {{ host.nombre }}
                             {% if host.anos_experiencia >= 2 %}
-                            <span class="sitter-badge">⭐ SuperAmigo Estrella</span>
+                            <span class="sitter-badge">⭐ Estrella</span>
                             {% endif %}
                         </h3>
                         <div class="verified-badge">
-                            ✓ Verificado con antecedentes mejorados
+                            ✓ Verificado y Aprobado
                         </div>
                         <p class="sitter-title">{{ host.titulo }}</p>
                         <p class="sitter-location">
-                            📍 {{ host.comuna }}, Santiago, Chile
+                            📍 {{ host.comuna }}, {{ host.region }}
                         </p>
                     </div>
                     
@@ -630,25 +1177,31 @@
 
                 <div class="sitter-stats">
                     <div class="stat-item star-rating">
-                        ⭐ 4.9 <span style="color: #666; font-weight: normal;">• 62 reseñas</span>
+                        ⭐ 5.0
                     </div>
                     <div class="stat-item">
-                        🔄 27 clientes recurrentes
+                        🏆 {{ host.anos_experiencia }} años de experiencia
                     </div>
+                    {% if host.servicios %}
+                    <div class="stat-item">
+                        🎯 {{ host.servicios|length }} servicio{{ host.servicios|length|pluralize }}
+                    </div>
+                    {% endif %}
                 </div>
 
-                {% if host.servicios %}
                 <div class="sitter-availability">
-                    ✓ Disponibilidad confirmada para Navidad y Año Nuevo
+                    ✓ Disponible ahora • Responde rápido
                 </div>
-                {% endif %}
             </div>
             {% endfor %}
         {% else %}
             <div class="empty-state">
                 <div class="empty-icon">🔍</div>
-                <h2 class="empty-title">Agrega fechas y mascotas</h2>
-                <p class="empty-description">Para ver los cuidadores disponibles para hospedaje, completa los filtros de búsqueda.</p>
+                <h2 class="empty-title">No se encontraron SuperAmigos</h2>
+                <p class="empty-description">
+                    Intenta ajustar tus filtros de búsqueda o busca en una ubicación diferente.<br>
+                    También puedes ampliar tu rango de fechas o precio.
+                </p>
             </div>
         {% endif %}
     </div>
@@ -656,25 +1209,263 @@
     <!-- Map Column (30%) -->
     <div class="map-column">
         <div id="map"></div>
-        <div class="map-placeholder">
-            <div class="map-icon">🗺️</div>
-            <div>
-                <strong>Mapa de SuperAmigos</strong><br>
-                Radio de 5 km en Santiago de Chile
-            </div>
-        </div>
     </div>
 </div>
 
-<!-- Leaflet JS -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
+<!-- Google Maps API -->
 <script>
+// Definir la función initMap antes de cargar la API
+function initMap() {
+    // Centro en Santiago, Chile
+    const santiago = { lat: -33.4489, lng: -70.6693 };
+    
+    const map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 12,
+        center: santiago,
+        styles: [
+            // Estilo moderno y limpio inspirado en apps actuales
+            {
+                featureType: "all",
+                elementType: "geometry",
+                stylers: [{ color: "#f5f5f5" }]
+            },
+            {
+                featureType: "water",
+                elementType: "geometry",
+                stylers: [{ color: "#c9e5f7" }]
+            },
+            {
+                featureType: "water",
+                elementType: "labels.text.fill",
+                stylers: [{ color: "#5a9ec4" }]
+            },
+            {
+                featureType: "road",
+                elementType: "geometry",
+                stylers: [{ color: "#ffffff" }]
+            },
+            {
+                featureType: "road",
+                elementType: "labels.text.fill",
+                stylers: [{ color: "#696969" }]
+            },
+            {
+                featureType: "road.highway",
+                elementType: "geometry",
+                stylers: [{ color: "#ffd966" }]
+            },
+            {
+                featureType: "road.highway",
+                elementType: "labels.text.fill",
+                stylers: [{ color: "#616161" }]
+            },
+            {
+                featureType: "road.arterial",
+                elementType: "geometry",
+                stylers: [{ color: "#ffffff" }]
+            },
+            {
+                featureType: "landscape",
+                elementType: "geometry",
+                stylers: [{ color: "#f0f4f0" }]
+            },
+            {
+                featureType: "landscape.natural",
+                elementType: "geometry",
+                stylers: [{ color: "#d4e7d4" }]
+            },
+            {
+                featureType: "poi",
+                elementType: "geometry",
+                stylers: [{ color: "#e8f5e9" }]
+            },
+            {
+                featureType: "poi.park",
+                elementType: "geometry",
+                stylers: [{ color: "#c8e6c9" }]
+            },
+            {
+                featureType: "poi.park",
+                elementType: "labels.text.fill",
+                stylers: [{ color: "#558b2f" }]
+            },
+            {
+                featureType: "transit",
+                elementType: "geometry",
+                stylers: [{ color: "#e0e0e0" }]
+            },
+            {
+                featureType: "administrative",
+                elementType: "geometry.stroke",
+                stylers: [{ color: "#c9c9c9" }]
+            },
+            {
+                featureType: "poi",
+                elementType: "labels",
+                stylers: [{ visibility: "off" }]
+            },
+            {
+                featureType: "poi.business",
+                stylers: [{ visibility: "off" }]
+            },
+            {
+                featureType: "transit",
+                elementType: "labels.icon",
+                stylers: [{ visibility: "off" }]
+            }
+        ],
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: true,
+        fullscreenControlOptions: {
+            position: google.maps.ControlPosition.RIGHT_TOP
+        },
+        zoomControl: true,
+        zoomControlOptions: {
+            position: google.maps.ControlPosition.RIGHT_CENTER
+        }
+    });
+    
+    // Agregar marcadores para cada SuperAmigo
+    {% if resultados %}
+    const superamigos = [
+        {% for host in resultados %}
+        {
+            nombre: "{{ host.nombre }}",
+            titulo: "{{ host.titulo|escapejs }}",
+            comuna: "{{ host.comuna }}",
+            precio: {{ host.precio_desde }},
+            url: "{% url 'perfil_superamigo' host.user_id %}",
+            fotoUrl: "{% if host.foto_perfil_url %}{{ host.foto_perfil_url }}{% else %}https://via.placeholder.com/80{% endif %}",
+            {% if host.latitude and host.longitude %}
+            // Coordenadas aproximadas (con offset de seguridad de ~200-500m)
+            lat: {{ host.latitude }},
+            lng: {{ host.longitude }}
+            {% else %}
+            // Coordenadas por defecto para Santiago (si no tiene ubicación configurada)
+            lat: -33.4489 + (Math.random() * 0.1 - 0.05),
+            lng: -70.6693 + (Math.random() * 0.1 - 0.05)
+            {% endif %}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    const bounds = new google.maps.LatLngBounds();
+    
+    superamigos.forEach((superamigo, index) => {
+        const marker = new google.maps.Marker({
+            position: { lat: superamigo.lat, lng: superamigo.lng },
+            map: map,
+            title: superamigo.nombre + " - Ubicación aproximada",
+            icon: {
+                url: '{% static "abcpet_app/images/patita.png" %}',
+                scaledSize: new google.maps.Size(48, 48),
+                anchor: new google.maps.Point(24, 48),
+                origin: new google.maps.Point(0, 0)
+            },
+            animation: google.maps.Animation.DROP
+        });
+        
+        bounds.extend(marker.getPosition());
+        
+        const infoWindow = new google.maps.InfoWindow({
+            content: `
+                <div style="padding: 0; width: 320px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; border-radius: 12px; overflow: hidden;">
+                    <!-- Sección de perfil -->
+                    <div style="padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <img src="${superamigo.fotoUrl}" 
+                                 alt="${superamigo.nombre}"
+                                 style="width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                            <div style="flex: 1; color: white;">
+                                <h3 style="margin: 0 0 6px 0; font-size: 20px; font-weight: 700;">${superamigo.nombre}</h3>
+                                <p style="margin: 0; font-size: 14px; opacity: 0.95; line-height: 1.4;">${superamigo.titulo}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección de ubicación -->
+                    <div style="padding: 16px 20px; background: white; border-bottom: 1px solid #eee;">
+                        <div style="display: flex; align-items: center; gap: 10px; color: #666;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <span style="font-size: 15px; font-weight: 500;">${superamigo.comuna}</span>
+                            <span style="font-size: 12px; background: #f0f0f0; padding: 4px 8px; border-radius: 12px; color: #666; margin-left: auto;">Ubicación aproximada</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Sección de precio y CTA -->
+                    <div style="padding: 20px; background: white;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+                            <div>
+                                <div style="font-size: 12px; color: #999; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">Desde</div>
+                                <div style="display: flex; align-items: baseline; gap: 4px;">
+                                    <span style="font-size: 28px; font-weight: 700; color: #1a1a1a;">$${superamigo.precio.toLocaleString('es-CL')}</span>
+                                </div>
+                                <div style="font-size: 13px; color: #666; margin-top: 2px;">por noche</div>
+                            </div>
+                            <a href="${superamigo.url}" 
+                               style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                      color: white; 
+                                      padding: 14px 24px; 
+                                      border-radius: 12px; 
+                                      text-decoration: none; 
+                                      font-size: 15px; 
+                                      font-weight: 600; 
+                                      white-space: nowrap;
+                                      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+                                      transition: transform 0.2s;
+                                      display: inline-flex;
+                                      align-items: center;
+                                      gap: 8px;">
+                                Ver perfil
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `
+        });
+        
+        marker.addListener('click', () => {
+            infoWindow.open(map, marker);
+        });
+    });
+    
+    // Ajustar el mapa para mostrar todos los marcadores
+    if (superamigos.length > 0) {
+        map.fitBounds(bounds);
+        
+        // Limitar el zoom para no acercarse demasiado
+        google.maps.event.addListenerOnce(map, 'bounds_changed', function() {
+            if (map.getZoom() > 14) {
+                map.setZoom(14);
+            }
+        });
+    }
+    {% else %}
+    // Mostrar mensaje cuando no hay resultados
+    new google.maps.Marker({
+        position: santiago,
+        map: map,
+        title: "Santiago, Chile"
+    });
+    {% endif %}
+}
+
 // Size buttons toggle
-document.querySelectorAll('.size-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-        this.classList.toggle('active');
-        updateSizeInput();
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            this.classList.toggle('active');
+            updateSizeInput();
+        });
     });
 });
 
@@ -684,39 +1475,50 @@ function updateSizeInput() {
     document.getElementById('tamano-input').value = selected.join(',');
 }
 
-// Auto-submit form on change
-document.getElementById('filter-form').addEventListener('change', function() {
-    this.submit();
+// Auto-submit del formulario de filtros
+document.addEventListener('DOMContentLoaded', function() {
+    const filterForm = document.querySelector('.filters-sidebar form');
+    
+    if (filterForm) {
+        // Escuchar cambios en todos los selects y inputs
+        const filterInputs = filterForm.querySelectorAll('select, input[type="number"], input[type="date"]');
+        
+        filterInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                // Enviar el formulario automáticamente
+                filterForm.submit();
+            });
+        });
+
+        // Para los botones de tamaño, agregar submit después de actualizar
+        const sizeButtons = document.querySelectorAll('.size-btn');
+        sizeButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Esperar un poco para que se actualice el input oculto
+                setTimeout(() => {
+                    filterForm.submit();
+                }, 100);
+            });
+        });
+
+        // Hacer el sidebar colapsable en móvil
+        const sidebarTitle = document.querySelector('.filters-header h2');
+        const filtersSidebar = document.querySelector('.filters-sidebar');
+        
+        if (sidebarTitle && window.innerWidth <= 768) {
+            sidebarTitle.addEventListener('click', function() {
+                filtersSidebar.classList.toggle('collapsed');
+            });
+        }
+    }
+    }
 });
-
-// Initialize map (Santiago, Chile)
-const map = L.map('map').setView([-33.4489, -70.6693], 12);
-
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap contributors'
-}).addTo(map);
-
-// Add markers for each sitter
-{% if resultados %}
-{% for host in resultados %}
-    {% if host.comuna %}
-    // Aquí agregaríamos las coordenadas reales de cada host
-    const marker{{ forloop.counter }} = L.marker([-33.4489 + Math.random() * 0.1 - 0.05, -70.6693 + Math.random() * 0.1 - 0.05]).addTo(map);
-    marker{{ forloop.counter }}.bindPopup('<b>{{ host.nombre }}</b><br>${{ host.precio_desde|floatformat:0 }}/noche');
-    {% endif %}
-{% endfor %}
-{% endif %}
-
-// Circle showing 5km radius
-L.circle([-33.4489, -70.6693], {
-    color: '#000',
-    fillColor: '#000',
-    fillOpacity: 0.1,
-    radius: 5000
-}).addTo(map);
-
-// Hide map placeholder once loaded
-document.querySelector('.map-placeholder').style.display = 'none';
 </script>
+
+<!-- Cargar Google Maps API -->
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCTqY6mupNwC4OOQWVBpAFcAGrAvG_9bwg&callback=initMap&libraries=places"></script>
 {% endblock %}
 
+{% block footer %}
+<!-- Footer oculto en esta página -->
+{% endblock %}
