@@ -289,7 +289,25 @@ body {
         font-size: 24px;
     }
     .stats-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr); /* 2 columnas en móvil */
+        gap: 12px; /* Espacio más pequeño en móvil */
+    }
+    .stat-card {
+        padding: 16px; /* Padding más pequeño en móvil */
+    }
+    .stat-icon {
+        font-size: 28px; /* Ícono un poco más pequeño */
+        width: 56px;
+        height: 56px;
+    }
+    .stat-number {
+        font-size: 28px; /* Número más compacto */
+    }
+    .stat-label {
+        font-size: 13px; /* Texto más pequeño */
+    }
+    .stat-change {
+        font-size: 12px; /* Cambio más pequeño */
     }
     .actions-grid {
         grid-template-columns: 1fr;
