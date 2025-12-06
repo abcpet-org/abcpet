@@ -274,7 +274,7 @@ if USE_S3:
     AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com'
     
     # S3 File Settings
-    AWS_DEFAULT_ACL = 'public-read'  # Los archivos son públicos por defecto
+    AWS_DEFAULT_ACL = None  # Usar la configuración del bucket (ACLs deshabilitadas)
     AWS_S3_OBJECT_PARAMETERS = {
         'CacheControl': 'max-age=86400',  # Cache de 1 día
     }
