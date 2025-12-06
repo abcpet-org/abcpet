@@ -2392,6 +2392,8 @@ def login_step5(request):
                     otp.save()
                     
                     # Autenticar al usuario (iniciar sesión automáticamente)
+                    # Especificar el backend explícitamente para múltiples backends
+                    user.backend = 'django.contrib.auth.backends.ModelBackend'
                     login(request, user)
                     
                     # Limpiar datos temporales de registro de la sesión
