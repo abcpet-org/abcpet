@@ -655,15 +655,21 @@ def update_profile_picture(request):
 
             # Validar tipo de archivo
             if not profile_picture.content_type.startswith('image'):
-                return JsonResponse({'success': False, 'message': 'El archivo debe ser una imagen'})
+                return JsonResponse({'success': False, 'error': 'El archivo debe ser una imagen'})
 
             # Validar tamaño (5MB máximo)
             if profile_picture.size > 5 * 1024 * 1024:
-                return JsonResponse({'success': False, 'message': 'El archivo es demasiado grande (máximo 5MB)'})
+                return JsonResponse({'success': False, 'error': 'El archivo es demasiado grande (máximo 5MB)'})
 
             # Guardar la imagen
+            print(f"📤 Intentando subir foto de perfil para usuario {user.email}")
+            print(f"📁 Nombre del archivo: {profile_picture.name}")
+            print(f"📊 Tamaño: {profile_picture.size} bytes")
+            
             user_profile.profile_picture = profile_picture
             user_profile.save()
+            
+            print(f"✅ Foto guardada exitosamente en: {user_profile.profile_picture.url}")
 
             return JsonResponse({
                 'success': True,
@@ -672,10 +678,13 @@ def update_profile_picture(request):
             })
 
         except Exception as e:
-            print(f"Error en update_profile_picture: {e}")
-            return JsonResponse({'success': False, 'message': str(e)})
+            import traceback
+            error_details = traceback.format_exc()
+            print(f"❌ Error en update_profile_picture: {e}")
+            print(f"📋 Traceback completo:\n{error_details}")
+            return JsonResponse({'success': False, 'error': f'Error al subir la imagen: {str(e)}'})
 
-    return JsonResponse({'success': False, 'message': 'No se recibió ninguna imagen'})
+    return JsonResponse({'success': False, 'error': 'No se recibió ninguna imagen'})
 
 @login_required
 @csrf_exempt
