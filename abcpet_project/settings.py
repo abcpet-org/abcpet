@@ -132,9 +132,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'multiselectfield',
     'mathfilters',
-
-
-    
+    'storages',  # AWS S3 storage
 ]
 
 
@@ -259,12 +257,40 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_COOKIE_AGE = 1209600  # Duración de la sesión en segundos (2 semanas, por ejemplo)
 
 
-# Definir las rutas de los archivos de medios para producción
-# URL base para los archivos de medios
-MEDIA_URL = '/media/'
+# ===============================================
+# AWS S3 Configuration for Media Files
+# ===============================================
+# Configuración de AWS S3 para almacenamiento persistente de archivos
+USE_S3 = os.environ.get('USE_S3', 'False') == 'True'
 
-# Ruta en el sistema de archivos donde se almacenarán los archivos de medios
-MEDIA_ROOT = BASE_DIR / 'media'
+if USE_S3:
+    # AWS Settings
+    AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+    AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+    AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME', 'abcpet')
+    AWS_S3_REGION_NAME = os.environ.get('AWS_S3_REGION_NAME', 'us-east-1')
+    
+    # S3 Custom Domain (para URLs públicas)
+    AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com'
+    
+    # S3 File Settings
+    AWS_DEFAULT_ACL = 'public-read'  # Los archivos son públicos por defecto
+    AWS_S3_OBJECT_PARAMETERS = {
+        'CacheControl': 'max-age=86400',  # Cache de 1 día
+    }
+    
+    # Static and Media Files
+    AWS_LOCATION = 'media'  # Carpeta dentro del bucket para media files
+    MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{AWS_LOCATION}/'
+    DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+    
+    print("✅ AWS S3 Storage configurado correctamente")
+else:
+    # Local file storage (desarrollo)
+    MEDIA_URL = '/media/'
+    MEDIA_ROOT = BASE_DIR / 'media'
+    print("⚠️  Usando almacenamiento local (no persistente en Render)")
+
 
     
 
