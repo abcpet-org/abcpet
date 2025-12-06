@@ -84,11 +84,34 @@
         border-radius: 8px;
         padding: 24px;
         transition: all 0.2s ease;
+        display: flex;
+        flex-direction: column;
     }
 
     .stat-card:hover {
         border-color: #000;
         background: #fff;
+    }
+    
+    .stat-action-btn {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 8px 16px;
+        background: #fff;
+        border: 1.5px solid #000;
+        border-radius: 6px;
+        color: #000;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    
+    .stat-action-btn:hover {
+        background: #000;
+        color: #fff;
     }
 
     .stat-header {
@@ -392,6 +415,7 @@
             </div>
             <p class="stat-value">{{ reservas_activas }}</p>
             <p class="stat-change">Activas</p>
+            <a href="{% url 'reservas_superamigo' %}" class="stat-action-btn">Gestionar reservas</a>
         </div>
 
         <div class="stat-card">
@@ -401,18 +425,10 @@
             </div>
             <p class="stat-value">{{ solicitudes_pendientes }}</p>
             <p class="stat-change">Pendientes</p>
+            <a href="{% url 'reservas_superamigo' %}" class="stat-action-btn">Ver solicitudes</a>
         </div>
 
         <div class="stat-card">
-            <div class="stat-header">
-                <p class="stat-label">Calificación</p>
-                <div class="stat-icon">⭐</div>
-            </div>
-            <p class="stat-value">5.0</p>
-            <p class="stat-change positive">Excelente</p>
-        </div>
-
-        <div class="stat-card" style="cursor: pointer;" onclick="window.location.href='{% url 'reservas_superamigo' %}'">
             <div class="stat-header">
                 <p class="stat-label">Mensajes</p>
                 <div class="stat-icon">💬</div>
@@ -421,6 +437,26 @@
             <p class="stat-change" style="{% if mensajes_no_leidos > 0 %}color: #ef4444; font-weight: 600;{% endif %}">
                 {% if mensajes_no_leidos > 0 %}Sin leer{% else %}Al día{% endif %}
             </p>
+            <a href="{% url 'reservas_superamigo' %}" class="stat-action-btn">Abrir mensajes</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <p class="stat-label">Finanzas</p>
+                <div class="stat-icon">�</div>
+            </div>
+            <p class="stat-value">${{ total_ingresos|default:"0" }}</p>
+            <p class="stat-change positive">Total</p>
+            <a href="{% url 'superamigo:finanzas' %}" class="stat-action-btn">Ver finanzas</a>
+        </div>
+    </div>
+
+    <!-- Rating Card -->
+    <div class="section" style="margin-bottom: 48px;">
+        <div class="action-card" style="max-width: 400px; margin: 0 auto; text-align: center; cursor: default;">
+            <div style="font-size: 48px; margin-bottom: 12px;">⭐</div>
+            <p class="stat-value" style="font-size: 42px; margin: 0;">5.0</p>
+            <p class="stat-change positive" style="font-size: 16px; margin-top: 8px;">Excelente calificación</p>
         </div>
     </div>
 
