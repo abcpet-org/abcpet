@@ -10,6 +10,7 @@ from .models.servicios import (
 )
 from .models.perfil import InformacionBasicaHost, FotoGaleriaHost, MascotaHost
 from .models.verificacion import TestimonioHost, VerificacionHost
+from .models.solicitudes import SolicitudReserva
 
 
 @admin.register(ProgresoRegistroHost)
@@ -101,3 +102,84 @@ class VerificacionHostAdmin(admin.ModelAdmin):
     ]
     search_fields = ['user__email', 'user__first_name', 'user__last_name']
     readonly_fields = ['fecha_creacion', 'fecha_actualizacion', 'verificacion_completa']
+
+
+@admin.register(SolicitudReserva)
+class SolicitudReservaAdmin(admin.ModelAdmin):
+    list_display = [
+        'numero_reserva',
+        'cliente',
+        'superamigo',
+        'servicio_tipo',
+        'estado',
+        'fecha_inicio',
+        'fecha_fin',
+        'precio_total',
+        'fecha_creacion'
+    ]
+    list_filter = [
+        'estado',
+        'servicio_tipo',
+        'fecha_inicio',
+        'fecha_creacion'
+    ]
+    search_fields = [
+        'numero_reserva',
+        'cliente__email',
+        'cliente__first_name',
+        'cliente__last_name',
+        'superamigo__email',
+        'superamigo__first_name',
+        'superamigo__last_name'
+    ]
+    readonly_fields = [
+        'numero_reserva',
+        'fecha_creacion',
+        'fecha_actualizacion',
+        'fecha_confirmacion_host',
+        'fecha_confirmacion_cliente'
+    ]
+    ordering = ['-fecha_creacion']
+    date_hierarchy = 'fecha_inicio'
+    
+    fieldsets = (
+        ('Información de Reserva', {
+            'fields': ('numero_reserva', 'estado', 'servicio_tipo')
+        }),
+        ('Participantes', {
+            'fields': ('cliente', 'superamigo')
+        }),
+        ('Fechas', {
+            'fields': (
+                'fecha_inicio',
+                'hora_inicio',
+                'fecha_fin',
+                'hora_fin',
+                'fecha_creacion',
+                'fecha_actualizacion',
+                'fecha_confirmacion_host',
+                'fecha_confirmacion_cliente'
+            )
+        }),
+        ('Detalles del Servicio', {
+            'fields': (
+                'numero_mascotas',
+                'detalles_mascotas',
+                'necesidades_especiales'
+            )
+        }),
+        ('Información Financiera', {
+            'fields': (
+                'precio_total',
+                'metodo_pago',
+                'pago_confirmado'
+            )
+        }),
+        ('Mensajes', {
+            'fields': ('mensaje_cliente', 'mensaje_superamigo')
+        }),
+    )
+    
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.select_related('cliente', 'superamigo')
