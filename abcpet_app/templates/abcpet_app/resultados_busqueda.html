@@ -2114,6 +2114,15 @@
 
 <!-- Google Maps API -->
 <script>
+// Timeout de seguridad para ocultar el preloader (máximo 5 segundos)
+setTimeout(() => {
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    if (loadingOverlay && loadingOverlay.classList.contains('active')) {
+        console.log('⏱️ Timeout: Ocultando preloader después de 5 segundos');
+        loadingOverlay.classList.remove('active');
+    }
+}, 5000);
+
 // Variable global para el mapa
 let globalMap;
 
@@ -2502,6 +2511,14 @@ function initMap() {
     {% endif %}
     
     console.log('✅ Mapa inicializado correctamente');
+    
+    // Ocultar el preloader cuando el mapa esté listo
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    if (loadingOverlay) {
+        setTimeout(() => {
+            loadingOverlay.classList.remove('active');
+        }, 300);
+    }
 }
 
 // Size buttons toggle
@@ -2665,7 +2682,7 @@ window.addEventListener('resize', function() {
 </script>
 
 <!-- Cargar Google Maps API -->
-<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCTqY6mupNwC4OOQWVBpAFcAGrAvG_9bwg&callback=initMap&libraries=places&loading=async"></script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCTqY6mupNwC4OOQWVBpAFcAGrAvG_9bwg&callback=initMap&libraries=places,marker&loading=async"></script>
 {% endblock %}
 
 {% block footer %}
