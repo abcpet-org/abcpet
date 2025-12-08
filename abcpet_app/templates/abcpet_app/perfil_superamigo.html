@@ -1,5 +1,6 @@
 {% extends 'abcpet_app/base.html' %}
 {% load static %}
+{% load custom_filters %}
 
 {% block title %}{{ progreso.user.get_full_name }} - SuperAmigo - ABCPet{% endblock %}
 
@@ -7,9 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-     crossorigin=""/>
 <style>
     .main {
         max-width: none !important;
@@ -249,7 +247,7 @@
         display: flex;
         justify-content: space-between;
         align-items: start;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
     }
 
     .service-title {
@@ -262,8 +260,13 @@
         letter-spacing: -0.3px;
     }
 
-    .service-icon {
-        font-size: 32px;
+    .service-icon-svg {
+        width: 28px;
+        height: 28px;
+        stroke: #111;
+        fill: none;
+        stroke-width: 2;
+        flex-shrink: 0;
     }
 
     .service-price {
@@ -273,11 +276,71 @@
         letter-spacing: -0.5px;
     }
 
-    .service-details {
+    .service-brief {
         color: #6B7280;
         font-size: 15px;
-        line-height: 1.7;
+        line-height: 1.6;
         font-weight: 500;
+        margin-bottom: 12px;
+    }
+    
+    .service-details {
+        color: #6B7280;
+        font-size: 14px;
+        line-height: 1.8;
+        margin-top: 12px;
+        padding-top: 16px;
+        border-top: 1px solid #F3F4F6;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: all 0.3s ease-in-out;
+    }
+    
+    .service-details.expanded {
+        max-height: 1000px;
+        opacity: 1;
+    }
+    
+    .service-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 0;
+    }
+    
+    .service-detail-item svg {
+        flex-shrink: 0;
+    }
+    
+    .btn-toggle-details {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #F3F4F6;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #111;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .btn-toggle-details:hover {
+        background: #E5E7EB;
+        transform: translateY(-1px);
+    }
+    
+    .btn-toggle-details svg {
+        width: 16px;
+        height: 16px;
+        transition: transform 0.3s;
+    }
+    
+    .btn-toggle-details.expanded svg {
+        transform: rotate(180deg);
     }
 
     /* Mascotas */
@@ -393,8 +456,9 @@
         height: 100%;
     }
 
-    .leaflet-container {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    #map {
+        width: 100%;
+        height: 100%;
     }
 
     .map-label {
@@ -510,11 +574,30 @@
     .calendar-day.available {
         background: white;
         color: #111;
+        cursor: pointer;
     }
 
     .calendar-day.available:hover {
-        background: #F0FDF4;
-        color: #15803D;
+        background: #FEF2F2;
+        color: #DC2626;
+    }
+    
+    .calendar-day.selected-start,
+    .calendar-day.selected-end {
+        background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
+        color: white !important;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+    }
+    
+    .calendar-day.in-range {
+        background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%) !important;
+        color: #DC2626 !important;
+        font-weight: 500;
+    }
+    
+    .calendar-day.selected-start.selected-end {
+        background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
     }
 
     .calendar-legend {
@@ -642,6 +725,16 @@
 
     /* Responsive */
     @media (max-width: 968px) {
+        .profile-wrapper {
+            padding: 20px 16px;
+            padding-bottom: 100px; /* Espacio para la navbar inferior */
+        }
+        
+        .profile-hero {
+            padding: 24px 20px;
+            border-radius: 16px;
+        }
+        
         .content-grid {
             grid-template-columns: 1fr;
         }
@@ -649,22 +742,213 @@
         .hero-top {
             grid-template-columns: 1fr;
             text-align: center;
+            gap: 24px;
         }
 
         .hero-avatar, .hero-avatar-placeholder {
+            width: 120px;
+            height: 120px;
             margin: 0 auto;
+            font-size: 48px;
         }
-
+        
         .hero-name {
+            font-size: 28px;
             justify-content: center;
+            flex-direction: column;
+            gap: 8px;
+            letter-spacing: -0.5px;
         }
-
+        
+        .star-badge {
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+        
+        .verified-badge {
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+        
         .hero-location {
+            font-size: 14px;
             justify-content: center;
         }
 
         .hero-stats {
             grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .stat-item {
+            padding: 12px;
+        }
+        
+        .stat-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+        }
+        
+        .section-card {
+            padding: 20px 16px;
+            border-radius: 16px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+        }
+        
+        .capability-item {
+            padding: 12px;
+            font-size: 13px;
+        }
+        
+        .capability-icon {
+            width: 36px;
+            height: 36px;
+        }
+        
+        .capability-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .services-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .service-card {
+            padding: 16px;
+        }
+        
+        .service-name {
+            font-size: 15px;
+        }
+        
+        .service-price {
+            font-size: 20px;
+        }
+        
+        .review-card {
+            padding: 16px;
+        }
+        
+        .reviewer-name {
+            font-size: 14px;
+        }
+        
+        /* Bottom Navbar Mobile Optimizado */
+        .bottom-navbar {
+            padding: 12px 16px;
+            border-top: 1px solid #E5E5E5;
+            box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+        }
+        
+        .navbar-left {
+            gap: 12px;
+        }
+        
+        .navbar-avatar,
+        .navbar-avatar-placeholder {
+            width: 40px;
+            height: 40px;
+            font-size: 16px;
+            border-width: 1px;
+        }
+        
+        .navbar-name {
+            font-size: 14px;
+            line-height: 1.2;
+        }
+        
+        .navbar-price {
+            font-size: 12px;
+            line-height: 1.2;
+        }
+        
+        .btn-reservar {
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 8px;
+        }
+    }
+    
+    /* Mobile muy pequeño */
+    @media (max-width: 480px) {
+        .profile-wrapper {
+            padding: 16px 12px;
+            padding-bottom: 90px;
+        }
+        
+        .bottom-navbar {
+            padding: 10px 12px;
+            flex-wrap: nowrap;
+        }
+        
+        .navbar-left {
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .navbar-avatar,
+        .navbar-avatar-placeholder {
+            width: 36px;
+            height: 36px;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .navbar-info {
+            min-width: 0;
+            overflow: hidden;
+        }
+        
+        .navbar-name {
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .navbar-price {
+            font-size: 11px;
+            white-space: nowrap;
+        }
+        
+        .btn-reservar {
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .hero-name {
+            font-size: 24px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+        }
+    }
+        
+        .review-text {
+            font-size: 13px;
+        }
+        
+        #map {
+            height: 300px;
+            border-radius: 12px;
         }
     }
 </style>
@@ -771,6 +1055,55 @@
                             <div class="stat-label">Respuesta</div>
                         </div>
                     </div>
+                    
+                    {% for servicio in servicios %}
+                        {% if servicio.acepta_gatos %}
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2">
+                                    <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
+                                    <path d="M9 14.5v.5"/>
+                                    <path d="M15 14.5v.5"/>
+                                    <path d="M9.5 12a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z"/>
+                                    <path d="M15.5 12a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z"/>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#10B981" stroke="none">
+                                        <circle cx="12" cy="12" r="12"/>
+                                        <polyline points="6 12 10 16 18 8" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <div class="stat-label">Acepta gatos</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if servicios %}
+                    <div class="stat-item">
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2">
+                                <path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"/>
+                                <path d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/>
+                                <path d="M8 14v.5"/>
+                                <path d="M16 14v.5"/>
+                                <path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/>
+                                <path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309m-9.243-6.082A8.801 8.801 0 0 1 12 5c.78 0 1.5.108 2.161.306"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="#10B981" stroke="none">
+                                    <circle cx="12" cy="12" r="12"/>
+                                    <polyline points="6 12 10 16 18 8" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="stat-label">Acepta perros</div>
+                        </div>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -797,21 +1130,158 @@
                     <div class="service-card">
                         <div class="service-header">
                             <div class="service-title">
-                                <span class="service-icon">{{ servicio.icono }}</span>
+                                <!-- Ícono SVG moderno según tipo de servicio -->
+                                {% if servicio.tipo == 'hospedaje' %}
+                                <svg class="service-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                                </svg>
+                                {% elif servicio.tipo == 'cuidado_casa' %}
+                                <svg class="service-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                                </svg>
+                                {% elif servicio.tipo == 'guarderia' %}
+                                <svg class="service-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                {% elif servicio.tipo == 'paseos' %}
+                                <svg class="service-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                                {% else %}
+                                <svg class="service-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                                {% endif %}
                                 <span>{{ servicio.nombre }}</span>
                             </div>
-                            <div class="service-price">${{ servicio.precio|floatformat:0 }}</div>
+                            <div class="service-price">{{ servicio.precio|format_price_clp }}</div>
                         </div>
+                        
+                        <div class="service-brief">
+                            {{ servicio.descripcion }}
+                        </div>
+                        
+                        <button class="btn-toggle-details" onclick="toggleServiceDetails(this)">
+                            Ver detalles
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        
                         <div class="service-details">
-                            <strong>{{ servicio.descripcion }}</strong>
                             {% if servicio.tipo == 'hospedaje' %}
-                                <br><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: middle; margin-right: 4px;"><polyline points="20 6 9 17 4 12"/></svg> Acepta hasta {{ servicio.max_mascotas }} mascotas
-                                {% if servicio.acepta_cachorros %}<br><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: middle; margin-right: 4px;"><polyline points="20 6 9 17 4 12"/></svg> Acepta cachorros{% endif %}
-                                {% if servicio.tiene_jardin %}<br><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: middle; margin-right: 4px;"><polyline points="20 6 9 17 4 12"/></svg> Tiene jardín/patio{% endif %}
-                                <br>Tamaños:
-                                {% if servicio.tamanos_aceptados.pequeno %}Pequeño {% endif %}
-                                {% if servicio.tamanos_aceptados.mediano %}Mediano {% endif %}
-                                {% if servicio.tamanos_aceptados.grande %}Grande{% endif %}
+                                <div class="service-detail-item">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                    <span>Acepta hasta {{ servicio.max_mascotas }} mascota{{ servicio.max_mascotas|pluralize }}</span>
+                                </div>
+                                
+                                <div class="service-detail-item">
+                                    {% if servicio.acepta_cachorros %}
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    <span>Acepta cachorros</span>
+                                    {% else %}
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                    <span>No acepta cachorros</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="service-detail-item">
+                                    {% if servicio.acepta_gatos %}
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    <span>Acepta gatos</span>
+                                    {% else %}
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                    <span>No acepta gatos</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="service-detail-item">
+                                    {% if servicio.tiene_jardin %}
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                    </svg>
+                                    <span>Tiene jardín/patio</span>
+                                    {% else %}
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                    <span>No tiene jardín/patio</span>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if servicio.tiene_jardin %}
+                                <div class="service-detail-item">
+                                    {% if servicio.jardin_cercado %}
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                    <span>Jardín cercado</span>
+                                    {% else %}
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                                    </svg>
+                                    <span>Jardín no cercado</span>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                                
+                                <div class="service-detail-item" style="font-weight: 600; margin-top: 8px;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <circle cx="12" cy="12" r="6"></circle>
+                                        <circle cx="12" cy="12" r="2"></circle>
+                                    </svg>
+                                    <span>Tamaños aceptados:</span>
+                                </div>
+                                
+                                {% if servicio.tamanos_aceptados.pequeno %}
+                                <div class="service-detail-item" style="padding-left: 24px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    <span>Pequeño (0-10kg)</span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if servicio.tamanos_aceptados.mediano %}
+                                <div class="service-detail-item" style="padding-left: 24px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    <span>Mediano (11-25kg)</span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if servicio.tamanos_aceptados.grande %}
+                                <div class="service-detail-item" style="padding-left: 24px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    <span>Grande (26-40kg)</span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if servicio.tamanos_aceptados.gigante %}
+                                <div class="service-detail-item" style="padding-left: 24px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    <span>Gigante (41kg+)</span>
+                                </div>
+                                {% endif %}
                             {% endif %}
                         </div>
                     </div>
@@ -950,6 +1420,12 @@
                         <span>No disponible</span>
                     </div>
                 </div>
+                
+                <div style="padding: 12px 24px; background: #F0F9FF; border-top: 2px solid #E0F2FE; text-align: center;">
+                    <p style="margin: 0; font-size: 13px; color: #0369A1; font-weight: 500;">
+                        💡 Haz clic en dos fechas para seleccionar un rango y reservar
+                    </p>
+                </div>
             </div>
 
             <!-- Disponibilidad -->
@@ -1019,7 +1495,7 @@
         <div class="navbar-info">
             <div class="navbar-name">{{ progreso.user.get_full_name }}</div>
             {% if servicios %}
-            <div class="navbar-price">${{ servicios.0.precio|floatformat:0 }} / {{ servicios.0.unidad }}</div>
+            <div class="navbar-price">{{ servicios.0.precio|format_price_clp }}</div>
             {% endif %}
         </div>
     </div>
@@ -1028,9 +1504,7 @@
     </a>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-     crossorigin=""></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCTqY6mupNwC4OOQWVBpAFcAGrAvG_9bwg"></script>
 
 <script>
 // Coordenadas aproximadas de comunas de Chile (centro de la comuna)
@@ -1137,70 +1611,116 @@ const comunaCoords = {
 const comuna = '{{ info_basica.comuna }}';
 const coords = comunaCoords[comuna] || [-33.4489, -70.6693]; // Default: Santiago
 
-// Crear mapa con estilo moderno
-const map = L.map('map', {
+// Crear mapa de Google Maps
+const map = new google.maps.Map(document.getElementById('map'), {
+    center: { lat: coords[0], lng: coords[1] },
+    zoom: 12,
+    disableDefaultUI: true,
     zoomControl: false,
-    scrollWheelZoom: false,
-    dragging: false,
-    doubleClickZoom: false,
-    boxZoom: false,
-    keyboard: false,
-    tap: false
-}).setView(coords, 12);
-
-// Tile layer con estilo moderno y minimalista
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: 'abcd',
-    maxZoom: 20
-}).addTo(map);
-
-// Círculo de 5km con degradado (usando múltiples círculos)
-const radiusKm = 5;
-const circleOptions = {
-    color: '#667eea',
-    fillColor: '#667eea',
-    fillOpacity: 0.15,
-    weight: 2,
-    opacity: 0.6
-};
-
-// Círculo principal de 5km
-L.circle(coords, {
-    ...circleOptions,
-    radius: radiusKm * 1000 // metros
-}).addTo(map);
-
-// Círculos adicionales para efecto degradado
-L.circle(coords, {
-    ...circleOptions,
-    fillOpacity: 0.25,
-    opacity: 0.7,
-    radius: 3500
-}).addTo(map);
-
-L.circle(coords, {
-    ...circleOptions,
-    fillOpacity: 0.35,
-    opacity: 0.8,
-    radius: 2000
-}).addTo(map);
-
-// Marcador central con icono personalizado
-const centerIcon = L.divIcon({
-    className: 'custom-marker',
-    html: '<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>',
-    iconSize: [20, 20],
-    iconAnchor: [10, 10]
+    scrollwheel: false,
+    gestureHandling: 'none',
+    styles: [
+        {
+            featureType: 'all',
+            elementType: 'geometry',
+            stylers: [{ color: '#f5f5f5' }]
+        },
+        {
+            featureType: 'water',
+            elementType: 'geometry',
+            stylers: [{ color: '#e9e9e9' }]
+        },
+        {
+            featureType: 'water',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: '#9e9e9e' }]
+        },
+        {
+            featureType: 'road',
+            elementType: 'geometry',
+            stylers: [{ color: '#ffffff' }]
+        },
+        {
+            featureType: 'road.arterial',
+            elementType: 'labels.text.fill',
+            stylers: [{ color: '#757575' }]
+        },
+        {
+            featureType: 'road.highway',
+            elementType: 'geometry',
+            stylers: [{ color: '#dadada' }]
+        },
+        {
+            featureType: 'poi',
+            elementType: 'geometry',
+            stylers: [{ color: '#eeeeee' }]
+        },
+        {
+            featureType: 'poi.park',
+            elementType: 'geometry',
+            stylers: [{ color: '#e5e5e5' }]
+        },
+        {
+            featureType: 'transit',
+            elementType: 'geometry',
+            stylers: [{ color: '#eeeeee' }]
+        }
+    ]
 });
 
-L.marker(coords, { icon: centerIcon }).addTo(map);
+// Círculo de 5km (radio de servicio)
+const radiusKm = 5;
+const serviceCircle = new google.maps.Circle({
+    strokeColor: '#667eea',
+    strokeOpacity: 0.6,
+    strokeWeight: 2,
+    fillColor: '#667eea',
+    fillOpacity: 0.15,
+    map: map,
+    center: { lat: coords[0], lng: coords[1] },
+    radius: radiusKm * 1000 // en metros
+});
+
+// Círculos adicionales para efecto degradado
+new google.maps.Circle({
+    strokeOpacity: 0,
+    fillColor: '#667eea',
+    fillOpacity: 0.25,
+    map: map,
+    center: { lat: coords[0], lng: coords[1] },
+    radius: 3500
+});
+
+new google.maps.Circle({
+    strokeOpacity: 0,
+    fillColor: '#667eea',
+    fillOpacity: 0.35,
+    map: map,
+    center: { lat: coords[0], lng: coords[1] },
+    radius: 2000
+});
+
+// Marcador central personalizado
+const marker = new google.maps.Marker({
+    position: { lat: coords[0], lng: coords[1] },
+    map: map,
+    icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: 10,
+        fillColor: '#667eea',
+        fillOpacity: 1,
+        strokeColor: '#ffffff',
+        strokeWeight: 3
+    }
+});
 </script>
 
 <script>
-// Calendario de disponibilidad
+// Calendario de disponibilidad con selección de rango
 const blockedDates = {{ dias_bloqueados_json|safe }};
 let currentDate = new Date();
+let selectedStartDate = null;
+let selectedEndDate = null;
 
 const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
     'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
@@ -1229,17 +1749,39 @@ function renderCalendar(year, month) {
     
     // Días del mes actual
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
     for (let i = 1; i <= lastDay.getDate(); i++) {
+        const currentDateObj = new Date(year, month, i);
+        currentDateObj.setHours(0, 0, 0, 0);
+        
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
         const isToday = today.getDate() === i && today.getMonth() === month && today.getFullYear() === year;
         const isBlocked = blockedDates.includes(dateStr);
+        const isPast = currentDateObj < today;
         
         let className = 'calendar-day';
         if (isToday) className += ' today';
-        if (isBlocked) className += ' blocked';
-        else if (i >= today.getDate() || month > today.getMonth() || year > today.getFullYear()) className += ' available';
+        if (isBlocked || isPast) {
+            className += ' blocked';
+        } else {
+            className += ' available';
+            
+            // Marcar fechas seleccionadas
+            if (selectedStartDate && currentDateObj.getTime() === selectedStartDate.getTime()) {
+                className += ' selected-start';
+            }
+            if (selectedEndDate && currentDateObj.getTime() === selectedEndDate.getTime()) {
+                className += ' selected-end';
+            }
+            // Marcar días en el rango
+            if (selectedStartDate && selectedEndDate && 
+                currentDateObj > selectedStartDate && currentDateObj < selectedEndDate) {
+                className += ' in-range';
+            }
+        }
         
-        days += `<div class="${className}">${i}</div>`;
+        days += `<div class="${className}" data-date="${dateStr}" data-timestamp="${currentDateObj.getTime()}">${i}</div>`;
     }
     
     // Días del próximo mes
@@ -1248,9 +1790,45 @@ function renderCalendar(year, month) {
     }
     
     document.getElementById('calendarDays').innerHTML = days;
+    
+    // Agregar event listeners a los días disponibles
+    document.querySelectorAll('.calendar-day.available').forEach(day => {
+        day.addEventListener('click', handleDayClick);
+    });
+}
+
+function handleDayClick(e) {
+    const clickedDate = new Date(parseInt(e.target.dataset.timestamp));
+    
+    // Si no hay fecha de inicio o ya hay rango completo, iniciar nueva selección
+    if (!selectedStartDate || (selectedStartDate && selectedEndDate)) {
+        selectedStartDate = clickedDate;
+        selectedEndDate = null;
+    } else {
+        // Ya hay fecha de inicio, establecer fecha de fin
+        if (clickedDate < selectedStartDate) {
+            // Si la fecha clickeada es anterior, intercambiar
+            selectedEndDate = selectedStartDate;
+            selectedStartDate = clickedDate;
+        } else {
+            selectedEndDate = clickedDate;
+        }
+        
+        // Redirigir a la página de solicitud con las fechas
+        const startStr = selectedStartDate.toISOString().split('T')[0];
+        const endStr = selectedEndDate.toISOString().split('T')[0];
+        window.location.href = `/host/{{ progreso.user.id }}/solicitar/?fecha_inicio=${startStr}&fecha_fin=${endStr}`;
+    }
+    
+    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
 }
 
 document.getElementById('prevMonth').addEventListener('click', () => {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+});
+
+document.getElementById('nextMonth').addEventListener('click', () => {
     currentDate.setMonth(currentDate.getMonth() - 1);
     renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
 });
@@ -1262,5 +1840,22 @@ document.getElementById('nextMonth').addEventListener('click', () => {
 
 // Renderizar calendario inicial
 renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+
+// Toggle de detalles de servicios
+function toggleServiceDetails(button) {
+    const serviceCard = button.closest('.service-card');
+    const detailsDiv = serviceCard.querySelector('.service-details');
+    
+    // Toggle expanded class
+    detailsDiv.classList.toggle('expanded');
+    button.classList.toggle('expanded');
+    
+    // Cambiar texto del botón
+    if (detailsDiv.classList.contains('expanded')) {
+        button.childNodes[0].textContent = 'Ocultar detalles ';
+    } else {
+        button.childNodes[0].textContent = 'Ver detalles ';
+    }
+}
 </script>
 {% endblock %}

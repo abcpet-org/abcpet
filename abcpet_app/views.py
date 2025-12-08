@@ -586,6 +586,62 @@ def mi_perfil(request):
     return render(request, 'abcpet_app/mi_perfil.html', context)
 
 
+@login_required
+@csrf_exempt
+def update_profile(request):
+    """
+    Vista para actualizar el perfil del usuario mediante AJAX
+    """
+    if request.method == 'POST':
+        try:
+            user = request.user
+            profile, created = UserProfile.objects.get_or_create(user=user)
+            
+            # Actualizar datos del usuario
+            user.first_name = request.POST.get('first_name', '').strip()
+            user.last_name = request.POST.get('last_name', '').strip()
+            user.save()
+            
+            # Actualizar datos del perfil
+            profile.rut = request.POST.get('rut', '').strip()
+            profile.phone_number = request.POST.get('phone_number', '').strip()
+            profile.genero = request.POST.get('genero', '').strip()
+            
+            # Fecha de nacimiento
+            fecha_nacimiento = request.POST.get('fecha_nacimiento', '').strip()
+            if fecha_nacimiento:
+                profile.fecha_nacimiento = fecha_nacimiento
+            
+            # Dirección (usar nombres correctos del modelo)
+            profile.country = request.POST.get('country', '').strip()
+            profile.region = request.POST.get('region', '').strip()
+            profile.comuna = request.POST.get('comuna', '').strip()
+            profile.calle_numero = request.POST.get('calle_numero', '').strip()
+            
+            # Foto de perfil (usar nombre correcto del modelo)
+            if request.FILES.get('profile_picture'):
+                profile.profile_picture = request.FILES['profile_picture']
+            
+            profile.save()
+            
+            # Respuesta exitosa
+            return JsonResponse({
+                'success': True,
+                'message': 'Perfil actualizado correctamente'
+            })
+            
+        except Exception as e:
+            return JsonResponse({
+                'success': False,
+                'errors': {'general': [str(e)]}
+            }, status=400)
+    
+    return JsonResponse({
+        'success': False,
+        'errors': {'general': ['Método no permitido']}
+    }, status=405)
+
+
 
 def agregar_tarjeta(request):
     if request.method == 'POST':
@@ -824,8 +880,28 @@ def crear_mascota(request):
                 mascota_foto = MascotaFoto(mascota=mascota, imagen=uploaded_file)
                 mascota_foto.save()
 
+            # Si es una petición AJAX, retornar JSON
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'mascota': {
+                        'id': mascota.id,
+                        'nombre': mascota.nombre_mascota,
+                        'tipo': mascota.tipo_mascota,
+                        'raza': mascota.raza,
+                    }
+                })
+            
             return redirect('dashboard')
         else:
+            # Si es AJAX y hay errores
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': False,
+                    'error': 'Por favor completa todos los campos correctamente',
+                    'errors': form.errors
+                }, status=400)
+            
             # Debug temporal para ver errores
             print(f"Form errors: {form.errors}")
     else:

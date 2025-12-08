@@ -1,4 +1,5 @@
 from django.urls import path, include, re_path
+from django.shortcuts import redirect
 from rest_framework.routers import DefaultRouter
 from rest_framework.authtoken.views import obtain_auth_token
 from django.contrib.auth import views as auth_views
@@ -11,7 +12,7 @@ from .views import (
     email_confirmed, email_confirm_invalid,
 
     # Vistas de dashboard y perfil de usuario
-    index, dashboard, dashboard_view, edit_profile, mi_perfil,
+    index, dashboard, dashboard_view, edit_profile, mi_perfil, update_profile,
     user_payment, user_wallet, save_profile_field, login_history,
     privacy_settings, billing_dashboard,
 
@@ -73,8 +74,9 @@ urlpatterns = [
     # Dashboard y perfil de usuario
     path('dashboard/', dashboard, name='dashboard'),
     path('dashboard/billing/', billing_dashboard, name='billing'),
-    path('edit_profile/', edit_profile, name='edit_profile'),
+    path('edit_profile/', lambda request: redirect('mi_perfil', permanent=True), name='edit_profile'),
     path('mi_perfil/', mi_perfil, name='mi_perfil'),
+    path('update_profile/', update_profile, name='update_profile'),
     path('user_payment/', user_payment, name='user_payment'),
     path('user_wallet/', user_wallet, name='user_wallet'),
     path('save_profile_field/', save_profile_field, name='save_profile_field'),

@@ -31,7 +31,7 @@ class BaseHostView(LoginRequiredMixin, CreateView):
         """Verificar que el usuario tenga perfil antes de continuar"""
         if not self.get_user_profile():
             messages.error(request, 'Debe completar su perfil antes de registrarse como host.')
-            return redirect('edit_profile')
+            return redirect('mi_perfil')
         
         # Verificar si ya tiene un host registrado
         existing_host = ABCPetHost.objects.filter(user=request.user).first()

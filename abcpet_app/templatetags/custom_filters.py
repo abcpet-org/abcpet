@@ -37,6 +37,16 @@ def format_currency(value):
     except (ValueError, TypeError):
         return "0"
 
+@register.filter(name='format_price_clp')
+def format_price_clp(value):
+    """Formatea un precio en formato CLP chileno: $28.000"""
+    try:
+        valor = int(float(value))
+        formatted = f"{valor:,}".replace(',', '.')
+        return f"${formatted}"
+    except (ValueError, TypeError):
+        return "$0"
+
 @register.filter(name='mul')
 def mul(value, arg):
     """Multiplica el valor por el argumento"""

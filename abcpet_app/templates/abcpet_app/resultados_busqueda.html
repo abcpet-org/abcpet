@@ -1,5 +1,6 @@
 {% extends 'abcpet_app/base.html' %}
 {% load static %}
+{% load humanize %}
 
 {% block title %}Encuentra tu SuperAmigo - ABC Pet{% endblock %}
 
@@ -37,13 +38,14 @@
     /* Container Principal - Full Screen */
     .search-layout {
         display: flex;
-        height: 100vh;
+        height: calc(100vh - 100px);
         margin: 0;
         padding: 0;
         width: 100vw;
         position: fixed;
-        top: 0;
+        top: 100px;
         left: 0;
+        z-index: 1;
     }
     
     /* En móvil, permitir scroll natural */
@@ -55,17 +57,19 @@
         }
     }
 
-    /* Sidebar Filtros - 25% */
+    /* Sidebar Filtros - 22% */
     .filters-sidebar {
-        width: 25%;
-        min-width: 320px;
-        max-width: 380px;
+        width: 22%;
+        min-width: 260px;
+        max-width: 320px;
         background: #ffffff;
-        border-right: 1px solid #e5e5e5;
+        border-right: 1px solid #EBEBEB;
         overflow-y: auto;
         padding: 0;
-        height: 100vh;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        padding-top: 0;
+        height: 100%;
+        box-shadow: 2px 0 8px rgba(0,0,0,0.03);
+        flex-shrink: 0;
     }
     
     /* En móvil: full width y altura automática */
@@ -78,6 +82,7 @@
             overflow-y: visible !important;
             border-right: none;
             border-bottom: 2px solid #ddd;
+            padding-top: 0 !important;
         }
     }
     
@@ -85,31 +90,62 @@
         position: sticky;
         top: 0;
         background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
-        padding: 24px 24px;
+        padding: 20px 24px;
         border-bottom: none;
         z-index: 10;
         box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        cursor: default;
+        user-select: none;
+        transition: background 0.2s ease;
     }
     
     .filters-header h2 {
         margin: 0;
-        font-size: 22px;
-        font-weight: 700;
+        font-size: 18px;
+        font-weight: 600;
         color: #ffffff;
-        letter-spacing: -0.5px;
+        letter-spacing: -0.3px;
         display: flex;
         align-items: center;
-        gap: 12px;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+    
+    .filters-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
     
     .filters-header-icon {
-        width: 24px;
-        height: 24px;
+        width: 20px;
+        height: 20px;
         stroke: #ffffff;
+    }
+    
+    .filters-toggle-icon {
+        width: 20px;
+        height: 20px;
+        stroke: #ffffff;
+        transition: transform 0.3s ease;
+        display: none;
+    }
+    
+    .filters-toggle-icon.rotated {
+        transform: rotate(180deg);
     }
     
     .filters-content {
         padding: 20px 24px;
+        max-height: none;
+        overflow: visible;
+    }
+    
+    .filters-content.collapsed {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        padding: 0 24px;
     }
 
     .filter-section {
@@ -275,6 +311,7 @@
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         margin-bottom: 12px;
         letter-spacing: -0.3px;
+        display: block;
     }
 
     .apply-filters-btn:hover {
@@ -298,6 +335,7 @@
         color: #666;
         cursor: pointer;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        display: block;
     }
 
     .reset-filters-btn:hover {
@@ -305,14 +343,20 @@
         border-color: #000;
         color: #000;
     }
+    
+    /* Ocultar botones mobile en desktop */
+    .filter-actions {
+        display: none;
+    }
 
-    /* Results Column - 45% */
+    /* Results Column - 40% */
     .results-column {
-        width: 45%;
+        width: 40%;
         overflow-y: auto;
-        padding: 24px;
+        padding: 20px;
         background: #f8f9fa;
-        height: 100vh;
+        height: 100%;
+        flex-shrink: 0;
     }
     
     /* En móvil: altura automática y sin overflow-y */
@@ -327,209 +371,495 @@
 
     .results-header {
         background: #fff;
-        padding: 20px 24px;
+        padding: 16px 20px;
         border-radius: 12px;
-        margin-bottom: 20px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        margin-bottom: 16px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        border: 1px solid #EBEBEB;
     }
 
     .results-title {
-        font-size: 22px;
-        font-weight: 700;
-        color: #000;
-        margin: 0 0 8px 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #222222;
+        margin: 0 0 4px 0;
     }
 
     .results-subtitle {
-        font-size: 15px;
-        color: #666;
+        font-size: 14px;
+        color: #717171;
         margin: 0;
     }
 
-    /* Sitter Card */
+    /* Sitter Card - Estilo Airbnb Moderno */
     .sitter-card {
         background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 16px;
+        border: 1px solid #EBEBEB;
+        border-radius: 12px;
         padding: 0;
-        margin-bottom: 20px;
-        transition: all 0.3s;
-        cursor: pointer;
+        margin-bottom: 16px;
+        transition: all 0.2s ease;
         overflow: hidden;
     }
 
     .sitter-card:hover {
-        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-        transform: translateY(-2px);
-        border-color: #FF385C;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        transform: translateY(-1px);
+        border-color: #222222;
     }
 
     .sitter-header {
-        display: flex;
-        gap: 20px;
-        padding: 24px;
+        display: grid;
+        grid-template-columns: 80px 1fr;
+        gap: 16px;
+        padding: 16px;
+        align-items: start;
     }
 
     .sitter-photo {
-        width: 100px;
-        height: 100px;
-        border-radius: 12px;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
         object-fit: cover;
         flex-shrink: 0;
-        border: 3px solid #f0f0f0;
+        border: 2px solid #F7F7F7;
     }
 
     .sitter-photo-placeholder {
-        width: 100px;
-        height: 100px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #FF385C 0%, #FF6B8A 100%);
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #E0E0E0 0%, #BDBDBD 100%);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 40px;
         flex-shrink: 0;
-        border: 3px solid #f0f0f0;
+        border: 2px solid #F7F7F7;
+    }
+    
+    .sitter-photo-placeholder svg {
+        width: 40px;
+        height: 40px;
+        stroke: #fff;
+        fill: none;
     }
 
     .sitter-info {
         flex: 1;
         min-width: 0;
     }
-
-    .sitter-name {
-        font-size: 20px;
-        font-weight: 700;
-        color: #000;
-        margin: 0 0 8px 0;
+    
+    .sitter-name-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+    }
+    
+    .sitter-quick-stats {
         display: flex;
         align-items: center;
         gap: 8px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+    
+    .quick-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        background: #F7F7F7;
+        border-radius: 12px;
+        font-size: 12px;
+        color: #222222;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+    
+    .quick-stat svg {
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+    }
+    
+    .quick-stat svg[fill="currentColor"] {
+        fill: #FFB400;
+    }
+    
+    .quick-stat svg[stroke="currentColor"] {
+        stroke: #222222;
+    }
+    
+    .sitter-price-section {
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 8px;
+        border-top: 1px solid #EBEBEB;
+        margin-top: 8px;
+    }
+
+    .sitter-name {
+        font-size: 17px;
+        font-weight: 600;
+        color: #222222;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
     }
 
     .sitter-badge {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
-        color: #fff;
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 12px;
+        background: #FFD700;
+        color: #222222;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
         font-weight: 600;
+    }
+    
+    .sitter-badge svg {
+        width: 12px;
+        height: 12px;
+        fill: #222222;
     }
 
     .verified-badge {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        color: #22c55e;
+        gap: 4px;
+        font-size: 11px;
+        color: #008489;
         font-weight: 500;
-        margin-top: 4px;
+        margin-bottom: 4px;
+    }
+    
+    .verified-badge svg {
+        width: 12px;
+        height: 12px;
+        stroke: #008489;
+        fill: none;
     }
 
     .sitter-title {
-        font-size: 15px;
-        color: #444;
-        margin: 8px 0;
-        line-height: 1.5;
+        font-size: 13px;
+        color: #717171;
+        margin: 2px 0 6px 0;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
     .sitter-location {
-        font-size: 14px;
-        color: #666;
+        font-size: 12px;
+        color: #717171;
         display: flex;
         align-items: center;
-        gap: 6px;
-        margin-top: 8px;
+        gap: 4px;
+        margin-top: 2px;
+    }
+    
+    .sitter-location svg {
+        width: 13px;
+        height: 13px;
+        stroke: #717171;
+        fill: none;
+        flex-shrink: 0;
     }
 
     .sitter-price {
-        text-align: right;
-        padding-right: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
     }
 
     .price-from {
-        font-size: 12px;
-        color: #999;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
+        font-size: 11px;
+        color: #717171;
+        font-weight: 400;
     }
 
     .price-amount {
-        font-size: 28px;
-        font-weight: 700;
-        color: #FF385C;
+        font-size: 20px;
+        font-weight: 600;
+        color: #222222;
         display: block;
         line-height: 1.2;
+        margin: 2px 0;
     }
 
     .price-period {
-        font-size: 13px;
-        color: #666;
+        font-size: 12px;
+        color: #717171;
+        font-weight: 400;
+    }
+    
+    .btn-reserve {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 20px;
+        background: #222222;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+    
+    .btn-reserve:hover {
+        background: #000000;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        color: #fff;
+    }
+    
+    .btn-reserve:active {
+        transform: translateY(0);
     }
 
     .sitter-stats {
         display: flex;
-        gap: 20px;
+        gap: 16px;
         align-items: center;
-        padding: 16px 24px;
-        background: #f8f9fa;
-        border-top: 1px solid #e5e5e5;
+        padding: 12px 16px;
+        background: #F7F7F7;
+        border-top: 1px solid #EBEBEB;
+        flex-wrap: wrap;
     }
 
     .stat-item {
         display: flex;
         align-items: center;
-        gap: 6px;
-        font-size: 14px;
-        color: #444;
+        gap: 5px;
+        font-size: 13px;
+        color: #222222;
+        font-weight: 400;
+    }
+    
+    .stat-item svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
     }
 
     .star-rating {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 4px;
         font-weight: 600;
-        color: #000;
+        color: #222222;
+    }
+    
+    .star-rating svg {
+        fill: #FFB400;
+        stroke: none;
+        width: 14px;
+        height: 14px;
     }
 
     .sitter-availability {
-        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-        border-top: 1px solid #86efac;
-        padding: 12px 24px;
-        font-size: 14px;
-        color: #166534;
+        background: #F0F8F7;
+        border-top: 1px solid #EBEBEB;
+        padding: 10px 16px;
+        font-size: 13px;
+        color: #008489;
         font-weight: 500;
         display: flex;
         align-items: center;
+        gap: 6px;
+    }
+    
+    .sitter-availability svg {
+        width: 14px;
+        height: 14px;
+        stroke: #008489;
+        fill: none;
+    }
+    
+    /* Servicios en formato compacto */
+    .sitter-services {
+        display: flex;
         gap: 8px;
+        padding: 12px 16px;
+        border-top: 1px solid #EBEBEB;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .service-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        background: #F7F7F7;
+        border-radius: 20px;
+        font-size: 12px;
+        color: #222222;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .service-badge:hover {
+        background: #EBEBEB;
+    }
+    
+    .service-badge svg {
+        width: 14px;
+        height: 14px;
+        stroke: #222222;
+        fill: none;
+    }
+    
+    .service-name {
+        font-size: 12px;
+        color: #222222;
+        font-weight: 500;
     }
 
-    /* Map Column - 30% */
+    /* Map Column - 38% */
     .map-column {
-        width: 30%;
+        width: 38%;
         position: relative;
-        background: #e5e5e5;
-        height: 100vh;
+        background: #e8f5e9;
+        height: 100%;
+        border-radius: 0;
+        overflow: hidden;
+        min-height: 500px;
+        flex-shrink: 0;
     }
 
     #map {
         width: 100%;
         height: 100%;
+        position: relative;
+        min-height: 500px;
+        background: #f0f0f0;
     }
     
-    /* En móvil: altura fija y orden arriba */
+    /* Estilo moderno para controles del mapa */
+    #map .gm-style .gm-style-iw-c {
+        padding: 0 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important;
+        max-width: 340px !important;
+        overflow: visible !important;
+    }
+    
+    #map .gm-style .gm-style-iw-d {
+        overflow: visible !important;
+        padding: 0 !important;
+        max-height: none !important;
+    }
+    
+    /* Remover todos los scrolls */
+    #map .gm-style-iw-chr {
+        overflow: visible !important;
+        max-height: none !important;
+    }
+    
+    #map .gm-style .gm-style-iw-t::after {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+    }
+    
+    /* Botón cerrar del InfoWindow - visible y negro */
+    #map .gm-style .gm-style-iw-tc::after {
+        background: rgba(0,0,0,0.7) !important;
+    }
+    
+    /* Ocultar el botón cerrar predeterminado de Google Maps */
+    #map .gm-ui-hover-effect {
+        display: none !important;
+    }
+    
+    #map .gm-style-iw-tc {
+        display: none !important;
+    }
+    
+    /* Mejorar controles del mapa */
+    #map .gm-bundled-control {
+        margin: 16px !important;
+    }
+    
+    #map .gm-bundled-control .gmnoprint button {
+        background: white !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15) !important;
+        border-radius: 8px !important;
+        border: none !important;
+        width: 40px !important;
+        height: 40px !important;
+    }
+    
+    #map .gm-bundled-control .gmnoprint button:hover {
+        background: #f5f5f5 !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important;
+    }
+    
+    #map .gm-fullscreen-control {
+        background: white !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15) !important;
+        border-radius: 8px !important;
+        margin: 16px !important;
+    }
+    
+    #map .gm-fullscreen-control:hover {
+        background: #f5f5f5 !important;
+    }
+    
+    /* En móvil: altura mejorada y orden arriba */
     @media (max-width: 768px) {
         .map-column {
             width: 100% !important;
-            height: 300px !important;
+            height: 350px !important;
             order: -1;
+            border-radius: 0;
         }
         
         #map {
-            height: 300px !important;
+            height: 350px !important;
+        }
+        
+        /* InfoWindow más compacto en mobile */
+        #map .gm-style .gm-style-iw-c {
+            max-width: 260px !important;
+            border-radius: 12px !important;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2) !important;
+            overflow: visible !important;
+        }
+        
+        #map .gm-style .gm-style-iw-d {
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        
+        /* Remover scroll interno */
+        #map .gm-style-iw-chr {
+            overflow: visible !important;
+            max-height: none !important;
+        }
+        
+        /* Controles del mapa más grandes en mobile */
+        #map .gm-bundled-control .gmnoprint button {
+            width: 44px !important;
+            height: 44px !important;
+            margin: 8px !important;
+        }
+        
+        #map .gm-fullscreen-control {
+            margin: 8px !important;
         }
     }
 
@@ -543,9 +873,17 @@
     }
 
     .empty-icon {
-        font-size: 72px;
-        opacity: 0.3;
-        margin-bottom: 20px;
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 24px;
+        opacity: 0.2;
+    }
+    
+    .empty-icon svg {
+        width: 100%;
+        height: 100%;
+        stroke: #000;
+        fill: none;
     }
 
     .empty-title {
@@ -866,12 +1204,12 @@
         color: #166534;
     }
 
-    /* Map Column - 30% */
+    /* Map Column - 30% (Duplicado para compatibilidad) */
     .map-column {
         width: 30%;
         position: relative;
         background: #e5e5e5;
-        height: 100vh;
+        height: 100%;
     }
 
     #map {
@@ -952,26 +1290,451 @@
 
     /* Responsive para móvil */
     @media (max-width: 768px) {
-        /* Ya configurado arriba en cada sección */
+        .results-main {
+            padding: 12px 16px;
+        }
+        
         .sitter-card {
-            flex-direction: column;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
             border-radius: 12px;
+        }
+        
+        .sitter-header {
+            grid-template-columns: 56px 1fr;
+            gap: 12px;
+            padding: 14px 16px;
         }
 
         .sitter-photo,
         .sitter-photo-placeholder {
-            width: 80px;
-            height: 80px;
+            width: 56px;
+            height: 56px;
         }
         
-        .sitter-header {
+        .sitter-photo-placeholder svg {
+            width: 28px;
+            height: 28px;
+        }
+        
+        .sitter-name-row {
             flex-direction: column;
-            text-align: center;
+            align-items: flex-start;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+        
+        .sitter-name {
+            font-size: 16px;
+            line-height: 1.3;
+        }
+        
+        .sitter-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+        }
+        
+        .sitter-badge svg {
+            width: 10px;
+            height: 10px;
+        }
+        
+        .verified-badge {
+            font-size: 10px;
+            margin-bottom: 2px;
+        }
+        
+        .verified-badge svg {
+            width: 11px;
+            height: 11px;
+        }
+        
+        .sitter-title {
+            font-size: 12px;
+            margin: 2px 0 4px 0;
+        }
+        
+        .sitter-location {
+            font-size: 11px;
+            margin-top: 2px;
+        }
+        
+        .sitter-location svg {
+            width: 12px;
+            height: 12px;
+        }
+        
+        .sitter-quick-stats {
+            gap: 6px;
+            margin-top: 6px;
+        }
+        
+        .quick-stat {
+            padding: 3px 8px;
+            font-size: 11px;
+            border-radius: 10px;
+        }
+        
+        .quick-stat svg {
+            width: 12px;
+            height: 12px;
+        }
+        
+        .sitter-price-section {
+            grid-column: 2;
+            padding-top: 10px;
+            margin-top: 6px;
+            gap: 10px;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
         }
         
         .sitter-price {
-            text-align: center;
+            flex-direction: row;
+            align-items: baseline;
+            gap: 4px;
+        }
+        
+        .price-from {
+            font-size: 10px;
+            display: none;
+        }
+        
+        .price-amount {
+            font-size: 18px;
+            margin: 0;
+            line-height: 1;
+        }
+        
+        .price-period {
+            font-size: 11px;
+        }
+        
+        .btn-reserve {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            gap: 4px;
+        }
+        
+        .btn-reserve svg {
+            width: 14px;
+            height: 14px;
+        }
+        
+        .sitter-stats {
+            padding: 10px 16px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            font-size: 11px;
+        }
+        
+        .stat-item svg {
+            width: 14px;
+            height: 14px;
+        }
+        
+        .sitter-services {
+            padding: 10px 16px;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .service-badge {
+            padding: 5px 10px;
+            font-size: 11px;
+            border-radius: 6px;
+        }
+        
+        .service-badge svg {
+            width: 13px;
+            height: 13px;
+        }
+        
+        .sitter-availability {
+            padding: 10px 16px;
+            font-size: 11px;
+        }
+        
+        .sitter-availability svg {
+            width: 14px;
+            height: 14px;
+        }
+        
+        /* Ajustar filtros en móvil - UX Mejorada */
+        .filters-sidebar {
+            max-height: none;
+            overflow: visible;
+            position: relative;
+        }
+        
+        .filters-header {
+            padding: 16px 20px;
+            background: #FFFFFF;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border-bottom: 1px solid #F0F0F0;
+            cursor: pointer;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .filters-header:active {
+            background: #F9F9F9;
+        }
+        
+        .filters-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111;
+            justify-content: space-between;
+        }
+        
+        .filters-header-icon {
+            stroke: #111;
+            width: 20px;
+            height: 20px;
+        }
+        
+        .filters-toggle-icon {
+            display: block !important;
+            stroke: #111;
+            width: 20px;
+            height: 20px;
+        }
+        
+        .filters-content {
+            padding: 0;
+            background: #FAFAFA;
+        }
+        
+        /* Cerrado por defecto en móvil */
+        .filters-content.collapsed {
+            display: none;
+        }
+        
+        .filter-section {
+            margin-bottom: 0;
+            padding: 20px;
+            background: white;
+            border-bottom: 1px solid #F0F0F0;
+        }
+        
+        .filter-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: #111;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .filter-title-icon {
+            width: 18px;
+            height: 18px;
+            stroke: #484848;
+        }
+        
+        /* Checkboxes y radio buttons más grandes para touch */
+        .filter-section input[type="checkbox"],
+        .filter-section input[type="radio"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+        
+        .filter-section label {
+            font-size: 14px;
+            padding: 12px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #484848;
+            transition: color 0.2s;
+        }
+        
+        .filter-section label:active {
+            color: #111;
+        }
+        
+        /* Input de precio mejorado */
+        .price-range input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #E5E5E5;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #111;
+            transition: all 0.2s;
+        }
+        
+        .price-range input:focus {
+            outline: none;
+            border-color: #111;
+            box-shadow: 0 0 0 4px rgba(0,0,0,0.05);
+        }
+        
+        /* Botones de acción mejorados */
+        .filter-actions {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding: 16px 20px;
+            border-top: 1px solid #F0F0F0;
+            display: flex;
+            gap: 12px;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+            z-index: 50;
+        }
+        
+        .filter-actions button {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-apply-filters {
+            background: #111;
+            color: white;
+        }
+        
+        .btn-apply-filters:active {
+            background: #000;
+            transform: scale(0.98);
+        }
+        
+        .btn-clear-filters {
+            background: #F5F5F5;
+            color: #111;
+            border: 1px solid #E5E5E5;
+        }
+        
+        .btn-clear-filters:active {
+            background: #EFEFEF;
+            transform: scale(0.98);
+        }
+        
+        /* Badge contador de filtros activos */
+        .filter-count-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 8px;
+            background: #111;
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+        
+        /* Mostrar botones mobile, ocultar desktop */
+        .filter-actions {
+            display: flex !important;
+        }
+        
+        .apply-filters-btn,
+        .reset-filters-btn {
+            display: none !important;
+        }
+        
+        /* Ajustar resultados en mobile */
+        .results-column {
+            padding: 12px;
+        }
+        
+        .filter-input,
+        .filter-select {
+            padding: 10px 14px;
+            font-size: 13px;
+        }
+        
+        .filter-checkbox-label {
+            font-size: 13px;
+            padding: 6px;
+        }
+    }
+    
+    /* Responsive para móvil muy pequeño */
+    @media (max-width: 480px) {
+        .results-main {
+            padding: 10px 12px;
+        }
+        
+        .sitter-card {
+            margin-bottom: 10px;
+        }
+        
+        .sitter-header {
+            grid-template-columns: 50px 1fr;
+            gap: 10px;
+            padding: 12px 14px;
+        }
+        
+        .sitter-photo,
+        .sitter-photo-placeholder {
+            width: 50px;
+            height: 50px;
+        }
+        
+        .sitter-photo-placeholder svg {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .sitter-name {
+            font-size: 15px;
+        }
+        
+        .sitter-title {
+            font-size: 11px;
+        }
+        
+        .sitter-location {
+            font-size: 10px;
+        }
+        
+        .quick-stat {
+            padding: 2px 6px;
+            font-size: 10px;
+        }
+        
+        .quick-stat svg {
+            width: 11px;
+            height: 11px;
+        }
+        
+        .price-amount {
+            font-size: 16px;
+        }
+        
+        .price-period {
+            font-size: 10px;
+        }
+        
+        .btn-reserve {
+            padding: 7px 12px;
+            font-size: 12px;
+        }
+        
+        .sitter-stats,
+        .sitter-services,
+        .sitter-availability {
+            padding: 8px 14px;
         }
     }
 
@@ -1021,12 +1784,18 @@
 <div class="search-layout">
     <!-- Sidebar Filtros (25%) -->
     <div class="filters-sidebar">
-        <div class="filters-header">
+        <div class="filters-header" id="filters-header-toggle">
             <h2>
-                <svg class="filters-header-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                <div class="filters-header-left">
+                    <svg class="filters-header-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                    Filtros
+                    <span class="filter-count-badge" id="filter-count" style="display: none;">0</span>
+                </div>
+                <svg class="filters-toggle-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
-                Filtros
             </h2>
         </div>
         
@@ -1042,12 +1811,12 @@
                     </h3>
                     <select name="servicio" class="filter-select">
                         <option value="">Todos los servicios</option>
-                        <option value="hospedaje" {% if servicio == 'hospedaje' %}selected{% endif %}>🏠 Hospedaje</option>
-                        <option value="cuidado_casa" {% if servicio == 'cuidado_casa' %}selected{% endif %}>🏡 Cuidado en Casa</option>
-                        <option value="guarderia" {% if servicio == 'guarderia' %}selected{% endif %}>🎒 Guardería</option>
-                        <option value="paseos" {% if servicio == 'paseos' %}selected{% endif %}>🐕 Paseos</option>
-                        <option value="visitas" {% if servicio == 'visitas' %}selected{% endif %}>🚪 Visitas</option>
-                        <option value="entrenamiento" {% if servicio == 'entrenamiento' %}selected{% endif %}>🎓 Entrenamiento</option>
+                        <option value="hospedaje" {% if servicio == 'hospedaje' %}selected{% endif %}>Hospedaje</option>
+                        <option value="cuidado_casa" {% if servicio == 'cuidado_casa' %}selected{% endif %}>Cuidado en Casa</option>
+                        <option value="guarderia" {% if servicio == 'guarderia' %}selected{% endif %}>Guardería</option>
+                        <option value="paseos" {% if servicio == 'paseos' %}selected{% endif %}>Paseos</option>
+                        <option value="visitas" {% if servicio == 'visitas' %}selected{% endif %}>Visitas</option>
+                        <option value="entrenamiento" {% if servicio == 'entrenamiento' %}selected{% endif %}>Entrenamiento</option>
                     </select>
                 </div>
 
@@ -1171,7 +1940,7 @@
                     </div>
                 </div>
 
-                <!-- Botones de acción -->
+                <!-- Botones de acción (Desktop) -->
                 <button type="submit" class="apply-filters-btn">
                     Aplicar filtros
                 </button>
@@ -1179,6 +1948,16 @@
                     Limpiar filtros
                 </button>
             </form>
+            
+            <!-- Botones de acción móvil (sticky bottom) -->
+            <div class="filter-actions">
+                <button type="button" class="btn-clear-filters" onclick="clearAllFilters()">
+                    Limpiar
+                </button>
+                <button type="button" class="btn-apply-filters" onclick="applyFilters()">
+                    Mostrar resultados
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1198,59 +1977,126 @@
 
         {% if resultados %}
             {% for host in resultados %}
-            <div class="sitter-card" onclick="window.location.href='{% url 'perfil_superamigo' host.user_id %}'">
+            <div class="sitter-card">
                 <div class="sitter-header">
                     {% if host.foto_url %}
                     <img src="{{ host.foto_url }}" alt="{{ host.nombre }}" class="sitter-photo">
                     {% else %}
-                    <div class="sitter-photo-placeholder">🐾</div>
+                    <div class="sitter-photo-placeholder">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
                     {% endif %}
                     
                     <div class="sitter-info">
-                        <h3 class="sitter-name">
-                            {{ host.nombre }}
-                            {% if host.anos_experiencia >= 2 %}
-                            <span class="sitter-badge">⭐ Estrella</span>
-                            {% endif %}
-                        </h3>
+                        <div class="sitter-name-row">
+                            <h3 class="sitter-name">
+                                {{ host.nombre }}
+                                {% if host.anos_experiencia >= 2 %}
+                                <span class="sitter-badge">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                    </svg>
+                                    Estrella
+                                </span>
+                                {% endif %}
+                            </h3>
+                            <div class="sitter-quick-stats">
+                                <span class="quick-stat">
+                                    <svg viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                    </svg>
+                                    5.0
+                                </span>
+                                <span class="quick-stat">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    {{ host.anos_experiencia }} años
+                                </span>
+                                {% if host.servicios %}
+                                <span class="quick-stat">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    {{ host.servicios|length }} servicio{{ host.servicios|length|pluralize }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
                         <div class="verified-badge">
-                            ✓ Verificado y Aprobado
+                            <svg viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Verificado
                         </div>
                         <p class="sitter-title">{{ host.titulo }}</p>
                         <p class="sitter-location">
-                            📍 {{ host.comuna }}, {{ host.region }}
+                            <svg viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            {{ host.comuna }}, {{ host.region }}
                         </p>
                     </div>
                     
-                    <div class="sitter-price">
-                        <span class="price-from">desde</span>
-                        <span class="price-amount">${{ host.precio_desde|floatformat:0 }}</span>
-                        <span class="price-period">por noche</span>
+                    <div class="sitter-price-section">
+                        <div class="sitter-price">
+                            <span class="price-from">desde</span>
+                            <span class="price-amount">${{ host.precio_desde|floatformat:0|intcomma }}</span>
+                            <span class="price-period">por noche</span>
+                        </div>
+                        <a href="{% url 'perfil_superamigo' host.user_id %}" class="btn-reserve" onclick="event.stopPropagation()">
+                            Ver perfil
+                        </a>
                     </div>
                 </div>
-
-                <div class="sitter-stats">
-                    <div class="stat-item star-rating">
-                        ⭐ 5.0
+                
+                {% if host.servicios %}
+                <div class="sitter-services">
+                    {% for servicio in host.servicios %}
+                    <div class="service-badge" title="{{ servicio.nombre }} - ${{ servicio.precio|floatformat:0|intcomma }}">
+                        {% if servicio.tipo == 'hospedaje' %}
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        {% elif servicio.tipo == 'cuidado_casa' %}
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        {% elif servicio.tipo == 'guarderia' %}
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        {% elif servicio.tipo == 'paseos' %}
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        {% elif servicio.tipo == 'visitas' %}
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        {% elif servicio.tipo == 'entrenamiento' %}
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                        {% endif %}
+                        <span class="service-name">{{ servicio.nombre }}</span>
                     </div>
-                    <div class="stat-item">
-                        🏆 {{ host.anos_experiencia }} años de experiencia
-                    </div>
-                    {% if host.servicios %}
-                    <div class="stat-item">
-                        🎯 {{ host.servicios|length }} servicio{{ host.servicios|length|pluralize }}
-                    </div>
-                    {% endif %}
+                    {% endfor %}
                 </div>
-
-                <div class="sitter-availability">
-                    ✓ Disponible ahora • Responde rápido
-                </div>
+                {% endif %}
             </div>
             {% endfor %}
         {% else %}
             <div class="empty-state">
-                <div class="empty-icon">🔍</div>
+                <div class="empty-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
                 <h2 class="empty-title">No se encontraron SuperAmigos</h2>
                 <p class="empty-description">
                     Intenta ajustar tus filtros de búsqueda o busca en una ubicación diferente.<br>
@@ -1262,31 +2108,61 @@
 
     <!-- Map Column (30%) -->
     <div class="map-column">
-        <div id="map"></div>
+        <div id="map" style="width: 100%; height: 100%;"></div>
     </div>
 </div>
 
 <!-- Google Maps API -->
 <script>
+// Variable global para el mapa
+let globalMap;
+
 // Definir la función initMap antes de cargar la API
 function initMap() {
+    console.log('🗺️ Inicializando Google Maps...');
+    
+    const mapContainer = document.getElementById('map');
+    console.log('📦 Contenedor del mapa:', mapContainer);
+    console.log('📏 Dimensiones del contenedor:', mapContainer.offsetWidth, 'x', mapContainer.offsetHeight);
+    
+    if (!mapContainer) {
+        console.error('❌ No se encontró el contenedor del mapa');
+        return;
+    }
+    
+    if (mapContainer.offsetWidth === 0 || mapContainer.offsetHeight === 0) {
+        console.warn('⚠️ El contenedor no tiene dimensiones, reintentando en 500ms...');
+        setTimeout(initMap, 500);
+        return;
+    }
+    
     // Centro en Santiago, Chile
     const santiago = { lat: -33.4489, lng: -70.6693 };
     
-    const map = new google.maps.Map(document.getElementById('map'), {
+    globalMap = new google.maps.Map(mapContainer, {
         zoom: 12,
         center: santiago,
         styles: [
-            // Estilo moderno y limpio inspirado en apps actuales
+            // Estilo ultra moderno inspirado en Airbnb y apps actuales
+            {
+                featureType: "all",
+                elementType: "labels.text.fill",
+                stylers: [{ color: "#484848" }]
+            },
+            {
+                featureType: "all",
+                elementType: "labels.text.stroke",
+                stylers: [{ visibility: "off" }]
+            },
             {
                 featureType: "all",
                 elementType: "geometry",
-                stylers: [{ color: "#f5f5f5" }]
+                stylers: [{ color: "#f0f0f0" }]
             },
             {
                 featureType: "water",
                 elementType: "geometry",
-                stylers: [{ color: "#c9e5f7" }]
+                stylers: [{ color: "#b5d5f5" }]
             },
             {
                 featureType: "water",
@@ -1300,18 +2176,28 @@ function initMap() {
             },
             {
                 featureType: "road",
+                elementType: "geometry.stroke",
+                stylers: [{ color: "#e8e8e8" }, { weight: 0.5 }]
+            },
+            {
+                featureType: "road",
                 elementType: "labels.text.fill",
-                stylers: [{ color: "#696969" }]
+                stylers: [{ color: "#717171" }]
+            },
+            {
+                featureType: "road",
+                elementType: "labels.icon",
+                stylers: [{ visibility: "off" }]
             },
             {
                 featureType: "road.highway",
                 elementType: "geometry",
-                stylers: [{ color: "#ffd966" }]
+                stylers: [{ color: "#ffffff" }]
             },
             {
                 featureType: "road.highway",
-                elementType: "labels.text.fill",
-                stylers: [{ color: "#616161" }]
+                elementType: "geometry.stroke",
+                stylers: [{ color: "#dadada" }, { weight: 0.8 }]
             },
             {
                 featureType: "road.arterial",
@@ -1321,67 +2207,126 @@ function initMap() {
             {
                 featureType: "landscape",
                 elementType: "geometry",
-                stylers: [{ color: "#f0f4f0" }]
+                stylers: [{ color: "#f5f5f5" }]
             },
             {
                 featureType: "landscape.natural",
                 elementType: "geometry",
-                stylers: [{ color: "#d4e7d4" }]
+                stylers: [{ color: "#e8f4e8" }]
             },
             {
                 featureType: "poi",
                 elementType: "geometry",
-                stylers: [{ color: "#e8f5e9" }]
+                stylers: [{ color: "#f0f5f0" }]
+            },
+            {
+                featureType: "poi",
+                elementType: "labels.text.fill",
+                stylers: [{ color: "#6b9a6b" }]
             },
             {
                 featureType: "poi.park",
                 elementType: "geometry",
-                stylers: [{ color: "#c8e6c9" }]
+                stylers: [{ color: "#d4e8d4" }]
             },
             {
                 featureType: "poi.park",
                 elementType: "labels.text.fill",
-                stylers: [{ color: "#558b2f" }]
+                stylers: [{ color: "#5a8f5a" }]
             },
             {
                 featureType: "transit",
                 elementType: "geometry",
-                stylers: [{ color: "#e0e0e0" }]
+                stylers: [{ color: "#e5e5e5" }]
+            },
+            {
+                featureType: "transit.station",
+                elementType: "labels.icon",
+                stylers: [{ visibility: "off" }]
             },
             {
                 featureType: "administrative",
                 elementType: "geometry.stroke",
-                stylers: [{ color: "#c9c9c9" }]
+                stylers: [{ color: "#d0d0d0" }, { weight: 0.5 }]
             },
             {
-                featureType: "poi",
-                elementType: "labels",
-                stylers: [{ visibility: "off" }]
+                featureType: "administrative.neighborhood",
+                elementType: "labels.text.fill",
+                stylers: [{ color: "#888888" }]
             },
             {
                 featureType: "poi.business",
                 stylers: [{ visibility: "off" }]
             },
             {
-                featureType: "transit",
-                elementType: "labels.icon",
+                featureType: "poi.medical",
                 stylers: [{ visibility: "off" }]
+            },
+            {
+                featureType: "poi.school",
+                stylers: [{ visibility: "off" }]
+            },
+            {
+                featureType: "poi.sports_complex",
+                stylers: [{ visibility: "simplified" }]
             }
         ],
         mapTypeControl: false,
         streetViewControl: false,
         fullscreenControl: true,
         fullscreenControlOptions: {
-            position: google.maps.ControlPosition.RIGHT_TOP
+            position: google.maps.ControlPosition.TOP_RIGHT
         },
         zoomControl: true,
         zoomControlOptions: {
             position: google.maps.ControlPosition.RIGHT_CENTER
-        }
+        },
+        gestureHandling: 'greedy',
+        minZoom: 10,
+        maxZoom: 18
     });
     
     // Agregar marcadores para cada SuperAmigo
     {% if resultados %}
+    
+    // Variable global para el InfoWindow actual abierto
+    window.currentInfoWindow = null;
+    
+    // Función global para cerrar el InfoWindow desde el botón personalizado
+    window.closeCurrentInfoWindow = function() {
+        if (window.currentInfoWindow) {
+            window.currentInfoWindow.close();
+            window.currentInfoWindow = null;
+        }
+    };
+    
+    // Función para obtener SVG según el tipo de servicio
+    function getServiceSvg(nombre, isMobile) {
+        const size = isMobile ? '14' : '16';
+        const svgMap = {
+            'Hospedaje': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`,
+            'Guardería': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+            'Paseo': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 4 0 0 1-4-4V8z"></path><path d="M6 1v4M10 1v4M14 1v4"></path></svg>`,
+            'Visita': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
+            'Adiestramiento': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`,
+            'Baño': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-.5C4.683 3 4 3.683 4 4.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"></path><line x1="10" y1="5" x2="8" y2="7"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="7" y1="19" x2="7" y2="22"></line><line x1="17" y1="19" x2="17" y2="22"></line></svg>`,
+            'Peluquería': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`,
+            'Veterinario': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>`,
+            'Medicamento': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>`,
+            'Transporte': `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>`
+        };
+        
+        // Buscar por nombre exacto o similar
+        for (let key in svgMap) {
+            if (nombre.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(nombre.toLowerCase())) {
+                return svgMap[key];
+            }
+        }
+        
+        // SVG por defecto si no encuentra coincidencia
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#484848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+    }
+    
     const superamigos = [
         {% for host in resultados %}
         {
@@ -1409,128 +2354,141 @@ function initMap() {
         {% endfor %}
     ];
     
+    console.log('👥 Total SuperAmigos para mostrar en el mapa:', superamigos.length);
+    console.log('📊 Datos de SuperAmigos:', superamigos);
+    
     const bounds = new google.maps.LatLngBounds();
     
     superamigos.forEach((superamigo, index) => {
+        console.log(`📍 Agregando marcador ${index + 1}:`, superamigo.nombre, `(${superamigo.lat}, ${superamigo.lng})`);
+        
         const marker = new google.maps.Marker({
             position: { lat: superamigo.lat, lng: superamigo.lng },
-            map: map,
+            map: globalMap,
             title: superamigo.nombre + " - Ubicación aproximada",
             icon: {
                 url: '{% static "abcpet_app/images/patita.png" %}',
-                scaledSize: new google.maps.Size(48, 48),
-                anchor: new google.maps.Point(24, 48),
+                scaledSize: new google.maps.Size(40, 40),
+                anchor: new google.maps.Point(20, 40),
                 origin: new google.maps.Point(0, 0)
             },
-            animation: google.maps.Animation.DROP
+            animation: google.maps.Animation.DROP,
+            optimized: false
         });
         
         bounds.extend(marker.getPosition());
         
+        // Detectar si es mobile
+        const isMobile = window.innerWidth <= 768;
+        
         const infoWindow = new google.maps.InfoWindow({
             content: `
-                <div style="position: relative; padding: 0; width: 300px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; background: white;">
-                    <!-- Botón cerrar -->
-                    <button onclick="closeInfoWindow${index}()" style="position: absolute; top: 12px; right: 12px; background: white; border: 1px solid #e0e0e0; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: all 0.2s;" onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background='white'">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif; background: white; width: ${isMobile ? '240px' : '300px'}; border-radius: ${isMobile ? '12px' : '16px'}; overflow: hidden; position: relative;">
+                    
+                    <!-- Botón cerrar personalizado -->
+                    <button onclick="window.closeCurrentInfoWindow()" style="position: absolute; top: ${isMobile ? '8px' : '10px'}; right: ${isMobile ? '8px' : '10px'}; width: ${isMobile ? '28px' : '26px'}; height: ${isMobile ? '28px' : '26px'}; border-radius: 50%; background: white; border: 1.5px solid #e0e0e0; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 1000; transition: all 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.15);" onmouseover="this.style.background='#f5f5f5'; this.style.borderColor='#111'" onmouseout="this.style.background='white'; this.style.borderColor='#e0e0e0'">
+                        <svg width="${isMobile ? '14' : '12'}" height="${isMobile ? '14' : '12'}" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
                         </svg>
                     </button>
                     
-                    <!-- Foto y nombre -->
-                    <div style="padding: 20px; border-bottom: 1px solid #e0e0e0;">
-                        <div style="display: flex; align-items: center; gap: 16px;">
+                    <!-- Header compacto con foto -->
+                    <div style="padding: ${isMobile ? '12px' : '20px'}; background: white;">
+                        <div style="display: flex; align-items: center; gap: ${isMobile ? '10px' : '14px'};">
                             <img src="${superamigo.fotoUrl}" 
                                  alt="${superamigo.nombre}"
-                                 style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #000;">
-                            <div style="flex: 1;">
-                                <h3 style="margin: 0 0 4px 0; font-size: 18px; font-weight: 700; color: #000;">${superamigo.nombre}</h3>
-                                <p style="margin: 0; font-size: 13px; color: #666; line-height: 1.4;">${superamigo.titulo}</p>
+                                 onerror="this.src='https://via.placeholder.com/48/f0f0f0/666?text=${superamigo.nombre.charAt(0)}'"
+                                 style="width: ${isMobile ? '48px' : '64px'}; height: ${isMobile ? '48px' : '64px'}; border-radius: 50%; object-fit: cover; border: 2px solid #f0f0f0; flex-shrink: 0;">
+                            <div style="flex: 1; min-width: 0; overflow: hidden;">
+                                <h3 style="margin: 0 0 2px 0; font-size: ${isMobile ? '14px' : '17px'}; font-weight: 700; color: #111; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${superamigo.nombre}</h3>
+                                <p style="margin: 0; font-size: ${isMobile ? '11px' : '12px'}; color: #717171; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${superamigo.titulo}</p>
+                                <div style="display: flex; align-items: center; gap: 4px; margin-top: 3px;">
+                                    <svg width="${isMobile ? '10' : '11'}" height="${isMobile ? '10' : '11'}" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                    <span style="font-size: ${isMobile ? '10px' : '11px'}; color: #999; font-weight: 500;">${superamigo.comuna}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
                     
-                    <!-- Servicios disponibles -->
                     ${superamigo.servicios.length > 0 ? `
-                    <div style="padding: 16px 20px; border-bottom: 1px solid #e0e0e0;">
-                        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #999; margin-bottom: 10px;">Servicios</div>
-                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                            ${superamigo.servicios.map(s => `
-                                <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 12px; font-weight: 500; color: #000;">
-                                    <span style="font-size: 14px;">${s.icono}</span>
-                                    ${s.nombre}
+                    <!-- Servicios compactos -->
+                    <div style="padding: ${isMobile ? '8px 12px' : '10px 20px'}; background: #fafafa; border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0;">
+                        <div style="display: flex; flex-wrap: wrap; gap: ${isMobile ? '4px' : '6px'}; justify-content: flex-start;">
+                            ${superamigo.servicios.slice(0, isMobile ? 2 : 3).map(s => `
+                                <span style="display: inline-flex; align-items: center; gap: 5px; padding: ${isMobile ? '5px 10px' : '6px 12px'}; background: white; border: 1px solid #e5e5e5; border-radius: 16px; font-size: ${isMobile ? '10px' : '11px'}; font-weight: 600; color: #484848;">
+                                    ${getServiceSvg(s.nombre, isMobile)}
+                                    <span>${s.nombre}</span>
                                 </span>
                             `).join('')}
+                            ${superamigo.servicios.length > (isMobile ? 2 : 3) ? `<span style="font-size: ${isMobile ? '10px' : '11px'}; color: #999; padding: ${isMobile ? '5px 10px' : '6px 12px'}; font-weight: 600;">+${superamigo.servicios.length - (isMobile ? 2 : 3)}</span>` : ''}
                         </div>
                     </div>
                     ` : ''}
                     
-                    <!-- Ubicación -->
-                    <div style="padding: 16px 20px; border-bottom: 1px solid #e0e0e0;">
-                        <div style="display: flex; align-items: center; gap: 8px; color: #666;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                                <circle cx="12" cy="10" r="3"></circle>
-                            </svg>
-                            <span style="font-size: 13px; font-weight: 500; color: #000;">${superamigo.comuna}</span>
-                            <span style="font-size: 11px; background: #f5f5f5; padding: 3px 8px; border-radius: 10px; color: #666; margin-left: auto;">Ubicación aproximada</span>
-                        </div>
-                    </div>
-                    
-                    <!-- Precio y botón -->
-                    <div style="padding: 20px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
-                            <div>
-                                <div style="font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Desde</div>
-                                <div style="font-size: 24px; font-weight: 700; color: #000;">$${superamigo.precio.toLocaleString('es-CL')}</div>
-                                <div style="font-size: 12px; color: #666;">por noche</div>
+                    <!-- Footer compacto con precio y botón -->
+                    <div style="padding: ${isMobile ? '12px' : '16px 20px'}; background: white; display: flex; align-items: center; justify-content: space-between; gap: ${isMobile ? '8px' : '12px'};">
+                        <div style="flex: 1;">
+                            <div style="font-size: ${isMobile ? '9px' : '10px'}; color: #999; margin-bottom: 2px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Desde</div>
+                            <div style="font-size: ${isMobile ? '16px' : '18px'}; font-weight: 700; color: #111; line-height: 1;">
+                                $${new Intl.NumberFormat('es-CL').format(superamigo.precio)}
                             </div>
-                            <a href="${superamigo.url}" 
-                               style="background: #000; 
-                                      color: white; 
-                                      padding: 12px 20px; 
-                                      border-radius: 8px; 
-                                      text-decoration: none; 
-                                      font-size: 14px; 
-                                      font-weight: 600; 
-                                      white-space: nowrap;
-                                      transition: all 0.2s;
-                                      display: inline-flex;
-                                      align-items: center;
-                                      gap: 6px;"
-                               onmouseover="this.style.background='#333'"
-                               onmouseout="this.style.background='#000'">
-                                Ver perfil
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    <polyline points="12 5 19 12 12 19"></polyline>
-                                </svg>
-                            </a>
+                            <div style="font-size: ${isMobile ? '9px' : '10px'}; color: #717171; margin-top: 1px;">CLP/noche</div>
                         </div>
+                        <a href="${superamigo.url}" 
+                           style="display: inline-flex; align-items: center; justify-content: center; padding: ${isMobile ? '8px 14px' : '10px 18px'}; background: #111; color: white; text-decoration: none; border-radius: ${isMobile ? '8px' : '10px'}; font-size: ${isMobile ? '12px' : '13px'}; font-weight: 700; letter-spacing: -0.2px; transition: all 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.15); white-space: nowrap; flex-shrink: 0;"
+                           ontouchstart="this.style.transform='scale(0.95)'"
+                           ontouchend="this.style.transform='scale(1)'"
+                           ${!isMobile ? 'onmouseover="this.style.background=\'#2a2a2a\'" onmouseout="this.style.background=\'#111\'"' : ''}>
+                            Ver
+                            <svg width="${isMobile ? '12' : '13'}" height="${isMobile ? '12' : '13'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 4px;">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
                     </div>
                 </div>
-            `
+            `,
+            pixelOffset: new google.maps.Size(0, isMobile ? -5 : -10),
+            maxWidth: isMobile ? 260 : 340
         });
         
-        // Función para cerrar el InfoWindow
-        window['closeInfoWindow' + index] = function() {
-            infoWindow.close();
-        };
+        // Hover effect en el marcador
+        marker.addListener('mouseover', function() {
+            marker.setAnimation(google.maps.Animation.BOUNCE);
+            setTimeout(() => marker.setAnimation(null), 700);
+        });
         
         marker.addListener('click', () => {
-            infoWindow.open(map, marker);
+            // Cerrar el InfoWindow anterior si existe
+            if (window.currentInfoWindow) {
+                window.currentInfoWindow.close();
+            }
+            // Abrir el nuevo InfoWindow
+            infoWindow.open(globalMap, marker);
+            window.currentInfoWindow = infoWindow;
         });
+    });
+    
+    // Cerrar InfoWindow al hacer clic en el mapa (fuera del marcador)
+    globalMap.addListener('click', () => {
+        if (window.currentInfoWindow) {
+            window.currentInfoWindow.close();
+            window.currentInfoWindow = null;
+        }
     });
     
     // Ajustar el mapa para mostrar todos los marcadores
     if (superamigos.length > 0) {
-        map.fitBounds(bounds);
+        globalMap.fitBounds(bounds);
         
         // Limitar el zoom para no acercarse demasiado
-        google.maps.event.addListenerOnce(map, 'bounds_changed', function() {
-            if (map.getZoom() > 14) {
-                map.setZoom(14);
+        google.maps.event.addListenerOnce(globalMap, 'bounds_changed', function() {
+            if (globalMap.getZoom() > 14) {
+                globalMap.setZoom(14);
             }
         });
     }
@@ -1538,10 +2496,12 @@ function initMap() {
     // Mostrar mensaje cuando no hay resultados
     new google.maps.Marker({
         position: santiago,
-        map: map,
+        map: globalMap,
         title: "Santiago, Chile"
     });
     {% endif %}
+    
+    console.log('✅ Mapa inicializado correctamente');
 }
 
 // Size buttons toggle
@@ -1597,6 +2557,110 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
+});
+
+// Toggle filters on mobile
+function toggleFilters() {
+    const filtersContent = document.querySelector('.filters-content');
+    const toggleIcon = document.querySelector('.filters-toggle-icon');
+    
+    if (filtersContent && toggleIcon) {
+        const isCollapsed = filtersContent.classList.toggle('collapsed');
+        toggleIcon.classList.toggle('rotated');
+        
+        // Smooth scroll al abrir
+        if (!isCollapsed) {
+            setTimeout(() => {
+                filtersContent.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+    }
+}
+
+// Aplicar filtros en mobile
+function applyFilters() {
+    const form = document.getElementById('filter-form');
+    if (form) {
+        form.submit();
+    }
+}
+
+// Limpiar filtros
+function clearAllFilters() {
+    window.location.href = '/resultados_busqueda/';
+}
+
+// Contar filtros activos
+function updateFilterCount() {
+    const form = document.getElementById('filter-form');
+    if (!form) return;
+    
+    let count = 0;
+    const inputs = form.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked, input[type="text"]:not([value=""]), input[type="number"]:not([value=""])');
+    count = inputs.length;
+    
+    const badge = document.getElementById('filter-count');
+    if (badge) {
+        if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = 'inline-flex';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+}
+
+// Initialize filters
+document.addEventListener('DOMContentLoaded', function() {
+    // Solo en mobile: filtros colapsados por defecto
+    if (window.innerWidth <= 768) {
+        const filtersContent = document.querySelector('.filters-content');
+        if (filtersContent && !filtersContent.classList.contains('collapsed')) {
+            filtersContent.classList.add('collapsed');
+        }
+        
+        // Agregar event listener al header
+        const header = document.getElementById('filters-header-toggle');
+        if (header) {
+            header.addEventListener('click', toggleFilters);
+        }
+    } else {
+        // En desktop: filtros siempre abiertos
+        const filtersContent = document.querySelector('.filters-content');
+        if (filtersContent) {
+            filtersContent.classList.remove('collapsed');
+        }
+    }
+    
+    // Actualizar contador de filtros
+    updateFilterCount();
+    
+    // Escuchar cambios en el formulario
+    const form = document.getElementById('filter-form');
+    if (form) {
+        form.addEventListener('change', updateFilterCount);
+        form.addEventListener('input', updateFilterCount);
+    }
+});
+
+// Actualizar al cambiar tamaño de ventana
+let resizeTimer;
+window.addEventListener('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+        const filtersContent = document.querySelector('.filters-content');
+        if (window.innerWidth > 768) {
+            // Desktop: siempre abierto
+            if (filtersContent) {
+                filtersContent.classList.remove('collapsed');
+            }
+        } else {
+            // Mobile: mantener estado actual
+            if (filtersContent && !filtersContent.classList.contains('collapsed')) {
+                filtersContent.classList.add('collapsed');
+            }
+        }
+    }, 250);
 });
 </script>
 

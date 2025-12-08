@@ -163,7 +163,7 @@ def register_host_step1(request):
         profile = UserProfile.objects.get(user=user)
     except UserProfile.DoesNotExist:
         messages.error(request, 'Debe completar su perfil antes de registrarse como host.')
-        return redirect('edit_profile')
+        return redirect('mi_perfil')
     
     if request.method == 'POST':
         form = ABCPetHostForm(request.POST, request.FILES)
@@ -211,7 +211,7 @@ def register_host_step2(request):
     try:
         profile = UserProfile.objects.get(user=user)
     except UserProfile.DoesNotExist:
-        return redirect('edit_profile')
+        return redirect('mi_perfil')
     
     if request.method == 'POST':
         form = ABCPetHostForm(request.POST, request.FILES)
@@ -251,7 +251,7 @@ def register_host_step3(request):
     try:
         profile = UserProfile.objects.get(user=user)
     except UserProfile.DoesNotExist:
-        return redirect('edit_profile')
+        return redirect('mi_perfil')
     
     if request.method == 'POST':
         form = ABCPetHostForm(request.POST, request.FILES)

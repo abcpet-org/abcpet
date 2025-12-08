@@ -137,6 +137,19 @@
         font-size: 18px;
         font-weight: 700;
     }
+    
+    /* Secciones adicionales con transición */
+    #additional-sections {
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: opacity 0.4s ease-in-out, max-height 0.4s ease-in-out;
+    }
+    
+    #additional-sections[style*="display: block"] {
+        opacity: 1;
+        max-height: 10000px;
+    }
 
     /* Date inputs */
     .date-calendar-container {
@@ -293,28 +306,65 @@
     }
 
     .time-inputs-container {
-        margin-top: 16px;
-        padding: 16px;
+        padding: 20px;
         background: #f9f9f9;
         border-radius: 8px;
     }
 
     .time-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
     }
 
     .time-group {
         display: flex;
         flex-direction: column;
+        gap: 12px;
     }
 
     .time-label {
-        font-size: 13px;
-        color: #666;
-        margin-bottom: 6px;
+        font-size: 14px;
+        color: #000;
         font-weight: 600;
+    }
+    
+    .time-slots {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: 8px;
+    }
+    
+    .time-slot {
+        padding: 12px 16px;
+        border: 2px solid #E5E5E5;
+        border-radius: 8px;
+        background: white;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 500;
+        color: #666;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .time-slot:hover {
+        border-color: #000;
+        background: #F5F5F5;
+    }
+    
+    .time-slot.selected {
+        background: #000;
+        color: white;
+        border-color: #000;
+        font-weight: 600;
+    }
+    
+    .time-slot.disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
     }
 
     .date-row {
@@ -345,8 +395,8 @@
     }
 
     .mascota-card:hover {
-        border-color: #000;
-        background: #fafafa;
+        border-color: #86EFAC;
+        background: #F0FDF4;
     }
 
     .mascota-card input[type="checkbox"] {
@@ -354,8 +404,8 @@
     }
 
     .mascota-card input[type="checkbox"]:checked + .mascota-content {
-        background: #000;
-        color: #fff;
+        background: linear-gradient(135deg, #BBF7D0 0%, #86EFAC 100%);
+        color: #166534;
     }
 
     .mascota-card input[type="checkbox"]:checked + .mascota-content .mascota-check {
@@ -380,6 +430,10 @@
         object-fit: cover;
         border: 2px solid #e5e5e5;
     }
+    
+    .mascota-card input[type="checkbox"]:checked + .mascota-content .mascota-foto {
+        border-color: #22C55E;
+    }
 
     .mascota-foto-placeholder {
         width: 80px;
@@ -391,6 +445,11 @@
         justify-content: center;
         font-size: 40px;
         border: 2px solid #e5e5e5;
+    }
+    
+    .mascota-card input[type="checkbox"]:checked + .mascota-content .mascota-foto-placeholder {
+        border-color: #22C55E;
+        background: #F0FDF4;
     }
 
     .mascota-info {
@@ -414,7 +473,7 @@
         right: 4px;
         width: 24px;
         height: 24px;
-        background: #22c55e;
+        background: #16A34A;
         color: #fff;
         border-radius: 50%;
         display: flex;
@@ -424,6 +483,7 @@
         font-weight: 700;
         opacity: 0;
         transition: opacity 0.2s;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
     }
 
     /* Phone input */
@@ -498,20 +558,584 @@
         transition: all 0.2s;
     }
 
-    .btn-submit:hover {
+    .btn-submit:hover:not(:disabled) {
         background: #333;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
 
     .btn-submit:disabled {
-        background: #e5e5e5;
-        color: #999;
+        background: #ccc;
         cursor: not-allowed;
-        transform: none;
-        box-shadow: none;
+    }
+    
+    /* Modal para crear mascota */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .modal-overlay.active {
+        display: flex;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .modal-container {
+        background: white;
+        border-radius: 16px;
+        max-width: 600px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideUp 0.3s ease;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    
+    @keyframes slideUp {
+        from { transform: translateY(50px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .modal-header {
+        padding: 24px 24px 16px 24px;
+        border-bottom: 1px solid #E5E5E5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .modal-title {
+        font-size: 22px;
+        font-weight: 700;
+        margin: 0;
+        color: #000;
+    }
+    
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 28px;
+        color: #999;
+        cursor: pointer;
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s;
+    }
+    
+    .modal-close:hover {
+        background: #F5F5F5;
+        color: #000;
+    }
+    
+    .modal-body {
+        padding: 24px;
+    }
+    
+    .modal-form-group {
+        margin-bottom: 20px;
+    }
+    
+    .modal-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #000;
+        margin-bottom: 8px;
+    }
+    
+    .modal-input,
+    .modal-select {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #E5E5E5;
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: inherit;
+        transition: border-color 0.2s;
+    }
+    
+    .modal-input:focus,
+    .modal-select:focus {
+        outline: none;
+        border-color: #000;
+    }
+    
+    .modal-pet-type {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+    
+    .modal-pet-option {
+        border: 2px solid #E5E5E5;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .modal-pet-option:hover {
+        border-color: #000;
+        background: #F5F5F5;
+    }
+    
+    .modal-pet-option.selected {
+        border-color: #22C55E;
+        background: #F0FDF4;
+    }
+    
+    .modal-pet-icon {
+        font-size: 48px;
+        margin-bottom: 8px;
+    }
+    
+    .modal-pet-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #000;
+    }
+    
+    .modal-btn {
+        width: 100%;
+        padding: 14px;
+        background: #000;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .modal-btn:hover {
+        background: #333;
+    }
+    
+    .modal-btn:disabled {
+        background: #CCC;
+        cursor: not-allowed;
+    }
+    
+    .modal-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    
+    /* Pasos del modal */
+    .modal-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .modal-step-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: white;
+        border: 2px solid #E5E5E5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 14px;
+        color: #999;
+        transition: all 0.3s;
+    }
+    
+    .modal-step-circle.active {
+        background: #000;
+        border-color: #000;
+        color: white;
+    }
+    
+    .modal-step-circle.completed {
+        background: #22C55E;
+        border-color: #22C55E;
+        color: white;
+    }
+    
+    .modal-step-label {
+        font-size: 12px;
+        color: #999;
+        font-weight: 500;
+    }
+    
+    .modal-step .modal-step-circle.active ~ .modal-step-label,
+    .modal-step .modal-step-circle.completed ~ .modal-step-label {
+        color: #000;
+        font-weight: 600;
+    }
+    
+    /* Secciones del modal */
+    .modal-section {
+        display: none;
+    }
+    
+    .modal-section.active {
+        display: block;
+        animation: fadeInModal 0.3s ease;
+    }
+    
+    @keyframes fadeInModal {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    
+    /* Opciones de energía */
+    .modal-energy-option {
+        border: 2px solid #E5E5E5;
+        border-radius: 8px;
+        padding: 16px 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .modal-energy-option:hover {
+        border-color: #000;
+        background: #F5F5F5;
+    }
+    
+    .modal-energy-option.selected {
+        border-color: #22C55E;
+        background: #F0FDF4;
+    }
+    
+    .modal-input[type="file"] {
+        cursor: pointer;
+    }
+    
+    /* Responsive modal */
+    @media (max-width: 768px) {
+        .main {
+            padding: 16px !important;
+        }
+        
+        .request-container {
+            padding: 20px 16px;
+            border-radius: 8px;
+        }
+        
+        .request-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+        }
+        
+        .request-title {
+            font-size: 22px;
+        }
+        
+        .request-subtitle {
+            font-size: 13px;
+        }
+        
+        .form-section {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .form-input,
+        .form-select,
+        .form-textarea {
+            font-size: 14px;
+            padding: 10px 14px;
+        }
+        
+        .service-option {
+            padding: 12px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .service-name {
+            font-size: 15px;
+        }
+        
+        .service-desc {
+            font-size: 12px;
+        }
+        
+        .service-price {
+            font-size: 16px;
+            align-self: flex-end;
+        }
+        
+        .date-calendar-container {
+            padding: 16px;
+            border-radius: 8px;
+        }
+        
+        .calendar-header {
+            flex-direction: row;
+            margin-bottom: 16px;
+        }
+        
+        .calendar-month {
+            font-size: 14px;
+        }
+        
+        .calendar-nav-btn {
+            width: 28px;
+            height: 28px;
+        }
+        
+        .calendar-days {
+            gap: 4px;
+            font-size: 11px;
+        }
+        
+        .calendar-day {
+            height: 40px;
+            font-size: 13px;
+        }
+        
+        .date-row {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        
+        .time-slots {
+            grid-template-columns: repeat(3, 1fr) !important;
+            gap: 8px;
+        }
+        
+        .time-slot {
+            padding: 10px 8px;
+            font-size: 13px;
+        }
+        
+        .time-label {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        #mascotas-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 10px !important;
+        }
+        
+        .mascota-card {
+            padding: 0;
+        }
+        
+        .mascota-content {
+            padding: 10px 8px;
+            gap: 6px;
+        }
+        
+        .mascota-foto,
+        .mascota-foto-placeholder {
+            width: 60px;
+            height: 60px;
+            font-size: 30px;
+        }
+        
+        .mascota-nombre {
+            font-size: 13px;
+        }
+        
+        .mascota-info {
+            font-size: 11px;
+        }
+        
+        .mascota-check {
+            width: 20px;
+            height: 20px;
+            top: 6px;
+            right: 6px;
+        }
+        
+        .pet-card {
+            padding: 12px;
+        }
+        
+        .pet-name {
+            font-size: 14px;
+        }
+        
+        .pet-info {
+            font-size: 12px;
+        }
+        
+        .submit-btn {
+            font-size: 15px;
+            padding: 14px 24px;
+        }
+        
+        .modal-container {
+            max-width: 95% !important;
+            margin: 10px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 16px;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+        }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+        }
+        
+        .modal-body {
+            padding: 16px;
+        }
+        
+        .modal-grid-2 {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .modal-steps {
+            padding: 12px 8px;
+            gap: 8px;
+        }
+        
+        .modal-step {
+            padding: 8px 4px;
+        }
+        
+        .modal-step-label {
+            font-size: 10px;
+        }
+        
+        .modal-step-circle {
+            width: 32px;
+            height: 32px;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        
+        .modal-form-group {
+            margin-bottom: 16px;
+        }
+        
+        .modal-label {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        
+        .modal-input,
+        .modal-select {
+            font-size: 14px;
+            padding: 10px 12px;
+        }
+        
+        .modal-pet-type {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .modal-pet-option {
+            padding: 14px 10px;
+        }
+        
+        .modal-pet-icon {
+            font-size: 32px;
+        }
+        
+        .modal-pet-name {
+            font-size: 13px;
+        }
+        
+        .modal-energy-option {
+            padding: 12px 8px;
+        }
+        
+        .modal-btn {
+            font-size: 14px;
+            padding: 12px 20px;
+        }
+        
+        .back-link {
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
     }
 
+    /* Responsive para mobile muy pequeño */
+    @media (max-width: 480px) {
+        .request-container {
+            padding: 16px 12px;
+        }
+        
+        .request-title {
+            font-size: 20px;
+        }
+        
+        .time-slots {
+            grid-template-columns: repeat(3, 1fr) !important;
+            gap: 6px;
+        }
+        
+        .time-slot {
+            padding: 8px 4px;
+            font-size: 12px;
+        }
+        
+        .modal-pet-type {
+            gap: 8px;
+        }
+        
+        .calendar-day {
+            height: 36px;
+            font-size: 12px;
+        }
+        
+        #mascotas-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 8px !important;
+        }
+        
+        .mascota-foto,
+        .mascota-foto-placeholder {
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+        }
+        
+        .mascota-nombre {
+            font-size: 12px;
+        }
+        
+        .mascota-info {
+            font-size: 10px;
+        }
+    }
+    
     /* Back link */
     .back-link {
         display: inline-flex;
@@ -526,13 +1150,6 @@
 
     .back-link:hover {
         color: #000;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-        .date-row {
-            grid-template-columns: 1fr;
-        }
     }
 </style>
 {% endblock %}
@@ -553,7 +1170,8 @@
 
         <!-- Servicio -->
         <div class="form-section">
-            <label class="form-label">¿Qué servicio?</label>
+            <label class="form-label">¿Qué servicio? <span style="color: #EF4444;">*</span></label>
+            <p style="font-size: 14px; color: #666; margin: 0 0 12px 0;">Selecciona un servicio para continuar con tu solicitud</p>
             <div class="service-options">
                 {% for servicio in servicios %}
                 <label class="service-option" data-precio="{{ servicio.precio }}" data-unidad="{{ servicio.unidad }}">
@@ -602,22 +1220,34 @@
             <!-- Inputs ocultos para enviar fechas -->
             <input type="hidden" name="fecha_inicio" id="fecha-inicio" required>
             <input type="hidden" name="fecha_fin" id="fecha-fin" required>
-            
+        </div>
+
+        <!-- Secciones adicionales (ocultas hasta seleccionar servicio) -->
+        <div id="additional-sections" style="display: none;">
             <!-- Horas (obligatorias) -->
-            <div class="time-inputs-container">
-                <label class="form-label" style="margin-bottom: 12px;">Horario (obligatorio)</label>
-                <div class="time-row">
-                    <div class="time-group">
-                        <span class="time-label">Hora de inicio</span>
-                        <input type="time" name="hora_inicio" class="form-input" required id="hora-inicio">
+            <div class="form-section">
+                <div class="time-inputs-container">
+                    <label class="form-label" style="margin-bottom: 16px;">Horario (obligatorio)</label>
+                    <div class="time-row">
+                        <div class="time-group">
+                            <span class="time-label">Hora de inicio (Check-In)</span>
+                            <div class="time-slots" id="hora-inicio-slots">
+                                <!-- Se generará dinámicamente con JavaScript -->
+                            </div>
+                        </div>
+                        <div class="time-group">
+                            <span class="time-label">Hora de fin (Check-Out)</span>
+                            <div class="time-slots" id="hora-fin-slots">
+                                <!-- Se generará dinámicamente con JavaScript -->
+                            </div>
+                        </div>
                     </div>
-                    <div class="time-group">
-                        <span class="time-label">Hora de fin</span>
-                        <input type="time" name="hora_fin" class="form-input" required id="hora-fin">
-                    </div>
+                    
+                    <!-- Inputs ocultos para enviar las horas -->
+                    <input type="hidden" name="hora_inicio" id="hora-inicio" required>
+                    <input type="hidden" name="hora_fin" id="hora-fin" required>
                 </div>
             </div>
-        </div>
 
         <!-- Mascotas -->
         <div class="form-section">
@@ -653,7 +1283,7 @@
                 <textarea name="detalles_mascotas" class="form-textarea" placeholder="Información adicional sobre tus mascotas (necesidades especiales, medicamentos, comportamiento...)"></textarea>
             {% else %}
                 <!-- Usuario no tiene mascotas -->
-                <div style="background: #fff9e6; border: 1px solid #f59e0b; border-radius: 8px; padding: 20px; text-align: center;">
+                <div id="no-pets-message" style="background: #fff9e6; border: 1px solid #f59e0b; border-radius: 8px; padding: 20px; text-align: center;">
                     <div style="font-size: 48px; margin-bottom: 12px;">🐾</div>
                     <p style="font-size: 16px; font-weight: 600; color: #92400e; margin: 0 0 8px 0;">
                         No tienes mascotas registradas
@@ -661,9 +1291,17 @@
                     <p style="font-size: 14px; color: #92400e; margin: 0 0 16px 0;">
                         Debes crear al menos una mascota antes de solicitar una reserva
                     </p>
-                    <a href="{% url 'crear_mascota' %}" style="display: inline-block; padding: 12px 24px; background: #000; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600;">
+                    <button type="button" id="btn-open-modal" style="display: inline-block; padding: 12px 24px; background: #000; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
                         Crear Mascota
-                    </a>
+                    </button>
+                </div>
+                
+                <!-- Contenedor para mascotas creadas dinámicamente -->
+                <div id="mascotas-container" style="display: none; margin-bottom: 16px;">
+                    <p style="font-size: 14px; color: #666; margin-bottom: 12px;">Selecciona las mascotas que llevarás:</p>
+                    <div id="mascotas-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
+                        <!-- Las mascotas se agregarán aquí dinámicamente -->
+                    </div>
                 </div>
             {% endif %}
         </div>
@@ -705,7 +1343,267 @@
             Crea una mascota primero
             {% endif %}
         </button>
+        </div> <!-- Cierre de additional-sections -->
     </form>
+</div>
+
+<!-- Modal para crear mascota --><div class="modal-overlay" id="modal-crear-mascota">
+    <div class="modal-container" style="max-width: 700px;">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title">🐾 Crear perfil de mascota</h2>
+                <p style="font-size: 13px; color: #666; margin: 4px 0 0 0;">Cuéntanos sobre tu mascota para encontrar el cuidador perfecto</p>
+            </div>
+            <button type="button" class="modal-close" id="modal-close">&times;</button>
+        </div>
+        
+        <!-- Barra de progreso -->
+        <div style="padding: 0 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; position: relative; margin-bottom: 24px;">
+                <div style="position: absolute; top: 15px; left: 0; right: 0; height: 2px; background: #E5E5E5; z-index: 0;">
+                    <div id="modal-progress-bar" style="height: 100%; background: #000; width: 0%; transition: width 0.3s;"></div>
+                </div>
+                <div class="modal-step" data-step="1" style="position: relative; z-index: 1;">
+                    <div class="modal-step-circle active">1</div>
+                    <div class="modal-step-label">Básicos</div>
+                </div>
+                <div class="modal-step" data-step="2" style="position: relative; z-index: 1;">
+                    <div class="modal-step-circle">2</div>
+                    <div class="modal-step-label">Personalidad</div>
+                </div>
+                <div class="modal-step" data-step="3" style="position: relative; z-index: 1;">
+                    <div class="modal-step-circle">3</div>
+                    <div class="modal-step-label">Salud</div>
+                </div>
+                <div class="modal-step" data-step="4" style="position: relative; z-index: 1;">
+                    <div class="modal-step-circle">4</div>
+                    <div class="modal-step-label">Fotos</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-body">
+            <form id="form-crear-mascota">
+                {% csrf_token %}
+                
+                <!-- Paso 1: Datos básicos -->
+                <div class="modal-section active" data-section="1">
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">Datos básicos</h3>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Qué tipo de mascota tienes?</label>
+                        <div class="modal-pet-type">
+                            <div class="modal-pet-option" data-type="Perro">
+                                <div class="modal-pet-icon">🐕</div>
+                                <div class="modal-pet-name">Perro</div>
+                            </div>
+                            <div class="modal-pet-option" data-type="Gato">
+                                <div class="modal-pet-icon">🐱</div>
+                                <div class="modal-pet-name">Gato</div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="tipo_mascota" id="modal-tipo" required>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Nombre de tu mascota</label>
+                        <input type="text" name="nombre_mascota" id="modal-nombre" class="modal-input" placeholder="Ej: Luna, Max, Coco..." required>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Raza</label>
+                        <select name="raza" id="modal-raza" class="modal-select" required>
+                            <option value="">Selecciona tipo primero</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-grid-2">
+                        <div class="modal-form-group">
+                            <label class="modal-label">Sexo</label>
+                            <select name="sexo" id="modal-sexo" class="modal-select" required>
+                                <option value="">Selecciona...</option>
+                                <option value="Macho">Macho</option>
+                                <option value="Hembra">Hembra</option>
+                            </select>
+                        </div>
+                        <div class="modal-form-group">
+                            <label class="modal-label">Peso (kg)</label>
+                            <input type="number" step="0.1" name="peso" id="modal-peso" class="modal-input" min="0.1" placeholder="5.5" required>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-grid-2">
+                        <div class="modal-form-group">
+                            <label class="modal-label">Fecha de nacimiento</label>
+                            <input type="date" name="fecha_adopcion_nacimiento" id="modal-fecha" class="modal-input" required>
+                        </div>
+                        <div class="modal-form-group">
+                            <label class="modal-label">Edad (años)</label>
+                            <input type="number" name="edad" id="modal-edad" class="modal-input" min="0" max="30" placeholder="3" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Paso 2: Personalidad -->
+                <div class="modal-section" data-section="2">
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">Personalidad y comportamiento</h3>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Cuán activa es tu mascota?</label>
+                        <div class="modal-pet-type" style="grid-template-columns: repeat(3, 1fr);">
+                            <div class="modal-energy-option" data-value="Bajo">
+                                <div style="font-size: 32px;">🛋️</div>
+                                <div style="font-size: 14px; font-weight: 500;">Tranquila</div>
+                            </div>
+                            <div class="modal-energy-option" data-value="Medio">
+                                <div style="font-size: 32px;">🚶</div>
+                                <div style="font-size: 14px; font-weight: 500;">Moderada</div>
+                            </div>
+                            <div class="modal-energy-option" data-value="Alto">
+                                <div style="font-size: 32px;">🏃</div>
+                                <div style="font-size: 14px; font-weight: 500;">Muy activa</div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="nivel_energia" id="modal-energia" required>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Cuánto tiempo puede estar sola?</label>
+                        <select name="puede_dejar_solo" id="modal-tiempo-solo" class="modal-select" required>
+                            <option value="">Selecciona...</option>
+                            <option value="1_2_horas">1-2 horas</option>
+                            <option value="2_4_horas">2-4 horas</option>
+                            <option value="4_12_horas">4-12 horas</option>
+                            <option value="12_24_horas">Más de 12 horas</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Horario de alimentación</label>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                                <input type="checkbox" name="horario_alimentacion" value="Manana">
+                                🌅 Mañana
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                                <input type="checkbox" name="horario_alimentacion" value="Tarde">
+                                ☀️ Tarde
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                                <input type="checkbox" name="horario_alimentacion" value="Noche">
+                                🌙 Noche
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Convive bien con:</label>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                                <input type="checkbox" name="amigable_con_perros" id="modal-perros" value="true">
+                                � Otros perros
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                                <input type="checkbox" name="amigable_con_ninos" id="modal-ninos" value="true">
+                                👶 Niños
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Cuéntanos sobre tu mascota</label>
+                        <textarea name="sobre_tu_mascota" id="modal-sobre" class="modal-input" rows="3" placeholder="Personalidad, comportamiento, gustos, rutinas..." required></textarea>
+                    </div>
+                </div>
+                
+                <!-- Paso 3: Salud -->
+                <div class="modal-section" data-section="3">
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">Salud y cuidados</h3>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Tiene microchip?</label>
+                        <select name="con_microchip" id="modal-microchip" class="modal-select" required>
+                            <option value="">Selecciona...</option>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Está esterilizada/castrada?</label>
+                        <select name="esterilizado_castrado" id="modal-esterilizada" class="modal-select" required>
+                            <option value="">Selecciona...</option>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Consume medicación?</label>
+                        <select name="consume_medicacion" id="modal-medicacion" class="modal-select" required onchange="toggleMedicacionDetails(this)">
+                            <option value="">Selecciona...</option>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-form-group" id="modal-medicacion-container" style="display: none;">
+                        <label class="modal-label">¿Qué medicamentos consume?</label>
+                        <input type="text" name="medicamentos" id="modal-medicamentos" class="modal-input" placeholder="Ej: Antibiótico, antiparasitario...">
+                    </div>
+                    
+                    <div class="modal-form-group" id="modal-detalles-container" style="display: none;">
+                        <label class="modal-label">Detalles de la medicación</label>
+                        <textarea name="detalles_medicacion" id="modal-detalles-med" class="modal-input" rows="3" placeholder="Dosis, frecuencia, horarios..."></textarea>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Información veterinaria</label>
+                        <textarea name="informacion_veterinaria" id="modal-vet" class="modal-input" rows="2" placeholder="Nombre de veterinaria, teléfono de contacto..." required></textarea>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Proveedor de seguro (opcional)</label>
+                        <input type="text" name="proveedor_seguro_mascotas" id="modal-seguro" class="modal-input" placeholder="Ej: Petplan, MetLife...">
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Algo más que el cuidador deba saber?</label>
+                        <textarea name="algo_mas_ninera_deba_saber" id="modal-extra" class="modal-input" rows="3" placeholder="Miedos, alergias, rutinas especiales..." required></textarea>
+                    </div>
+                </div>
+                
+                <!-- Paso 4: Fotos -->
+                <div class="modal-section" data-section="4">
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 16px;">Fotos de tu mascota</h3>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 16px;">Agrega fotos para que los cuidadores conozcan mejor a tu mascota (opcional por ahora, podrás agregar más luego)</p>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Subir fotos (opcional)</label>
+                        <input type="file" name="galeria_fotos" id="modal-fotos" class="modal-input" accept="image/*" multiple style="padding: 8px;">
+                        <small style="font-size: 12px; color: #999;">Puedes seleccionar múltiples fotos</small>
+                    </div>
+                    
+                    <div id="modal-preview-fotos" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-top: 12px;">
+                        <!-- Preview de fotos -->
+                    </div>
+                </div>
+                
+                <!-- Botones de navegación -->
+                <div style="display: flex; justify-content: space-between; margin-top: 24px; padding-top: 20px; border-top: 1px solid #E5E5E5;">
+                    <button type="button" id="modal-btn-prev" class="modal-btn" style="background: #E5E5E5; color: #000; display: none;">
+                        ← Anterior
+                    </button>
+                    <button type="button" id="modal-btn-next" class="modal-btn" style="margin-left: auto;">
+                        Siguiente →
+                    </button>
+                    <button type="submit" id="modal-submit" class="modal-btn" style="display: none;">
+                        Crear Mascota
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -895,12 +1793,102 @@ document.getElementById('next-month').addEventListener('click', () => {
     renderCalendar();
 });
 
+// Generar slots de tiempo
+function generarSlotsDeHora() {
+    const horaInicioContainer = document.getElementById('hora-inicio-slots');
+    const horaFinContainer = document.getElementById('hora-fin-slots');
+    
+    // Horarios disponibles de 6:00 AM a 10:00 PM
+    const horarios = [];
+    for (let h = 6; h <= 22; h++) {
+        horarios.push(`${String(h).padStart(2, '0')}:00`);
+    }
+    
+    // Generar slots de hora de inicio
+    horaInicioContainer.innerHTML = '';
+    horarios.forEach(hora => {
+        const slot = document.createElement('div');
+        slot.className = 'time-slot';
+        slot.textContent = hora;
+        slot.dataset.hora = hora;
+        slot.addEventListener('click', function() {
+            // Deseleccionar todos
+            horaInicioContainer.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+            // Seleccionar este
+            this.classList.add('selected');
+            document.getElementById('hora-inicio').value = hora;
+            
+            // Actualizar slots de hora fin (solo permitir horas posteriores)
+            actualizarHoraFin(hora);
+            updateSelectedDates();
+            calcularPrecio();
+        });
+        horaInicioContainer.appendChild(slot);
+    });
+    
+    // Generar slots de hora de fin
+    horaFinContainer.innerHTML = '';
+    horarios.forEach(hora => {
+        const slot = document.createElement('div');
+        slot.className = 'time-slot disabled';
+        slot.textContent = hora;
+        slot.dataset.hora = hora;
+        slot.addEventListener('click', function() {
+            if (!this.classList.contains('disabled')) {
+                // Deseleccionar todos
+                horaFinContainer.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                // Seleccionar este
+                this.classList.add('selected');
+                document.getElementById('hora-fin').value = hora;
+                
+                updateSelectedDates();
+                calcularPrecio();
+            }
+        });
+        horaFinContainer.appendChild(slot);
+    });
+}
+
+function actualizarHoraFin(horaInicio) {
+    const horaFinContainer = document.getElementById('hora-fin-slots');
+    const slots = horaFinContainer.querySelectorAll('.time-slot');
+    
+    const [horaInicioNum] = horaInicio.split(':').map(Number);
+    
+    slots.forEach(slot => {
+        const [horaSlotNum] = slot.dataset.hora.split(':').map(Number);
+        
+        if (horaSlotNum <= horaInicioNum) {
+            slot.classList.add('disabled');
+        } else {
+            slot.classList.remove('disabled');
+        }
+    });
+}
+
 // Service selection
 document.querySelectorAll('.service-option').forEach(option => {
     option.addEventListener('click', function() {
         document.querySelectorAll('.service-option').forEach(o => o.classList.remove('selected'));
         this.classList.add('selected');
         this.querySelector('input[type="radio"]').checked = true;
+        
+        // Mostrar secciones adicionales cuando se selecciona un servicio
+        const additionalSections = document.getElementById('additional-sections');
+        if (additionalSections) {
+            additionalSections.style.display = 'block';
+            
+            // Generar slots de tiempo
+            generarSlotsDeHora();
+            
+            // Scroll suave a las secciones adicionales con offset para verlas mejor
+            setTimeout(() => {
+                const rect = additionalSections.getBoundingClientRect();
+                const offset = window.pageYOffset + rect.top - 100; // 100px de margen superior
+                window.scrollTo({ top: offset, behavior: 'smooth' });
+            }, 100);
+        }
+        
         calcularPrecio();
     });
 });
@@ -1022,7 +2010,332 @@ document.getElementById('request-form').addEventListener('submit', function(e) {
     }
 });
 
-// Inicializar calendario
+// Precargar fechas desde URL si existen
+function preloadDatesFromURL() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const fechaInicio = urlParams.get('fecha_inicio');
+    const fechaFin = urlParams.get('fecha_fin');
+    
+    if (fechaInicio && fechaFin) {
+        const startDate = new Date(fechaInicio + 'T00:00:00');
+        const endDate = new Date(fechaFin + 'T00:00:00');
+        
+        // Validar que las fechas sean válidas
+        if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
+            selectedStartDate = startDate;
+            selectedEndDate = endDate;
+            
+            // Actualizar el mes del calendario para mostrar las fechas
+            currentMonth = new Date(startDate);
+            
+            updateSelectedDates();
+            renderCalendar();
+            calcularPrecio();
+        }
+    }
+}
+
+// Inicializar calendario y precargar fechas
 renderCalendar();
+preloadDatesFromURL();
+
+// ========== MODAL CREAR MASCOTA ==========
+
+// Razas por tipo
+const razasPerro = ['Labrador', 'Golden Retriever', 'Pastor Alemán', 'Bulldog Francés', 'Beagle', 'Poodle', 'Chihuahua', 'Yorkshire Terrier', 'Boxer', 'Dachshund', 'Shih Tzu', 'Husky Siberiano', 'Pastor Belga Malinois', 'Rottweiler', 'Doberman', 'Cocker Spaniel', 'Border Collie', 'Pug', 'Schnauzer', 'Mestizo', 'Otro'];
+
+const razasGato = ['Persa', 'Siamés', 'Maine Coon', 'Ragdoll', 'British Shorthair', 'Angora', 'Sphynx', 'Bengal', 'Scottish Fold', 'Abisinio', 'Birmano', 'Mestizo', 'Otro'];
+
+const modal = document.getElementById('modal-crear-mascota');
+const btnOpenModal = document.getElementById('btn-open-modal');
+const btnCloseModal = document.getElementById('modal-close');
+const formCrearMascota = document.getElementById('form-crear-mascota');
+const tipoInput = document.getElementById('modal-tipo');
+const razaSelect = document.getElementById('modal-raza');
+
+let currentStep = 1;
+const totalSteps = 4;
+
+// Abrir modal
+if (btnOpenModal) {
+    btnOpenModal.addEventListener('click', () => {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        currentStep = 1;
+        showStep(1);
+    });
+}
+
+// Cerrar modal
+btnCloseModal.addEventListener('click', () => {
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+});
+
+// Cerrar al hacer click fuera
+modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+});
+
+// Seleccionar tipo de mascota
+document.querySelectorAll('.modal-pet-option').forEach(option => {
+    option.addEventListener('click', function() {
+        document.querySelectorAll('.modal-pet-option').forEach(o => o.classList.remove('selected'));
+        this.classList.add('selected');
+        
+        const tipo = this.dataset.type;
+        tipoInput.value = tipo;
+        
+        // Actualizar razas
+        razaSelect.innerHTML = '<option value="">Selecciona una raza...</option>';
+        const razas = tipo === 'Perro' ? razasPerro : razasGato;
+        razas.forEach(raza => {
+            const option = document.createElement('option');
+            option.value = raza;
+            option.textContent = raza;
+            razaSelect.appendChild(option);
+        });
+    });
+});
+
+// Seleccionar nivel de energía
+document.querySelectorAll('.modal-energy-option').forEach(option => {
+    option.addEventListener('click', function() {
+        document.querySelectorAll('.modal-energy-option').forEach(o => o.classList.remove('selected'));
+        this.classList.add('selected');
+        document.getElementById('modal-energia').value = this.dataset.value;
+    });
+});
+
+// Toggle detalles medicación
+function toggleMedicacionDetails(select) {
+    const medicamentosContainer = document.getElementById('modal-medicacion-container');
+    const detallesContainer = document.getElementById('modal-detalles-container');
+    const medicamentosInput = document.getElementById('modal-medicamentos');
+    const detallesInput = document.getElementById('modal-detalles-med');
+    
+    if (select.value === 'true') {
+        medicamentosContainer.style.display = 'block';
+        detallesContainer.style.display = 'block';
+        medicamentosInput.required = true;
+        detallesInput.required = true;
+    } else {
+        medicamentosContainer.style.display = 'none';
+        detallesContainer.style.display = 'none';
+        medicamentosInput.required = false;
+        detallesInput.required = false;
+        // Limpiar valores
+        medicamentosInput.value = 'No aplica';
+        detallesInput.value = 'No aplica';
+    }
+}
+
+// Navegación entre pasos
+function showStep(step) {
+    // Ocultar todas las secciones
+    document.querySelectorAll('.modal-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Mostrar sección actual
+    document.querySelector(`.modal-section[data-section="${step}"]`).classList.add('active');
+    
+    // Actualizar círculos de progreso
+    document.querySelectorAll('.modal-step-circle').forEach((circle, index) => {
+        circle.classList.remove('active', 'completed');
+        if (index + 1 < step) {
+            circle.classList.add('completed');
+        } else if (index + 1 === step) {
+            circle.classList.add('active');
+        }
+    });
+    
+    // Actualizar barra de progreso
+    const progress = ((step - 1) / (totalSteps - 1)) * 100;
+    document.getElementById('modal-progress-bar').style.width = progress + '%';
+    
+    // Mostrar/ocultar botones
+    const btnPrev = document.getElementById('modal-btn-prev');
+    const btnNext = document.getElementById('modal-btn-next');
+    const btnSubmit = document.getElementById('modal-submit');
+    
+    if (step === 1) {
+        btnPrev.style.display = 'none';
+    } else {
+        btnPrev.style.display = 'block';
+    }
+    
+    if (step === totalSteps) {
+        btnNext.style.display = 'none';
+        btnSubmit.style.display = 'block';
+    } else {
+        btnNext.style.display = 'block';
+        btnSubmit.style.display = 'none';
+    }
+}
+
+// Validar paso actual
+function validateCurrentStep() {
+    const currentSection = document.querySelector(`.modal-section[data-section="${currentStep}"]`);
+    const requiredInputs = currentSection.querySelectorAll('[required]');
+    
+    for (let input of requiredInputs) {
+        if (!input.value || (input.type === 'hidden' && !input.value)) {
+            input.focus();
+            alert('Por favor completa todos los campos obligatorios');
+            return false;
+        }
+    }
+    return true;
+}
+
+// Botón siguiente
+document.getElementById('modal-btn-next').addEventListener('click', () => {
+    if (validateCurrentStep() && currentStep < totalSteps) {
+        currentStep++;
+        showStep(currentStep);
+    }
+});
+
+// Botón anterior
+document.getElementById('modal-btn-prev').addEventListener('click', () => {
+    if (currentStep > 1) {
+        currentStep--;
+        showStep(currentStep);
+    }
+});
+
+// Preview de fotos
+document.getElementById('modal-fotos').addEventListener('change', function(e) {
+    const preview = document.getElementById('modal-preview-fotos');
+    preview.innerHTML = '';
+    
+    Array.from(e.target.files).forEach(file => {
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.cssText = 'width: 100%; height: 100px; object-fit: cover; border-radius: 8px;';
+                preview.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+});
+
+// Enviar formulario vía AJAX
+formCrearMascota.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('modal-submit');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Creando...';
+    
+    // Crear FormData
+    const formData = new FormData(formCrearMascota);
+    
+    // Si no consume medicación, asegurar valores por defecto
+    if (document.getElementById('modal-medicacion').value === 'false') {
+        formData.set('medicamentos', 'No aplica');
+        formData.set('detalles_medicacion', 'No aplica');
+    }
+    
+    // Debug: mostrar todos los campos que se envían
+    console.log('Datos a enviar:');
+    for (let pair of formData.entries()) {
+        console.log(pair[0] + ': ' + pair[1]);
+    }
+    
+    try {
+        const response = await fetch('{% url "crear_mascota" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Cerrar modal
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            
+            // Ocultar mensaje de "no tienes mascotas"
+            const noMascotasMsg = document.getElementById('no-pets-message');
+            if (noMascotasMsg) {
+                noMascotasMsg.style.display = 'none';
+            }
+            
+            // Mostrar contenedor de mascotas
+            const mascotasContainer = document.getElementById('mascotas-container');
+            if (mascotasContainer) {
+                mascotasContainer.style.display = 'block';
+            }
+            
+            // Agregar la nueva mascota al grid
+            agregarMascotaAlGrid(data.mascota);
+            
+            // Resetear formulario
+            formCrearMascota.reset();
+            document.querySelectorAll('.modal-pet-option, .modal-energy-option').forEach(o => o.classList.remove('selected'));
+            tipoInput.value = '';
+            currentStep = 1;
+            showStep(1);
+            
+            // Mostrar notificación de éxito
+            alert('¡Mascota creada exitosamente! 🎉');
+        } else {
+            // Mostrar errores específicos del formulario
+            let errorMsg = 'Error al crear la mascota:\n\n';
+            if (data.errors) {
+                for (let field in data.errors) {
+                    errorMsg += `${field}: ${data.errors[field].join(', ')}\n`;
+                }
+            } else {
+                errorMsg += data.error || 'Error desconocido';
+            }
+            alert(errorMsg);
+            console.error('Errores del formulario:', data.errors);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error al crear la mascota. Por favor, intenta de nuevo.');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Crear Mascota';
+    }
+});
+
+// Función para agregar mascota al grid
+function agregarMascotaAlGrid(mascota) {
+    const mascotasGrid = document.getElementById('mascotas-grid');
+    
+    const mascotaCard = document.createElement('label');
+    mascotaCard.className = 'mascota-card';
+    
+    const emoji = mascota.tipo === 'Perro' ? '🐕' : '🐱';
+    
+    mascotaCard.innerHTML = `
+        <input type="checkbox" name="mascotas_seleccionadas" value="${mascota.id}" onchange="contarMascotas()">
+        <div class="mascota-content">
+            <div class="mascota-foto-placeholder">
+                ${emoji}
+            </div>
+            <div class="mascota-info">
+                <div class="mascota-nombre">${mascota.nombre}</div>
+                <div class="mascota-detalles">${mascota.tipo} • ${mascota.raza}</div>
+            </div>
+            <div class="mascota-check">✓</div>
+        </div>
+    `;
+    
+    mascotasGrid.appendChild(mascotaCard);
+}
 </script>
 {% endblock %}
