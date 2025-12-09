@@ -240,12 +240,12 @@
 <body class="bg-white text-airbnb-black antialiased">
     <!-- Navigation Header -->
     <header class="navigation-blur sticky top-0 z-50 transition-all duration-300" id="navbar">
-        <div class="max-w-7xl mx-auto px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 lg:h-20">
                 <!-- Logo -->
-                <div class="flex items-center">
+                <div class="flex items-center flex-shrink-0">
                     <a href="/" class="flex items-center group">
-                        <img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-12 w-auto group-hover:scale-105 transition-transform duration-200">
+                        <img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-8 sm:h-9 lg:h-10 w-auto group-hover:scale-105 transition-transform duration-200">
                     </a>
                 </div>
                 
@@ -352,17 +352,17 @@
                 </div>
                 
                 <!-- Right Navigation -->
-                <div class="flex items-center space-x-4">
-                    <a href="{% url 'register_host1' %}" class="hidden md:block text-sm font-semibold text-airbnb-black hover:bg-airbnb-gray-bg px-4 py-3 rounded-full transition-all duration-200">
+                <div class="flex items-center space-x-2 sm:space-x-4">
+                    <a href="{% url 'register_host1' %}" class="hidden lg:block text-sm font-semibold text-airbnb-black hover:bg-airbnb-gray-bg px-4 py-3 rounded-full transition-all duration-200">
                         Conviértete en anfitrión ABCPet
                     </a>
                     
                     <!-- User Menu -->
                     <div class="relative">
-                        <button class="flex items-center space-x-3 border border-airbnb-gray-border rounded-full py-2 px-4 hover:shadow-md transition-all duration-200 bg-white" id="user-menu">
-                            <i class="fas fa-bars text-airbnb-gray"></i>
-                            <div class="w-8 h-8 bg-gradient-to-br from-airbnb-red to-airbnb-red-dark rounded-full flex items-center justify-center">
-                                <i class="fas fa-user text-white text-sm"></i>
+                        <button class="flex items-center space-x-2 sm:space-x-3 border border-airbnb-gray-border rounded-full py-1.5 px-2 sm:py-2 sm:px-4 hover:shadow-md transition-all duration-200 bg-white" id="user-menu">
+                            <i class="fas fa-bars text-airbnb-gray text-sm sm:text-base"></i>
+                            <div class="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-br from-airbnb-red to-airbnb-red-dark rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-white text-xs sm:text-sm"></i>
                             </div>
                         </button>
                         
@@ -397,89 +397,74 @@
                 </div>
             </div>
             
-            <!-- Mobile Search -->
-            <div class="lg:hidden pb-4">
-                <form action="{% url 'resultados_busqueda' %}" method="GET">
-                    <div class="search-shadow glass-effect rounded-2xl border border-airbnb-gray-border p-4">
-                        <div class="flex items-center space-x-4">
-                            <i class="fas fa-search text-airbnb-gray"></i>
-                            <div class="flex-1">
-                                <input type="text" name="query" placeholder="¿Dónde quieres buscar?" class="w-full text-sm placeholder-airbnb-gray bg-transparent outline-none">
-                            </div>
-                            <button type="submit" class="bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white p-2 rounded-full">
-                                <i class="fas fa-arrow-right text-sm"></i>
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
+            <!-- Mobile Search - ELIMINADA -->
         </div>
     </header>
     
     <!-- Hero Section -->
     <section class="hero-gradient relative overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6 lg:px-8 py-20 lg:py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-32">
             <div class="text-center relative z-10">
-                <!-- Floating Elements -->
-                <div class="absolute -top-10 left-10 floating-hearts opacity-20">
+                <!-- Floating Elements - Hidden on mobile -->
+                <div class="hidden lg:block absolute -top-10 left-10 floating-hearts opacity-20">
                     <i class="fas fa-heart text-airbnb-red text-2xl"></i>
                 </div>
-                <div class="absolute top-20 right-20 floating-hearts opacity-30" style="animation-delay: -2s;">
+                <div class="hidden lg:block absolute top-20 right-20 floating-hearts opacity-30" style="animation-delay: -2s;">
                     <i class="fas fa-paw text-airbnb-red text-xl"></i>
                 </div>
-                <div class="absolute -bottom-5 left-1/4 floating-hearts opacity-25" style="animation-delay: -4s;">
+                <div class="hidden lg:block absolute -bottom-5 left-1/4 floating-hearts opacity-25" style="animation-delay: -4s;">
                     <i class="fas fa-heart text-airbnb-red text-lg"></i>
                 </div>
                 
                 <div class="animate-slide-up">
-                    <h1 class="text-5xl lg:text-7xl font-bold text-airbnb-black mb-8 hero-text-shadow leading-tight">
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold text-airbnb-black mb-4 sm:mb-6 lg:mb-8 hero-text-shadow leading-tight px-4">
                         Tu mascota merece<br>
                         <span class="gradient-text">vacaciones de lujo</span>
                     </h1>
-                    <p class="text-xl lg:text-2xl text-airbnb-gray mb-12 max-w-3xl mx-auto leading-relaxed">
+                    <p class="text-base sm:text-lg lg:text-2xl text-airbnb-gray mb-8 sm:mb-10 lg:mb-12 max-w-3xl mx-auto leading-relaxed px-4">
                         Encuentra cuidadores excepcionales que abrirán las puertas de su hogar a tu compañero de cuatro patas
                     </p>
                 </div>
                 
                 <!-- Hero CTA -->
-                <div class="animate-bounce-subtle">
-                    <a href="{% url 'signup' %}" class="inline-flex items-center bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white text-lg font-semibold px-12 py-5 rounded-2xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 group">
+                <div class="animate-bounce-subtle px-4">
+                    <a href="{% url 'signup' %}" class="inline-flex items-center bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white text-base sm:text-lg font-semibold px-8 sm:px-12 py-4 sm:py-5 rounded-2xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 group">
                         <span>Comenzar búsqueda</span>
                         <i class="fas fa-arrow-right ml-3 group-hover:translate-x-1 transition-transform duration-200"></i>
                     </a>
                 </div>
                 
                 <!-- Trust Indicators -->
-                <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-                    <div class="trust-badge rounded-2xl p-6 text-center animate-scale-in" style="animation-delay: 0.2s;">
-                        <div class="w-12 h-12 bg-airbnb-green rounded-full flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-shield-alt text-white text-xl"></i>
+                <div class="mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto px-4">
+                    <div class="trust-badge rounded-2xl p-4 sm:p-6 text-center animate-scale-in" style="animation-delay: 0.2s;">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-airbnb-green rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                            <i class="fas fa-shield-alt text-white text-lg sm:text-xl"></i>
                         </div>
-                        <h3 class="font-semibold text-airbnb-black mb-2">Protección garantizada</h3>
-                        <p class="text-sm text-airbnb-gray">Todos nuestros anfitriones están verificados y asegurados</p>
+                        <h3 class="font-semibold text-airbnb-black mb-2 text-sm sm:text-base">Protección garantizada</h3>
+                        <p class="text-xs sm:text-sm text-airbnb-gray">Todos nuestros anfitriones están verificados y asegurados</p>
                     </div>
                     
-                    <div class="trust-badge rounded-2xl p-6 text-center animate-scale-in" style="animation-delay: 0.4s;">
-                        <div class="w-12 h-12 bg-airbnb-yellow rounded-full flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-star text-white text-xl"></i>
+                    <div class="trust-badge rounded-2xl p-4 sm:p-6 text-center animate-scale-in" style="animation-delay: 0.4s;">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-airbnb-yellow rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                            <i class="fas fa-star text-white text-lg sm:text-xl"></i>
                         </div>
-                        <h3 class="font-semibold text-airbnb-black mb-2">Calidad superior</h3>
-                        <p class="text-sm text-airbnb-gray">Más de 10,000 mascotas felices y dueños satisfechos</p>
+                        <h3 class="font-semibold text-airbnb-black mb-2 text-sm sm:text-base">Calidad superior</h3>
+                        <p class="text-xs sm:text-sm text-airbnb-gray">Más de 10,000 mascotas felices y dueños satisfechos</p>
                     </div>
                     
-                    <div class="trust-badge rounded-2xl p-6 text-center animate-scale-in" style="animation-delay: 0.6s;">
-                        <div class="w-12 h-12 bg-airbnb-blue rounded-full flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-heart text-white text-xl"></i>
+                    <div class="trust-badge rounded-2xl p-4 sm:p-6 text-center animate-scale-in sm:col-span-2 md:col-span-1" style="animation-delay: 0.6s;">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-airbnb-blue rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                            <i class="fas fa-heart text-white text-lg sm:text-xl"></i>
                         </div>
-                        <h3 class="font-semibold text-airbnb-black mb-2">Amor incondicional</h3>
-                        <p class="text-sm text-airbnb-gray">Cuidadores apasionados que aman a las mascotas</p>
+                        <h3 class="font-semibold text-airbnb-black mb-2 text-sm sm:text-base">Amor incondicional</h3>
+                        <p class="text-xs sm:text-sm text-airbnb-gray">Cuidadores apasionados que aman a las mascotas</p>
                     </div>
                 </div>
             </div>
         </div>
         
-        <!-- Background Pattern -->
-        <div class="absolute inset-0 opacity-5">
+        <!-- Background Pattern - Hidden on mobile -->
+        <div class="hidden lg:block absolute inset-0 opacity-5">
             <div class="absolute top-20 left-20 transform rotate-12">
                 <i class="fas fa-paw text-airbnb-red text-8xl"></i>
             </div>
@@ -493,20 +478,20 @@
     </section>
     
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-6 lg:px-8 py-16">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         
         <!-- Featured Hosts Section -->
-        <section class="mb-20 section-reveal">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl lg:text-5xl font-bold text-airbnb-black mb-6">
+        <section class="mb-16 sm:mb-20 section-reveal">
+            <div class="text-center mb-12 sm:mb-16 px-4">
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-airbnb-black mb-4 sm:mb-6">
                     Anfitriones <span class="gradient-text">excepcionales</span>
                 </h2>
-                <p class="text-xl text-airbnb-gray max-w-2xl mx-auto">
+                <p class="text-base sm:text-lg lg:text-xl text-airbnb-gray max-w-2xl mx-auto">
                     Cuidadores de 5 estrellas que brindan amor, atención y el mejor cuidado para tu mascota
                 </p>
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
                 <!-- Host Card 1 -->
                 <div class="card-hover bg-white rounded-3xl overflow-hidden premium-shadow group">
                     <div class="relative overflow-hidden aspect-square">

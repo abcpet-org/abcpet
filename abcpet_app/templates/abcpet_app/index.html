@@ -142,13 +142,13 @@
     <!-- Landing page para usuarios NO autenticados -->
     
     <!-- Navbar -->
-    <nav class="bg-white shadow-lg fixed w-full top-0 z-50">
+    <nav class="bg-white shadow-lg fixed w-full top-0" style="z-index: 9999;">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <!-- Logo -->
                 <div class="flex-shrink-0 flex items-center">
                     <img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-10 w-auto">
-                    <span class="ml-2 text-xl font-bold text-gray-800">ABCPet</span>
+                    <span class="ml-2 text-xl font-semibold text-gray-800">ABCPet</span>
                 </div>
                 
                 <!-- Navigation Links -->
@@ -163,19 +163,31 @@
                 
                 <!-- Mobile menu button -->
                 <div class="md:hidden">
-                    <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none">
+                    <button type="button" id="mobile-menu-button" class="text-gray-500 hover:text-gray-700 focus:outline-none">
                         <i class="fas fa-bars text-xl"></i>
                     </button>
                 </div>
             </div>
         </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg absolute w-full" style="z-index: 9999;">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#inicio" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md transition-colors">Inicio</a>
+                <a href="#como-funciona" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md transition-colors">¿Cómo funciona?</a>
+                <a href="#ser-host" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md transition-colors">Ser Host</a>
+                <a href="#testimonios" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md transition-colors">Testimonios</a>
+                <a href="/login/" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md transition-colors">Iniciar sesión</a>
+                <a href="/register/" class="block px-3 py-2 bg-abcpet-red text-white rounded-md hover:bg-abcpet-dark transition-colors">Registrarse</a>
+            </div>
+        </div>
     </nav>
     
     <!-- Hero Section -->
-    <section id="inicio" class="hero-gradient pt-16 pb-20">
+    <section id="inicio" class="hero-gradient pt-16 pb-20" style="position: relative; z-index: 1;">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center py-20">
-                <h1 class="text-4xl md:text-6xl font-bold text-white mb-6">
+                <h1 class="text-4xl md:text-6xl font-semibold text-white mb-6">
                     Encuentra el mejor cuidador para tu mascota
                 </h1>
                 <p class="text-xl md:text-2xl text-white mb-8 opacity-90">
@@ -183,7 +195,7 @@
                 </p>
                 
                 <!-- Search Form -->
-                <div class="bg-white rounded-2xl p-8 max-w-4xl mx-auto search-bar-shadow">
+                <div class="bg-white rounded-2xl p-8 max-w-4xl mx-auto search-bar-shadow" style="position: relative; z-index: 1;">
                     <form method="GET" action="/resultados_busqueda/" class="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div class="space-y-2">
                             <label for="comuna" class="block text-sm font-medium text-gray-700">Comuna</label>
@@ -218,7 +230,7 @@
                         </div>
                         
                         <div class="md:col-span-4 pt-4">
-                            <button type="submit" class="w-full bg-blue-600 text-white py-4 px-8 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors">
+                            <button type="submit" class="w-full bg-blue-600 text-white py-4 px-8 rounded-lg text-lg font-medium hover:bg-blue-700 transition-colors">
                                 <i class="fas fa-search mr-2"></i>
                                 Buscar Cuidadores
                             </button>
@@ -233,7 +245,7 @@
     <section class="py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                <h2 class="text-3xl md:text-4xl font-normal text-gray-900 mb-4">
                     Hosts Destacados
                 </h2>
                 <p class="text-xl text-gray-600">
@@ -248,7 +260,7 @@
                         <img src="{% static 'abcpet_app/images/host1.jpg' %}" alt="Host 1" class="card-image w-full h-48 object-cover">
                     </div>
                     <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-2">María González</h3>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">María González</h3>
                         <p class="text-gray-600 text-sm mb-3">Las Condes</p>
                         <div class="flex items-center mb-3">
                             <div class="flex text-yellow-400">
@@ -262,7 +274,7 @@
                         </div>
                         <p class="text-sm text-gray-600 mb-4">Especialista en perros grandes con 5 años de experiencia.</p>
                         <div class="text-right">
-                            <span class="text-lg font-bold text-blue-600">$15.000/día</span>
+                            <span class="text-lg font-normal text-blue-600">$15.000/día</span>
                         </div>
                     </div>
                 </div>
@@ -273,7 +285,7 @@
                         <img src="{% static 'abcpet_app/images/host2.jpg' %}" alt="Host 2" class="card-image w-full h-48 object-cover">
                     </div>
                     <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Carlos Ruiz</h3>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Carlos Ruiz</h3>
                         <p class="text-gray-600 text-sm mb-3">Providencia</p>
                         <div class="flex items-center mb-3">
                             <div class="flex text-yellow-400">
@@ -287,7 +299,7 @@
                         </div>
                         <p class="text-sm text-gray-600 mb-4">Cuidador de gatos con casa amplia y jardín.</p>
                         <div class="text-right">
-                            <span class="text-lg font-bold text-blue-600">$12.000/día</span>
+                            <span class="text-lg font-normal text-blue-600">$12.000/día</span>
                         </div>
                     </div>
                 </div>
@@ -298,7 +310,7 @@
                         <img src="{% static 'abcpet_app/images/host3.jpg' %}" alt="Host 3" class="card-image w-full h-48 object-cover">
                     </div>
                     <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Ana Morales</h3>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Ana Morales</h3>
                         <p class="text-gray-600 text-sm mb-3">Vitacura</p>
                         <div class="flex items-center mb-3">
                             <div class="flex text-yellow-400">
@@ -312,7 +324,7 @@
                         </div>
                         <p class="text-sm text-gray-600 mb-4">Veterinaria con experiencia en cuidado especial.</p>
                         <div class="text-right">
-                            <span class="text-lg font-bold text-blue-600">$18.000/día</span>
+                            <span class="text-lg font-normal text-blue-600">$18.000/día</span>
                         </div>
                     </div>
                 </div>
@@ -323,7 +335,7 @@
                         <img src="{% static 'abcpet_app/images/host4.jpg' %}" alt="Host 4" class="card-image w-full h-48 object-cover">
                     </div>
                     <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Diego Silva</h3>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Diego Silva</h3>
                         <p class="text-gray-600 text-sm mb-3">La Reina</p>
                         <div class="flex items-center mb-3">
                             <div class="flex text-yellow-400">
@@ -337,7 +349,7 @@
                         </div>
                         <p class="text-sm text-gray-600 mb-4">Especialista en mascotas pequeñas y cachorros.</p>
                         <div class="text-right">
-                            <span class="text-lg font-bold text-blue-600">$14.000/día</span>
+                            <span class="text-lg font-normal text-blue-600">$14.000/día</span>
                         </div>
                     </div>
                 </div>
@@ -353,6 +365,28 @@
             </div>
         </div>
     </footer>
+    
+    <!-- Mobile Menu JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (mobileMenuButton && mobileMenu) {
+                mobileMenuButton.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('hidden');
+                });
+                
+                // Cerrar el menú al hacer clic en un enlace
+                const menuLinks = mobileMenu.querySelectorAll('a');
+                menuLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        mobileMenu.classList.add('hidden');
+                    });
+                });
+            }
+        });
+    </script>
 
 {% endif %}
 
