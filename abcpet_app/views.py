@@ -3988,7 +3988,7 @@ Esta cotización expira en 48 horas. Por favor revísala y responde."""
         elif 'aceptar' in request.POST:
             mensaje_respuesta = request.POST.get('mensaje_respuesta', '')
             solicitud.aceptar(mensaje_respuesta)
-            messages.success(request, '¡Solicitud aceptada! Ahora pueden compartir información de contacto libremente.')
+            messages.success(request, '¡Solicitud confirmada! Esperando pago del cliente para completar la reserva.')
             return redirect('detalle_reserva', solicitud_id=solicitud_id)
         
         # Rechazar solicitud

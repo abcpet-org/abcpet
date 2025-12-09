@@ -291,8 +291,8 @@ class SolicitudReserva(models.Model):
         self.save(update_fields=['leida_por_superamigo'])
     
     def aceptar(self, mensaje_respuesta=''):
-        """Acepta la solicitud"""
-        self.estado = 'aceptada'
+        """Acepta la solicitud - El host confirma que puede atender la reserva"""
+        self.estado = 'confirmada_host'
         self.mensaje_respuesta = mensaje_respuesta
         self.fecha_respuesta = timezone.now()
         self.save()
