@@ -156,6 +156,22 @@
         margin: 0 0 32px 0;
     }
 
+    .success-state .btn-primary {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        transform: translateY(0);
+    }
+
+    .success-state .btn-primary:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .success-state .btn-primary:active {
+        transform: translateY(0);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
     /* Validation Grid */
     .validation-grid {
         display: grid;
@@ -973,19 +989,26 @@
             <div class="status-card success-state">
                 <div class="success-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4" />
                     </svg>
                 </div>
-                <h2>¡Listo para comenzar!</h2>
-                <p>Tu perfil está completo y listo para empezar a cuidar mascotas</p>
+                <h2 style="font-size: 32px; font-weight: 700; margin: 24px 0 12px 0; color: #10b981;">¡Perfil Verificado!</h2>
+                <p style="font-size: 18px; color: #6b7280; margin-bottom: 32px; line-height: 1.6;">Tu cuenta está completa y verificada. Ahora puedes configurar tus servicios y comenzar a recibir solicitudes de clientes.</p>
                 
-                <div class="action-section">
-                    <a href="{% url 'host_registration:bienvenida' %}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                <div class="action-section" style="display: flex; flex-direction: column; gap: 16px; align-items: center;">
+                    <a href="{% url 'host_registration:bienvenida' %}" class="btn-primary" style="display: inline-flex; align-items: center; justify-content: center; gap: 12px; text-decoration: none; padding: 16px 40px; font-size: 16px; font-weight: 600; border-radius: 12px; min-width: 280px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); transition: all 0.3s ease;">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                         </svg>
-                        Comenzar a cuidar
+                        Configurar mis Servicios
                     </a>
+                    <p style="font-size: 14px; color: #9ca3af; margin: 0;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="16" height="16" style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Define tus precios, horarios y servicios disponibles
+                    </p>
                 </div>
             </div>
         {% else %}

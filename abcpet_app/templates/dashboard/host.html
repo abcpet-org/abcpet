@@ -47,6 +47,12 @@
         align-items: center;
     }
     
+    @supports (display: grid) {
+        .hero-content {
+            grid-template-columns: minmax(min-content, 1fr) minmax(min-content, 500px);
+        }
+    }
+    
     .hero-badge {
         display: inline-flex;
         align-items: center;
@@ -263,8 +269,15 @@
     
     .benefits-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 3rem;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2.5rem;
+    }
+    
+    @supports (grid-template-columns: repeat(auto-fit, minmax(max(280px, 100%/4), 1fr))) {
+        .benefits-grid {
+            grid-template-columns: repeat(auto-fit, minmax(max(280px, 100%/4), 1fr));
+            gap: 3rem;
+        }
     }
     
     .benefit-card {
@@ -318,9 +331,15 @@
     
     .services-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
         gap: 2rem;
         margin-bottom: 3rem;
+    }
+    
+    @media (min-width: 1024px) {
+        .services-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
     }
     
     .service-card {
@@ -1037,75 +1056,139 @@
         transform: translateY(-2px);
     }
     
+    /* Tablet y superior */
+    @media (min-width: 1024px) {
+        .hero-content {
+            gap: 5rem;
+        }
+        
+        .benefits-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .services-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .testimonials-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    /* Tablet */
+    @media (max-width: 1023px) and (min-width: 769px) {
+        .hero-content {
+            gap: 3rem;
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+        }
+        
+        .benefits-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .services-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .testimonials-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    /* Móvil grande */
     @media (max-width: 768px) {
         .hero-content {
             grid-template-columns: 1fr;
-            gap: 2rem;
+            gap: 3rem;
             text-align: center;
         }
         
         .hero-title {
             font-size: 2.5rem;
+            line-height: 1.2;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.125rem;
         }
         
         .hero-stats {
             justify-content: center;
-            gap: 1.5rem;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .stat-number {
+            font-size: 1.75rem;
         }
         
         .section-title {
             font-size: 2rem;
         }
         
+        .section-subtitle {
+            font-size: 1rem;
+        }
+        
         .benefits-grid,
         .steps-container,
-        .testimonials-grid,
         .services-grid {
             grid-template-columns: 1fr;
+            gap: 1.5rem;
         }
         
         .testimonials-grid {
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        .service-card.featured {
+            transform: none;
+            margin-top: 0;
         }
         
         .cta-title {
-            font-size: 2.2rem;
+            font-size: 2rem;
         }
         
         .cta-text {
-            font-size: 1.2rem;
+            font-size: 1.125rem;
         }
         
         .cta-buttons {
             flex-direction: column;
             gap: 1rem;
+            width: 100%;
         }
         
         .btn-cta, .btn-secondary-cta {
             width: 100%;
-            max-width: 300px;
             justify-content: center;
         }
         
         .cta-features {
             grid-template-columns: 1fr;
             text-align: center;
+            gap: 2rem;
         }
         
         /* Waiting Pets Mobile */
         .pets-fan-container {
-            height: 440px;
+            height: 420px;
         }
         
         .pet-card-fan {
-            flex: 0 0 270px;
-            width: 270px;
-            height: 360px;
-            padding: 1.5rem 1rem;
+            flex: 0 0 280px;
+            width: 280px;
+            height: 380px;
+            padding: 1.5rem;
         }
         
         .pets-slider {
-            width: calc(270px * 20 + 2rem * 19);
+            width: calc(280px * 20 + 2rem * 19);
         }
         
         @keyframes slideLeft {
@@ -1113,41 +1196,66 @@
                 transform: translateX(0);
             }
             100% {
-                transform: translateX(calc(-270px * 10 - 2rem * 10));
+                transform: translateX(calc(-280px * 10 - 2rem * 10));
             }
         }
         
         .pet-image-container {
-            width: 90px;
-            height: 90px;
+            width: 100px;
+            height: 100px;
             margin-bottom: 1.25rem;
         }
         
         .pet-name {
-            font-size: 1.1rem;
+            font-size: 1.125rem;
         }
         
         .pet-details {
-            font-size: 0.9rem;
+            font-size: 0.9375rem;
         }
         
         .pet-age, .pet-type {
-            font-size: 0.8rem;
-            padding: 0.3rem 0.7rem;
+            font-size: 0.8125rem;
+            padding: 0.375rem 0.75rem;
+        }
+        
+        .container-custom {
+            padding: 0 1.5rem;
         }
     }
     
+    /* Móvil pequeño */
     @media (max-width: 480px) {
+        .hero {
+            min-height: auto;
+            padding: 3rem 0;
+        }
+        
         .hero-title {
-            font-size: 2rem;
+            font-size: 1.875rem;
+            line-height: 1.2;
+        }
+        
+        .hero-subtitle {
+            font-size: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .hero-badge {
+            font-size: 0.8125rem;
+            padding: 0.375rem 1rem;
         }
         
         .section-title {
             font-size: 1.75rem;
         }
         
+        .section-subtitle {
+            font-size: 0.9375rem;
+        }
+        
         .hero-card {
-            padding: 2rem;
+            padding: 1.75rem;
             transform: rotate(0deg);
         }
         
@@ -1155,13 +1263,23 @@
             font-size: 2rem;
         }
         
+        .earnings-breakdown {
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+        }
+        
+        .earnings-item {
+            font-size: 0.8125rem;
+        }
+        
         .total-potential {
             flex-direction: column;
             gap: 0.5rem;
+            text-align: center;
         }
         
         .total-amount {
-            font-size: 1.75rem;
+            font-size: 1.625rem;
         }
         
         .service-card {
@@ -1170,11 +1288,45 @@
         
         .service-card.featured {
             transform: none;
+            margin-top: 0;
         }
         
         .hero-stats {
-            flex-direction: column;
-            gap: 1rem;
+            flex-direction: row;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .stat {
+            flex: 1;
+            min-width: 100px;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.8125rem;
+        }
+        
+        .btn-primary-custom {
+            width: 100%;
+            font-size: 1rem;
+            padding: 0.875rem 1.5rem;
+        }
+        
+        .cta-title {
+            font-size: 1.75rem;
+        }
+        
+        .cta-text {
+            font-size: 1rem;
+        }
+        
+        .container-custom {
+            padding: 0 1rem;
         }
         
         .pets-fan-container {
@@ -1248,7 +1400,7 @@
                     </a>
                     <div class="hero-stats">
                         <div class="stat">
-                            <span class="stat-number">$750</span>
+                            <span class="stat-number">$450K</span>
                             <span class="stat-label">Ganancia promedio/mes</span>
                         </div>
                         <div class="stat">
@@ -1264,27 +1416,27 @@
                 <div class="hero-visual">
                     <div class="hero-card">
                         <div class="earnings-preview"><i class="fas fa-money-bill-wave"></i> Tus ganancias potenciales</div>
-                        <div class="earnings-amount">$485.000</div>
+                        <div class="earnings-amount">$500.000</div>
                         <div class="earnings-period">este mes</div>
                         <div class="earnings-breakdown">
                             <div class="earnings-item">
-                                <span class="service-name"><i class="fas fa-home"></i> Hotel en casa:</span>
-                                <span class="service-earnings">$280.000</span>
+                                <span class="service-name"><i class="fas fa-home"></i> Hospedaje:</span>
+                                <span class="service-earnings">$300.000</span>
+                            </div>
+                            <div class="earnings-item">
+                                <span class="service-name"><i class="fas fa-sun"></i> Guardería:</span>
+                                <span class="service-earnings">$120.000</span>
+                            </div>
+                            <div class="earnings-item">
+                                <span class="service-name"><i class="fas fa-clock"></i> Visitas:</span>
+                                <span class="service-earnings">$50.000</span>
                             </div>
                             <div class="earnings-item">
                                 <span class="service-name"><i class="fas fa-walking"></i> Paseos:</span>
-                                <span class="service-earnings">$96.000</span>
-                            </div>
-                            <div class="earnings-item">
-                                <span class="service-name"><i class="fas fa-house-user"></i> Cuidado a domicilio:</span>
-                                <span class="service-earnings">$72.000</span>
-                            </div>
-                            <div class="earnings-item">
-                                <span class="service-name"><i class="fas fa-baby"></i> Guardería:</span>
-                                <span class="service-earnings">$37.000</span>
+                                <span class="service-earnings">$30.000</span>
                             </div>
                         </div>
-                        <div class="earnings-note">*Basado en precios promedio del mercado chileno</div>
+                        <div class="earnings-note">*Precios referenciales. Tú defines tus tarifas</div>
                     </div>
                 </div>
             </div>
@@ -1305,7 +1457,7 @@
                         <i class="fas fa-dollar-sign"></i>
                     </div>
                     <h3 class="benefit-title">Ingresos reales y atractivos</h3>
-                    <p class="benefit-description">Gana entre $300.000 - $800.000 mensuales ofreciendo nuestros 4 servicios. Tarifas competitivas desde $6.000 por visita hasta $35.000 por noche de hotel.</p>
+                    <p class="benefit-description">Gana entre $300.000 - $800.000 mensuales ofreciendo nuestros 6 servicios. Tarifas desde $5.000 por paseo hasta $30.000 por noche. Tú defines tus propios precios.</p>
                 </div>
                 <div class="benefit-card">
                     <div class="benefit-icon">
@@ -1350,20 +1502,21 @@
     <section class="services-section">
         <div class="container-custom">
             <div class="section-header">
-                <div class="section-badge">4 formas de ganar</div>
-                <h2 class="section-title">Nuestros Servicios Estrella</h2>
+                <div class="section-badge">6 formas de ganar</div>
+                <h2 class="section-title">Nuestros Servicios Disponibles</h2>
                 <p class="section-subtitle">Elige los servicios que mejor se adapten a tu estilo de vida y comienza a generar ingresos inmediatamente</p>
             </div>
             <div class="services-grid">
+                <!-- Hospedaje -->
                 <div class="service-card featured">
                     <div class="service-header">
                         <div class="service-icon"><i class="fas fa-home"></i></div>
                         <div class="service-badge">Más Popular</div>
                     </div>
-                    <h3 class="service-title">Hotel en Casa</h3>
+                    <h3 class="service-title">Hospedaje</h3>
                     <p class="service-description">Recibe mascotas en tu hogar por una o más noches. Ideal para generar ingresos constantes.</p>
                     <div class="service-earnings">
-                        <div class="earnings-range">$25.000 - $35.000</div>
+                        <div class="earnings-range">Desde $20.000</div>
                         <div class="earnings-unit">por noche</div>
                     </div>
                     <div class="service-features">
@@ -1373,60 +1526,19 @@
                     </div>
                     <div class="monthly-potential">
                         <span class="potential-label">Potencial mensual:</span>
-                        <span class="potential-amount">$280.000</span>
+                        <span class="potential-amount">$300.000+</span>
                     </div>
                 </div>
 
+                <!-- Guardería Diurna -->
                 <div class="service-card">
                     <div class="service-header">
-                        <div class="service-icon"><i class="fas fa-walking"></i></div>
+                        <div class="service-icon"><i class="fas fa-sun"></i></div>
                     </div>
-                    <h3 class="service-title">Paseos</h3>
-                    <p class="service-description">Paseos diarios por tu zona. Perfecto para complementar ingresos con horarios cortos.</p>
-                    <div class="service-earnings">
-                        <div class="earnings-range">$4.000 - $8.000</div>
-                        <div class="earnings-unit">por hora</div>
-                    </div>
-                    <div class="service-features">
-                        <div class="feature">✓ Horarios cortos</div>
-                        <div class="feature">✓ Ejercicio incluido</div>
-                        <div class="feature">✓ Frecuencia diaria</div>
-                    </div>
-                    <div class="monthly-potential">
-                        <span class="potential-label">Potencial mensual:</span>
-                        <span class="potential-amount">$96.000</span>
-                    </div>
-                </div>
-
-                <div class="service-card">
-                    <div class="service-header">
-                        <div class="service-icon"><i class="fas fa-house-user"></i></div>
-                    </div>
-                    <h3 class="service-title">Cuidado a Domicilio</h3>
-                    <p class="service-description">Visitas en casa del cliente. Desde visitas cortas hasta cuidado nocturno completo.</p>
-                    <div class="service-earnings">
-                        <div class="earnings-range">$6.000 - $40.000</div>
-                        <div class="earnings-unit">por servicio</div>
-                    </div>
-                    <div class="service-features">
-                        <div class="feature">✓ Servicios variados</div>
-                        <div class="feature">✓ Buenas propinas</div>
-                        <div class="feature">✓ Clientes premium</div>
-                    </div>
-                    <div class="monthly-potential">
-                        <span class="potential-label">Potencial mensual:</span>
-                        <span class="potential-amount">$72.000</span>
-                    </div>
-                </div>
-
-                <div class="service-card">
-                    <div class="service-header">
-                        <div class="service-icon"><i class="fas fa-baby"></i></div>
-                    </div>
-                    <h3 class="service-title">Guardería Diaria</h3>
+                    <h3 class="service-title">Guardería Diurna</h3>
                     <p class="service-description">Cuidado diario en tu casa mientras los dueños trabajan. Lunes a viernes.</p>
                     <div class="service-earnings">
-                        <div class="earnings-range">$12.000 - $35.000</div>
+                        <div class="earnings-range">Desde $15.000</div>
                         <div class="earnings-unit">por día</div>
                     </div>
                     <div class="service-features">
@@ -1436,16 +1548,104 @@
                     </div>
                     <div class="monthly-potential">
                         <span class="potential-label">Potencial mensual:</span>
-                        <span class="potential-amount">$37.000</span>
+                        <span class="potential-amount">$180.000+</span>
+                    </div>
+                </div>
+
+                <!-- Cuidado en Casa del Cliente -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon"><i class="fas fa-house-user"></i></div>
+                    </div>
+                    <h3 class="service-title">Cuidado en Casa</h3>
+                    <p class="service-description">Cuida las mascotas en su propio hogar. Ideal para mascotas que prefieren su ambiente.</p>
+                    <div class="service-earnings">
+                        <div class="earnings-range">Desde $25.000</div>
+                        <div class="earnings-unit">por noche</div>
+                    </div>
+                    <div class="service-features">
+                        <div class="feature">✓ Sin transporte de mascotas</div>
+                        <div class="feature">✓ Tarifas premium</div>
+                        <div class="feature">✓ Clientes fieles</div>
+                    </div>
+                    <div class="monthly-potential">
+                        <span class="potential-label">Potencial mensual:</span>
+                        <span class="potential-amount">$200.000+</span>
+                    </div>
+                </div>
+
+                <!-- Paseos -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon"><i class="fas fa-walking"></i></div>
+                    </div>
+                    <h3 class="service-title">Paseos</h3>
+                    <p class="service-description">Paseos diarios por tu zona. Perfecto para complementar ingresos con horarios cortos.</p>
+                    <div class="service-earnings">
+                        <div class="earnings-range">Desde $5.000</div>
+                        <div class="earnings-unit">por paseo</div>
+                    </div>
+                    <div class="service-features">
+                        <div class="feature">✓ Horarios cortos</div>
+                        <div class="feature">✓ Ejercicio incluido</div>
+                        <div class="feature">✓ Frecuencia diaria</div>
+                    </div>
+                    <div class="monthly-potential">
+                        <span class="potential-label">Potencial mensual:</span>
+                        <span class="potential-amount">$100.000+</span>
+                    </div>
+                </div>
+
+                <!-- Visitas -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon"><i class="fas fa-clock"></i></div>
+                    </div>
+                    <h3 class="service-title">Visitas</h3>
+                    <p class="service-description">Visitas cortas al hogar del cliente. Alimentación, compañía y cuidados básicos.</p>
+                    <div class="service-earnings">
+                        <div class="earnings-range">Desde $8.000</div>
+                        <div class="earnings-unit">por visita</div>
+                    </div>
+                    <div class="service-features">
+                        <div class="feature">✓ Visitas rápidas</div>
+                        <div class="feature">✓ Flexibilidad total</div>
+                        <div class="feature">✓ Múltiples clientes/día</div>
+                    </div>
+                    <div class="monthly-potential">
+                        <span class="potential-label">Potencial mensual:</span>
+                        <span class="potential-amount">$120.000+</span>
+                    </div>
+                </div>
+
+                <!-- Entrenamiento -->
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-icon"><i class="fas fa-graduation-cap"></i></div>
+                    </div>
+                    <h3 class="service-title">Entrenamiento</h3>
+                    <p class="service-description">Sesiones de entrenamiento y educación canina. Para cuidadores con experiencia especial.</p>
+                    <div class="service-earnings">
+                        <div class="earnings-range">Desde $15.000</div>
+                        <div class="earnings-unit">por sesión</div>
+                    </div>
+                    <div class="service-features">
+                        <div class="feature">✓ Servicio especializado</div>
+                        <div class="feature">✓ Altas tarifas</div>
+                        <div class="feature">✓ Clientes comprometidos</div>
+                    </div>
+                    <div class="monthly-potential">
+                        <span class="potential-label">Potencial mensual:</span>
+                        <span class="potential-amount">$150.000+</span>
                     </div>
                 </div>
             </div>
             <div class="services-cta">
                 <div class="total-potential">
-                    <span class="total-label"><i class="fas fa-chart-line"></i> Combinando todos los servicios:</span>
-                    <span class="total-amount">$485.000/mes</span>
+                    <span class="total-label"><i class="fas fa-chart-line"></i> Combinando varios servicios:</span>
+                    <span class="total-amount">Hasta $500.000/mes</span>
                 </div>
-                <p class="cta-note">*Cálculos basados en precios promedio del mercado chileno y disponibilidad parcial</p>
+                <p class="cta-note">*Cálculos basados en precios promedio y disponibilidad flexible. Tú decides tus propias tarifas.</p>
             </div>
         </div>
     </section>
@@ -1561,42 +1761,42 @@
             </div>
             <div class="testimonials-grid">
                 <div class="testimonial-card">
-                    <p class="testimonial-quote">"En 6 meses he ganado más de $4,000 cuidando mascotas en mis ratos libres. Los dueños son súper agradecidos y las mascotas me llenan de alegría cada día."</p>
+                    <p class="testimonial-quote">"Llevo 3 meses como ABCPet Amigo y he ganado más de $450.000. Me encanta poder trabajar desde casa cuidando mascotas. Los dueños son muy agradecidos y las mascotas me alegran cada día."</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">M</div>
                         <div class="testimonial-info">
                             <h4>María García</h4>
-                            <p>ABCPet Amigo desde 2023</p>
+                            <p>ABCPet Amigo desde 2025</p>
                         </div>
                     </div>
                 </div>
                 <div class="testimonial-card">
-                    <p class="testimonial-quote">"Lo mejor es que puedo trabajar desde casa. Cuido hasta 3 mascotas al mismo tiempo y genero ingresos constantes mientras hago lo que más me gusta."</p>
+                    <p class="testimonial-quote">"La plataforma es muy fácil de usar. Recibo las solicitudes por la app, coordino todo por el chat interno y los pagos son seguros. Perfecto para generar ingresos extras en mis tiempos libres."</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">C</div>
                         <div class="testimonial-info">
                             <h4>Carlos Rodríguez</h4>
-                            <p>ABCPet Amigo desde 2022</p>
+                            <p>ABCPet Amigo desde 2025</p>
                         </div>
                     </div>
                 </div>
                 <div class="testimonial-card">
-                    <p class="testimonial-quote">"La plataforma es súper fácil de usar y el soporte siempre está disponible. He construido una clientela fiel y ahora es mi trabajo de tiempo completo."</p>
+                    <p class="testimonial-quote">"Me siento muy segura gracias al proceso de verificación de ABCPet. Tengo más de 15 clientes recurrentes y excelentes reseñas. Es un trabajo que realmente disfruto y que me da independencia económica."</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">A</div>
                         <div class="testimonial-info">
                             <h4>Ana López</h4>
-                            <p>ABCPet Amigo desde 2021</p>
+                            <p>ABCPet Amigo desde 2025</p>
                         </div>
                     </div>
                 </div>
                 <div class="testimonial-card">
-                    <p class="testimonial-quote">"Mi hijo pequeño adora a todas las mascotas que cuidamos. Es hermoso verlo crecer rodeado de tanto amor animal mientras generamos ingresos extra."</p>
+                    <p class="testimonial-quote">"Mis hijos adoran cuando cuidamos mascotas. Es hermoso verlos aprender sobre responsabilidad y cariño hacia los animales, mientras yo genero ingresos desde casa de forma segura."</p>
                     <div class="testimonial-author">
                         <div class="testimonial-avatar">L</div>
                         <div class="testimonial-info">
                             <h4>Lucía Martínez</h4>
-                            <p>ABCPet Amigo desde 2023</p>
+                            <p>ABCPet Amigo desde 2025</p>
                         </div>
                     </div>
                 </div>

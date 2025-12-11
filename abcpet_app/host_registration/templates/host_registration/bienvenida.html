@@ -209,70 +209,210 @@
 }
 
 .cta-section {
-    background: linear-gradient(135deg, var(--neutral-50) 0%, var(--neutral-100) 100%);
-    border-radius: var(--radius-lg);
-    padding: 40px;
-    text-align: center;
-    border: 2px solid var(--neutral-200);
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 48px 40px !important;
+    text-align: center !important;
+    border: 2px solid #bae6fd !important;
+    box-shadow: 0 4px 20px rgba(0, 149, 255, 0.1) !important;
+    margin-top: 32px !important;
 }
 
 .cta-section h3 {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--neutral-900);
-    margin-bottom: 12px;
+    font-size: 28px !important;
+    font-weight: 700 !important;
+    color: var(--neutral-900) !important;
+    margin-bottom: 12px !important;
 }
 
 .cta-section p {
-    font-size: 15px;
-    color: var(--neutral-600);
-    margin-bottom: 24px;
+    font-size: 16px !important;
+    color: var(--neutral-600) !important;
+    margin-bottom: 32px !important;
+    max-width: 600px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
 }
 
 .cta-buttons {
-    display: flex;
-    gap: 16px;
-    justify-content: center;
+    display: flex !important;
+    gap: 16px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+}
+
+.btn-primary.btn-lg {
+    font-size: 18px !important;
+    padding: 18px 48px !important;
+    font-weight: 600 !important;
+    min-width: 280px !important;
+    box-shadow: 0 4px 16px rgba(0, 149, 255, 0.3) !important;
+    transition: all 0.3s ease !important;
+    background: #0095ff !important;
+    color: white !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    text-decoration: none !important;
+}
+
+.btn-primary.btn-lg:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 24px rgba(0, 149, 255, 0.4) !important;
+    background: #0077cc !important;
+}
+
+.btn-outline {
+    transition: all 0.3s ease !important;
+    padding: 14px 32px !important;
+    border: 2px solid #d1d5db !important;
+    background: white !important;
+    color: #374151 !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    text-decoration: none !important;
+}
+
+.btn-outline:hover {
+    transform: translateY(-2px) !important;
+    border-color: #9ca3af !important;
+    background: #f9fafb !important;
 }
 
 @media (max-width: 968px) {
     .content-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr !important;
     }
     
     .welcome-hero {
-        padding: 48px 32px;
+        padding: 48px 32px !important;
     }
     
     .welcome-title-large {
-        font-size: 36px;
+        font-size: 36px !important;
+    }
+    
+    .cta-section {
+        padding: 40px 24px !important;
+    }
+    
+    .cta-section h3 {
+        font-size: 24px !important;
     }
     
     .cta-buttons {
-        flex-direction: column;
+        flex-direction: column !important;
+        gap: 12px !important;
     }
     
     .cta-buttons .btn {
-        width: 100%;
-        justify-content: center;
+        width: 100% !important;
+        justify-content: center !important;
+        max-width: 400px !important;
+    }
+    
+    .btn-primary.btn-lg {
+        min-width: 100% !important;
+        padding: 16px 32px !important;
+        font-size: 16px !important;
     }
 }
 
 @media (max-width: 768px) {
     .welcome-hero {
-        padding: 40px 24px;
+        padding: 40px 24px !important;
     }
     
     .welcome-icon-large {
-        font-size: 64px;
+        font-size: 64px !important;
     }
     
     .welcome-title-large {
-        font-size: 28px;
+        font-size: 28px !important;
     }
     
     .welcome-subtitle-large {
-        font-size: 16px;
+        font-size: 16px !important;
+    }
+    
+    .benefits-card, .steps-card {
+        padding: 24px !important;
+    }
+    
+    .benefits-card h3, .steps-card h3 {
+        font-size: 18px !important;
+    }
+    
+    .cta-section {
+        padding: 32px 20px !important;
+    }
+    
+    .cta-section h3 {
+        font-size: 22px !important;
+    }
+    
+    .cta-section p {
+        font-size: 15px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcome-hero {
+        padding: 32px 16px !important;
+    }
+    
+    .welcome-icon-large {
+        font-size: 56px !important;
+    }
+    
+    .welcome-title-large {
+        font-size: 24px !important;
+    }
+    
+    .welcome-subtitle-large {
+        font-size: 14px !important;
+    }
+    
+    .benefits-card, .steps-card {
+        padding: 20px !important;
+    }
+    
+    .benefit-item {
+        margin-bottom: 12px !important;
+    }
+    
+    .step-number {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 16px !important;
+    }
+    
+    .step-title {
+        font-size: 15px !important;
+    }
+    
+    .step-desc {
+        font-size: 13px !important;
+    }
+    
+    .cta-section {
+        padding: 28px 16px !important;
+    }
+    
+    .cta-section h3 {
+        font-size: 20px !important;
+    }
+    
+    .cta-section p {
+        font-size: 14px !important;
+        margin-bottom: 24px !important;
+    }
+    
+    .btn-primary.btn-lg {
+        padding: 14px 24px !important;
+        font-size: 15px !important;
     }
 }
 </style>
@@ -377,15 +517,15 @@
 
 <div class="cta-section">
     <h3>¿Listo para Comenzar?</h3>
-    <p>El proceso toma aproximadamente 15-20 minutos. Puedes guardar tu progreso y continuar después.</p>
+    <p>Completa tu perfil en solo 15-20 minutos. Puedes guardar tu progreso en cualquier momento y continuar después. ¡Comencemos!</p>
     <div class="cta-buttons">
         <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-primary btn-lg">
             <i class="fas fa-rocket"></i>
-            Ir al Centro de Progreso
+            Comenzar Registro
         </a>
         <a href="{% url 'dashboard' %}" class="btn btn-outline">
             <i class="fas fa-arrow-left"></i>
-            Volver al Dashboard
+            Más Tarde
         </a>
     </div>
 </div>
