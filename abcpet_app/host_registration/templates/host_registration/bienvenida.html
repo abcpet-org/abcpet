@@ -8,230 +8,48 @@
 
 {% block registration_css %}
 <style>
-.welcome-hero {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-    border-radius: var(--radius-xl);
-    padding: 60px 48px;
-    text-align: center;
-    color: #ffffff;
-    margin-bottom: 32px;
-    box-shadow: var(--shadow-xl);
-    position: relative;
-    overflow: hidden;
-}
-
-.welcome-hero::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-    animation: rotate 20s linear infinite;
-}
-
-@keyframes rotate {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-.welcome-icon-large {
-    font-size: 80px;
-    margin-bottom: 24px;
-    animation: bounce 2s ease-in-out infinite;
-    position: relative;
-    z-index: 1;
-}
-
-@keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-}
-
-.welcome-title-large {
-    font-size: 42px;
-    font-weight: 800;
-    margin-bottom: 16px;
-    position: relative;
-    z-index: 1;
-}
-
-.welcome-subtitle-large {
-    font-size: 18px;
-    opacity: 0.95;
-    line-height: 1.6;
-    max-width: 700px;
-    margin: 0 auto;
-    position: relative;
-    z-index: 1;
-}
-
-.content-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    margin-bottom: 32px;
-}
-
-.benefits-card {
-    background: #ffffff;
-    border-radius: var(--radius-lg);
-    padding: 32px;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--neutral-200);
-}
-
-.benefits-card h3 {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--neutral-900);
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.benefits-card h3 i {
-    color: var(--primary);
-    font-size: 24px;
-}
-
-.benefit-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-.benefit-item:last-child {
-    margin-bottom: 0;
-}
-
-.benefit-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: var(--primary-transparent);
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    flex-shrink: 0;
-}
-
-.benefit-text {
-    flex: 1;
-}
-
-.benefit-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--neutral-900);
-    margin-bottom: 4px;
-}
-
-.benefit-desc {
-    font-size: 13px;
-    color: var(--neutral-600);
-    line-height: 1.5;
-}
-
-.steps-card {
-    background: #ffffff;
-    border-radius: var(--radius-lg);
-    padding: 32px;
-    box-shadow: var(--shadow);
-    border: 1px solid var(--neutral-200);
-}
-
-.steps-card h3 {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--neutral-900);
-    margin-bottom: 24px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.steps-card h3 i {
-    color: var(--primary);
-    font-size: 24px;
-}
-
-.step-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 20px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--neutral-200);
-}
-
-.step-item:last-child {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: none;
-}
-
-.step-number {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--primary), var(--primary-light));
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    font-weight: 700;
-    flex-shrink: 0;
-    box-shadow: var(--shadow-sm);
-}
-
-.step-content {
-    flex: 1;
-}
-
-.step-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--neutral-900);
-    margin-bottom: 4px;
-}
-
-.step-desc {
-    font-size: 14px;
-    color: var(--neutral-600);
-    line-height: 1.5;
+/* Animaciones suaves */
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .cta-section {
-    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
-    border-radius: var(--radius-lg) !important;
-    padding: 48px 40px !important;
+    background: #ffffff !important;
+    border-radius: 16px !important;
+    padding: 80px 48px !important;
     text-align: center !important;
-    border: 2px solid #bae6fd !important;
-    box-shadow: 0 4px 20px rgba(0, 149, 255, 0.1) !important;
-    margin-top: 32px !important;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    position: relative !important;
+    animation: fade-in 0.6s ease-out !important;
 }
 
 .cta-section h3 {
-    font-size: 28px !important;
-    font-weight: 700 !important;
-    color: var(--neutral-900) !important;
-    margin-bottom: 12px !important;
+    font-size: 32px !important;
+    font-weight: 600 !important;
+    color: #111827 !important;
+    margin-bottom: 16px !important;
+    letter-spacing: -0.5px !important;
 }
 
 .cta-section p {
     font-size: 16px !important;
-    color: var(--neutral-600) !important;
-    margin-bottom: 32px !important;
+    color: #6b7280 !important;
+    margin-bottom: 40px !important;
     max-width: 600px !important;
     margin-left: auto !important;
     margin-right: auto !important;
+    line-height: 1.6 !important;
+    font-weight: 400 !important;
 }
 
 .cta-buttons {
@@ -243,63 +61,68 @@
 }
 
 .btn-primary.btn-lg {
-    font-size: 18px !important;
-    padding: 18px 48px !important;
-    font-weight: 600 !important;
-    min-width: 280px !important;
-    box-shadow: 0 4px 16px rgba(0, 149, 255, 0.3) !important;
-    transition: all 0.3s ease !important;
-    background: #0095ff !important;
+    font-size: 16px !important;
+    padding: 14px 32px !important;
+    font-weight: 500 !important;
+    min-width: 200px !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease !important;
+    background: #111827 !important;
     color: white !important;
     border-radius: 8px !important;
     display: inline-flex !important;
     align-items: center !important;
+    gap: 8px !important;
     text-decoration: none !important;
+    border: 1px solid #111827 !important;
 }
 
 .btn-primary.btn-lg:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 8px 24px rgba(0, 149, 255, 0.4) !important;
-    background: #0077cc !important;
+    background: #1f2937 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+}
+
+.btn-primary.btn-lg i {
+    font-size: 16px;
 }
 
 .btn-outline {
-    transition: all 0.3s ease !important;
+    transition: all 0.2s ease !important;
     padding: 14px 32px !important;
-    border: 2px solid #d1d5db !important;
+    border: 1px solid #d1d5db !important;
     background: white !important;
-    color: #374151 !important;
+    color: #6b7280 !important;
     border-radius: 8px !important;
     display: inline-flex !important;
     align-items: center !important;
+    gap: 8px !important;
     text-decoration: none !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    min-width: 200px !important;
 }
 
 .btn-outline:hover {
-    transform: translateY(-2px) !important;
     border-color: #9ca3af !important;
     background: #f9fafb !important;
+    color: #374151 !important;
+    transform: translateY(-1px) !important;
 }
 
+/* Mejorar la experiencia de scroll */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Responsive Design */
 @media (max-width: 968px) {
-    .content-grid {
-        grid-template-columns: 1fr !important;
-    }
-    
-    .welcome-hero {
-        padding: 48px 32px !important;
-    }
-    
-    .welcome-title-large {
-        font-size: 36px !important;
-    }
-    
     .cta-section {
-        padding: 40px 24px !important;
+        padding: 60px 32px !important;
     }
     
     .cta-section h3 {
-        font-size: 24px !important;
+        font-size: 28px !important;
     }
     
     .cta-buttons {
@@ -310,108 +133,49 @@
     .cta-buttons .btn {
         width: 100% !important;
         justify-content: center !important;
-        max-width: 400px !important;
     }
     
-    .btn-primary.btn-lg {
+    .btn-primary.btn-lg,
+    .btn-outline {
         min-width: 100% !important;
-        padding: 16px 32px !important;
-        font-size: 16px !important;
     }
 }
 
 @media (max-width: 768px) {
-    .welcome-hero {
-        padding: 40px 24px !important;
-    }
-    
-    .welcome-icon-large {
-        font-size: 64px !important;
-    }
-    
-    .welcome-title-large {
-        font-size: 28px !important;
-    }
-    
-    .welcome-subtitle-large {
-        font-size: 16px !important;
-    }
-    
-    .benefits-card, .steps-card {
-        padding: 24px !important;
-    }
-    
-    .benefits-card h3, .steps-card h3 {
-        font-size: 18px !important;
-    }
-    
     .cta-section {
-        padding: 32px 20px !important;
+        padding: 50px 24px !important;
+        border-radius: 12px !important;
     }
     
     .cta-section h3 {
-        font-size: 22px !important;
+        font-size: 26px !important;
     }
     
     .cta-section p {
         font-size: 15px !important;
+        margin-bottom: 32px !important;
     }
 }
 
 @media (max-width: 480px) {
-    .welcome-hero {
-        padding: 32px 16px !important;
-    }
-    
-    .welcome-icon-large {
-        font-size: 56px !important;
-    }
-    
-    .welcome-title-large {
-        font-size: 24px !important;
-    }
-    
-    .welcome-subtitle-large {
-        font-size: 14px !important;
-    }
-    
-    .benefits-card, .steps-card {
-        padding: 20px !important;
-    }
-    
-    .benefit-item {
-        margin-bottom: 12px !important;
-    }
-    
-    .step-number {
-        width: 36px !important;
-        height: 36px !important;
-        font-size: 16px !important;
-    }
-    
-    .step-title {
-        font-size: 15px !important;
-    }
-    
-    .step-desc {
-        font-size: 13px !important;
-    }
-    
     .cta-section {
-        padding: 28px 16px !important;
+        padding: 40px 20px !important;
+        border-radius: 12px !important;
     }
     
     .cta-section h3 {
-        font-size: 20px !important;
+        font-size: 24px !important;
+        line-height: 1.3 !important;
     }
     
     .cta-section p {
         font-size: 14px !important;
-        margin-bottom: 24px !important;
+        margin-bottom: 28px !important;
     }
     
-    .btn-primary.btn-lg {
-        padding: 14px 24px !important;
+    .btn-primary.btn-lg,
+    .btn-outline {
+        padding: 12px 24px !important;
         font-size: 15px !important;
     }
 }
@@ -419,113 +183,15 @@
 {% endblock %}
 
 {% block registration_content %}
-<div class="welcome-hero">
-    <div class="welcome-icon-large">🎉</div>
-    <h1 class="welcome-title-large">¡Excelente Elección!</h1>
-    <p class="welcome-subtitle-large">
-        Estás a punto de convertirte en un SuperAmigo de ABCPet y formar parte de una comunidad que cuida con amor a las mascotas de Chile.
-    </p>
-</div>
-
-<div class="content-grid">
-    <div class="benefits-card">
-        <h3>
-            <i class="fas fa-heart"></i>
-            ¿Por qué unirte?
-        </h3>
-        
-        <div class="benefit-item">
-            <div class="benefit-icon">
-                <i class="fas fa-dollar-sign"></i>
-            </div>
-            <div class="benefit-text">
-                <div class="benefit-title">Genera Ingresos Extra</div>
-                <div class="benefit-desc">Define tus propias tarifas y horarios de trabajo</div>
-            </div>
-        </div>
-        
-        <div class="benefit-item">
-            <div class="benefit-icon">
-                <i class="fas fa-users"></i>
-            </div>
-            <div class="benefit-text">
-                <div class="benefit-title">Comunidad Confiable</div>
-                <div class="benefit-desc">Únete a miles de hosts verificados en Chile</div>
-            </div>
-        </div>
-        
-        <div class="benefit-item">
-            <div class="benefit-icon">
-                <i class="fas fa-shield-check"></i>
-            </div>
-            <div class="benefit-text">
-                <div class="benefit-title">Seguro y Protegido</div>
-                <div class="benefit-desc">Cobertura de seguro para ti y las mascotas</div>
-            </div>
-        </div>
-        
-        <div class="benefit-item">
-            <div class="benefit-icon">
-                <i class="fas fa-calendar-check"></i>
-            </div>
-            <div class="benefit-text">
-                <div class="benefit-title">Flexibilidad Total</div>
-                <div class="benefit-desc">Tú decides cuándo y cómo trabajar</div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="steps-card">
-        <h3>
-            <i class="fas fa-route"></i>
-            El Proceso es Simple
-        </h3>
-        
-        <div class="step-item">
-            <div class="step-number">1</div>
-            <div class="step-content">
-                <div class="step-title">Configura tus Servicios</div>
-                <div class="step-desc">Elige qué servicios ofrecer y define tus tarifas</div>
-            </div>
-        </div>
-        
-        <div class="step-item">
-            <div class="step-number">2</div>
-            <div class="step-content">
-                <div class="step-title">Construye Confianza</div>
-                <div class="step-desc">Completa tu perfil con fotos y referencias</div>
-            </div>
-        </div>
-        
-        <div class="step-item">
-            <div class="step-number">3</div>
-            <div class="step-content">
-                <div class="step-title">Verificación</div>
-                <div class="step-desc">Validamos tu identidad y antecedentes</div>
-            </div>
-        </div>
-        
-        <div class="step-item">
-            <div class="step-number">4</div>
-            <div class="step-content">
-                <div class="step-title">¡Comienza a Recibir Reservas!</div>
-                <div class="step-desc">Tu perfil estará visible para dueños de mascotas</div>
-            </div>
-        </div>
-    </div>
-</div>
-
 <div class="cta-section">
-    <h3>¿Listo para Comenzar?</h3>
-    <p>Completa tu perfil en solo 15-20 minutos. Puedes guardar tu progreso en cualquier momento y continuar después. ¡Comencemos!</p>
+    <h3>Completa tu Registro como Host</h3>
+    <p>Configura tu perfil en 15-20 minutos. Puedes guardar tu progreso en cualquier momento y continuar más tarde.</p>
     <div class="cta-buttons">
         <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-primary btn-lg">
-            <i class="fas fa-rocket"></i>
             Comenzar Registro
         </a>
         <a href="{% url 'dashboard' %}" class="btn btn-outline">
-            <i class="fas fa-arrow-left"></i>
-            Más Tarde
+            Continuar Más Tarde
         </a>
     </div>
 </div>

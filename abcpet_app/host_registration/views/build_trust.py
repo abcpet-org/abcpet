@@ -31,6 +31,14 @@ def perfil_basico_view(request):
         info_basica.anos_experiencia = request.POST.get('anos_experiencia', 0)
         info_basica.disponible_fines_semana = request.POST.get('disponible_fines_semana') == 'on'
         info_basica.disponible_festivos = request.POST.get('disponible_festivos') == 'on'
+        
+        # Guardar coordenadas de Google Maps
+        latitude = request.POST.get('latitude', '')
+        longitude = request.POST.get('longitude', '')
+        if latitude and longitude:
+            info_basica.latitude = latitude
+            info_basica.longitude = longitude
+        
         info_basica.save()
         
         progreso.perfil_basico_completado = True

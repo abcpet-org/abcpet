@@ -9,92 +9,251 @@
 {% block registration_css %}
 <style>
 body {
-    background: #ffffff;
+    background: #f9fafb;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
 }
 
 .progress-container {
-    max-width: 1280px;
+    max-width: 900px;
     margin: 0 auto;
-    padding: 48px 24px 80px;
+    padding: 0px 24px 80px;
 }
 
-.progress-summary-card {
-    background: #fafafa;
-    border-radius: 8px;
-    padding: 48px 32px;
-    margin-bottom: 32px;
-    border: 1px solid #e5e5e5;
-    text-align: center;
+/* Reducir padding top heredado del container base */
+.host-registration-container {
+    padding-top: calc(var(--header-height) + 8px) !important;
 }
 
-.progress-circle-simple {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    border: 6px solid #e5e5e5;
-    border-top-color: #000;
-    margin: 0 auto 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+/* Header mejorado */
+.progress-header {
+    margin-bottom: 12px;
 }
 
-.progress-percentage-text {
-    font-size: 36px;
-    font-weight: 600;
-    color: #000;
-    letter-spacing: -1px;
-}
-
-.progress-summary-card h2 {
+.progress-header h1 {
     font-size: 28px;
     font-weight: 600;
-    color: #000;
-    margin-bottom: 12px;
+    color: #111827;
+    margin-bottom: 0;
+    margin-top: 0;
     letter-spacing: -0.5px;
 }
 
-.progress-summary-card p {
+.progress-header p {
     font-size: 16px;
-    color: #666;
+    color: #6b7280;
     margin: 0;
-    line-height: 1.6;
 }
 
+/* Información del usuario */
+.user-info-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 20px 0 24px 0;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.user-info-icon {
+    width: 48px;
+    height: 48px;
+    background: #f3f4f6;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.user-info-icon i {
+    font-size: 20px;
+    color: #6b7280;
+}
+
+.user-info-details {
+    flex: 1;
+}
+
+.user-info-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 4px;
+}
+
+.user-info-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.user-info-item {
+    font-size: 13px;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.user-info-item i {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+/* Barra de progreso lineal moderna */
+.progress-bar-container {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 24px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 20px;
+}
+
+.progress-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+    letter-spacing: -0.1px;
+    line-height: 1.4;
+}
+
+.progress-percentage {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+    letter-spacing: -0.1px;
+    line-height: 1.4;
+    flex-shrink: 0;
+}
+
+.progress-description {
+    font-size: 14px;
+    color: #374151;
+    margin-top: 12px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+    display: block;
+}
+
+.progress-bar-track {
+    width: 100%;
+    height: 10px;
+    background: #f3f4f6;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #111827 0%, #1f2937 50%, #111827 100%);
+    border-radius: 6px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    min-width: 10px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.progress-bar-fill::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 50%, rgba(0, 0, 0, 0.1) 100%);
+    border-radius: 6px;
+}
+
+.progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    animation: shimmer 2.5s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.progress-description {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.progress-description i {
+    font-size: 12px;
+}
+
+/* Stats cards mejorados */
 .stats-simple {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 12px;
     margin-bottom: 32px;
 }
 
 .stat-simple {
-    background: #fafafa;
-    border-radius: 8px;
-    padding: 32px 24px;
-    border: 1px solid #e5e5e5;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
     text-align: center;
     transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .stat-simple:hover {
-    background: #fff;
-    border-color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-color: #d1d5db;
 }
 
 .stat-simple-number {
-    font-size: 36px;
-    font-weight: 600;
-    color: #000;
-    margin-bottom: 8px;
-    letter-spacing: -1px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
 }
 
 .stat-simple-label {
-    font-size: 14px;
-    color: #666;
+    font-size: 13px;
+    color: #6b7280;
     font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Steps list mejorado */
+.steps-section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
 }
 
 .steps-list {
@@ -104,46 +263,49 @@ body {
 }
 
 .step-item {
-    background: #fafafa;
-    border-radius: 8px;
-    padding: 24px;
-    border: 1px solid #e5e5e5;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 16px;
     transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .step-item:hover {
-    background: #fff;
-    border-color: #000;
+    transform: translateX(4px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-color: #d1d5db;
 }
 
 .step-item.completed {
-    border-color: #22c55e;
-    background: #fafafa;
+    border-color: #10b981;
+    background: #f0fdf4;
 }
 
 .step-item.completed:hover {
-    background: #fff;
-    border-color: #22c55e;
+    background: #dcfce7;
+    border-color: #10b981;
 }
 
 .step-icon-simple {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: #e5e5e5;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #f3f4f6;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     font-size: 18px;
-    color: #666;
+    color: #6b7280;
+    transition: all 0.2s ease;
 }
 
 .step-item.completed .step-icon-simple {
-    background: #22c55e;
+    background: #10b981;
     color: white;
 }
 
@@ -152,39 +314,39 @@ body {
 }
 
 .step-title-simple {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
-    color: #000;
+    color: #111827;
     margin-bottom: 4px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    letter-spacing: -0.3px;
+    gap: 8px;
+    letter-spacing: -0.2px;
 }
 
 .step-description-simple {
     font-size: 14px;
-    color: #666;
+    color: #6b7280;
     line-height: 1.5;
 }
 
 .status-badge {
-    font-size: 11px;
-    font-weight: 500;
-    padding: 4px 10px;
-    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
 .status-badge.completed {
-    background: #22c55e;
-    color: white;
+    background: #d1fae5;
+    color: #065f46;
 }
 
 .status-badge.pending {
-    background: #000;
-    color: white;
+    background: #f3f4f6;
+    color: #6b7280;
 }
 
 .step-action-simple {
@@ -193,54 +355,123 @@ body {
 
 .btn-simple {
     display: inline-block;
-    padding: 10px 20px;
-    border-radius: 6px;
+    padding: 8px 20px;
+    border-radius: 8px;
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
     transition: all 0.2s ease;
     border: none;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .btn-simple-primary {
-    background: #000;
+    background: #111827;
     color: white;
+    border: 1px solid #111827;
 }
 
 .btn-simple-primary:hover {
-    background: #333;
+    background: #1f2937;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .btn-simple-secondary {
     background: transparent;
-    color: #666;
-    border: 1px solid #e5e5e5;
+    color: #6b7280;
+    border: 1px solid #d1d5db;
 }
 
 .btn-simple-secondary:hover {
-    background: #fafafa;
-    border-color: #000;
-    color: #000;
+    background: #f9fafb;
+    border-color: #9ca3af;
+    color: #374151;
+}
+
+/* Alert states */
+.alert-success {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.alert-info {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.alert-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+}
+
+.alert-success .alert-icon {
+    background: #10b981;
+    color: white;
+}
+
+.alert-info .alert-icon {
+    background: #3b82f6;
+    color: white;
+}
+
+.alert-content h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #111827;
+}
+
+.alert-content p {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+    line-height: 1.5;
 }
 
 @media (max-width: 768px) {
     .progress-container {
-        padding: 32px 16px 64px;
+        padding: 24px 16px 64px;
+    }
+    
+    .progress-header h1 {
+        font-size: 24px;
     }
     
     .stats-simple {
         grid-template-columns: 1fr;
+        gap: 8px;
     }
     
     .step-item {
         flex-direction: column;
-        text-align: center;
+        align-items: flex-start;
+        gap: 12px;
     }
     
     .step-title-simple {
         flex-direction: column;
-        gap: 8px;
+        align-items: flex-start;
+        gap: 6px;
     }
     
     .step-action-simple {
@@ -251,6 +482,11 @@ body {
         width: 100%;
         text-align: center;
     }
+    
+    .user-info-meta {
+        flex-direction: column;
+        gap: 8px;
+    }
 }
 </style>
 {% endblock %}
@@ -259,40 +495,57 @@ body {
 <div class="progress-container">
     {% if progreso.estado_actual == 'pendiente_revision' or progreso.estado_actual == 'aprobado' %}
         {# Mostrar solo el estado cuando está en revisión o aprobado #}
-        <div class="progress-summary-card" style="{% if progreso.estado_actual == 'aprobado' %}border-color: #22c55e; background: #f0fdf4;{% else %}border-color: #000; background: #fafafa;{% endif %}">
-            <div class="progress-circle-simple" style="border-color: #e5e5e5; border-top-color: {% if progreso.estado_actual == 'aprobado' %}#22c55e{% else %}#000{% endif %};">
-                <span class="progress-percentage-text" style="color: {% if progreso.estado_actual == 'aprobado' %}#22c55e{% else %}#000{% endif %};">
-                    {% if progreso.estado_actual == 'aprobado' %}✓{% else %}⏳{% endif %}
-                </span>
+        <div class="{% if progreso.estado_actual == 'aprobado' %}alert-success{% else %}alert-info{% endif %}">
+            <div class="alert-icon">
+                {% if progreso.estado_actual == 'aprobado' %}
+                    <i class="fas fa-check"></i>
+                {% else %}
+                    <i class="fas fa-clock"></i>
+                {% endif %}
             </div>
-            <h2 style="color: {% if progreso.estado_actual == 'aprobado' %}#22c55e{% else %}#000{% endif %};">
-                {% if progreso.estado_actual == 'aprobado' %}
-                    ¡Perfil Aprobado! 🎉
-                {% else %}
-                    Solicitud en Revisión
-                {% endif %}
-            </h2>
-            <p>
-                {% if progreso.estado_actual == 'aprobado' %}
-                    Tu perfil ha sido aprobado y está activo. Ya puedes comenzar a recibir reservas como SuperAmigo.
-                {% else %}
-                    Tu solicitud fue enviada exitosamente. Nuestro equipo la está revisando y te notificaremos en menos de 24 horas.
-                {% endif %}
-            </p>
+            <div class="alert-content">
+                <h3>
+                    {% if progreso.estado_actual == 'aprobado' %}
+                        Perfil Aprobado
+                    {% else %}
+                        En Revisión
+                    {% endif %}
+                </h3>
+                <p>
+                    {% if progreso.estado_actual == 'aprobado' %}
+                        Tu perfil está activo y puedes comenzar a recibir reservas.
+                    {% else %}
+                        Tu solicitud fue enviada. Te notificaremos en menos de 24 horas.
+                    {% endif %}
+                </p>
+            </div>
         </div>
     {% else %}
         {# Mostrar progreso normal cuando no está completo #}
-        <div class="progress-summary-card">
-            <div class="progress-circle-simple" style="border-top-color: {% if progreso.porcentaje_completado >= 75 %}#22c55e{% elif progreso.porcentaje_completado >= 50 %}#000{% else %}#000{% endif %};">
-                <span class="progress-percentage-text">{{ progreso.porcentaje_completado }}%</span>
+        <div class="progress-header">
+            <h1>Tu Progreso</h1>
+        </div>
+
+        <div class="user-info-card">
+            <div class="user-info-icon">
+                <i class="fas fa-user"></i>
             </div>
-            <h2>
-                {% if progreso.porcentaje_completado >= 50 %}
-                    Ya casi terminas
-                {% else %}
-                    Comencemos
-                {% endif %}
-            </h2>
+            <div class="user-info-details">
+                <div class="user-info-name">{{ user.get_full_name|default:user.username }}</div>
+                <div class="user-info-meta">
+                    <div class="user-info-item">
+                        <i class="fas fa-id-card"></i>
+                        <span>{{ user.userprofile.rut|default:"Sin RUT" }}</span>
+                    </div>
+                    <div class="user-info-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>{{ user.email }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-header">
             <p>
                 {% if progreso.porcentaje_completado >= 50 %}
                     Solo te faltan algunos pasos para activar tu perfil.
@@ -300,6 +553,27 @@ body {
                     Completa los siguientes pasos para activar tu perfil de host.
                 {% endif %}
             </p>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div class="progress-info">
+                <span class="progress-label">Progreso de Registro</span>
+                <span class="progress-percentage">{{ progreso.porcentaje_completado }}%</span>
+            </div>
+            <p class="progress-description">
+                {% if progreso.porcentaje_completado < 25 %}
+                    Estás comenzando tu registro. Completa cada paso para activar tu perfil.
+                {% elif progreso.porcentaje_completado < 50 %}
+                    Vas por buen camino. Continúa con los siguientes pasos.
+                {% elif progreso.porcentaje_completado < 75 %}
+                    ¡Casi listo! Solo faltan algunos pasos más.
+                {% else %}
+                    ¡Excelente! Estás a punto de completar tu registro.
+                {% endif %}
+            </p>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" style="width: {{ progreso.porcentaje_completado }}%;"></div>
+            </div>
         </div>
         
         <div class="stats-simple">
@@ -317,7 +591,7 @@ body {
             </div>
         </div>
         
-        <div class="steps-list">
+        <h2 class="steps-section-title">Pasos del Registro</h2>
         <div class="steps-list">
             {% for paso in pasos %}
             <div class="step-item {% if paso.completado %}completed{% endif %}">
