@@ -124,8 +124,16 @@ class ConfiguracionGuarderia(models.Model):
         verbose_name='Tarifa base por día'
     )
     
-    horario_inicio = models.TimeField(verbose_name='Horario inicio')
-    horario_fin = models.TimeField(verbose_name='Horario fin')
+    horario_inicio = models.TimeField(
+        default='08:00',
+        verbose_name='Horario inicio',
+        help_text='Horario de inicio de atención'
+    )
+    horario_fin = models.TimeField(
+        default='18:00',
+        verbose_name='Horario fin',
+        help_text='Horario de fin de atención'
+    )
     
     max_mascotas = models.PositiveIntegerField(default=4, verbose_name='Máximo de mascotas')
     tamano_aceptado_pequeno = models.BooleanField(default=True)
