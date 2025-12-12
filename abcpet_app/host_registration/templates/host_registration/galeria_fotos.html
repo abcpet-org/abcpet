@@ -1,105 +1,259 @@
 {% extends "host_registration/base.html" %}
+{% load static %}
 
 {% block title %}Galería de Fotos - ABCPet{% endblock %}
 
-{% block content %}
+{% block header_title %}Galería de Fotos{% endblock %}
+{% block header_subtitle %}Muestra tu espacio y entorno donde cuidarás a las mascotas{% endblock %}
+
+{% block registration_content %}
 <style>
-    .back-link { display: inline-flex; align-items: center; color: #007bff; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; }
-    .page-title { font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem; color: #2c3e50; }
-    .page-subtitle { font-size: 1rem; color: #6c757d; margin-bottom: 2rem; }
-    .upload-section { background: white; padding: 2rem; border-radius: 12px; margin-bottom: 2rem; }
-    .photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-    .photo-card { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 2px solid #e9ecef; }
-    .photo-card img { width: 100%; height: 100%; object-fit: cover; }
-    .photo-card.principal { border-color: #28a745; }
-    .photo-badge { position: absolute; top: 0.5rem; right: 0.5rem; background: #28a745; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
-    .photo-actions { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); padding: 0.5rem; display: flex; gap: 0.5rem; justify-content: center; }
-    .btn-icon { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
-    .form-group { margin-bottom: 1.5rem; }
-    .form-label { display: block; font-weight: 500; margin-bottom: 0.5rem; color: #2c3e50; }
-    .form-control { width: 100%; padding: 0.75rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; }
-    .actions { display: flex; justify-content: space-between; gap: 1rem; }
+body { background: #f9fafb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; }
+.galeria-container { max-width: 800px; margin: 0 auto; }
+.form-section { background: white; border-radius: 12px; padding: 28px; margin-bottom: 16px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.section-title { font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 20px 0; letter-spacing: -0.2px; }
+.info-message { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #0369a1; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
+.alert-warning { background: #fef3c7; border: 1px solid #fbbf24; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #92400e; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
+.form-group { margin-bottom: 20px; }
+.form-label { display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px; }
+.form-label.required::after { content: "*"; color: #ef4444; margin-left: 4px; }
+.form-control { width: 100%; padding: 11px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; background: white; transition: all 0.2s ease; font-family: inherit; }
+.form-control:focus { outline: none; border-color: #111827; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1); }
+.checkbox-label { display: flex; align-items: center; cursor: pointer; font-size: 14px; color: #374151; user-select: none; }
+.checkbox-label input[type="checkbox"] { width: 18px; height: 18px; margin-right: 10px; cursor: pointer; border-radius: 4px; }
+.photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.photo-card { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 2px solid #e5e7eb; transition: all 0.2s ease; }
+.photo-card:hover { border-color: #111827; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+.photo-card.principal { border-color: #10b981; border-width: 3px; }
+.photo-card img { width: 100%; height: 100%; object-fit: cover; }
+.photo-badge { position: absolute; top: 12px; right: 12px; background: #10b981; color: white; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.photo-actions { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent); padding: 12px; display: flex; gap: 8px; justify-content: center; opacity: 0; transition: opacity 0.2s ease; }
+.photo-card:hover .photo-actions { opacity: 1; }
+.btn-icon { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: none; background: white; color: #111827; }
+.btn-icon:hover { transform: translateY(-1px); }
+.form-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.btn { padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.btn-primary { background: #111827; color: white; }
+.btn-primary:hover { background: #1f2937; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+.btn-secondary { background: white; color: #6b7280; border: 1px solid #d1d5db; }
+.btn-secondary:hover { background: #f9fafb; border-color: #9ca3af; color: #374151; }
+.photos-count { font-size: 18px; font-weight: 600; color: #111827; margin-bottom: 16px; letter-spacing: -0.3px; }
+.upload-zone { border: 2px dashed #d1d5db; border-radius: 12px; padding: 40px 20px; text-align: center; cursor: pointer; transition: all 0.2s ease; background: white; }
+.upload-zone:hover { border-color: #111827; background: #f9fafb; }
+@media (max-width: 768px) {
+    .photos-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .form-actions { flex-direction: column; }
+    .btn { width: 100%; }
+}
 </style>
 
-<a href="{% url 'host_registration:centro_progreso' %}" class="back-link">← Volver</a>
-<h1 class="page-title">Galería de Fotos</h1>
-<p class="page-subtitle">Sube al menos 3 fotos de tu espacio y entorno (mínimo 3 fotos)</p>
-
-{% if not tiene_minimo %}
-<div class="alert alert-error">Necesitas subir al menos 3 fotos para continuar</div>
-{% endif %}
-
-<div class="upload-section">
-    <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Subir Nueva Foto</h2>
-    
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        
-        <div class="form-group">
-            <label class="form-label">Selecciona una imagen</label>
-            <input type="file" name="imagen" class="form-control" accept="image/*" required>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Título (opcional)</label>
-            <input type="text" name="titulo" class="form-control" placeholder="Ej: Mi jardín">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Descripción (opcional)</label>
-            <input type="text" name="descripcion" class="form-control" placeholder="Breve descripción">
-        </div>
-        
-        <div style="margin-bottom: 1rem;">
-            <label style="display: flex; align-items: center; cursor: pointer;">
-                <input type="checkbox" name="es_principal" style="margin-right: 0.5rem; width: 20px; height: 20px;">
-                Marcar como foto principal
-            </label>
-        </div>
-        
-        <button type="submit" name="agregar_foto" class="btn btn-primary">Subir Foto</button>
-    </form>
-</div>
-
-{% if fotos %}
-<h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;">Tus Fotos ({{ fotos.count }})</h2>
-
-<div class="photos-grid">
-    {% for foto in fotos %}
-    <div class="photo-card {% if foto.es_foto_principal %}principal{% endif %}">
-        <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}">
-        {% if foto.es_foto_principal %}
-        <div class="photo-badge">Principal</div>
-        {% endif %}
-        
-        <div class="photo-actions">
-            {% if not foto.es_foto_principal %}
-            <form method="post" style="display: inline;">
-                {% csrf_token %}
-                <input type="hidden" name="foto_id" value="{{ foto.id }}">
-                <button type="submit" name="marcar_principal" class="btn btn-primary btn-icon">⭐ Principal</button>
-            </form>
-            {% endif %}
-            
-            <form method="post" style="display: inline;">
-                {% csrf_token %}
-                <input type="hidden" name="foto_id" value="{{ foto.id }}">
-                <button type="submit" name="eliminar_foto" class="btn btn-secondary btn-icon" onclick="return confirm('¿Eliminar esta foto?')">🗑️</button>
-            </form>
-        </div>
+<div class="galeria-container">
+    {% if not tiene_minimo %}
+    <div class="alert-warning">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Necesitas subir al menos 3 fotos para continuar con tu registro</span>
     </div>
-    {% endfor %}
-</div>
-{% endif %}
-
-<div class="actions">
-    <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-secondary">Volver</a>
-    
-    {% if tiene_minimo %}
-    <form method="post" style="display: inline;">
-        {% csrf_token %}
-        <button type="submit" name="completar_galeria" class="btn btn-primary">Completar Galería</button>
-    </form>
     {% endif %}
+    
+    <div class="form-section">
+        <div class="info-message">
+            <i class="fas fa-info-circle"></i>
+            <span>Muestra tu espacio y entorno. Las fotos ayudan a que los dueños de mascotas confíen en tu servicio.</span>
+        </div>
+        
+        {% if fotos %}
+        <p class="photos-count">Fotos Subidas: {{ fotos.count }}</p>
+        
+        {% for foto in fotos %}
+        <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; {% if foto.es_foto_principal %}border-color: #10b981; border-width: 2px;{% endif %}">
+            <div style="display: flex; gap: 16px; align-items: flex-start;">
+                <div style="position: relative; width: 200px; height: 200px; border-radius: 8px; overflow: hidden; flex-shrink: 0;">
+                    <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% if foto.es_foto_principal %}
+                    <span class="photo-badge" style="position: absolute; top: 10px; right: 10px;">Principal</span>
+                    {% endif %}
+                </div>
+                
+                <div style="flex: 1; min-width: 0;">
+                    <h3 style="font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 8px 0;">
+                        {{ foto.titulo }}
+                    </h3>
+                    <p style="font-size: 14px; color: #6b7280; margin: 0 0 16px 0; line-height: 1.5;">
+                        {{ foto.descripcion }}
+                    </p>
+                    
+                    <div style="display: flex; gap: 8px;">
+                        {% if not foto.es_foto_principal %}
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="foto_id" value="{{ foto.id }}">
+                            <button type="submit" name="marcar_principal" class="btn-icon" style="background: white; border: 1px solid #d1d5db;">
+                                <i class="fas fa-star"></i> Marcar como principal
+                            </button>
+                        </form>
+                        {% endif %}
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="foto_id" value="{{ foto.id }}">
+                            <button type="submit" name="eliminar_foto" class="btn-icon" style="background: white; border: 1px solid #ef4444; color: #ef4444;" onclick="return confirm('¿Eliminar esta foto?')">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% else %}
+        <p style="color: #6b7280; text-align: center; padding: 32px; font-size: 14px;">Aún no has subido fotos</p>
+        {% endif %}
+    </div>
+
+    <div class="form-section">
+        <h2 class="section-title">Subir Nuevas Fotos</h2>
+        <form method="post" enctype="multipart/form-data" id="upload-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label required">Selecciona 3 imágenes</label>
+                <div class="upload-zone" id="upload-zone">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: #9ca3af; margin-bottom: 12px;"></i>
+                    <p style="font-size: 14px; color: #6b7280; margin: 0;">Haz clic o arrastra 3 fotos aquí</p>
+                    <p style="font-size: 12px; color: #9ca3af; margin: 8px 0 0 0;">PNG, JPG o WEBP (máx. 10MB cada una)</p>
+                </div>
+                <input type="file" id="file-input" name="imagenes" class="form-control" accept="image/*" multiple required style="display: none;">
+            </div>
+            
+            <div id="preview-container" style="display: none;">
+                <div class="photos-grid" id="preview-grid"></div>
+            </div>
+            
+            <div id="details-container" style="display: none; margin-top: 20px;">
+                <!-- Aquí se generarán los campos de título y descripción para cada foto -->
+            </div>
+            
+            <button type="submit" name="agregar_fotos" class="btn btn-primary" id="submit-btn" style="display: none;">
+                <i class="fas fa-upload"></i> Subir Fotos
+            </button>
+        </form>
+    </div>
+    
+    <script>
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('file-input');
+    const previewContainer = document.getElementById('preview-container');
+    const previewGrid = document.getElementById('preview-grid');
+    const detailsContainer = document.getElementById('details-container');
+    const submitBtn = document.getElementById('submit-btn');
+    let selectedFiles = [];
+    
+    uploadZone.addEventListener('click', () => fileInput.click());
+    
+    uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.style.borderColor = '#111827';
+        uploadZone.style.background = '#f9fafb';
+    });
+    
+    uploadZone.addEventListener('dragleave', () => {
+        uploadZone.style.borderColor = '#d1d5db';
+        uploadZone.style.background = 'white';
+    });
+    
+    uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.style.borderColor = '#d1d5db';
+        uploadZone.style.background = 'white';
+        const files = Array.from(e.dataTransfer.files);
+        handleFiles(files);
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        handleFiles(files);
+    });
+    
+    function handleFiles(files) {
+        if (files.length !== 3) {
+            alert('Debes seleccionar exactamente 3 fotos');
+            return;
+        }
+        
+        selectedFiles = files;
+        previewGrid.innerHTML = '';
+        detailsContainer.innerHTML = '';
+        
+        files.forEach((file, index) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                // Preview
+                const previewCard = document.createElement('div');
+                previewCard.className = 'photo-card';
+                previewCard.innerHTML = `
+                    <img src="${e.target.result}" alt="Preview ${index + 1}">
+                    <div style="position: absolute; top: 10px; left: 10px; background: #111827; color: white; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">
+                        Foto ${index + 1}
+                    </div>
+                `;
+                previewGrid.appendChild(previewCard);
+                
+                // Details form
+                const detailsSection = document.createElement('div');
+                detailsSection.style.marginBottom = '24px';
+                detailsSection.style.padding = '20px';
+                detailsSection.style.background = '#f9fafb';
+                detailsSection.style.borderRadius = '8px';
+                detailsSection.style.border = '1px solid #e5e7eb';
+                detailsSection.innerHTML = `
+                    <h3 style="font-size: 14px; font-weight: 600; color: #111827; margin: 0 0 16px 0;">
+                        <i class="fas fa-image"></i> Detalles de Foto ${index + 1}
+                    </h3>
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label required">Título</label>
+                        <input type="text" name="titulo_${index}" class="form-control" placeholder="Ej: Mi jardín, Espacio interior, Zona de juego" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label required">Descripción</label>
+                        <textarea name="descripcion_${index}" class="form-control" placeholder="Describe brevemente este espacio" required style="min-height: 60px;"></textarea>
+                    </div>
+                    ${index === 0 ? `
+                    <div class="form-group" style="margin-top: 16px; margin-bottom: 0;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="es_principal" value="0" checked>
+                            Marcar como foto principal
+                        </label>
+                    </div>
+                    ` : ''}
+                `;
+                detailsContainer.appendChild(detailsSection);
+            };
+            reader.readAsDataURL(file);
+        });
+        
+        previewContainer.style.display = 'block';
+        detailsContainer.style.display = 'block';
+        submitBtn.style.display = 'inline-flex';
+        uploadZone.style.display = 'none';
+    }
+    </script>
+
+    <div class="form-actions">
+        <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+        {% if tiene_minimo %}
+        <form method="post" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" name="completar_galeria" class="btn btn-primary">
+                Continuar <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+        {% else %}
+        <button class="btn btn-secondary" disabled style="opacity: 0.5; cursor: not-allowed;">
+            Continuar <i class="fas fa-arrow-right"></i>
+        </button>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

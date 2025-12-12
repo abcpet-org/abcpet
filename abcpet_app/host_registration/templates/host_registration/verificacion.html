@@ -1,193 +1,64 @@
 {% extends "host_registration/base.html" %}
 
-{% block page_title %}Verificación Final{% endblock %}
+{% block title %}Verificación Final - ABCPet{% endblock %}
 
-{% block header_section %}{% endblock %}
-
-{% block registration_css %}
-<style>
-.verification-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-}
-
-.back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--primary);
-    text-decoration: none;
-    font-size: 14px;
-    margin-bottom: 16px;
-}
-
-.page-title {
-    font-size: 28px;
-    font-weight: 600;
-    color: var(--neutral-900);
-    margin-bottom: 4px;
-}
-
-.page-subtitle {
-    font-size: 15px;
-    color: var(--neutral-600);
-    margin-bottom: 24px;
-}
-
-.card {
-    background: #fff;
-    border: 1px solid var(--neutral-200);
-    border-radius: 14px;
-    padding: 28px;
-}
-
-.card h2 {
-    font-size: 20px;
-    font-weight: 600;
-    margin-bottom: 16px;
-}
-
-.status-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 16px;
-}
-
-.status-pill {
-    border: 1px solid var(--neutral-200);
-    border-radius: 12px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.status-pill .label {
-    font-size: 13px;
-    color: var(--neutral-600);
-    text-transform: uppercase;
-    letter-spacing: .5px;
-}
-
-.status-pill .value {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--neutral-900);
-}
-
-.status-pill .badge {
-    align-self: flex-start;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.badge-success { background: #e8f5e9; color: #1b5e20; }
-.badge-pending { background: #fff3e0; color: #e65100; }
-.badge-info { background: #e3f2fd; color: #0d47a1; }
-
-.upload-zone {
-    border: 1px dashed var(--neutral-300);
-    border-radius: 16px;
-    padding: 32px;
-    text-align: center;
-    background: #fafafa;
-    margin-top: 16px;
-}
-
-.upload-zone input {
-    display: none;
-}
-
-.upload-zone label {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    color: var(--neutral-700);
-}
-
-.document-meta {
-    margin-top: 16px;
-    padding: 16px;
-    border-radius: 12px;
-    background: var(--neutral-50);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 14px;
-}
-
-.fee-banner {
-    background: #0b0f19;
-    color: white;
-    border-radius: 16px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.fee-banner .regular {
-    text-decoration: line-through;
-    opacity: .75;
-}
-
-.fee-banner .promo {
-    font-size: 32px;
-    font-weight: 700;
-}
-
-.submit-card {
-    border: 1px solid #d7e3ff;
-    background: #f5f8ff;
-}
-
-.actions {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.btn-primary {
-    background: var(--primary);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 12px 20px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.btn-primary:disabled {
-    background: var(--neutral-300);
-    cursor: not-allowed;
-}
-
-.btn-link {
-    color: var(--primary);
-    text-decoration: none;
-    font-weight: 600;
-}
-
-@media (max-width: 768px) {
-    .card {
-        padding: 20px;
-    }
-}
-</style>
-{% endblock %}
+{% block header_title %}Verificación Final{% endblock %}
+{% block header_subtitle %}Revisa tu información y completa la verificación de identidad{% endblock %}
 
 {% block registration_content %}
-<div class="verification-layout">
-    <a href="{% url 'host_registration:centro_progreso' %}" class="back-link">← Volver</a>
-    <div>
-        <h1 class="page-title">Verificación Final</h1>
-        <p class="page-subtitle">Último paso para activar tu perfil. Sube tu documento y envía la solicitud, nosotros nos encargamos del resto.</p>
+<style>
+body { background: #f9fafb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; }
+.verificacion-container { max-width: 800px; margin: 0 auto; }
+.card, .form-section { background: white; border-radius: 12px; padding: 28px; margin-bottom: 16px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.card h2, .section-title { font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 20px 0; letter-spacing: -0.2px; }
+.info-message { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #0369a1; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
+.alert-success { background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #047857; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
+.status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.status-pill { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; transition: all 0.2s ease; }
+.status-pill:hover { border-color: #111827; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
+.status-pill .label { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px; }
+.status-pill .value { font-size: 16px; font-weight: 600; color: #111827; margin-bottom: 8px; }
+.badge { align-self: flex-start; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; }
+.badge-success { background: #ecfdf5; color: #047857; }
+.badge-pending { background: #fef3c7; color: #92400e; }
+.badge-info { background: #f0f9ff; color: #0369a1; }
+.upload-zone { border: 2px dashed #d1d5db; border-radius: 12px; padding: 40px 24px; text-align: center; background: #f9fafb; margin-top: 16px; transition: all 0.2s ease; cursor: pointer; }
+.upload-zone:hover { border-color: #111827; background: #fff; }
+.upload-zone input { display: none; }
+.upload-zone label { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; color: #374151; }
+.upload-zone i { font-size: 36px; color: #9ca3af; }
+.upload-zone .upload-text { font-size: 14px; font-weight: 500; color: #111827; }
+.upload-zone .upload-hint { font-size: 13px; color: #6b7280; }
+.document-meta { margin-top: 16px; padding: 16px; border-radius: 12px; background: #f9fafb; border: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.document-name { font-weight: 500; color: #111827; display: flex; align-items: center; gap: 8px; }
+.btn-remove { padding: 6px 12px; background: white; color: #ef4444; border: 1px solid #ef4444; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s ease; }
+.btn-remove:hover { background: #ef4444; color: white; }
+.fee-banner { background: #111827; color: white; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+.fee-banner .fee-label { font-size: 14px; opacity: 0.8; margin-bottom: 8px; }
+.fee-banner .regular { font-size: 18px; text-decoration: line-through; opacity: 0.6; margin-bottom: 4px; }
+.fee-banner .promo { font-size: 32px; font-weight: 700; letter-spacing: -1px; }
+.fee-banner .promo-note { font-size: 13px; opacity: 0.8; margin-top: 8px; }
+.submit-card { border: 1px solid #bae6fd; background: #f0f9ff; }
+display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.btn, .btn-primary, .btn-secondary { padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.btn-primary { background: #111827; color: white; }
+.btn-primary:hover { background: #1f2937; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+.btn-primary:disabled { background: #d1d5db; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-secondary { background: white; color: #6b7280; border: 1px solid #d1d5db; }
+.btn-secondary:hover { background: #f9fafb; border-color: #9ca3af; color: #374151; }
+.btn-link { color: #6b7280; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s ease; }
+.btn-link:hover { color: #111827; }
+@media (max-width: 768px) {
+    .status-grid { grid-template-columns: 1fr; }
+    .form-actions, .actions { flex-direction: column; }
+    .btn, .btn-primary { width: 100%; }
+}
+</style>
+
+<div class="verificacion-container">
+    <div class="info-message">
+        <i class="fas fa-info-circle"></i>
+        <span>Este es el último paso para activar tu perfil como SuperAmigo. Revisaremos tu documento en menos de 24 horas.</span>
     </div>
 
     <div class="card">
@@ -307,7 +178,9 @@
     </div>
 
     <div class="actions">
-        <a href="{% url 'host_registration:centro_progreso' %}" class="btn-link">← Volver al progreso</a>
+        <a href="{% url 'host_registration:centro_progreso' %}" class="btn-link">
+            <i class="fas fa-arrow-left"></i> Volver al progreso
+        </a>
     </div>
 </div>
 {% endblock %}

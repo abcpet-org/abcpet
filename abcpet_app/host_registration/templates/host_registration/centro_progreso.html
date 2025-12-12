@@ -19,6 +19,105 @@ body {
     padding: 0px 24px 80px;
 }
 
+/* Skeleton Loader */
+.skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    border-radius: 8px;
+}
+
+@keyframes skeleton-loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton-header {
+    height: 32px;
+    width: 300px;
+    margin-bottom: 8px;
+}
+
+.skeleton-text {
+    height: 20px;
+    width: 200px;
+}
+
+.skeleton-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 20px 0 24px 0;
+    border: 1px solid #e5e7eb;
+}
+
+.skeleton-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+}
+
+.skeleton-bar {
+    height: 10px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.skeleton-stat {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+}
+
+.skeleton-stat-number {
+    height: 32px;
+    width: 60px;
+    margin-bottom: 8px;
+}
+
+.skeleton-stat-label {
+    height: 16px;
+    width: 80px;
+}
+
+.skeleton-step-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 24px;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 12px;
+}
+
+.skeleton-step-title {
+    height: 20px;
+    width: 60%;
+    margin-bottom: 8px;
+}
+
+.skeleton-step-desc {
+    height: 16px;
+    width: 80%;
+}
+
+#skeleton-loader {
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+#skeleton-loader.fade-out {
+    opacity: 0;
+}
+
+#actual-content {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+#actual-content.fade-in {
+    opacity: 1;
+}
+
 /* Reducir padding top heredado del container base */
 .host-registration-container {
     padding-top: calc(var(--header-height) + 8px) !important;
@@ -493,6 +592,76 @@ body {
 
 {% block registration_content %}
 <div class="progress-container">
+    <!-- Skeleton Loader -->
+    <div id="skeleton-loader">
+        <!-- Header Skeleton -->
+        <div style="margin-bottom: 12px;">
+            <div class="skeleton skeleton-header"></div>
+        </div>
+
+        <!-- User Info Card Skeleton -->
+        <div class="skeleton-card" style="display: flex; align-items: center; gap: 16px;">
+            <div class="skeleton skeleton-circle"></div>
+            <div style="flex: 1;">
+                <div class="skeleton" style="height: 20px; width: 180px; margin-bottom: 8px;"></div>
+                <div style="display: flex; gap: 20px;">
+                    <div class="skeleton" style="height: 16px; width: 120px;"></div>
+                    <div class="skeleton" style="height: 16px; width: 160px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Text Skeleton -->
+        <div style="margin: 12px 0 20px;">
+            <div class="skeleton skeleton-text"></div>
+        </div>
+
+        <!-- Progress Card Skeleton -->
+        <div class="skeleton-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <div class="skeleton" style="height: 20px; width: 100px;"></div>
+                <div class="skeleton" style="height: 28px; width: 60px; border-radius: 20px;"></div>
+            </div>
+            <div class="skeleton skeleton-bar"></div>
+            <div class="skeleton" style="height: 16px; width: 150px;"></div>
+        </div>
+
+        <!-- Stats Skeleton -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 32px;">
+            <div class="skeleton-stat">
+                <div class="skeleton skeleton-stat-number" style="margin: 0 auto;"></div>
+                <div class="skeleton skeleton-stat-label" style="margin: 0 auto;"></div>
+            </div>
+            <div class="skeleton-stat">
+                <div class="skeleton skeleton-stat-number" style="margin: 0 auto;"></div>
+                <div class="skeleton skeleton-stat-label" style="margin: 0 auto;"></div>
+            </div>
+            <div class="skeleton-stat">
+                <div class="skeleton skeleton-stat-number" style="margin: 0 auto;"></div>
+                <div class="skeleton skeleton-stat-label" style="margin: 0 auto;"></div>
+            </div>
+        </div>
+
+        <!-- Steps Skeleton -->
+        <div style="margin-bottom: 12px;">
+            <div class="skeleton" style="height: 24px; width: 140px;"></div>
+        </div>
+        <div class="skeleton-step-card">
+            <div class="skeleton skeleton-step-title"></div>
+            <div class="skeleton skeleton-step-desc"></div>
+        </div>
+        <div class="skeleton-step-card">
+            <div class="skeleton skeleton-step-title"></div>
+            <div class="skeleton skeleton-step-desc"></div>
+        </div>
+        <div class="skeleton-step-card">
+            <div class="skeleton skeleton-step-title"></div>
+            <div class="skeleton skeleton-step-desc"></div>
+        </div>
+    </div>
+
+    <!-- Contenido Real -->
+    <div id="actual-content" style="display: none;">
     {% if progreso.estado_actual == 'pendiente_revision' or progreso.estado_actual == 'aprobado' %}
         {# Mostrar solo el estado cuando está en revisión o aprobado #}
         <div class="{% if progreso.estado_actual == 'aprobado' %}alert-success{% else %}alert-info{% endif %}">
@@ -634,5 +803,45 @@ body {
             {% endfor %}
         </div>
     {% endif %}
+    </div>
+    <!-- Fin del contenido real -->
 </div>
+
+<script>
+// Skeleton Loader: Mostrar contenido real después de que todo cargue
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM Loaded - Starting skeleton transition');
+    
+    const skeletonLoader = document.getElementById('skeleton-loader');
+    const actualContent = document.getElementById('actual-content');
+    
+    console.log('Skeleton element:', skeletonLoader);
+    console.log('Content element:', actualContent);
+    
+    if (!skeletonLoader || !actualContent) {
+        console.error('Elements not found!');
+        return;
+    }
+    
+    // Simular carga mínima (puedes ajustar el tiempo)
+    setTimeout(function() {
+        console.log('Hiding skeleton, showing content');
+        
+        // Fade out skeleton
+        skeletonLoader.classList.add('fade-out');
+        
+        setTimeout(function() {
+            skeletonLoader.style.display = 'none';
+            actualContent.style.display = 'block';
+            
+            // Fade in content
+            setTimeout(function() {
+                actualContent.classList.add('fade-in');
+                console.log('Transition complete');
+            }, 50);
+        }, 300);
+    }, 500); // 500ms de delay mínimo para mostrar el skeleton
+});
+</script>
+
 {% endblock %}

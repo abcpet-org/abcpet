@@ -4,6 +4,48 @@
 
 {% block content %}
 <style>
+    /* Skeleton Loader */
+    .skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: skeleton-loading 1.5s infinite;
+        border-radius: 8px;
+    }
+    
+    @keyframes skeleton-loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+    
+    .skeleton-service-card {
+        background: white;
+        padding: 1.5rem 2rem;
+        border-radius: 12px;
+        border: 2px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+    
+    #skeleton-loader {
+        opacity: 1;
+        transition: opacity 0.3s ease;
+    }
+    
+    #skeleton-loader.fade-out {
+        opacity: 0;
+    }
+    
+    #actual-content {
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    #actual-content.fade-in {
+        opacity: 1;
+    }
+    
     .back-link {
         display: inline-flex;
         align-items: center;
@@ -75,6 +117,51 @@
     }
 </style>
 
+<!-- Skeleton Loader -->
+<div id="skeleton-loader">
+    <!-- Back link skeleton -->
+    <div class="skeleton" style="height: 20px; width: 200px; margin-bottom: 2rem;"></div>
+    
+    <!-- Title and subtitle skeleton -->
+    <div class="skeleton" style="height: 36px; width: 400px; margin-bottom: 0.5rem;"></div>
+    <div class="skeleton" style="height: 20px; width: 300px; margin-bottom: 2rem;"></div>
+    
+    <!-- Service cards skeleton -->
+    <div class="skeleton-service-card">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="skeleton" style="width: 24px; height: 24px; border-radius: 50%;"></div>
+            <div class="skeleton" style="height: 24px; width: 200px;"></div>
+        </div>
+        <div class="skeleton" style="height: 38px; width: 100px; border-radius: 6px;"></div>
+    </div>
+    
+    <div class="skeleton-service-card">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="skeleton" style="width: 24px; height: 24px; border-radius: 50%;"></div>
+            <div class="skeleton" style="height: 24px; width: 180px;"></div>
+        </div>
+        <div class="skeleton" style="height: 38px; width: 100px; border-radius: 6px;"></div>
+    </div>
+    
+    <div class="skeleton-service-card">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="skeleton" style="width: 24px; height: 24px; border-radius: 50%;"></div>
+            <div class="skeleton" style="height: 24px; width: 220px;"></div>
+        </div>
+        <div class="skeleton" style="height: 38px; width: 100px; border-radius: 6px;"></div>
+    </div>
+    
+    <div class="skeleton-service-card">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="skeleton" style="width: 24px; height: 24px; border-radius: 50%;"></div>
+            <div class="skeleton" style="height: 24px; width: 160px;"></div>
+        </div>
+        <div class="skeleton" style="height: 38px; width: 100px; border-radius: 6px;"></div>
+    </div>
+</div>
+
+<!-- Contenido Real -->
+<div id="actual-content" style="display: none;">
 <a href="{% url 'host_registration:centro_progreso' %}" class="back-link">← Volver al centro de progreso</a>
 
 <h1 class="page-title">Configuración de Servicios</h1>
@@ -102,4 +189,32 @@
     <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-primary">Continuar</a>
 </div>
 {% endif %}
+</div>
+<!-- Fin del contenido real -->
+
+<script>
+// Skeleton Loader
+document.addEventListener('DOMContentLoaded', function() {
+    const skeletonLoader = document.getElementById('skeleton-loader');
+    const actualContent = document.getElementById('actual-content');
+    
+    if (!skeletonLoader || !actualContent) return;
+    
+    setTimeout(function() {
+        // Fade out skeleton
+        skeletonLoader.classList.add('fade-out');
+        
+        setTimeout(function() {
+            skeletonLoader.style.display = 'none';
+            actualContent.style.display = 'block';
+            
+            // Fade in content
+            setTimeout(function() {
+                actualContent.classList.add('fade-in');
+            }, 50);
+        }, 300);
+    }, 400);
+});
+</script>
+
 {% endblock %}

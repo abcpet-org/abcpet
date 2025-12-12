@@ -1,143 +1,891 @@
 {% extends "host_registration/base.html" %}
 
-{% block title %}Mis Mascotas - ABCPet{% endblock %}
+{% block title %}Tus Mascotas - ABCPet{% endblock %}
 
-{% block content %}
+{% block header_title %}Tus Mascotas{% endblock %}
+{% block header_subtitle %}Cuéntanos sobre tus propias mascotas (si tienes){% endblock %}
+
+{% block registration_content %}
 <style>
-    .back-link { display: inline-flex; align-items: center; color: #007bff; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; }
-    .page-title { font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem; color: #2c3e50; }
-    .page-subtitle { font-size: 1rem; color: #6c757d; margin-bottom: 2rem; }
-    .form-section { background: white; padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem; }
-    .section-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem; color: #2c3e50; }
-    .form-group { margin-bottom: 1.5rem; }
-    .form-label { display: block; font-weight: 500; margin-bottom: 0.5rem; color: #2c3e50; }
-    .form-control { width: 100%; padding: 0.75rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem; }
-    .form-control:focus { outline: none; border-color: #007bff; }
-    .checkbox-label { display: flex; align-items: center; cursor: pointer; margin-bottom: 0.5rem; }
-    .checkbox-label input { margin-right: 0.5rem; width: 20px; height: 20px; }
-    .mascota-card { background: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; border: 2px solid #e9ecef; display: flex; gap: 1rem; }
-    .mascota-img { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; background: #e9ecef; }
-    .mascota-info { flex: 1; }
-    .mascota-nombre { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.25rem; }
-    .mascota-detalle { font-size: 0.9rem; color: #6c757d; margin-bottom: 0.25rem; }
-    .btn-danger { background: #dc3545; color: white; }
-    .btn-danger:hover { background: #c82333; }
-    .actions { display: flex; justify-content: space-between; gap: 1rem; }
+body { background: #f9fafb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; }
+.mascotas-container { max-width: 800px; margin: 0 auto; }
+.form-section { background: white; border-radius: 12px; padding: 28px; margin-bottom: 16px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.section-title { font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 20px 0; letter-spacing: -0.2px; }
+.info-message { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #0369a1; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
+.form-group { margin-bottom: 20px; }
+.form-label { display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px; }
+.form-label.required::after { content: "*"; color: #ef4444; margin-left: 4px; }
+.form-control, select.form-control, textarea.form-control { width: 100%; padding: 11px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; background: white; transition: all 0.2s ease; font-family: inherit; }
+.form-control:focus, select.form-control:focus, textarea.form-control:focus { outline: none; border-color: #111827; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1); }
+textarea.form-control { resize: vertical; min-height: 80px; }
+.checkbox-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.checkbox-label { display: flex; align-items: center; cursor: pointer; font-size: 14px; color: #374151; user-select: none; padding: 8px; border-radius: 6px; transition: background 0.2s ease; }
+.checkbox-label:hover { background: #f9fafb; }
+.checkbox-label input[type="checkbox"] { width: 18px; height: 18px; margin-right: 10px; cursor: pointer; border-radius: 4px; }
+.mascota-card { background: white; border: 1px solid #e5e7eb; padding: 20px; border-radius: 12px; margin-bottom: 12px; display: flex; gap: 16px; align-items: flex-start; transition: all 0.2s ease; }
+.mascota-card:hover { border-color: #111827; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
+.mascota-img { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 32px; }
+.mascota-info { flex: 1; min-width: 0; }
+.mascota-nombre { font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 6px 0; letter-spacing: -0.2px; }
+.mascota-detalle { font-size: 13px; color: #6b7280; line-height: 1.6; margin-bottom: 4px; }
+.btn-delete { padding: 8px 14px; background: white; color: #ef4444; border: 1px solid #ef4444; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s ease; flex-shrink: 0; }
+.btn-delete:hover { background: #ef4444; color: white; }
+.form-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.btn { padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.btn-primary { background: #111827; color: white; }
+.btn-primary:hover { background: #1f2937; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+.btn-secondary { background: white; color: #6b7280; border: 1px solid #d1d5db; }
+.btn-secondary:hover { background: #f9fafb; border-color: #9ca3af; color: #374151; }
+.mascotas-count { font-size: 18px; font-weight: 600; color: #111827; margin-bottom: 16px; letter-spacing: -0.3px; }
+/* Modal */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); display: none; align-items: center; justify-content: center; z-index: 10000; }
+.modal-overlay.active { display: flex; }
+.modal-container { background: white; border-radius: 16px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 24px; border-bottom: 1px solid #e5e7eb; }
+.modal-title { font-size: 20px; font-weight: 600; color: #111827; margin: 0; }
+.modal-close { background: none; border: none; font-size: 32px; color: #6b7280; cursor: pointer; line-height: 1; padding: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+.modal-close:hover { color: #111827; }
+.modal-body { padding: 24px; }
+/* Estilos del modal - estilo centro de progreso */
+.modal-form-group { margin-bottom: 20px; }
+.modal-label { display: block; font-size: 13px; font-weight: 600; color: #111827; margin-bottom: 8px; letter-spacing: 0.3px; }
+.modal-input, .modal-select { 
+    width: 100%; 
+    padding: 10px 14px; 
+    border: 1px solid #e5e7eb; 
+    border-radius: 8px; 
+    font-size: 14px; 
+    font-family: inherit; 
+    transition: all 0.2s; 
+    background: white;
+    color: #111827;
+}
+.modal-input:focus, .modal-select:focus { 
+    outline: none; 
+    border-color: #111827; 
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
+}
+.modal-input::placeholder {
+    color: #9ca3af;
+}
+.modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Opciones seleccionables */
+.modal-pet-option:hover, .modal-energy-option:hover { 
+    border-color: #111827 !important; 
+    background: #f9fafb !important; 
+}
+.modal-pet-option.selected, .modal-energy-option.selected { 
+    border-color: #111827 !important; 
+    background: #f9fafb !important;
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
+}
+.modal-pet-option.selected svg path, .modal-energy-option.selected svg path,
+.modal-pet-option.selected svg circle { 
+    stroke: #111827;
+}
+
+/* Secciones del modal */
+.modal-section { display: none; padding: 24px; }
+.modal-section.active { display: block; animation: fadeInModal 0.3s ease; }
+@keyframes fadeInModal { 
+    from { opacity: 0; transform: translateY(10px); } 
+    to { opacity: 1; transform: translateY(0); } 
+}
+
+/* Botones */
+.modal-btn { 
+    padding: 12px 24px; 
+    background: #111827; 
+    color: white; 
+    border: none; 
+    border-radius: 8px; 
+    font-size: 14px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: all 0.2s;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.modal-btn:hover { 
+    background: #1f2937; 
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.modal-btn:disabled { 
+    background: #e5e7eb; 
+    color: #9ca3af;
+    cursor: not-allowed; 
+    box-shadow: none;
+}
+.modal-btn-secondary {
+    background: white;
+    color: #111827;
+    border: 1px solid #e5e7eb;
+}
+.modal-btn-secondary:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+}
+
+/* Checkboxes estilo moderno */
+.modal-input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #111827;
+    cursor: pointer;
+}
+
+/* Textarea */
+textarea.modal-input {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* Botón eliminar */
+.btn-delete:hover {
+    background: #fecaca !important;
+    border-color: #ef4444 !important;
+}
+
+@media (max-width: 768px) {
+    .mascota-card { flex-direction: column; }
+    .checkbox-group { grid-template-columns: 1fr; }
+    .form-actions { flex-direction: column; }
+    .btn { width: 100%; }
+    .modal-grid-2 { grid-template-columns: 1fr; }
+}
 </style>
 
-<a href="{% url 'host_registration:centro_progreso' %}" class="back-link">← Volver</a>
-<h1 class="page-title">Tus Mascotas</h1>
-<p class="page-subtitle">Cuéntanos sobre las mascotas que viven contigo (opcional pero recomendado)</p>
-
-<div class="form-section">
-    <h2 class="section-title">Agregar Mascota</h2>
-    
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        
-        <div class="form-group">
-            <label class="form-label">Nombre</label>
-            <input type="text" name="nombre" class="form-control" required>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Tipo</label>
-            <select name="tipo" class="form-control" required>
-                <option value="perro">Perro</option>
-                <option value="gato">Gato</option>
-                <option value="otro">Otro</option>
-            </select>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Raza</label>
-            <input type="text" name="raza" class="form-control">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Edad (años)</label>
-            <input type="number" name="edad" class="form-control" min="0" max="30" required>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Tamaño</label>
-            <select name="tamano" class="form-control" required>
-                <option value="pequeno">Pequeño (0-10kg)</option>
-                <option value="mediano">Mediano (11-25kg)</option>
-                <option value="grande">Grande (26-40kg)</option>
-                <option value="gigante">Gigante (41kg+)</option>
-            </select>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Peso (kg)</label>
-            <input type="number" name="peso" class="form-control" step="0.1" min="0" required>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Foto (opcional)</label>
-            <input type="file" name="foto" class="form-control" accept="image/*">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Descripción</label>
-            <textarea name="descripcion" class="form-control" rows="2" placeholder="Breve descripción de su personalidad"></textarea>
-        </div>
-        
-        <div style="margin-bottom: 1rem;">
-            <label class="checkbox-label">
-                <input type="checkbox" name="sociable_perros" checked>
-                Sociable con perros
-            </label>
-            <label class="checkbox-label">
-                <input type="checkbox" name="sociable_gatos" checked>
-                Sociable con gatos
-            </label>
-            <label class="checkbox-label">
-                <input type="checkbox" name="sociable_ninos" checked>
-                Sociable con niños
-            </label>
-        </div>
-        
-        <button type="submit" name="agregar_mascota" class="btn btn-primary">Agregar Mascota</button>
-    </form>
-</div>
-
-{% if mascotas %}
-<h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;">Mascotas Registradas ({{ mascotas.count }})</h2>
-
-{% for mascota in mascotas %}
-<div class="mascota-card">
-    {% if mascota.foto %}
-    <img src="{{ mascota.foto.url }}" alt="{{ mascota.nombre }}" class="mascota-img">
-    {% else %}
-    <div class="mascota-img"></div>
-    {% endif %}
-    
-    <div class="mascota-info">
-        <div class="mascota-nombre">{{ mascota.nombre }}</div>
-        <div class="mascota-detalle">{{ mascota.get_tipo_display }} • {{ mascota.raza|default:"Sin raza" }} • {{ mascota.edad }} años</div>
-        <div class="mascota-detalle">{{ mascota.get_tamano_display }} • {{ mascota.peso }}kg</div>
-        {% if mascota.descripcion %}
-        <div class="mascota-detalle">{{ mascota.descripcion }}</div>
-        {% endif %}
+<div class="mascotas-container">
+    <div class="info-message">
+        <i class="fas fa-paw"></i>
+        <span>Puedes usar las mascotas que ya tienes en tu perfil o agregar nuevas específicas para tu registro como host.</span>
     </div>
-    
-    <form method="post">
-        {% csrf_token %}
-        <input type="hidden" name="mascota_id" value="{{ mascota.id }}">
-        <button type="submit" name="eliminar_mascota" class="btn btn-danger btn-icon" onclick="return confirm('¿Eliminar a {{ mascota.nombre }}?')">Eliminar</button>
-    </form>
-</div>
-{% endfor %}
-{% endif %}
 
-<div class="actions">
-    <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-secondary">Volver</a>
-    
-    <form method="post" style="display: inline;">
-        {% csrf_token %}
-        <button type="submit" name="completar_mascotas" class="btn btn-primary">Completar Sección</button>
-    </form>
+    {% if mascotas_perfil %}
+    <div class="form-section">
+        <h2 class="section-title">Tus Mascotas del Perfil ({{ mascotas_perfil.count }})</h2>
+        <p style="color: #6b7280; font-size: 14px; margin-bottom: 16px;">Estas mascotas ya están en tu perfil y se incluirán automáticamente.</p>
+        
+        {% for mascota in mascotas_perfil %}
+        <div class="mascota-card" style="display: flex; align-items: flex-start; gap: 16px; padding: 16px; background: white; border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 12px;">
+            <!-- Foto circular -->
+            <div style="flex-shrink: 0;">
+                {% if mascota.mascotafoto_set.first %}
+                <img src="{{ mascota.mascotafoto_set.first.imagen.url }}" 
+                     alt="{{ mascota.nombre_mascota }}" 
+                     style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #e5e7eb;">
+                {% else %}
+                <div style="width: 64px; height: 64px; border-radius: 50%; background: #f3f4f6; display: flex; align-items: center; justify-content: center; border: 2px solid #e5e7eb; font-size: 28px;">
+                    {% if mascota.tipo_mascota == 'Perro' %}🐕{% else %}🐈{% endif %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Información -->
+            <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                    <div class="mascota-title" style="font-size: 16px; font-weight: 600; color: #111827;">{{ mascota.nombre_mascota }}</div>
+                    <span class="badge badge-success" style="font-size: 11px; padding: 3px 8px;"><i class="fas fa-check"></i> Del perfil</span>
+                </div>
+                <div class="mascota-details" style="font-size: 13px; color: #6b7280; margin-bottom: 6px;">
+                    <span><strong>{{ mascota.tipo_mascota }}</strong></span>
+                    <span> • {{ mascota.raza }}</span>
+                    <span> • {{ mascota.edad }} años</span>
+                    <span> • {{ mascota.peso }} kg</span>
+                    <span> • {{ mascota.get_sexo_display }}</span>
+                </div>
+                {% if mascota.sobre_tu_mascota %}
+                <div style="font-size: 13px; color: #6b7280; line-height: 1.5;">{{ mascota.sobre_tu_mascota|truncatewords:20 }}</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if mascotas_host %}
+    <div class="form-section">
+        <h2 class="section-title">Mascotas Adicionales ({{ mascotas_host.count }})</h2>
+        
+        {% for mascota in mascotas_host %}
+        <div class="mascota-card" style="display: flex; align-items: flex-start; gap: 16px; padding: 16px; background: white; border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 12px;">
+            <!-- Foto circular -->
+            <div style="flex-shrink: 0;">
+                {% if mascota.foto %}
+                <img src="{{ mascota.foto.url }}" 
+                     alt="{{ mascota.nombre }}" 
+                     style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid #e5e7eb;">
+                {% else %}
+                <div style="width: 64px; height: 64px; border-radius: 50%; background: #f3f4f6; display: flex; align-items: center; justify-content: center; border: 2px solid #e5e7eb; font-size: 28px;">
+                    {% if mascota.tipo == 'perro' %}🐕{% elif mascota.tipo == 'gato' %}🐈{% else %}🐾{% endif %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Información -->
+            <div style="flex: 1; min-width: 0;">
+                <div class="mascota-title" style="font-size: 16px; font-weight: 600; color: #111827; margin-bottom: 4px;">{{ mascota.nombre }}</div>
+                <div class="mascota-details" style="font-size: 13px; color: #6b7280; margin-bottom: 4px;">
+                    <span><strong>{{ mascota.get_tipo_display }}</strong></span>
+                    <span> • {{ mascota.raza|default:"Sin raza" }}</span>
+                    <span> • {{ mascota.edad }} años</span>
+                    <span> • {{ mascota.get_tamano_display }}</span>
+                    <span> • {{ mascota.peso }}kg</span>
+                </div>
+                {% if mascota.descripcion %}
+                <div style="font-size: 13px; color: #6b7280; line-height: 1.5;">{{ mascota.descripcion }}</div>
+                {% endif %}
+            </div>
+            
+            <!-- Botón eliminar -->
+            <div style="flex-shrink: 0;">
+                <button type="button" 
+                        onclick="eliminarMascota({{ mascota.id }})" 
+                        class="btn-delete" 
+                        style="background: #fee; color: #dc2626; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; transition: all 0.2s; white-space: nowrap;">
+                    <i class="fas fa-trash"></i> Eliminar
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="form-section" style="text-align: center;">
+        <h2 class="section-title">¿Tienes más mascotas?</h2>
+        <p style="color: #6b7280; font-size: 14px; margin-bottom: 20px;">
+            {% if not mascotas_perfil %}
+            No tienes mascotas registradas en tu perfil. Puedes agregar una nueva aquí.
+            {% else %}
+            Si tienes más mascotas que no están en tu perfil, agrégalas aquí.
+            {% endif %}
+        </p>
+        <button type="button" id="btn-abrir-modal" class="btn btn-primary" style="margin: 0 auto;">
+            <i class="fas fa-plus"></i> Agregar Nueva Mascota
+        </button>
+    </div>
+
+    <div class="form-actions">
+        <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+        <form method="post" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" name="completar_mascotas" class="btn btn-primary">
+                Continuar <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+    </div>
 </div>
+
+<!-- Modal para agregar mascota (igual que en solicitar_reserva) -->
+<div class="modal-overlay" id="modal-mascota">
+    <div class="modal-container" style="max-width: 650px;">
+        <div class="modal-header" style="border-bottom: 1px solid #e5e7eb; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h2 style="font-size: 18px; font-weight: 600; margin: 0; color: #111827;">Agregar Nueva Mascota</h2>
+                <p style="font-size: 14px; color: #6b7280; margin: 4px 0 0 0;">Completa la información paso a paso</p>
+            </div>
+            <button type="button" class="modal-close" id="modal-close" style="background: none; border: none; cursor: pointer; color: #6b7280; padding: 8px; margin: -8px -8px 0 0;">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        
+        <!-- Barra de progreso minimalista -->
+        <div style="padding: 20px 24px; background: #f9fafb; border-bottom: 1px solid #e5e7eb;">
+            <div style="background: #e5e7eb; height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 12px;">
+                <div id="modal-progress-bar" style="height: 100%; background: #111827; width: 0%; transition: width 0.3s ease;"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center;">
+                <div class="modal-step">
+                    <div class="modal-step-label" style="font-size: 12px; color: #6b7280; font-weight: 500;">Datos Básicos</div>
+                </div>
+                <div class="modal-step">
+                    <div class="modal-step-label" style="font-size: 12px; color: #6b7280; font-weight: 500;">Personalidad</div>
+                </div>
+                <div class="modal-step">
+                    <div class="modal-step-label" style="font-size: 12px; color: #6b7280; font-weight: 500;">Salud</div>
+                </div>
+                <div class="modal-step">
+                    <div class="modal-step-label" style="font-size: 12px; color: #6b7280; font-weight: 500;">Fotos</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-body">
+            <form method="post" enctype="multipart/form-data" id="form-mascota">
+                {% csrf_token %}
+                
+                <!-- Paso 1: Datos básicos -->
+                <div class="modal-section active" data-section="1">
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px; color: #111827;">Datos básicos de tu mascota</h3>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Tipo de mascota</label>
+                        <div class="modal-pet-type" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div class="modal-pet-option" data-type="Perro" style="border: 2px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.2s;">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="margin: 0 auto 8px;">
+                                    <path d="M18 10C19.1046 10 20 9.10457 20 8C20 6.89543 19.1046 6 18 6C16.8954 6 16 6.89543 16 8C16 9.10457 16.8954 10 18 10Z" stroke="#6b7280" stroke-width="2"/>
+                                    <path d="M6 10C7.10457 10 8 9.10457 8 8C8 6.89543 7.10457 6 6 6C4.89543 6 4 6.89543 4 8C4 9.10457 4.89543 10 6 10Z" stroke="#6b7280" stroke-width="2"/>
+                                    <path d="M12 4C14.7614 4 17 6.23858 17 9V14C17 16.7614 14.7614 19 12 19C9.23858 19 7 16.7614 7 14V9C7 6.23858 9.23858 4 12 4Z" stroke="#6b7280" stroke-width="2"/>
+                                    <path d="M9 12C9 12 10 13 12 13C14 13 15 12 15 12" stroke="#6b7280" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                                <div style="font-size: 15px; font-weight: 500; color: #111827;">Perro</div>
+                            </div>
+                            <div class="modal-pet-option" data-type="Gato" style="border: 2px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.2s;">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" style="margin: 0 auto 8px;">
+                                    <path d="M12 2L8 6H6C4.89543 6 4 6.89543 4 8V12C4 15.3137 6.68629 18 10 18H14C17.3137 18 20 15.3137 20 12V8C20 6.89543 19.1046 6 18 6H16L12 2Z" stroke="#6b7280" stroke-width="2"/>
+                                    <circle cx="9" cy="11" r="1" fill="#6b7280"/>
+                                    <circle cx="15" cy="11" r="1" fill="#6b7280"/>
+                                    <path d="M10 14C10 14 11 15 12 15C13 15 14 14 14 14" stroke="#6b7280" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                                <div style="font-size: 15px; font-weight: 500; color: #111827;">Gato</div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="tipo_mascota" id="modal-tipo" required>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Nombre de tu mascota</label>
+                        <input type="text" name="nombre_mascota" id="modal-nombre" class="modal-input" placeholder="Ej: Luna, Max, Coco..." required>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Raza</label>
+                        <select name="raza" id="modal-raza" class="modal-select" required>
+                            <option value="">Selecciona tipo primero</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-grid-2">
+                        <div class="modal-form-group">
+                            <label class="modal-label">Sexo</label>
+                            <select name="sexo" id="modal-sexo" class="modal-select" required>
+                                <option value="">Selecciona...</option>
+                                <option value="Macho">Macho</option>
+                                <option value="Hembra">Hembra</option>
+                            </select>
+                        </div>
+                        <div class="modal-form-group">
+                            <label class="modal-label">Peso (kg)</label>
+                            <input type="number" step="0.1" name="peso" id="modal-peso" class="modal-input" min="0.1" placeholder="5.5" required>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-grid-2">
+                        <div class="modal-form-group">
+                            <label class="modal-label">Fecha de nacimiento</label>
+                            <input type="date" name="fecha_adopcion_nacimiento" id="modal-fecha" class="modal-input" required>
+                        </div>
+                        <div class="modal-form-group">
+                            <label class="modal-label">Edad (años)</label>
+                            <input type="number" name="edad" id="modal-edad" class="modal-input" min="0" max="30" placeholder="3" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Paso 2: Personalidad -->
+                <div class="modal-section" data-section="2">
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px; color: #111827;">Personalidad y comportamiento</h3>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Nivel de energía</label>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                            <div class="modal-energy-option" data-value="Bajo" style="border: 2px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.2s;">
+                                <div style="width: 32px; height: 32px; margin: 0 auto 8px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                        <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#6b7280" stroke-width="2"/>
+                                        <path d="M8 15C8 15 9.5 16 12 16C14.5 16 16 15 16 15" stroke="#6b7280" stroke-width="2" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 500; color: #111827;">Tranquila</div>
+                            </div>
+                            <div class="modal-energy-option" data-value="Medio" style="border: 2px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.2s;">
+                                <div style="width: 32px; height: 32px; margin: 0 auto 8px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                        <circle cx="12" cy="12" r="10" stroke="#6b7280" stroke-width="2"/>
+                                        <path d="M9 9H9.01M15 9H15.01" stroke="#6b7280" stroke-width="2" stroke-linecap="round"/>
+                                        <path d="M9 15H15" stroke="#6b7280" stroke-width="2" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 500; color: #111827;">Moderada</div>
+                            </div>
+                            <div class="modal-energy-option" data-value="Alto" style="border: 2px solid #e5e7eb; border-radius: 8px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.2s;">
+                                <div style="width: 32px; height: 32px; margin: 0 auto 8px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                        <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" stroke="#6b7280" stroke-width="2" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <div style="font-size: 13px; font-weight: 500; color: #111827;">Muy activa</div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="nivel_energia" id="modal-energia" required>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Cuánto tiempo puede estar sola?</label>
+                        <select name="puede_dejar_solo" id="modal-tiempo-solo" class="modal-select" required>
+                            <option value="">Selecciona...</option>
+                            <option value="1_2_horas">1-2 horas</option>
+                            <option value="2_4_horas">2-4 horas</option>
+                            <option value="4_12_horas">4-12 horas</option>
+                            <option value="12_24_horas">Más de 12 horas</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Horario de alimentación</label>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                                <input type="checkbox" name="horario_alimentacion" value="Manana">
+                                🌅 Mañana
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                                <input type="checkbox" name="horario_alimentacion" value="Tarde">
+                                ☀️ Tarde
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                                <input type="checkbox" name="horario_alimentacion" value="Noche">
+                                🌙 Noche
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Convive bien con:</label>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                                <input type="checkbox" name="amigable_con_perros" id="modal-perros" value="true">
+                                🐕 Otros perros
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                                <input type="checkbox" name="amigable_con_ninos" id="modal-ninos" value="true">
+                                👶 Niños
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Cuéntanos sobre tu mascota</label>
+                        <textarea name="sobre_tu_mascota" id="modal-sobre" class="modal-input" rows="3" placeholder="Personalidad, comportamiento, gustos, rutinas..." required></textarea>
+                    </div>
+                </div>
+                
+                <!-- Paso 3: Salud -->
+                <div class="modal-section" data-section="3">
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 20px; color: #111827;">Salud y cuidados</h3>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Tiene microchip?</label>
+                        <select name="con_microchip" id="modal-microchip" class="modal-select" required>
+                            <option value="">Selecciona...</option>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Está esterilizada/castrada?</label>
+                        <select name="esterilizado_castrado" id="modal-esterilizada" class="modal-select" required>
+                            <option value="">Selecciona...</option>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Consume medicación?</label>
+                        <select name="consume_medicacion" id="modal-medicacion" class="modal-select" required onchange="toggleMedicacionDetails(this)">
+                            <option value="">Selecciona...</option>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-form-group" id="modal-medicacion-container" style="display: none;">
+                        <label class="modal-label">¿Qué medicamentos consume?</label>
+                        <input type="text" name="medicamentos" id="modal-medicamentos" class="modal-input" placeholder="Ej: Antibiótico, antiparasitario...">
+                    </div>
+                    
+                    <div class="modal-form-group" id="modal-detalles-container" style="display: none;">
+                        <label class="modal-label">Detalles de la medicación</label>
+                        <textarea name="detalles_medicacion" id="modal-detalles-med" class="modal-input" rows="3" placeholder="Dosis, frecuencia, horarios..."></textarea>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Información veterinaria</label>
+                        <textarea name="informacion_veterinaria" id="modal-vet" class="modal-input" rows="2" placeholder="Nombre de veterinaria, teléfono de contacto..." required></textarea>
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Proveedor de seguro (opcional)</label>
+                        <input type="text" name="proveedor_seguro_mascotas" id="modal-seguro" class="modal-input" placeholder="Ej: Petplan, MetLife...">
+                    </div>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">¿Algo más que debas saber sobre tu mascota?</label>
+                        <textarea name="algo_mas_ninera_deba_saber" id="modal-extra" class="modal-input" rows="3" placeholder="Miedos, alergias, rutinas especiales..." required></textarea>
+                    </div>
+                </div>
+                
+                <!-- Paso 4: Fotos -->
+                <div class="modal-section" data-section="4">
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px; color: #111827;">Fotos de tu mascota</h3>
+                    <p style="font-size: 13px; color: #6b7280; margin-bottom: 20px;">Agrega fotos de tu mascota (opcional)</p>
+                    
+                    <div class="modal-form-group">
+                        <label class="modal-label">Subir fotos</label>
+                        <input type="file" name="galeria_fotos" id="modal-fotos" class="modal-input" accept="image/*" multiple style="padding: 10px; font-size: 13px;">
+                        <small style="font-size: 12px; color: #9ca3af; margin-top: 4px; display: block;">Puedes seleccionar múltiples fotos</small>
+                    </div>
+                    
+                    <div id="modal-preview-fotos" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; margin-top: 16px;">
+                        <!-- Preview de fotos -->
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Footer con botones -->
+        <div style="border-top: 1px solid #e5e7eb; padding: 16px 24px; background: #f9fafb; display: flex; justify-content: space-between; align-items: center;">
+            <button type="button" id="modal-btn-prev" class="modal-btn modal-btn-secondary" style="display: none;">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" style="margin-right: 6px; display: inline-block; vertical-align: middle;">
+                    <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Anterior
+            </button>
+            <div style="flex: 1;"></div>
+            <button type="button" id="modal-btn-next" class="modal-btn">
+                Siguiente
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" style="margin-left: 6px; display: inline-block; vertical-align: middle;">
+                    <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+            <button type="button" id="modal-submit" class="modal-btn" style="display: none;">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" style="margin-right: 6px; display: inline-block; vertical-align: middle;">
+                    <path d="M16 6L8.5 13.5L4 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Crear Mascota
+            </button>
+        </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('=== INICIANDO SCRIPT DE MASCOTA ===');
+    
+    // ========== MODAL CREAR MASCOTA ==========
+    
+    // Razas por tipo
+    const razasPerro = ['Labrador', 'Golden Retriever', 'Pastor Alemán', 'Bulldog Francés', 'Beagle', 'Poodle', 'Chihuahua', 'Yorkshire Terrier', 'Boxer', 'Dachshund', 'Shih Tzu', 'Husky Siberiano', 'Pastor Belga Malinois', 'Rottweiler', 'Doberman', 'Cocker Spaniel', 'Border Collie', 'Pug', 'Schnauzer', 'Mestizo', 'Otro'];
+    
+    const razasGato = ['Persa', 'Siamés', 'Maine Coon', 'Ragdoll', 'British Shorthair', 'Angora', 'Sphynx', 'Bengal', 'Scottish Fold', 'Abisinio', 'Birmano', 'Mestizo', 'Otro'];
+    
+    const modal = document.getElementById('modal-mascota');
+    const btnOpenModal = document.getElementById('btn-abrir-modal');
+    const btnCloseModal = document.getElementById('modal-close');
+    const formCrearMascota = document.getElementById('form-mascota');
+    const tipoInput = document.getElementById('modal-tipo');
+    const razaSelect = document.getElementById('modal-raza');
+    
+    console.log('Modal:', modal);
+    console.log('Botón abrir:', btnOpenModal);
+    console.log('Formulario:', formCrearMascota);
+
+let currentStep = 1;
+    const totalSteps = 4;
+
+// Abrir modal
+    if (btnOpenModal) {
+        btnOpenModal.addEventListener('click', () => {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            currentStep = 1;
+            showStep(1);
+        });
+    }
+
+// Cerrar modal
+    btnCloseModal.addEventListener('click', () => {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+
+// Cerrar al hacer click fuera
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+
+// Seleccionar tipo de mascota
+    document.querySelectorAll('.modal-pet-option').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.modal-pet-option').forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+            
+            const tipo = this.dataset.type;
+            tipoInput.value = tipo;
+            
+            // Actualizar razas
+            razaSelect.innerHTML = '<option value="">Selecciona una raza...</option>';
+            const razas = tipo === 'Perro' ? razasPerro : razasGato;
+            razas.forEach(raza => {
+                const option = document.createElement('option');
+                option.value = raza;
+                option.textContent = raza;
+                razaSelect.appendChild(option);
+            });
+        });
+    });
+
+// Seleccionar nivel de energía
+    document.querySelectorAll('.modal-energy-option').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.modal-energy-option').forEach(o => o.classList.remove('selected'));
+            this.classList.add('selected');
+            document.getElementById('modal-energia').value = this.dataset.value;
+        });
+    });
+
+// Toggle detalles medicación
+    window.toggleMedicacionDetails = function(select) {
+        const medicamentosContainer = document.getElementById('modal-medicacion-container');
+        const detallesContainer = document.getElementById('modal-detalles-container');
+        const medicamentosInput = document.getElementById('modal-medicamentos');
+        const detallesInput = document.getElementById('modal-detalles-med');
+        
+        if (select.value === 'true') {
+            medicamentosContainer.style.display = 'block';
+            detallesContainer.style.display = 'block';
+            medicamentosInput.required = true;
+            detallesInput.required = true;
+        } else {
+            medicamentosContainer.style.display = 'none';
+            detallesContainer.style.display = 'none';
+            medicamentosInput.required = false;
+            detallesInput.required = false;
+            // Limpiar valores
+            medicamentosInput.value = 'No aplica';
+            detallesInput.value = 'No aplica';
+        }
+    };
+
+// Navegación entre pasos
+    function showStep(step) {
+        // Ocultar todas las secciones
+        document.querySelectorAll('.modal-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        
+        // Mostrar sección actual
+        document.querySelector(`.modal-section[data-section="${step}"]`).classList.add('active');
+        
+        // Actualizar barra de progreso
+        const progress = ((step - 1) / (totalSteps - 1)) * 100;
+        document.getElementById('modal-progress-bar').style.width = progress + '%';
+        
+        // Actualizar labels de progreso
+        document.querySelectorAll('.modal-step .modal-step-label').forEach((label, index) => {
+            if (index + 1 === step) {
+                label.style.color = '#111827';
+                label.style.fontWeight = '600';
+            } else {
+                label.style.color = '#6b7280';
+                label.style.fontWeight = '500';
+            }
+        });
+        
+        // Mostrar/ocultar botones
+        const btnPrev = document.getElementById('modal-btn-prev');
+        const btnNext = document.getElementById('modal-btn-next');
+        const btnSubmit = document.getElementById('modal-submit');
+        
+        if (step === 1) {
+            btnPrev.style.display = 'none';
+        } else {
+            btnPrev.style.display = 'inline-flex';
+        }
+        
+        if (step === totalSteps) {
+            btnNext.style.display = 'none';
+            btnSubmit.style.display = 'inline-flex';
+        } else {
+            btnNext.style.display = 'inline-flex';
+            btnSubmit.style.display = 'none';
+        }
+    }// Validar paso actual
+    function validateCurrentStep() {
+        const currentSection = document.querySelector(`.modal-section[data-section="${currentStep}"]`);
+        const requiredInputs = currentSection.querySelectorAll('[required]');
+        
+        for (let input of requiredInputs) {
+            if (!input.value || (input.type === 'hidden' && !input.value)) {
+                input.focus();
+                alert('Por favor completa todos los campos obligatorios');
+                return false;
+            }
+        }
+        return true;
+    }
+
+// Botón siguiente
+    document.getElementById('modal-btn-next').addEventListener('click', () => {
+    if (validateCurrentStep() && currentStep < totalSteps) {
+        currentStep++;
+        showStep(currentStep);
+    }
+});
+
+// Botón anterior
+    document.getElementById('modal-btn-prev').addEventListener('click', () => {
+        if (currentStep > 1) {
+            currentStep--;
+            showStep(currentStep);
+        }
+    });
+
+// Preview de fotos
+    document.getElementById('modal-fotos').addEventListener('change', function(e) {
+        const preview = document.getElementById('modal-preview-fotos');
+        preview.innerHTML = '';
+        
+        Array.from(e.target.files).forEach(file => {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.cssText = 'width: 100%; height: 100px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;';
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+
+// Botón submit (activar submit del formulario)
+    document.getElementById('modal-submit').addEventListener('click', () => {
+        if (formCrearMascota) {
+            // Crear evento submit
+            const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+            formCrearMascota.dispatchEvent(submitEvent);
+        }
+    });
+
+// Enviar formulario
+    if (formCrearMascota) {
+        formCrearMascota.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('modal-submit');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creando...';
+            
+            // Crear FormData
+            const formData = new FormData(formCrearMascota);
+            formData.append('action', 'crear_mascota_completa');
+            
+            // Si no consume medicación, asegurar valores por defecto
+            if (document.getElementById('modal-medicacion').value === 'false') {
+                formData.set('medicamentos', 'No aplica');
+                formData.set('detalles_medicacion', 'No aplica');
+            }
+            
+            // Debug: mostrar todos los campos
+            console.log('=== DATOS A ENVIAR ===');
+            for (let pair of formData.entries()) {
+                console.log(pair[0] + ': ' + pair[1]);
+            }
+            
+            try {
+                const response = await fetch(window.location.href, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (data.success) {
+                    // Cerrar modal
+                    modal.classList.remove('active');
+                    document.body.style.overflow = '';
+                    
+                    // Mostrar notificación de éxito
+                    alert('¡Mascota creada exitosamente! 🎉');
+                    
+                    // Recargar página para mostrar nueva mascota
+                    window.location.reload();
+                } else {
+                    let errorMsg = 'Error al crear la mascota:\n\n';
+                    if (data.errors) {
+                        for (let field in data.errors) {
+                            errorMsg += `${field}: ${data.errors[field].join(', ')}\n`;
+                        }
+                    } else {
+                        errorMsg += data.error || 'Error desconocido';
+                    }
+                    alert(errorMsg);
+                    console.error('Errores:', data.errors);
+                }
+            } catch (error) {
+                console.error('Error completo:', error);
+                alert('Error al crear la mascota. Por favor, intenta de nuevo.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Crear Mascota';
+            }
+        });
+    } else {
+        console.error('No se encontró el formulario con id="form-mascota"');
+    }
+
+// Eliminar mascota
+    window.eliminarMascota = function(mascotaId) {
+        if (!confirm('¿Estás seguro de que deseas eliminar esta mascota?')) {
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('action', 'eliminar_mascota');
+        formData.append('mascota_id', mascotaId);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Mascota eliminada exitosamente');
+                window.location.reload();
+            } else {
+                alert('Error al eliminar: ' + (data.error || 'Error desconocido'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al eliminar la mascota');
+        });
+    };
+    
+    console.log('=== SCRIPT DE MASCOTA CARGADO ===');
+});
+</script>
+
 {% endblock %}
