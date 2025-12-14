@@ -115,12 +115,26 @@ display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
                 </select>
             </div>
 
-            <div class="upload-zone">
-                <label for="documento_identidad">
-                    <span style="font-weight: 600;">Haz click para seleccionar tu documento</span>
-                    <span style="font-size: 13px;">Formatos permitidos: PDF, JPG, PNG</span>
+            <div class="upload-zone" id="upload-zone">
+                <label for="documento_identidad" id="upload-label">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 36px; color: #9ca3af;"></i>
+                    <span style="font-weight: 600; color: #111827;">Haz click para seleccionar tu documento</span>
+                    <span style="font-size: 13px; color: #6b7280;">Formatos permitidos: PDF, JPG, PNG, JPEG (máx. 10MB)</span>
                 </label>
-                <input type="file" id="documento_identidad" name="documento_identidad" accept="image/*,.pdf">
+                <input type="file" id="documento_identidad" name="documento_identidad" accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf" required>
+            </div>
+            
+            <div id="file-preview" style="display: none; margin-top: 16px; padding: 16px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fas fa-file-alt" style="font-size: 24px; color: #0369a1;"></i>
+                    <div style="flex: 1;">
+                        <div id="file-name" style="font-weight: 600; color: #111827; font-size: 14px;"></div>
+                        <div id="file-size" style="font-size: 13px; color: #6b7280;"></div>
+                    </div>
+                    <button type="button" onclick="clearFile()" style="padding: 6px 12px; background: white; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; color: #6b7280; font-size: 13px;">
+                        <i class="fas fa-times"></i> Cambiar
+                    </button>
+                </div>
             </div>
 
             {% if verificacion.documento_identidad_archivo %}
@@ -183,4 +197,102 @@ display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
         </a>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('documento_identidad');
+    const uploadZone = document.getElementById('upload-zone');
+    const filePreview = document.getElementById('file-preview');
+    const uploadLabel = document.getElementById('upload-label');
+    
+    // Prevenir comportamiento por defecto en drag & drop
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        uploadZone.addEventListener(eventName, preventDefaults, false);
+        document.body.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    // Highlight en drag over
+    ['dragenter', 'dragover'].forEach(eventName => {
+        uploadZone.addEventListener(eventName, () => {
+            uploadZone.style.borderColor = '#111827';
+            uploadZone.style.background = '#fff';
+        });
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        uploadZone.addEventListener(eventName, () => {
+            uploadZone.style.borderColor = '#d1d5db';
+            uploadZone.style.background = '#f9fafb';
+        });
+    });
+    
+    // Handle drop
+    uploadZone.addEventListener('drop', function(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect();
+        }
+    });
+    
+    // Handle file select
+    fileInput.addEventListener('change', handleFileSelect);
+    
+    function handleFileSelect() {
+        const file = fileInput.files[0];
+        
+        if (!file) return;
+        
+        // Validar tipo de archivo
+        const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+        if (!validTypes.includes(file.type)) {
+            alert('Formato no válido. Por favor selecciona un archivo PDF, JPG o PNG.');
+            fileInput.value = '';
+            return;
+        }
+        
+        // Validar tamaño (10MB máximo)
+        const maxSize = 10 * 1024 * 1024; // 10MB en bytes
+        if (file.size > maxSize) {
+            alert('El archivo es demasiado grande. El tamaño máximo es 10MB.');
+            fileInput.value = '';
+            return;
+        }
+        
+        // Mostrar preview
+        const fileName = file.name;
+        const fileSize = formatFileSize(file.size);
+        
+        document.getElementById('file-name').textContent = fileName;
+        document.getElementById('file-size').textContent = fileSize;
+        
+        uploadZone.style.display = 'none';
+        filePreview.style.display = 'block';
+    }
+    
+    // Función para limpiar archivo seleccionado
+    window.clearFile = function() {
+        fileInput.value = '';
+        filePreview.style.display = 'none';
+        uploadZone.style.display = 'block';
+    };
+    
+    // Formatear tamaño de archivo
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+});
+</script>
+
 {% endblock %}
