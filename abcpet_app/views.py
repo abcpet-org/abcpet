@@ -16,7 +16,7 @@ from django.db.models import Q, Avg, Count
 from decimal import Decimal
 
 from .forms import CustomUserCreationForm, EditProfileForm, UserPaymentForm, PromoCodeForm
-from .models import UserProfile, UserPayment, UserWallet, LoginDetail
+from .models import UserProfile, UserPayment, UserWallet, LoginDetail, Transaccion
 from .forms import PrivacySettingsForm
 from .forms import MascotaForm
 from django.shortcuts import render, get_object_or_404
@@ -7270,8 +7270,15 @@ from django.contrib.auth.decorators import user_passes_test
 @user_passes_test(lambda u: u.is_superuser)
 def superadmin_dashboard(request):
     """
-    Dashboard de Super Administrador
-    Vista ROOT con acceso total a métricas, usuarios, reservas y sistema
+    Redirige al overview (página principal del dashboard)
+    """
+    return redirect('superadmin_overview')
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_overview(request):
+    """
+    Overview - Vista principal con estadísticas generales
     """
     from django.db.models import Sum, Count, Avg, Q
     from django.utils import timezone
@@ -7399,6 +7406,57 @@ def superadmin_dashboard(request):
         })
     
     # =========================
+    # SUPERAMIGOS PENDIENTES Y APROBADOS
+    # =========================
+    # Lista de SuperAmigos pendientes de revisión
+    hosts_pendientes_query = ProgresoRegistroHost.objects.filter(
+        estado_actual='en_revision'
+    ).select_related('user')
+    
+    hosts_pendientes = []
+    for progreso in hosts_pendientes_query:
+        user = progreso.user
+        try:
+            info_basica = InformacionBasicaHost.objects.get(user=user)
+            servicios = ', '.join([s.replace('_', ' ').title() for s in info_basica.servicios_ofrecidos or []])
+        except:
+            servicios = 'N/A'
+        
+        hosts_pendientes.append({
+            'id': user.id,
+            'nombre': user.get_full_name() or user.username,
+            'email': user.email,
+            'servicios': servicios or 'N/A',
+            'progreso': progreso.progreso_porcentaje,
+            'estado': progreso.estado_actual,
+            'fecha_registro': progreso.fecha_inicio,
+        })
+    
+    # Si no hay pendientes, mostrar los aprobados
+    if not hosts_pendientes:
+        hosts_aprobados_query = ProgresoRegistroHost.objects.filter(
+            estado_actual='aprobado'
+        ).select_related('user')[:10]
+        
+        for progreso in hosts_aprobados_query:
+            user = progreso.user
+            try:
+                info_basica = InformacionBasicaHost.objects.get(user=user)
+                servicios = ', '.join([s.replace('_', ' ').title() for s in info_basica.servicios_ofrecidos or []])
+            except:
+                servicios = 'N/A'
+            
+            hosts_pendientes.append({
+                'id': user.id,
+                'nombre': user.get_full_name() or user.username,
+                'email': user.email,
+                'servicios': servicios or 'N/A',
+                'progreso': 100,
+                'estado': 'aprobado',
+                'fecha_registro': progreso.fecha_inicio,
+            })
+    
+    # =========================
     # SUPERAMIGOS TOP
     # =========================
     superamigos_top = []
@@ -7476,12 +7534,13 @@ def superadmin_dashboard(request):
         })
     
     # =========================
-    # GRÁFICO DE INGRESOS (6 MESES)
+    # GRÁFICO DE INGRESOS Y RESERVAS (12 MESES)
     # =========================
     ingresos_mensuales = []
+    reservas_mensuales = []
     meses_labels = []
     
-    for i in range(5, -1, -1):
+    for i in range(11, -1, -1):  # Últimos 12 meses
         mes_fecha = hoy - timedelta(days=30 * i)
         primer_dia = mes_fecha.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         
@@ -7491,14 +7550,23 @@ def superadmin_dashboard(request):
         else:
             ultimo_dia = hoy
         
+        # Ingresos del mes (cotizaciones pagadas)
         ingreso_mes = CotizacionServicio.objects.filter(
             estado='pagada',
             fecha_respuesta__gte=primer_dia,
             fecha_respuesta__lte=ultimo_dia
         ).aggregate(total=Sum('total_final'))['total'] or Decimal('0')
         
+        # Reservas pagadas del mes (cotizaciones pagadas)
+        reservas_pagadas_mes = CotizacionServicio.objects.filter(
+            estado='pagada',
+            fecha_respuesta__gte=primer_dia,
+            fecha_respuesta__lte=ultimo_dia
+        ).count()
+        
         ingresos_mensuales.append(float(ingreso_mes))
-        meses_labels.append(primer_dia.strftime('%b %Y'))
+        reservas_mensuales.append(reservas_pagadas_mes)
+        meses_labels.append(primer_dia.strftime('%b'))
     
     # =========================
     # ACTIVIDAD DEL SISTEMA
@@ -7649,6 +7717,7 @@ def superadmin_dashboard(request):
         # Datos detallados
         'usuarios_recientes': usuarios_data,
         'superamigos_top': superamigos_top,
+        'hosts_pendientes': hosts_pendientes,
         'reservas_recientes': reservas_data,
         
         # Gestión de Pagos
@@ -7657,13 +7726,441 @@ def superadmin_dashboard(request):
         
         # Gráficos
         'ingresos_mensuales': json.dumps(ingresos_mensuales),
+        'reservas_mensuales': json.dumps(reservas_mensuales),
         'meses_labels': json.dumps(meses_labels),
         
         # Actividad
         'actividad_sistema': actividad_sistema,
     }
     
-    return render(request, 'abcpet_app/superadmin_dashboard.html', context)
+    return render(request, 'abcpet_app/superadmin_dashboard_modern.html', context)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_analytics(request):
+    """
+    Analytics - Vista con gráficos y estadísticas detalladas
+    """
+    # Reutilizar la misma lógica pero solo para gráficos
+    return superadmin_overview(request)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_hosts(request):
+    """
+    SuperAmigos - Gestión de hosts
+    """
+    return superadmin_overview(request)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_reservations(request):
+    """
+    Reservas - Gestión de todas las reservas del sistema
+    """
+    from abcpet_app.host_registration.models import SolicitudReserva
+    from django.db.models import Q
+    
+    # Obtener todas las solicitudes de reserva
+    reservas = SolicitudReserva.objects.select_related(
+        'cliente', 
+        'superamigo'
+    ).order_by('-fecha_creacion')[:100]  # Últimas 100 reservas
+    
+    context = {
+        'reservas': reservas,
+    }
+    
+    return render(request, 'abcpet_app/superadmin_dashboard_modern.html', context)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_users(request):
+    """
+    Usuarios - Gestión de usuarios normales (clientes)
+    Muestra todos los usuarios que no son superusuarios (administradores)
+    """
+    from django.db.models import Count, Q
+    
+    # Obtener todos los usuarios normales (no superusuarios)
+    usuarios_normales = CustomUser.objects.filter(
+        is_superuser=False
+    ).select_related('userprofile', 'progreso_host').annotate(
+        total_mascotas=Count('mascota', distinct=True),
+        total_reservas=Count('solicitudes_enviadas', distinct=True)
+    ).order_by('-date_joined')[:100]  # Últimos 100 usuarios
+    
+    context = {
+        'usuarios_normales': usuarios_normales,
+    }
+    
+    return render(request, 'abcpet_app/superadmin_dashboard_modern.html', context)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_payments(request):
+    """
+    Pagos - Gestión de pagos a SuperAmigos
+    """
+    return superadmin_overview(request)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_settings(request):
+    """
+    Configuración - Ajustes del sistema
+    """
+    return superadmin_overview(request)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_host_detalle(request, user_id):
+    """
+    Obtiene los detalles completos de un SuperAmigo para mostrar en modal
+    """
+    from abcpet_app.host_registration.models import (
+        ProgresoRegistroHost, InformacionBasicaHost,
+        ConfiguracionGuarderia, ConfiguracionHospedaje, ConfiguracionPaseos,
+        VerificacionHost, SolicitudReserva, CotizacionServicio
+    )
+    from django.db.models import Sum, Count
+    
+    try:
+        user = CustomUser.objects.get(id=user_id)
+        progreso = ProgresoRegistroHost.objects.get(user=user)
+        
+        # UserProfile para teléfono
+        try:
+            user_profile = UserProfile.objects.get(user=user)
+        except:
+            user_profile = None
+        
+        # Información básica
+        try:
+            info_basica = InformacionBasicaHost.objects.get(user=user)
+        except:
+            info_basica = None
+        
+        # Configuraciones de servicios
+        try:
+            hospedaje = ConfiguracionHospedaje.objects.get(user=user)
+        except:
+            hospedaje = None
+        
+        try:
+            guarderia = ConfiguracionGuarderia.objects.get(user=user)
+        except:
+            guarderia = None
+        
+        try:
+            paseos = ConfiguracionPaseos.objects.get(user=user)
+        except:
+            paseos = None
+        
+        # Verificación
+        try:
+            verificacion = VerificacionHost.objects.get(user=user)
+        except:
+            verificacion = None
+        
+        # Estadísticas
+        total_reservas = SolicitudReserva.objects.filter(superamigo=user).count()
+        reservas_completadas = SolicitudReserva.objects.filter(
+            superamigo=user, 
+            estado='completada'
+        ).count()
+        
+        ingresos_totales = CotizacionServicio.objects.filter(
+            solicitud__superamigo=user,
+            estado='pagada'
+        ).aggregate(total=Sum('total_final'))['total'] or 0
+        
+        data = {
+            'user': {
+                'id': user.id,
+                'nombre': user.get_full_name() or user.username,
+                'email': user.email,
+                'telefono': user_profile.phone_number if user_profile and user_profile.phone_number else 'No registrado',
+                'fecha_registro': user.date_joined.strftime('%d/%m/%Y'),
+            },
+            'progreso': {
+                'porcentaje': progreso.porcentaje_completado,
+                'estado': progreso.estado_actual,
+                'fecha_inicio': progreso.fecha_inicio.strftime('%d/%m/%Y') if progreso.fecha_inicio else 'N/A',
+            },
+            'info_basica': {
+                'direccion': info_basica.direccion if info_basica else 'N/A',
+                'comuna': info_basica.comuna if info_basica else 'N/A',
+                'region': info_basica.region if info_basica else 'N/A',
+                'descripcion': info_basica.descripcion if info_basica else 'N/A',
+                'titulo_perfil': info_basica.titulo_perfil if info_basica else 'N/A',
+                'anos_experiencia': info_basica.anos_experiencia if info_basica else 0,
+                'telefono': info_basica.telefono if info_basica else 'N/A',
+                'telefono_emergencia': info_basica.telefono_emergencia if info_basica else 'N/A',
+                'contacto_emergencia': info_basica.contacto_emergencia_nombre if info_basica else 'N/A',
+            },
+            'servicios': {
+                'hospedaje_activo': hospedaje is not None,
+                'hospedaje_precio': hospedaje.tarifa_base_noche if hospedaje else None,
+                'hospedaje_max_mascotas': hospedaje.max_mascotas if hospedaje else None,
+                'guarderia_activo': guarderia is not None,
+                'guarderia_precio': guarderia.tarifa_base_dia if guarderia else None,
+                'guarderia_horario': f"{guarderia.horario_inicio} - {guarderia.horario_fin}" if guarderia else None,
+                'paseos_activo': paseos is not None,
+                'paseos_precio': paseos.tarifa_base_paseo if paseos else None,
+                'paseos_duracion': paseos.duracion_paseo if paseos else None,
+            },
+            'verificacion': {
+                'identidad_completada': verificacion.verificacion_identidad_completada if verificacion else False,
+                'identidad_estado': verificacion.verificacion_identidad_estado if verificacion else 'pendiente',
+                'antecedentes_completados': verificacion.verificacion_antecedentes_completada if verificacion else False,
+                'antecedentes_estado': verificacion.verificacion_antecedentes_estado if verificacion else 'no_requerido',
+                'fee_pagado': verificacion.fee_pagado if verificacion else False,
+                'fee_monto': float(verificacion.fee_monto) if verificacion else 49990,
+                'calificacion_riesgo': verificacion.calificacion_riesgo if verificacion else 'medio',
+                'solicitud_enviada': verificacion.solicitud_enviada if verificacion else False,
+            },
+            'estadisticas': {
+                'total_reservas': total_reservas,
+                'reservas_completadas': reservas_completadas,
+                'ingresos_totales': float(ingresos_totales),
+            }
+        }
+        
+        return JsonResponse({'success': True, 'data': data})
+        
+    except CustomUser.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Usuario no encontrado'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_host_actualizar(request, user_id):
+    """
+    Actualiza la información de un SuperAmigo desde el panel de administración
+    """
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    
+    try:
+        import json
+        from abcpet_app.host_registration.models import InformacionBasicaHost
+        
+        # Obtener datos del POST
+        data = json.loads(request.body)
+        
+        # Obtener el usuario
+        user = CustomUser.objects.get(id=user_id)
+        
+        # Actualizar datos del usuario si están presentes
+        if 'nombre' in data:
+            nombres = data['nombre'].split(' ', 1)
+            user.first_name = nombres[0]
+            user.last_name = nombres[1] if len(nombres) > 1 else ''
+        
+        if 'email' in data:
+            user.email = data['email']
+        
+        user.save()
+        
+        # Actualizar UserProfile si está presente
+        if 'telefono' in data:
+            user_profile, created = UserProfile.objects.get_or_create(user=user)
+            user_profile.phone_number = data['telefono']
+            user_profile.save()
+        
+        # Actualizar InformacionBasicaHost
+        try:
+            info_basica = InformacionBasicaHost.objects.get(user=user)
+            
+            if 'direccion' in data:
+                info_basica.direccion = data['direccion']
+            if 'comuna' in data:
+                info_basica.comuna = data['comuna']
+            if 'region' in data:
+                info_basica.region = data['region']
+            if 'titulo_perfil' in data:
+                info_basica.titulo_perfil = data['titulo_perfil']
+            if 'descripcion' in data:
+                info_basica.descripcion = data['descripcion']
+            if 'anos_experiencia' in data:
+                info_basica.anos_experiencia = int(data['anos_experiencia'])
+            if 'telefono_emergencia' in data:
+                info_basica.telefono_emergencia = data['telefono_emergencia']
+            if 'contacto_emergencia' in data:
+                info_basica.contacto_emergencia_nombre = data['contacto_emergencia']
+            
+            info_basica.save()
+            
+        except InformacionBasicaHost.DoesNotExist:
+            return JsonResponse({
+                'success': False, 
+                'error': 'No se encontró información básica del host'
+            }, status=404)
+        
+        return JsonResponse({
+            'success': True, 
+            'message': 'Información actualizada correctamente'
+        })
+        
+    except CustomUser.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Usuario no encontrado'}, status=404)
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'Datos JSON inválidos'}, status=400)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_user_detalle(request, user_id):
+    """
+    Obtiene los detalles completos de un usuario normal
+    """
+    try:
+        from django.db.models import Sum, Count
+        
+        user = CustomUser.objects.get(id=user_id)
+        
+        # UserProfile
+        try:
+            user_profile = UserProfile.objects.get(user=user)
+        except:
+            user_profile = None
+        
+        # Wallet
+        try:
+            from abcpet_app.models import UserWallet
+            wallet = UserWallet.objects.get(user=user)
+        except:
+            wallet = None
+        
+        # Mascotas
+        mascotas_list = []
+        for mascota in Mascota.objects.filter(user=user):
+            mascotas_list.append({
+                'id': mascota.id,
+                'nombre': mascota.nombre_mascota,
+                'tipo': mascota.tipo_mascota,
+                'raza': mascota.raza,
+                'edad': mascota.edad,
+                'sexo': mascota.sexo,
+                'descripcion': mascota.sobre_tu_mascota,
+                'foto_perfil': mascota.foto_perfil.url if hasattr(mascota, 'foto_perfil') and mascota.foto_perfil else None
+            })
+        
+        # Reservas/Solicitudes
+        from abcpet_app.host_registration.models import SolicitudReserva, CotizacionServicio
+        solicitudes = SolicitudReserva.objects.filter(usuario=user)
+        total_solicitudes = solicitudes.count()
+        solicitudes_activas = solicitudes.filter(estado__in=['pendiente', 'aceptada']).count()
+        solicitudes_completadas = solicitudes.filter(estado='completada').count()
+        
+        # Transacciones
+        total_gastado = CotizacionServicio.objects.filter(
+            solicitud__usuario=user,
+            estado='pagada'
+        ).aggregate(total=Sum('total_final'))['total'] or 0
+        
+        # Última actividad
+        ultima_solicitud = solicitudes.order_by('-fecha_creacion').first()
+        
+        data = {
+            'user': {
+                'id': user.id,
+                'name': user.get_full_name() or user.username,
+                'username': user.username,
+                'email': user.email,
+                'date_joined': user.date_joined.isoformat(),
+                'is_active': user.is_active,
+                'profile': {
+                    'phone_number': user_profile.phone_number if user_profile and user_profile.phone_number else ''
+                }
+            },
+            'wallet': {
+                'balance': float(wallet.balance) if wallet else 0,
+                'currency': wallet.currency if wallet else 'CLP',
+            },
+            'mascotas': mascotas_list,
+            'estadisticas': {
+                'total_reservas': total_solicitudes,
+                'reservas_pendientes': solicitudes_activas,
+                'reservas_confirmadas': 0,  # Necesitaríamos otro filtro para confirmadas
+                'reservas_completadas': solicitudes_completadas,
+                'total_gastado': float(total_gastado),
+                'ultima_reserva': ultima_solicitud.fecha_creacion.isoformat() if ultima_solicitud else None,
+            }
+        }
+        
+        return JsonResponse({'success': True, 'data': data})
+        
+    except CustomUser.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Usuario no encontrado'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@user_passes_test(lambda u: u.is_superuser)
+def superadmin_user_actualizar(request, user_id):
+    """
+    Actualiza la información de un usuario normal
+    """
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
+    
+    try:
+        import json
+        
+        # Obtener datos del POST
+        data = json.loads(request.body)
+        
+        # Obtener el usuario
+        user = CustomUser.objects.get(id=user_id)
+        
+        # Actualizar datos del usuario
+        if 'nombre' in data:
+            nombres = data['nombre'].split(' ', 1)
+            user.first_name = nombres[0]
+            user.last_name = nombres[1] if len(nombres) > 1 else ''
+        
+        if 'email' in data:
+            user.email = data['email']
+        
+        if 'username' in data:
+            user.username = data['username']
+        
+        if 'is_active' in data:
+            user.is_active = data['is_active']
+        
+        user.save()
+        
+        # Actualizar UserProfile
+        if 'telefono' in data:
+            user_profile, created = UserProfile.objects.get_or_create(user=user)
+            user_profile.phone_number = data['telefono']
+            user_profile.save()
+        
+        return JsonResponse({
+            'success': True, 
+            'message': 'Usuario actualizado correctamente'
+        })
+        
+    except CustomUser.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Usuario no encontrado'}, status=404)
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'Datos JSON inválidos'}, status=400)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 
 @login_required

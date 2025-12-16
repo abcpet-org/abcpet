@@ -140,6 +140,17 @@ urlpatterns = [
     
     # Super Admin Dashboard
     path('superadmin/', views.superadmin_dashboard, name='superadmin_dashboard'),
+    path('superadmin/overview/', views.superadmin_overview, name='superadmin_overview'),
+    path('superadmin/analytics/', views.superadmin_analytics, name='superadmin_analytics'),
+    path('superadmin/hosts/', views.superadmin_hosts, name='superadmin_hosts'),
+    path('superadmin/hosts/<int:user_id>/detalle/', views.superadmin_host_detalle, name='superadmin_host_detalle'),
+    path('superadmin/hosts/<int:user_id>/actualizar/', views.superadmin_host_actualizar, name='superadmin_host_actualizar'),
+    path('superadmin/reservations/', views.superadmin_reservations, name='superadmin_reservations'),
+    path('superadmin/users/', views.superadmin_users, name='superadmin_users'),
+    path('superadmin/users/<int:user_id>/detalle/', views.superadmin_user_detalle, name='superadmin_user_detalle'),
+    path('superadmin/users/<int:user_id>/actualizar/', views.superadmin_user_actualizar, name='superadmin_user_actualizar'),
+    path('superadmin/payments/', views.superadmin_payments, name='superadmin_payments'),
+    path('superadmin/settings/', views.superadmin_settings, name='superadmin_settings'),
     path('superadmin/actualizar-estado-pago/', views.actualizar_estado_pago, name='actualizar_estado_pago'),
     path('superadmin/subir-comprobante/', views.subir_comprobante_pago, name='subir_comprobante_pago'),
     path('superadmin/detalle-cotizacion/<int:cotizacion_id>/', views.detalle_cotizacion_pago, name='detalle_cotizacion_pago'),
