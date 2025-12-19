@@ -20,21 +20,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-your-secret-key-here')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True  # Forzar DEBUG=True para desarrollo local
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'  # DEBUG=False en producción por defecto
 
 # Configuración para Render y desarrollo
 RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS = [
-        RENDER_EXTERNAL_HOSTNAME,  # abcpet.onrender.com 
+        'abcpet.cl',  # Dominio principal SIN www
+        RENDER_EXTERNAL_HOSTNAME,  # abcpet.onrender.com (backup)
         'localhost', 
         '127.0.0.1',
-        'abcpet.co',  # Dominio personalizado
-        'abcpet.cl',  # Dominio alternativo
     ]
-    # Para Transbank, usar la URL de Render que realmente funciona
-    SITE_DOMAIN = f'https://{RENDER_EXTERNAL_HOSTNAME}'
-    SITE_URL = f'https://{RENDER_EXTERNAL_HOSTNAME}'  # URLs de retorno de Transbank
+    # Usar dominio principal para URLs públicas (siempre sin www)
+    SITE_DOMAIN = 'https://abcpet.cl'
+    SITE_URL = 'https://abcpet.cl'  # URLs de retorno de Transbank
     
     # Tesseract configuration for production (Render.com)
     import os
@@ -58,7 +57,7 @@ else:
 
 # CSRF Configuration - Permitir HTTP en desarrollo
 CSRF_TRUSTED_ORIGINS = [
-    'https://abcpet.cl',
+    'https://abcpet.cl',  # Dominio principal SIN www
     'https://abcpet.co',
     'https://abcpet-c7a6c0bbb4d4a5cz.eastus-01.azurewebsites.net',
     'http://192.168.100.17:8002',
@@ -352,10 +351,10 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'contacto@abcpet.cl'
-EMAIL_HOST_PASSWORD = 'wvuoczoldhjcbvdg'  # App Password de contacto@abcpet.cl - 18/12/2025
-DEFAULT_FROM_EMAIL = '"abcpet.cl" <contacto@abcpet.cl>'
-SERVER_EMAIL = '"abcpet.cl" <contacto@abcpet.cl>'
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'contacto@abcpet.cl')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', 'wvuoczoldhjcbvdg')  # App Password - usar variable de entorno en producción
+DEFAULT_FROM_EMAIL = f'"abcpet.cl" <{EMAIL_HOST_USER}>'
+SERVER_EMAIL = f'"abcpet.cl" <{EMAIL_HOST_USER}>'
 
 
 
