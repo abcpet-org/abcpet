@@ -1788,7 +1788,9 @@
                                     </a>
                                 </li>
                             {% else %}
-                                {# 👤 MENÚ USUARIO NORMAL #}
+                                {# 👤 MENÚ USUARIO NORMAL - REORGANIZADO #}
+                                
+                                {# 📋 SECCIÓN PRINCIPAL #}
                                 <li class="user-menu-item">
                                     <a href="{% url 'dashboard' %}" class="user-menu-link">
                                         <span class="user-menu-icon"><i class="fas fa-chart-line"></i></span>
@@ -1796,21 +1798,9 @@
                                     </a>
                                 </li>
                                 <li class="user-menu-item">
-                                    <a href="{% url 'detalle_mascota' %}" class="user-menu-link">
-                                        <span class="user-menu-icon"><i class="fas fa-paw"></i></span>
-                                        Mis Mascotas
-                                    </a>
-                                </li>
-                                <li class="user-menu-item">
-                                    <a href="{% url 'wallet_dashboard' %}" class="user-menu-link">
-                                        <span class="user-menu-icon"><i class="fas fa-credit-card"></i></span>
-                                        Historial Financiero
-                                    </a>
-                                </li>
-                                <li class="user-menu-item">
-                                    <a href="{% url 'mi_perfil' %}" class="user-menu-link">
-                                        <span class="user-menu-icon"><i class="fas fa-user-circle"></i></span>
-                                        Mi Perfil
+                                    <a href="{% url 'resultados_busqueda' %}" class="user-menu-link" style="color: #E41E26; font-weight: 600;">
+                                        <span class="user-menu-icon"><i class="fas fa-search"></i></span>
+                                        Reservar
                                     </a>
                                 </li>
                                 <li class="user-menu-item">
@@ -1825,6 +1815,47 @@
                                         Mensajes
                                     </a>
                                 </li>
+                                
+                                {# LÍNEA DIVISORIA #}
+                                <li class="user-menu-divider"></li>
+                                
+                                {# 🐾 SECCIÓN MASCOTAS #}
+                                <li class="user-menu-item">
+                                    <a href="{% url 'detalle_mascota' %}" class="user-menu-link">
+                                        <span class="user-menu-icon"><i class="fas fa-paw"></i></span>
+                                        Mis Mascotas
+                                    </a>
+                                </li>
+                                
+                                {# LÍNEA DIVISORIA #}
+                                <li class="user-menu-divider"></li>
+                                
+                                {# 💳 SECCIÓN FINANCIERA #}
+                                <li class="user-menu-item">
+                                    <a href="{% url 'wallet_dashboard' %}" class="user-menu-link">
+                                        <span class="user-menu-icon"><i class="fas fa-credit-card"></i></span>
+                                        Historial Financiero
+                                    </a>
+                                </li>
+                                
+                                {# LÍNEA DIVISORIA #}
+                                <li class="user-menu-divider"></li>
+                                
+                                {# ⚙️ SECCIÓN CUENTA #}
+                                <li class="user-menu-item">
+                                    <a href="{% url 'mi_perfil' %}" class="user-menu-link">
+                                        <span class="user-menu-icon"><i class="fas fa-user-circle"></i></span>
+                                        Mi Perfil
+                                    </a>
+                                </li>
+                                <li class="user-menu-item">
+                                    <a href="{% url 'mi_perfil' %}" class="user-menu-link">
+                                        <span class="user-menu-icon"><i class="fas fa-cog"></i></span>
+                                        Configuración
+                                    </a>
+                                </li>
+                                
+                                {# 🌟 SECCIÓN SUPERAMIGO #}
                                 {% if es_superamigo_aprobado %}
                                     <li class="user-menu-divider"></li>
                                     <li class="user-menu-item superamigo-switch-item">
@@ -1844,19 +1875,14 @@
                                         </a>
                                     </li>
                                 {% else %}
+                                    <li class="user-menu-divider"></li>
                                     <li class="user-menu-item">
                                         <a href="{% url 'host' %}" class="user-menu-link">
                                             <span class="user-menu-icon"><i class="fas fa-handshake"></i></span>
-                                            ABCPet Amigo
+                                            Convertirse en ABCPet Amigo
                                         </a>
                                     </li>
                                 {% endif %}
-                                <li class="user-menu-item">
-                                    <a href="{% url 'mi_perfil' %}" class="user-menu-link">
-                                        <span class="user-menu-icon"><i class="fas fa-cog"></i></span>
-                                        Configuración
-                                    </a>
-                                </li>
                             {% endif %}
                         </ul>
                         
