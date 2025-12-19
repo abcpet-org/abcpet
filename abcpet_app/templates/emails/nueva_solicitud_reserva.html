@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva solicitud de reserva - abcpet</title>
+    <style>
+        /* Reset y estilos minimalistas */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #fafafa;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        
+        .email-container {
+            max-width: 560px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e8e8e8;
+        }
+        
+        /* Encabezado minimalista */
+        .email-header {
+            background-color: #ffffff;
+            padding: 40px 40px 24px 40px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .logo {
+            max-width: 140px;
+            height: auto;
+        }
+        
+        /* Contenido principal */
+        .email-body {
+            padding: 40px 40px 50px 40px;
+            background-color: #ffffff;
+        }
+        
+        .icon-container {
+            margin: 0 auto 24px auto;
+            width: 64px;
+            height: 64px;
+            background-color: #fff5f5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .greeting {
+            color: #1a1a1a;
+            margin: 0 0 24px 0;
+            font-size: 26px;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #1a1a1a;
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        p {
+            margin: 0 0 20px 0;
+            font-size: 15px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* Número de reserva destacado */
+        .reservation-id {
+            background-color: #fafafa;
+            border: 2px solid #e8e8e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .reservation-id-label {
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .reservation-id-number {
+            font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+            font-size: 28px;
+            letter-spacing: 2px;
+            font-weight: 600;
+            color: #E41E26;
+        }
+        
+        /* Detalles de la reserva */
+        .reservation-details {
+            background-color: #fafafa;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        
+        .detail-row {
+            padding: 12px 0;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            color: #1a1a1a;
+            font-weight: 600;
+            display: block;
+        }
+        
+        /* Precio total destacado */
+        .total-price {
+            background-color: #E41E26;
+            color: white;
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin: 24px 0;
+            text-align: center;
+        }
+        
+        .total-label {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.9;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .total-amount {
+            font-size: 32px;
+            font-weight: 700;
+            display: block;
+            letter-spacing: -0.5px;
+        }
+        
+        /* Sección de mascotas */
+        .pets-section {
+            background-color: #f0f9ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+        
+        .pets-title {
+            font-size: 14px;
+            color: #0369a1;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .pet-item {
+            font-size: 14px;
+            color: #333;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0f2fe;
+        }
+        
+        .pet-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* Mensaje del cliente */
+        .message-section {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin: 24px 0;
+        }
+        
+        .message-label {
+            font-size: 12px;
+            color: #92400e;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .message-text {
+            font-size: 14px;
+            color: #451a03;
+            line-height: 1.6;
+            font-style: italic;
+        }
+        
+        /* Botón */
+        .button {
+            display: inline-block;
+            padding: 12px 32px;
+            background-color: #E41E26 !important;
+            color: #ffffff !important;
+            text-decoration: none !important;
+            font-weight: 500;
+            font-size: 14px;
+            border-radius: 6px;
+            margin-top: 30px;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        
+        .button:hover {
+            background-color: #c41920 !important;
+            color: #ffffff !important;
+        }
+        
+        .button:visited {
+            color: #ffffff !important;
+        }
+        
+        /* Separador */
+        .divider {
+            height: 1px;
+            background-color: #e8e8e8;
+            margin: 30px 0;
+        }
+        
+        /* Info adicional */
+        .info-text {
+            font-size: 13px;
+            color: #999;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        /* Pie de página */
+        .email-footer {
+            background-color: #fafafa;
+            padding: 32px 40px;
+            text-align: center;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        .footer-brand {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+        
+        .footer-text {
+            font-size: 12px;
+            color: #bbb;
+            line-height: 1.6;
+        }
+        
+        /* Responsivo */
+        @media screen and (max-width: 600px) {
+            body {
+                padding: 20px 10px;
+            }
+            
+            .email-header,
+            .email-body,
+            .email-footer {
+                padding: 24px 20px !important;
+            }
+            
+            .total-amount {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-header">
+            <img src="{{ logo_url }}" alt="abcpet" class="logo">
+        </div>
+        
+        <div class="email-body">
+            <div class="icon-container">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#E41E26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+            </div>
+            
+            <div class="greeting">Hola {{ superamigo_nombre }} 👋</div>
+            
+            <h1>¡Tienes una nueva solicitud de reserva!</h1>
+            
+            <p style="text-align: center;">
+                <strong>{{ cliente_nombre }}</strong> está interesado en tus servicios.
+            </p>
+            
+            <div class="reservation-id">
+                <div class="reservation-id-label">Número de Reserva</div>
+                <div class="reservation-id-number">#{{ reserva_id }}</div>
+            </div>
+            
+            <div class="reservation-details">
+                <div class="detail-row">
+                    <div class="detail-label">Servicio</div>
+                    <div class="detail-value">{{ servicio_nombre }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Fecha de inicio</div>
+                    <div class="detail-value">{{ fecha_inicio }}</div>
+                </div>
+                {% if hora_inicio %}
+                <div class="detail-row">
+                    <div class="detail-label">Hora de Check-In</div>
+                    <div class="detail-value">{{ hora_inicio }}</div>
+                </div>
+                {% endif %}
+                <div class="detail-row">
+                    <div class="detail-label">Fecha de fin</div>
+                    <div class="detail-value">{{ fecha_fin }}</div>
+                </div>
+                {% if hora_fin %}
+                <div class="detail-row">
+                    <div class="detail-label">Hora de Check-Out</div>
+                    <div class="detail-value">{{ hora_fin }}</div>
+                </div>
+                {% endif %}
+                {% if noches %}
+                <div class="detail-row">
+                    <div class="detail-label">Duración</div>
+                    <div class="detail-value">{{ noches }} noche{{ noches|pluralize }}</div>
+                </div>
+                {% endif %}
+                <div class="detail-row">
+                    <div class="detail-label">Número de mascotas</div>
+                    <div class="detail-value">{{ numero_mascotas }}</div>
+                </div>
+            </div>
+            
+            {% if mascotas %}
+            <div class="pets-section">
+                <div class="pets-title">🐾 Mascotas incluidas:</div>
+                {% for mascota in mascotas %}
+                <div class="pet-item">{{ mascota }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            {% if mensaje_cliente %}
+            <div class="message-section">
+                <div class="message-label">Mensaje del cliente</div>
+                <div class="message-text">"{{ mensaje_cliente }}"</div>
+            </div>
+            {% endif %}
+            
+            <div class="total-price">
+                <div class="total-label">Total estimado</div>
+                <div class="total-amount">{{ precio_total_formateado }}</div>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <p class="info-text">
+                Puedes revisar los detalles completos y responder a esta solicitud desde tu panel de control.
+            </p>
+            
+            <center>
+                <a href="{{ dashboard_url }}" class="button" style="background-color: #E41E26 !important; color: #ffffff !important; text-decoration: none !important; display: inline-block; padding: 12px 32px; border-radius: 6px; font-weight: 500; font-size: 14px; margin-top: 30px;">Ver mis reservas</a>
+            </center>
+        </div>
+        
+        <div class="email-footer">
+            <div class="footer-brand">abcpet</div>
+            <div class="footer-text">
+                © {{ current_year }} abcpet - Cuidado de mascotas con amor
+            </div>
+        </div>
+    </div>
+</body>
+</html>

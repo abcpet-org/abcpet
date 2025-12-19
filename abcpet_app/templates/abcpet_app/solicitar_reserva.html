@@ -1336,12 +1336,22 @@
         </div>
 
         <!-- Submit -->
-        <button type="submit" class="btn-submit" {% if not tiene_mascotas %}disabled{% endif %}>
-            {% if tiene_mascotas %}
-            Enviar solicitud
-            {% else %}
-            Crea una mascota primero
-            {% endif %}
+        <button type="submit" class="btn-submit" id="btn-enviar-solicitud" {% if not tiene_mascotas %}disabled{% endif %}>
+            <span id="btn-text">
+                {% if tiene_mascotas %}
+                Enviar solicitud
+                {% else %}
+                Crea una mascota primero
+                {% endif %}
+            </span>
+            <span id="btn-spinner" style="display: none;">
+                <svg style="display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: middle;" viewBox="0 0 50 50">
+                    <circle cx="25" cy="25" r="20" fill="none" stroke="white" stroke-width="4" stroke-dasharray="80" stroke-dashoffset="60" opacity="0.3">
+                        <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+                Enviando solicitud...
+            </span>
         </button>
         </div> <!-- Cierre de additional-sections -->
     </form>
@@ -1896,7 +1906,10 @@ document.querySelectorAll('.service-option').forEach(option => {
 // Contar mascotas seleccionadas
 function contarMascotas() {
     const mascotasSeleccionadas = document.querySelectorAll('input[name="mascotas_seleccionadas"]:checked').length;
-    document.getElementById('total-mascotas').textContent = mascotasSeleccionadas || 1;
+    const totalMascotasElement = document.getElementById('total-mascotas');
+    if (totalMascotasElement) {
+        totalMascotasElement.textContent = mascotasSeleccionadas || 1;
+    }
     calcularPrecio();
 }
 
@@ -2007,6 +2020,17 @@ document.getElementById('request-form').addEventListener('submit', function(e) {
             alert('Debes seleccionar al menos una mascota');
             return false;
         }
+    }
+    
+    // Mostrar loading y deshabilitar botón
+    const btnEnviar = document.getElementById('btn-enviar-solicitud');
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    
+    if (btnEnviar && btnText && btnSpinner) {
+        btnEnviar.disabled = true;
+        btnText.style.display = 'none';
+        btnSpinner.style.display = 'inline-block';
     }
 });
 

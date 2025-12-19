@@ -1,4 +1,7 @@
-/Users/peterfulle/Desktop/abcpet-master/nuevo_env/bin/python manage.py runserver
+# ========================================
+# 🚀 INICIAR SERVIDOR DE DESARROLLO
+# ========================================
+./venv/bin/python manage.py runserver
 
 # COMANDO PRINCIPAL PARA INICIAR EL SERVIDOR CON EL WALLET (MODO LOCAL):
 ./start_local.sh
@@ -15,18 +18,22 @@ source nuevo_env/bin/activate && export DJANGO_SETTINGS_MODULE="abcpet_project.l
 # Historial: http://192.168.100.17:8003/wallet/history/
 # Dashboard Principal: http://192.168.100.17:8003/dashboard/
 
-cd /Users/peterfulle/Desktop/abcpet-master
+# ========================================
+# 🗄️ COMANDOS DE BASE DE DATOS
+# ========================================
+./venv/bin/python manage.py migrate
+./venv/bin/python manage.py makemigrations
 
+# Crear super admin:
+./venv/bin/python manage.py createsuperuser
 
-./nuevo_env/bin/python manage.py migrate
-
-
-python3 manage.py makemigrations
-python3 manage.py makemigrations
-
-
-crear super admin.
-python3 manage.py createsuperuser
+# ========================================
+# 🎨 REGENERAR FAVICON (después de cambiar la imagen)
+# ========================================
+# 1. Coloca tu nueva imagen en: static/abcpet_app/images/favicon/favicon-original.png
+# 2. Ejecuta:
+./venv/bin/python generate_favicons.py
+./venv/bin/python manage.py collectstatic --noinput
 
 
 

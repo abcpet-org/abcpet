@@ -50,7 +50,7 @@
         padding: 0;
         width: 100vw;
         position: fixed;
-        top: 100px;
+        top: 80px;
         left: 0;
         z-index: 1;
     }
@@ -1152,9 +1152,9 @@
         width: 30%;
         position: fixed;
         right: 0;
-        top: 100px;
+        top: 80px;
         background: #e8f5e9;
-        height: calc(100vh - 100px);
+        height: calc(100vh - 80px);
         border-radius: 0;
         overflow: hidden;
         min-height: 500px;
@@ -2190,9 +2190,9 @@
         .map-column {
             position: fixed;
             right: 0;
-            top: 100px;
+            top: 80px;
             width: 25%;
-            height: calc(100vh - 100px);
+            height: calc(100vh - 80px);
         }
     }
 
@@ -2208,6 +2208,8 @@
     .mobile-filter-toggle {
         display: none;
     }
+
+
 </style>
 
 {% block content %}
@@ -2636,14 +2638,14 @@
 
 <!-- Google Maps API -->
 <script>
-// Timeout de seguridad para ocultar el preloader (máximo 5 segundos)
+// Ocultar preloader inmediatamente y mostrar skeletons
 setTimeout(() => {
     const loadingOverlay = document.getElementById('loadingOverlay');
-    if (loadingOverlay && loadingOverlay.classList.contains('active')) {
-        console.log('⏱️ Timeout: Ocultando preloader después de 5 segundos');
+    if (loadingOverlay) {
+        console.log('🎭 Ocultando preloader, mostrando skeletons');
         loadingOverlay.classList.remove('active');
     }
-}, 5000);
+}, 100);
 
 // Variable global para el mapa
 let globalMap;
@@ -2677,86 +2679,20 @@ function initMap() {
         streetViewControl: false,
         fullscreenControl: true,
         zoomControl: true,
-        clickableIcons: false, // CRÍTICO: Deshabilita todos los POIs clicables
+        clickableIcons: false,
         styles: [
-            // Ocultar TODOS los POIs (puntos de interés) - COMPLETO
-            {
-                featureType: "poi",
-                elementType: "all",
-                stylers: [{ visibility: "off" }]
-            },
+            // ===== ESTILO AIRBNB - MINIMALISTA Y LIMPIO =====
+            // Ocultar todos los POIs
             {
                 featureType: "poi",
                 stylers: [{ visibility: "off" }]
             },
-            {
-                featureType: "poi.business",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.government",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.medical",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.place_of_worship",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.school",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.sports_complex",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.park",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.park",
-                elementType: "all",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.park",
-                elementType: "geometry",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.park",
-                elementType: "labels",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.park",
-                elementType: "labels.text",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.park",
-                elementType: "labels.icon",
-                stylers: [{ visibility: "off" }]
-            },
-            {
-                featureType: "poi.attraction",
-                stylers: [{ visibility: "off" }]
-            },
-            // Ocultar iconos de tránsito
             {
                 featureType: "transit",
                 elementType: "labels.icon",
                 stylers: [{ visibility: "off" }]
             },
-            {
-                featureType: "transit.station",
-                stylers: [{ visibility: "off" }]
-            },
-            // Estilo ultra moderno inspirado en Airbnb y apps actuales
+            // Texto general - Gris medio suave
             {
                 featureType: "all",
                 elementType: "labels.text.fill",
@@ -2767,21 +2703,30 @@ function initMap() {
                 elementType: "labels.text.stroke",
                 stylers: [{ visibility: "off" }]
             },
-            {
-                featureType: "all",
-                elementType: "geometry",
-                stylers: [{ color: "#f0f0f0" }]
-            },
+            // Agua - Azul celeste suave tipo Airbnb
             {
                 featureType: "water",
                 elementType: "geometry",
-                stylers: [{ color: "#b5d5f5" }]
+                stylers: [{ color: "#d4e7f5" }]
             },
             {
                 featureType: "water",
                 elementType: "labels.text.fill",
-                stylers: [{ color: "#5a9ec4" }]
+                stylers: [{ color: "#72b8d4" }]
             },
+            // Paisaje base - Beige muy claro
+            {
+                featureType: "landscape",
+                elementType: "geometry",
+                stylers: [{ color: "#f7f7f7" }]
+            },
+            // Parques - Verde menta suave
+            {
+                featureType: "landscape.natural",
+                elementType: "geometry",
+                stylers: [{ color: "#e8f5e9" }]
+            },
+            // Carreteras - Blanco puro con bordes sutiles
             {
                 featureType: "road",
                 elementType: "geometry",
@@ -2790,7 +2735,7 @@ function initMap() {
             {
                 featureType: "road",
                 elementType: "geometry.stroke",
-                stylers: [{ color: "#e8e8e8" }, { weight: 0.5 }]
+                stylers: [{ color: "#e9e9e9" }, { weight: 0.5 }]
             },
             {
                 featureType: "road",
@@ -2802,6 +2747,7 @@ function initMap() {
                 elementType: "labels.icon",
                 stylers: [{ visibility: "off" }]
             },
+            // Autopistas - Apenas destacadas
             {
                 featureType: "road.highway",
                 elementType: "geometry",
@@ -2810,32 +2756,24 @@ function initMap() {
             {
                 featureType: "road.highway",
                 elementType: "geometry.stroke",
-                stylers: [{ color: "#dadada" }, { weight: 0.8 }]
+                stylers: [{ color: "#d9d9d9" }, { weight: 0.8 }]
             },
-            {
-                featureType: "road.arterial",
-                elementType: "geometry",
-                stylers: [{ color: "#ffffff" }]
-            },
-            {
-                featureType: "landscape",
-                elementType: "geometry",
-                stylers: [{ color: "#f5f5f5" }]
-            },
-            {
-                featureType: "landscape.natural",
-                elementType: "geometry",
-                stylers: [{ color: "#e8f4e8" }]
-            },
+            // Bordes administrativos - Muy sutiles
             {
                 featureType: "administrative",
                 elementType: "geometry.stroke",
-                stylers: [{ color: "#d0d0d0" }, { weight: 0.5 }]
+                stylers: [{ color: "#dadada" }, { weight: 0.3 }]
             },
             {
                 featureType: "administrative.neighborhood",
                 elementType: "labels.text.fill",
                 stylers: [{ color: "#888888" }]
+            },
+            // Edificios - Beige muy claro
+            {
+                featureType: "landscape.man_made",
+                elementType: "geometry",
+                stylers: [{ color: "#f5f5f5" }]
             }
         ],
         fullscreenControlOptions: {
@@ -2931,7 +2869,7 @@ function initMap() {
             map: globalMap,
             title: superamigo.nombre + " - Ubicación aproximada",
             icon: {
-                url: '{% static "abcpet_app/images/patita.png" %}',
+                url: '{% static "abcpet_app/images/patita.png" %}?v=2.0',
                 scaledSize: new google.maps.Size(40, 40),
                 anchor: new google.maps.Point(20, 40),
                 origin: new google.maps.Point(0, 0)
@@ -3067,12 +3005,12 @@ function initMap() {
     
     console.log('✅ Mapa inicializado correctamente');
     
-    // Ocultar el preloader cuando el mapa esté listo
+    // Ocultar el preloader
     const loadingOverlay = document.getElementById('loadingOverlay');
     if (loadingOverlay) {
         setTimeout(() => {
             loadingOverlay.classList.remove('active');
-        }, 300);
+        }, 100);
     }
 }
 

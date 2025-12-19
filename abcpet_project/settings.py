@@ -352,8 +352,10 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'abcpetchileabcpet@gmail.com'
-EMAIL_HOST_PASSWORD = 'jjmz zvhy tbhv cxwl'
+EMAIL_HOST_USER = 'contacto@abcpet.cl'
+EMAIL_HOST_PASSWORD = 'wvuoczoldhjcbvdg'  # App Password de contacto@abcpet.cl - 18/12/2025
+DEFAULT_FROM_EMAIL = '"abcpet.cl" <contacto@abcpet.cl>'
+SERVER_EMAIL = '"abcpet.cl" <contacto@abcpet.cl>'
 
 
 

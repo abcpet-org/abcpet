@@ -46,26 +46,33 @@ def send_otp_email(user):
     )
     
     # Preparar el correo con plantilla HTML
-    subject = 'Código de verificación ABCPet'
+    subject = 'Código de verificación - abcpet'
     from_email = settings.DEFAULT_FROM_EMAIL
     to_email = [user.email]
     
     # Contenido texto plano (alternativo para clientes que no soportan HTML)
     text_content = f"""
-    Hola {user.first_name},
+    ¡Hola {user.first_name}!
     
-    Tu código de verificación para ABCPet es: {otp_code}
+    Estás a un paso de acceder a ABCPet, la comunidad de cuidadores de mascotas más confiable de Chile.
     
-    Este código expirará en 2 minutos.
+    Tu código de verificación es: {otp_code}
     
-    Gracias,
-    El equipo de ABCPet
+    ⏱️ Este código expirará en 2 minutos.
+    
+    Si no has solicitado este código, puedes ignorar este mensaje de manera segura.
+    
+    Con cariño,
+    El equipo de ABCPet 🐾
+    
+    ---
+    ABCPet - Cuidado excepcional para tu mascota
+    contacto@abcpet.cl
     """
     
     # Preparar el contexto para la plantilla HTML
-    # Nota: No podemos usar {% static %} directamente en el correo electrónico,
-    # así que proporcionamos la URL completa
-    logo_url = settings.SITE_DOMAIN + settings.STATIC_URL + 'abcpet_app/images/logo.png'
+    # Usar URL pública del logo de ABCPet
+    logo_url = 'https://abcpet.co/static/abcpet_app/images/logo.png'
     
     context = {
         'user': user,
@@ -108,3 +115,74 @@ def send_otp_email(user):
         print(f"❌ Error inesperado al enviar OTP: {e}")
         print(f"⚠️  Usa el código OTP: {otp_code}")
         return otp_code
+
+def send_welcome_email(user):
+    """
+    Envía un email de bienvenida al usuario después de verificar su cuenta exitosamente.
+    """
+    # Asunto del correo
+    subject = '¡Bienvenido a abcpet! Tu cuenta está lista'
+    from_email = settings.DEFAULT_FROM_EMAIL
+    to_email = [user.email]
+    
+    # Contenido texto plano
+    text_content = f"""
+    ¡Hola {user.first_name}!
+    
+    ¡Bienvenido a abcpet! Tu cuenta ha sido creada exitosamente.
+    
+    Datos de tu cuenta:
+    Usuario: {user.email}
+    
+    Ahora puedes:
+    • Buscar cuidadores certificados para tu mascota
+    • Crear el perfil de tus mascotas
+    • Hacer reservas y gestionar tus servicios
+    • Convertirte en Super Amigo y ofrecer tus servicios
+    • Conectar con una comunidad que ama a los animales
+    
+    Comienza explorando nuestra plataforma y encuentra el cuidador perfecto para tu mejor amigo.
+    
+    ¡Gracias por confiar en abcpet!
+    
+    El equipo de abcpet 🐾
+    
+    ---
+    abcpet - Cuidado de mascotas en Chile
+    contacto@abcpet.cl
+    """
+    
+    # URL del logo
+    logo_url = 'https://abcpet.co/static/abcpet_app/images/logo.png'
+    
+    # Contexto para la plantilla
+    context = {
+        'user': user,
+        'user_email': user.email,
+        'dashboard_url': settings.SITE_DOMAIN + reverse('dashboard'),
+        'current_year': datetime.datetime.now().year,
+        'logo_url': logo_url
+    }
+    
+    # Renderizar la plantilla HTML
+    html_content = render_to_string('emails/welcome_email.html', context)
+    
+    print("=" * 60)
+    print(f"📧 ENVIANDO EMAIL DE BIENVENIDA")
+    print(f"👤 Usuario: {user.first_name} {user.last_name}")
+    print(f"📬 Email: {user.email}")
+    print("=" * 60)
+    
+    # Crear y enviar el correo
+    try:
+        email = EmailMultiAlternatives(subject, text_content, from_email, to_email)
+        email.attach_alternative(html_content, "text/html")
+        email.send()
+        print(f"✅ Email de bienvenida enviado exitosamente a {user.email}")
+        return True
+    except SMTPException as e:
+        print(f"❌ Error SMTP al enviar email de bienvenida: {e}")
+        return False
+    except Exception as e:
+        print(f"❌ Error inesperado al enviar email de bienvenida: {e}")
+        return False

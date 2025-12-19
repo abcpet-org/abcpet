@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Reserva aceptada! - abcpet</title>
+    <style>
+        /* Reset y estilos minimalistas */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #fafafa;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        
+        .email-container {
+            max-width: 560px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e8e8e8;
+        }
+        
+        /* Encabezado minimalista */
+        .email-header {
+            background-color: #ffffff;
+            padding: 40px 40px 24px 40px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .logo {
+            max-width: 140px;
+            height: auto;
+        }
+        
+        /* Contenido principal */
+        .email-body {
+            padding: 40px 40px 50px 40px;
+            background-color: #ffffff;
+        }
+        
+        .icon-container {
+            margin: 0 auto 24px auto;
+            width: 64px;
+            height: 64px;
+            background-color: #dcfce7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .greeting {
+            color: #1a1a1a;
+            margin: 0 0 24px 0;
+            font-size: 26px;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #1a1a1a;
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        p {
+            margin: 0 0 20px 0;
+            font-size: 15px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* Número de reserva destacado */
+        .reservation-id {
+            background-color: #fafafa;
+            border: 2px solid #e8e8e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .reservation-id-label {
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .reservation-id-number {
+            font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+            font-size: 28px;
+            letter-spacing: 2px;
+            font-weight: 600;
+            color: #16a34a;
+        }
+        
+        /* Success box */
+        .success-box {
+            background-color: #dcfce7;
+            border-left: 4px solid #16a34a;
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin: 24px 0;
+        }
+        
+        .success-title {
+            font-size: 14px;
+            color: #14532d;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .success-text {
+            font-size: 14px;
+            color: #166534;
+            line-height: 1.6;
+        }
+        
+        /* Detalles de la reserva */
+        .reservation-details {
+            background-color: #fafafa;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        
+        .detail-row {
+            padding: 12px 0;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            color: #1a1a1a;
+            font-weight: 600;
+            display: block;
+        }
+        
+        /* Precio total destacado */
+        .total-price {
+            background-color: #16a34a;
+            color: white;
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin: 24px 0;
+            text-align: center;
+        }
+        
+        .total-label {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.9;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .total-amount {
+            font-size: 32px;
+            font-weight: 700;
+            display: block;
+            letter-spacing: -0.5px;
+        }
+        
+        /* Sección de mascotas */
+        .pets-section {
+            background-color: #f0f9ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+        
+        .pets-title {
+            font-size: 14px;
+            color: #0369a1;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .pet-item {
+            font-size: 14px;
+            color: #333;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0f2fe;
+        }
+        
+        .pet-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* SuperAmigo info */
+        .superamigo-info {
+            background-color: #f0fdf4;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+        
+        .superamigo-title {
+            font-size: 14px;
+            color: #065f46;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .superamigo-name {
+            font-size: 18px;
+            color: #064e3b;
+            font-weight: 700;
+        }
+        
+        /* Next steps */
+        .next-steps {
+            background-color: #fffbeb;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+        
+        .next-steps-title {
+            font-size: 16px;
+            color: #92400e;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .step-item {
+            font-size: 14px;
+            color: #78350f;
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+        
+        .step-number {
+            position: absolute;
+            left: 0;
+            top: 8px;
+            font-weight: 700;
+            color: #f59e0b;
+        }
+        
+        /* Botón */
+        .button {
+            display: inline-block;
+            padding: 12px 32px;
+            background-color: #16a34a !important;
+            color: #ffffff !important;
+            text-decoration: none !important;
+            font-weight: 500;
+            font-size: 14px;
+            border-radius: 6px;
+            margin-top: 30px;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        
+        .button:hover {
+            background-color: #15803d !important;
+            color: #ffffff !important;
+        }
+        
+        .button:visited {
+            color: #ffffff !important;
+        }
+        
+        /* Separador */
+        .divider {
+            height: 1px;
+            background-color: #e8e8e8;
+            margin: 30px 0;
+        }
+        
+        /* Info adicional */
+        .info-text {
+            font-size: 13px;
+            color: #999;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        /* Pie de página */
+        .email-footer {
+            background-color: #fafafa;
+            padding: 32px 40px;
+            text-align: center;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        .footer-brand {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+        
+        .footer-text {
+            font-size: 12px;
+            color: #bbb;
+            line-height: 1.6;
+        }
+        
+        /* Responsivo */
+        @media screen and (max-width: 600px) {
+            body {
+                padding: 20px 10px;
+            }
+            
+            .email-header,
+            .email-body,
+            .email-footer {
+                padding: 24px 20px !important;
+            }
+            
+            .total-amount {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-header">
+            <img src="{{ logo_url }}" alt="abcpet" class="logo">
+        </div>
+        
+        <div class="email-body">
+            <div class="icon-container">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+            
+            <div class="greeting">¡Excelentes noticias, {{ cliente_nombre }}! 🎉</div>
+            
+            <h1>Tu reserva ha sido aceptada</h1>
+            
+            <p style="text-align: center;">
+                <strong>{{ superamigo_nombre }}</strong> ha aceptado tu solicitud de reserva. 
+            </p>
+            
+            <div class="reservation-id">
+                <div class="reservation-id-label">Número de Reserva</div>
+                <div class="reservation-id-number">#{{ reserva_id }}</div>
+            </div>
+            
+            <div class="success-box">
+                <div class="success-title">✅ Reserva Pre-confirmada</div>
+                <div class="success-text">
+                    Tu SuperAmigo ha bloqueado las fechas en su calendario. Ahora necesitas completar el pago para confirmar definitivamente tu reserva.
+                </div>
+            </div>
+            
+            <div class="next-steps">
+                <div class="next-steps-title">📋 Próximos pasos:</div>
+                <div class="step-item">
+                    <span class="step-number">1.</span>
+                    Confirma y paga la reserva con tus créditos ABCPet
+                </div>
+                <div class="step-item">
+                    <span class="step-number">2.</span>
+                    Coordina los detalles finales con {{ superamigo_nombre }}
+                </div>
+                <div class="step-item">
+                    <span class="step-number">3.</span>
+                    ¡Disfruta sabiendo que tus mascotas están en buenas manos!
+                </div>
+            </div>
+            
+            <div class="superamigo-info">
+                <div class="superamigo-title">Tu SuperAmigo</div>
+                <div class="superamigo-name">{{ superamigo_nombre }}</div>
+            </div>
+            
+            <div class="reservation-details">
+                <div class="detail-row">
+                    <div class="detail-label">Servicio</div>
+                    <div class="detail-value">{{ servicio_nombre }}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Fecha de inicio</div>
+                    <div class="detail-value">{{ fecha_inicio }}</div>
+                </div>
+                {% if hora_inicio %}
+                <div class="detail-row">
+                    <div class="detail-label">Hora de Check-In</div>
+                    <div class="detail-value">{{ hora_inicio }}</div>
+                </div>
+                {% endif %}
+                <div class="detail-row">
+                    <div class="detail-label">Fecha de fin</div>
+                    <div class="detail-value">{{ fecha_fin }}</div>
+                </div>
+                {% if hora_fin %}
+                <div class="detail-row">
+                    <div class="detail-label">Hora de Check-Out</div>
+                    <div class="detail-value">{{ hora_fin }}</div>
+                </div>
+                {% endif %}
+                {% if noches %}
+                <div class="detail-row">
+                    <div class="detail-label">Duración</div>
+                    <div class="detail-value">{{ noches }} noche{{ noches|pluralize }}</div>
+                </div>
+                {% endif %}
+                <div class="detail-row">
+                    <div class="detail-label">Número de mascotas</div>
+                    <div class="detail-value">{{ numero_mascotas }}</div>
+                </div>
+            </div>
+            
+            {% if mascotas %}
+            <div class="pets-section">
+                <div class="pets-title">🐾 Tus mascotas:</div>
+                {% for mascota in mascotas %}
+                <div class="pet-item">{{ mascota }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="total-price">
+                <div class="total-label">Total a pagar</div>
+                <div class="total-amount">{{ precio_total_formateado }}</div>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <p class="info-text">
+                Haz clic en el botón para ir a tu reserva y completar el pago.
+            </p>
+            
+            <center>
+                <a href="{{ reserva_url }}" class="button" style="background-color: #16a34a !important; color: #ffffff !important; text-decoration: none !important; display: inline-block; padding: 12px 32px; border-radius: 6px; font-weight: 500; font-size: 14px; margin-top: 30px;">Confirmar y pagar reserva</a>
+            </center>
+        </div>
+        
+        <div class="email-footer">
+            <div class="footer-brand">abcpet</div>
+            <div class="footer-text">
+                © {{ current_year }} abcpet - Cuidado de mascotas con amor
+            </div>
+        </div>
+    </div>
+</body>
+</html>

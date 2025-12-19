@@ -392,6 +392,12 @@ def dashboard(request):
     """
     user = request.user
     
+    # Verificar si debe mostrar el modal de bienvenida
+    show_welcome_modal = request.session.get('show_welcome_modal', False)
+    # Limpiar después de leer
+    if show_welcome_modal:
+        del request.session['show_welcome_modal']
+    
     # Obtener o crear el perfil del usuario
     try:
         user_profile = UserProfile.objects.get(user=user)
@@ -517,11 +523,27 @@ def dashboard(request):
         'cedula_verificada': cedula_verificada,
         'direccion_completa': direccion_completa,
         'foto_perfil_completa': foto_perfil_completa,
+        'show_welcome_modal': show_welcome_modal,  # Flag para mostrar modal de bienvenida
     }
     
     return render(request, 'abcpet_app/dashboard.html', context)
 
 
+@login_required
+def dev_show_welcome(request):
+    """Ruta de desarrollo: marca en sesión que se debe mostrar el modal de bienvenida
+    y redirige al dashboard. Diseñada para pruebas locales (solo usar en DEBUG)."""
+    # Solo permitir en DEBUG para evitar exposición accidental
+    if not getattr(settings, 'DEBUG', False):
+        return redirect('dashboard')
+
+    # Requiere que el usuario esté autenticado
+    if not request.user.is_authenticated:
+        # Redirigir a login si no está autenticado
+        return redirect('login')
+
+    request.session['show_welcome_modal'] = True
+    return redirect('dashboard')
 
 
 @login_required
@@ -2476,6 +2498,10 @@ def login_step5(request):
                     otp.is_used = True
                     otp.save()
                     
+                    # Enviar email de bienvenida
+                    from abcpet_app.utils.email_utils import send_welcome_email
+                    send_welcome_email(user)
+                    
                     # Autenticar al usuario (iniciar sesión automáticamente)
                     # Especificar el backend explícitamente para múltiples backends
                     user.backend = 'django.contrib.auth.backends.ModelBackend'
@@ -2486,7 +2512,10 @@ def login_step5(request):
                         if key in request.session:
                             del request.session[key]
                     
-                    messages.success(request, "¡Tu cuenta ha sido verificada exitosamente! Bienvenido a ABCPet.")
+                    # Marcar en sesión que debe mostrar modal de bienvenida
+                    request.session['show_welcome_modal'] = True
+                    
+                    messages.success(request, "¡Tu cuenta ha sido verificada exitosamente! Bienvenido a abcpet.")
                     return redirect('dashboard')
                 else:
                     messages.error(request, "Código incorrecto. Intenta nuevamente.")
@@ -3502,6 +3531,136 @@ def solicitar_reserva(request, user_id):
             if mascotas_seleccionadas:
                 solicitud.mascotas.set(mascotas_seleccionadas)
             
+            # Enviar email de notificación al SuperAmigo
+            try:
+                from django.core.mail import EmailMultiAlternatives
+                from django.template.loader import render_to_string
+                
+                # Preparar nombres de mascotas
+                mascotas_nombres = []
+                if mascotas_seleccionadas:
+                    # Obtener objetos Mascota desde los IDs
+                    mascotas_objetos = Mascota.objects.filter(id__in=mascotas_seleccionadas)
+                    for mascota in mascotas_objetos:
+                        nombre_mascota = f"{mascota.nombre_mascota} ({mascota.tipo_mascota} - {mascota.raza})"
+                        mascotas_nombres.append(nombre_mascota)
+                
+                # Formatear fechas
+                fecha_inicio_formateada = solicitud.fecha_inicio.strftime('%d de %B de %Y')
+                fecha_fin_formateada = solicitud.fecha_fin.strftime('%d de %B de %Y')
+                
+                # Las horas ya vienen como strings desde el formulario
+                hora_inicio_formateada = solicitud.hora_inicio if solicitud.hora_inicio else None
+                hora_fin_formateada = solicitud.hora_fin if solicitud.hora_fin else None
+                
+                # Formatear precio en pesos chilenos
+                precio_formateado = f"${int(solicitud.precio_total):,} CLP".replace(',', '.')
+                
+                # Preparar contexto del email
+                context = {
+                    'superamigo_nombre': superamigo.first_name if superamigo.first_name else superamigo.username,
+                    'cliente_nombre': request.user.get_full_name() or request.user.username,
+                    'reserva_id': solicitud.numero_reserva,
+                    'servicio_nombre': solicitud.get_servicio_tipo_display(),
+                    'fecha_inicio': fecha_inicio_formateada,
+                    'fecha_fin': fecha_fin_formateada,
+                    'hora_inicio': hora_inicio_formateada,
+                    'hora_fin': hora_fin_formateada,
+                    'noches': solicitud.noches,
+                    'numero_mascotas': solicitud.numero_mascotas,
+                    'mascotas': mascotas_nombres,
+                    'mensaje_cliente': solicitud.mensaje_cliente,
+                    'precio_total': solicitud.precio_total,
+                    'precio_total_formateado': precio_formateado,
+                    'logo_url': 'https://abcpet.co/static/abcpet_app/images/logo.png',
+                    'dashboard_url': request.build_absolute_uri(reverse('superamigo:reservas')),
+                    'current_year': timezone.now().year,
+                }
+                
+                # Renderizar el HTML del email
+                html_content = render_to_string('emails/nueva_solicitud_reserva.html', context)
+                
+                # Crear el subject del email
+                subject = f'Nueva solicitud de reservación #{solicitud.numero_reserva} de: {context["cliente_nombre"]}'
+                
+                # Crear el email
+                email = EmailMultiAlternatives(
+                    subject=subject,
+                    body=f'Tienes una nueva solicitud de reserva #{solicitud.id}',
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[superamigo.email]
+                )
+                email.attach_alternative(html_content, "text/html")
+                
+                # Debug: imprimir info del email
+                print(f"📧 Enviando email a SuperAmigo: {superamigo.email}")
+                print(f"📧 Subject: {subject}")
+                print(f"📧 SuperAmigo: {superamigo.get_full_name()}")
+                
+                email.send(fail_silently=False)
+                print(f"✅ Email enviado exitosamente al SuperAmigo!")
+                
+            except Exception as e:
+                # Si falla el email, loggear pero no detener el proceso
+                print(f"❌ Error enviando email de notificación al SuperAmigo: {str(e)}")
+                logger.error(f"Error enviando email de notificación al SuperAmigo: {str(e)}")
+                import traceback
+                traceback.print_exc()
+            
+            # Enviar email de confirmación al cliente
+            try:
+                from django.core.mail import EmailMultiAlternatives
+                from django.template.loader import render_to_string
+                
+                # Preparar contexto del email para el cliente
+                context_cliente = {
+                    'cliente_nombre': request.user.first_name if request.user.first_name else request.user.username,
+                    'superamigo_nombre': superamigo.get_full_name() or superamigo.username,
+                    'reserva_id': solicitud.numero_reserva,
+                    'servicio_nombre': solicitud.get_servicio_tipo_display(),
+                    'fecha_inicio': fecha_inicio_formateada,
+                    'fecha_fin': fecha_fin_formateada,
+                    'hora_inicio': hora_inicio_formateada,
+                    'hora_fin': hora_fin_formateada,
+                    'noches': solicitud.noches,
+                    'numero_mascotas': solicitud.numero_mascotas,
+                    'mascotas': mascotas_nombres,
+                    'precio_total': solicitud.precio_total,
+                    'precio_total_formateado': precio_formateado,
+                    'logo_url': 'https://abcpet.co/static/abcpet_app/images/logo.png',
+                    'dashboard_url': request.build_absolute_uri(reverse('reservas_usuario')),
+                    'current_year': timezone.now().year,
+                }
+                
+                # Renderizar el HTML del email
+                html_content_cliente = render_to_string('emails/confirmacion_solicitud_cliente.html', context_cliente)
+                
+                # Crear el subject del email
+                subject_cliente = f'Confirmación de solicitud #{solicitud.numero_reserva} - abcpet'
+                
+                # Crear el email
+                email_cliente = EmailMultiAlternatives(
+                    subject=subject_cliente,
+                    body=f'Tu solicitud de reserva #{solicitud.numero_reserva} ha sido enviada exitosamente',
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[request.user.email]
+                )
+                email_cliente.attach_alternative(html_content_cliente, "text/html")
+                
+                # Debug: imprimir info del email
+                print(f"📧 Enviando email de confirmación al cliente: {request.user.email}")
+                print(f"📧 Subject: {subject_cliente}")
+                
+                email_cliente.send(fail_silently=False)
+                print(f"✅ Email de confirmación enviado exitosamente al cliente!")
+                
+            except Exception as e:
+                # Si falla el email, loggear pero no detener el proceso
+                print(f"❌ Error enviando email de confirmación al cliente: {str(e)}")
+                logger.error(f"Error enviando email de confirmación al cliente: {str(e)}")
+                import traceback
+                traceback.print_exc()
+            
             messages.success(request, f'¡Solicitud enviada a {superamigo.get_full_name()}! Te notificaremos cuando responda.')
             return redirect('reservas_usuario')
     
@@ -3986,8 +4145,101 @@ Esta cotización expira en 48 horas. Por favor revísala y responde."""
         
         # Aceptar solicitud
         elif 'aceptar' in request.POST:
+            print(f"\n{'='*80}")
+            print(f"✅ ACEPTAR SOLICITUD - ID: {solicitud.numero_reserva}")
+            print(f"{'='*80}\n")
+            
             mensaje_respuesta = request.POST.get('mensaje_respuesta', '')
             solicitud.aceptar(mensaje_respuesta)
+            
+            # 1. Bloquear fechas en el calendario del SuperAmigo
+            from abcpet_app.host_registration.models import DisponibilidadHost
+            from datetime import timedelta
+            
+            print(f"📅 Bloqueando fechas desde {solicitud.fecha_inicio} hasta {solicitud.fecha_fin}")
+            
+            fecha_actual = solicitud.fecha_inicio
+            fechas_bloqueadas = []
+            
+            while fecha_actual <= solicitud.fecha_fin:
+                # Crear bloqueo de fecha (si ya existe, no hace nada por unique_together)
+                disponibilidad, created = DisponibilidadHost.objects.get_or_create(
+                    user=solicitud.superamigo,
+                    fecha=fecha_actual,
+                    defaults={'motivo': f'Reserva #{solicitud.numero_reserva}'}
+                )
+                
+                if created:
+                    fechas_bloqueadas.append(fecha_actual)
+                
+                fecha_actual += timedelta(days=1)
+            
+            print(f"🗓️ Bloqueadas {len(fechas_bloqueadas)} fechas nuevas en el calendario de {solicitud.superamigo.get_full_name()}")
+            
+            # 2. Enviar email al cliente notificando la aceptación
+            try:
+                from django.core.mail import EmailMultiAlternatives
+                from django.template.loader import render_to_string
+                from django.urls import reverse
+                from django.utils import timezone
+                
+                # Formatear precio
+                precio_formateado = f"${int(solicitud.precio_total):,} CLP".replace(',', '.')
+                
+                # Formatear fechas
+                fecha_inicio_formateada = solicitud.fecha_inicio.strftime('%d de %B de %Y')
+                fecha_fin_formateada = solicitud.fecha_fin.strftime('%d de %B de %Y')
+                
+                # Preparar nombres de mascotas
+                mascotas_nombres = []
+                if solicitud.mascotas.exists():
+                    for mascota in solicitud.mascotas.all():
+                        nombre_mascota = f"{mascota.nombre_mascota} ({mascota.tipo_mascota} - {mascota.raza})"
+                        mascotas_nombres.append(nombre_mascota)
+                
+                context_email = {
+                    'cliente_nombre': solicitud.cliente.first_name if solicitud.cliente.first_name else solicitud.cliente.username,
+                    'superamigo_nombre': solicitud.superamigo.get_full_name() or solicitud.superamigo.username,
+                    'reserva_id': solicitud.numero_reserva,
+                    'servicio_nombre': solicitud.get_servicio_tipo_display(),
+                    'fecha_inicio': fecha_inicio_formateada,
+                    'fecha_fin': fecha_fin_formateada,
+                    'hora_inicio': solicitud.hora_inicio if solicitud.hora_inicio else None,
+                    'hora_fin': solicitud.hora_fin if solicitud.hora_fin else None,
+                    'noches': solicitud.noches,
+                    'numero_mascotas': solicitud.numero_mascotas,
+                    'mascotas': mascotas_nombres,
+                    'precio_total_formateado': precio_formateado,
+                    'logo_url': 'https://abcpet.co/static/abcpet_app/images/logo.png',
+                    'reserva_url': request.build_absolute_uri(reverse('detalle_reserva', args=[solicitud.id])),
+                    'current_year': timezone.now().year,
+                }
+                
+                # Renderizar el HTML del email
+                html_content = render_to_string('emails/reserva_aceptada_cliente.html', context_email)
+                
+                # Crear el subject del email
+                subject = f'¡Tu reserva #{solicitud.numero_reserva} fue aceptada! - abcpet'
+                
+                # Crear el email
+                email_cliente = EmailMultiAlternatives(
+                    subject=subject,
+                    body=f'Tu reserva #{solicitud.numero_reserva} fue aceptada por {context_email["superamigo_nombre"]}',
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[solicitud.cliente.email]
+                )
+                email_cliente.attach_alternative(html_content, "text/html")
+                
+                print(f"📧 Enviando email de aceptación al cliente: {solicitud.cliente.email}")
+                email_cliente.send(fail_silently=False)
+                print(f"✅ Email enviado exitosamente!")
+                
+            except Exception as e:
+                print(f"❌ Error enviando email al cliente: {str(e)}")
+                logger.error(f"Error enviando email al cliente: {str(e)}")
+                import traceback
+                traceback.print_exc()
+            
             messages.success(request, '¡Solicitud confirmada! Esperando pago del cliente para completar la reserva.')
             return redirect('detalle_reserva', solicitud_id=solicitud_id)
         
@@ -4206,16 +4458,23 @@ def confirmar_reserva_host(request, solicitud_id):
     """
     Vista para que el SuperAmigo confirme la reservación
     """
+    print(f"\n{'='*80}")
+    print(f"🔔 CONFIRMAR_RESERVA_HOST - Solicitud ID: {solicitud_id}")
+    print(f"{'='*80}\n")
+    
     from django.http import JsonResponse
     from abcpet_app.host_registration.models import SolicitudReserva, MensajeSolicitud
     
     if not request.user.is_authenticated:
+        print("❌ Usuario no autenticado")
         return JsonResponse({'success': False, 'error': 'Usuario no autenticado'}, status=401)
     
     if request.method != 'POST':
+        print(f"❌ Método no permitido: {request.method}")
         return JsonResponse({'success': False, 'error': 'Método no permitido'}, status=405)
     
     solicitud = get_object_or_404(SolicitudReserva, id=solicitud_id)
+    print(f"📋 Solicitud encontrada: #{solicitud.numero_reserva}")
     
     # Verificar que el usuario es el SuperAmigo
     if request.user != solicitud.superamigo:
@@ -4230,8 +4489,96 @@ def confirmar_reserva_host(request, solicitud_id):
     
     # Confirmar la reserva
     solicitud.confirmar_host()
+    print(f"✅ Reserva confirmada por host: {solicitud.numero_reserva}")
     
-    # Crear mensaje automático notificando al cliente
+    # 1. Bloquear fechas en el calendario del SuperAmigo
+    from abcpet_app.host_registration.models import DisponibilidadHost
+    from datetime import timedelta
+    
+    print(f"📅 Bloqueando fechas desde {solicitud.fecha_inicio} hasta {solicitud.fecha_fin}")
+    
+    fecha_actual = solicitud.fecha_inicio
+    fechas_bloqueadas = []
+    
+    while fecha_actual <= solicitud.fecha_fin:
+        # Crear bloqueo de fecha (si ya existe, no hace nada por unique_together)
+        disponibilidad, created = DisponibilidadHost.objects.get_or_create(
+            user=solicitud.superamigo,
+            fecha=fecha_actual,
+            defaults={'motivo': f'Reserva #{solicitud.numero_reserva}'}
+        )
+        
+        if created:
+            fechas_bloqueadas.append(fecha_actual)
+        
+        fecha_actual += timedelta(days=1)
+    
+    print(f"🗓️ Bloqueadas {len(fechas_bloqueadas)} fechas nuevas en el calendario de {solicitud.superamigo.get_full_name()}")
+    
+    # 2. Enviar email al cliente notificando la aceptación
+    try:
+        from django.core.mail import EmailMultiAlternatives
+        from django.template.loader import render_to_string
+        from django.urls import reverse
+        
+        # Formatear precio
+        precio_formateado = f"${int(solicitud.precio_total):,} CLP".replace(',', '.')
+        
+        # Formatear fechas
+        fecha_inicio_formateada = solicitud.fecha_inicio.strftime('%d de %B de %Y')
+        fecha_fin_formateada = solicitud.fecha_fin.strftime('%d de %B de %Y')
+        
+        # Preparar nombres de mascotas
+        mascotas_nombres = []
+        if solicitud.mascotas.exists():
+            for mascota in solicitud.mascotas.all():
+                nombre_mascota = f"{mascota.nombre_mascota} ({mascota.tipo_mascota} - {mascota.raza})"
+                mascotas_nombres.append(nombre_mascota)
+        
+        context_email = {
+            'cliente_nombre': solicitud.cliente.first_name if solicitud.cliente.first_name else solicitud.cliente.username,
+            'superamigo_nombre': solicitud.superamigo.get_full_name() or solicitud.superamigo.username,
+            'reserva_id': solicitud.numero_reserva,
+            'servicio_nombre': solicitud.get_servicio_tipo_display(),
+            'fecha_inicio': fecha_inicio_formateada,
+            'fecha_fin': fecha_fin_formateada,
+            'hora_inicio': solicitud.hora_inicio if solicitud.hora_inicio else None,
+            'hora_fin': solicitud.hora_fin if solicitud.hora_fin else None,
+            'noches': solicitud.noches,
+            'numero_mascotas': solicitud.numero_mascotas,
+            'mascotas': mascotas_nombres,
+            'precio_total_formateado': precio_formateado,
+            'logo_url': 'https://abcpet.co/static/abcpet_app/images/logo.png',
+            'reserva_url': request.build_absolute_uri(reverse('detalle_reserva', args=[solicitud.id])),
+            'current_year': timezone.now().year,
+        }
+        
+        # Renderizar el HTML del email
+        html_content = render_to_string('emails/reserva_aceptada_cliente.html', context_email)
+        
+        # Crear el subject del email
+        subject = f'¡Tu reserva #{solicitud.numero_reserva} fue aceptada! - abcpet'
+        
+        # Crear el email
+        email_cliente = EmailMultiAlternatives(
+            subject=subject,
+            body=f'Tu reserva #{solicitud.numero_reserva} fue aceptada por {context_email["superamigo_nombre"]}',
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[solicitud.cliente.email]
+        )
+        email_cliente.attach_alternative(html_content, "text/html")
+        
+        print(f"📧 Enviando email de aceptación al cliente: {solicitud.cliente.email}")
+        email_cliente.send(fail_silently=False)
+        print(f"✅ Email enviado exitosamente!")
+        
+    except Exception as e:
+        print(f"❌ Error enviando email al cliente: {str(e)}")
+        logger.error(f"Error enviando email al cliente: {str(e)}")
+        import traceback
+        traceback.print_exc()
+    
+    # 3. Crear mensaje automático notificando al cliente
     mensaje_notificacion = f"""✅ **Reserva Confirmada por el ABCPet Amigo**
 
 ¡Buenas noticias! He confirmado tu solicitud de reserva.
@@ -4975,7 +5322,8 @@ def send_reset_code(request):
             
             # Obtener la URL base completa
             site_url = request.build_absolute_uri('/').rstrip('/')
-            logo_url = f"{site_url}/static/abcpet_app/images/logo.png"
+            # Usar URL absoluta de producción para el logo (funciona mejor en emails)
+            logo_url = "https://abcpet.co/static/abcpet_app/images/logo.png"
             
             # Contexto para la plantilla HTML
             context = {
@@ -4994,7 +5342,7 @@ def send_reset_code(request):
             
             # Crear y enviar el correo
             subject = 'Código de restablecimiento de contraseña en abcpet.org'
-            from_email = 'noreply@example.com'
+            from_email = settings.DEFAULT_FROM_EMAIL
             to_email = [email]
             
             email_message = EmailMultiAlternatives(subject, text_content, from_email, to_email)
@@ -5036,8 +5384,12 @@ def change_password(request, user_id):
         new_password = request.POST.get('new_password')
         user.set_password(new_password)
         user.save()
-        update_session_auth_hash(request, user)  # Para mantener la sesión iniciada después del cambio de contraseña
-        return redirect('password_changed')
+        
+        # Hacer login del usuario con la nueva contraseña
+        login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+        
+        # Redirigir al dashboard después de cambiar la contraseña
+        return redirect('dashboard')
     return render(request, 'change_password.html', {'user': user})
 
 

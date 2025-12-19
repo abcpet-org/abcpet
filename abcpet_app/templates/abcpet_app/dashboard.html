@@ -313,11 +313,118 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* Skeleton Loader Styles */
+.skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s ease-in-out infinite;
+    border-radius: 8px;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.skeleton-stat-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 24px;
+    height: 140px;
+}
+
+.skeleton-line {
+    height: 20px;
+    margin-bottom: 12px;
+    border-radius: 4px;
+}
+
+.skeleton-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin-bottom: 16px;
+}
+
+.skeleton-title {
+    height: 40px;
+    width: 60%;
+    margin-bottom: 16px;
+    border-radius: 8px;
+}
+
+.dashboard-content {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.dashboard-content.loaded {
+    opacity: 1;
+}
+
+.skeleton-container {
+    display: block;
+}
+
+.skeleton-container.hidden {
+    display: none;
+}
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="dashboard-container">
+    <!-- Skeleton Loaders -->
+    <div id="skeletonLoader" class="skeleton-container">
+        <div style="margin-bottom: 32px;">
+            <div class="skeleton skeleton-title"></div>
+        </div>
+        
+        <div class="stats-grid" style="margin-bottom: 32px;">
+            <div class="skeleton-stat-card">
+                <div class="skeleton skeleton-circle"></div>
+                <div class="skeleton skeleton-line" style="width: 80%;"></div>
+                <div class="skeleton skeleton-line" style="width: 60%;"></div>
+            </div>
+            <div class="skeleton-stat-card">
+                <div class="skeleton skeleton-circle"></div>
+                <div class="skeleton skeleton-line" style="width: 80%;"></div>
+                <div class="skeleton skeleton-line" style="width: 60%;"></div>
+            </div>
+            <div class="skeleton-stat-card">
+                <div class="skeleton skeleton-circle"></div>
+                <div class="skeleton skeleton-line" style="width: 80%;"></div>
+                <div class="skeleton skeleton-line" style="width: 60%;"></div>
+            </div>
+            <div class="skeleton-stat-card">
+                <div class="skeleton skeleton-circle"></div>
+                <div class="skeleton skeleton-line" style="width: 80%;"></div>
+                <div class="skeleton skeleton-line" style="width: 60%;"></div>
+            </div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="skeleton-stat-card">
+                <div class="skeleton skeleton-line" style="width: 70%; margin-bottom: 16px;"></div>
+                <div class="skeleton skeleton-line" style="width: 90%;"></div>
+                <div class="skeleton skeleton-line" style="width: 85%;"></div>
+            </div>
+            <div class="skeleton-stat-card">
+                <div class="skeleton skeleton-line" style="width: 70%; margin-bottom: 16px;"></div>
+                <div class="skeleton skeleton-line" style="width: 90%;"></div>
+                <div class="skeleton skeleton-line" style="width: 85%;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contenido Real del Dashboard -->
+    <div id="dashboardContent" class="dashboard-content">
     <div class="dashboard-header">
         <h1 class="dashboard-title">¡Hola, {{ user.first_name|default:"Usuario" }}! 👋</h1>
         <p class="dashboard-subtitle">Bienvenido de vuelta a tu centro de control</p>
@@ -431,5 +538,200 @@ body {
             </a>
         </div>
     </div>
+    </div><!-- Cierre de dashboardContent -->
+</div><!-- Cierre de dashboard-container -->
+
+<!-- Modal de Bienvenida -->
+{% if show_welcome_modal %}
+<div id="welcomeModal" class="welcome-modal-overlay">
+    <div class="welcome-modal">
+        <!-- Logo abcpet -->
+        <div class="welcome-modal-logo">
+            <img src="https://abcpet.co/static/abcpet_app/images/logo.png" alt="abcpet" style="max-width: 140px; height: auto; margin-bottom: 20px;">
+        </div>
+        
+        <div class="welcome-modal-icon">
+            <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="40" cy="40" r="38" stroke="#E41E26" stroke-width="3"/>
+                <path d="M25 40l10 10 20-20" stroke="#E41E26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <h2 class="welcome-modal-title">¡Cuenta verificada con éxito!</h2>
+        <p class="welcome-modal-subtitle">Configurando tu entorno personalizado...</p>
+        <div class="welcome-modal-loader">
+            <div class="loader-bar"></div>
+        </div>
+    </div>
 </div>
+
+<style>
+.welcome-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.welcome-modal {
+    background: white;
+    padding: 48px 40px;
+    border-radius: 20px;
+    max-width: 480px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+    animation: slideUp 0.4s ease;
+    position: relative;
+    z-index: 10001;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.welcome-modal-icon {
+    margin: 0 auto 24px;
+    animation: checkmark 0.6s ease 0.3s both;
+}
+
+@keyframes checkmark {
+    0% {
+        transform: scale(0) rotate(-45deg);
+    }
+    50% {
+        transform: scale(1.2) rotate(5deg);
+    }
+    100% {
+        transform: scale(1) rotate(0);
+    }
+}
+
+.welcome-modal-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0 0 12px 0;
+    line-height: 1.3;
+}
+
+.welcome-modal-subtitle {
+    font-size: 15px;
+    color: #666;
+    margin: 0 0 32px 0;
+    line-height: 1.5;
+}
+
+.welcome-modal-loader {
+    width: 100%;
+    height: 4px;
+    background: #f0f0f0;
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+}
+
+.loader-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #E41E26, #ff4757);
+    animation: loading 5s ease-in-out forwards;
+    border-radius: 2px;
+}
+
+@keyframes loading {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .welcome-modal {
+        padding: 36px 28px;
+        max-width: 340px;
+    }
+    
+    .welcome-modal-title {
+        font-size: 22px;
+    }
+    
+    .welcome-modal-subtitle {
+        font-size: 14px;
+    }
+    
+    .welcome-modal-icon svg {
+        width: 64px;
+        height: 64px;
+    }
+}
+</style>
+
+<script>
+// Auto-cerrar el modal después de 5 segundos
+setTimeout(function() {
+    const modal = document.getElementById('welcomeModal');
+    if (modal) {
+        modal.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => {
+            modal.remove();
+        }, 300);
+    }
+}, 5000);
+
+// Agregar animación de fadeOut
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeOut {
+        from { opacity: 1; }
+        to { opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endif %}
+
+<script>
+// Skeleton Loader: Mostrar contenido después de que cargue la página
+document.addEventListener('DOMContentLoaded', function() {
+    const skeletonLoader = document.getElementById('skeletonLoader');
+    const dashboardContent = document.getElementById('dashboardContent');
+    
+    // Simular carga mínima de 800ms para mostrar skeleton
+    setTimeout(function() {
+        if (skeletonLoader) {
+            skeletonLoader.classList.add('hidden');
+        }
+        if (dashboardContent) {
+            dashboardContent.classList.add('loaded');
+        }
+    }, 800);
+});
+</script>
+
 {% endblock %}

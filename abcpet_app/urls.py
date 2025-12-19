@@ -73,6 +73,8 @@ urlpatterns = [
     
     # Dashboard y perfil de usuario
     path('dashboard/', dashboard, name='dashboard'),
+    # Ruta de desarrollo para mostrar el modal de bienvenida (solo en DEBUG)
+    path('dev/show_welcome/', views.dev_show_welcome, name='dev_show_welcome'),
     path('dashboard/billing/', billing_dashboard, name='billing'),
     path('edit_profile/', lambda request: redirect('mi_perfil', permanent=True), name='edit_profile'),
     path('mi_perfil/', mi_perfil, name='mi_perfil'),

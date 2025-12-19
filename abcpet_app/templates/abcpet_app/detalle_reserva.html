@@ -2543,16 +2543,42 @@ html, body {
 </div>
 
 <script>
+console.log('🔍 SCRIPT PRINCIPAL INICIANDO - Línea 2545');
+
+// DEBUGGING - Capturar errores globales
+window.addEventListener('error', function(e) {
+    console.error('❌❌❌ ERROR GLOBAL CAPTURADO:', e.message);
+    console.error('Archivo:', e.filename);
+    console.error('Línea:', e.lineno, 'Columna:', e.colno);
+    console.error('Stack:', e.error);
+});
+
+console.log('🔍 Error handler instalado');
+
 // Variables globales
 var solicitudId = {{ solicitud.id }};
+console.log('🔍 solicitudId definido:', solicitudId);
+
 var csrftoken = '{{ csrf_token }}';
+console.log('🔍 csrftoken definido');
+
+var esSuperAmigo = {% if es_superamigo %}true{% else %}false{% endif %};
+console.log('🔍 esSuperAmigo definido:', esSuperAmigo);
+
+var estadoSolicitud = '{{ solicitud.estado }}';
+console.log('🔍 estadoSolicitud definido:', estadoSolicitud);
 
 console.log('✅ Chat inicializado');
 console.log('📋 Solicitud ID:', solicitudId);
+console.log('👤 Es SuperAmigo:', esSuperAmigo);
+console.log('📊 Estado solicitud:', estadoSolicitud);
+console.log('👤 Usuario actual:', '{{ request.user.username }}');
 
 // Función principal para enviar mensajes
 window.enviarMensaje = function() {
     console.log('📤 Intentando enviar mensaje...');
+    console.log('👤 Enviando como:', esSuperAmigo ? 'SuperAmigo' : 'Cliente');
+    console.log('📊 Estado actual:', estadoSolicitud);
     
     var input = document.getElementById('messageInput');
     var sendButton = document.getElementById('sendButton');
@@ -2599,38 +2625,30 @@ window.enviarMensaje = function() {
         return r.json(); 
     })
     .then(function(data) {
-        console.log('📦 Datos:', data);
+        console.log('📦 Datos recibidos:', data);
+        console.log('📦 Success:', data.success);
+        console.log('📦 Data completa:', JSON.stringify(data));
+        
         if (data.success) {
             console.log('✅ Mensaje enviado exitosamente');
-            
-            // Agregar el mensaje al chat inmediatamente (optimistic update)
-            var chatMessages = document.getElementById('chatMessages');
-            var newMessageDiv = document.createElement('div');
-            newMessageDiv.className = 'message-bubble sent';
-            newMessageDiv.innerHTML = mensaje.replace(/\n/g, '<br>') + 
-                '<span class="message-bubble-time">Ahora ✓</span>';
-            chatMessages.appendChild(newMessageDiv);
+            console.log('👤 Enviado por:', esSuperAmigo ? 'SuperAmigo' : 'Cliente');
             
             // Limpiar input
             input.value = '';
             input.style.height = 'auto';
             
-            // Hacer scroll con pequeño delay para asegurar que el DOM se actualizó
-            setTimeout(function() {
-                scrollToBottom(true);
-            }, 50);
-            
-            // Recargar después de un breve delay para ver el mensaje
-            setTimeout(function() { 
-                location.reload(); 
-            }, 800);
+            // Cargar nuevos mensajes inmediatamente desde el servidor
+            cargarNuevosMensajes();
         } else {
             console.error('❌ Error del servidor:', data.error || data.message);
+            console.error('❌ Estado solicitud:', estadoSolicitud);
+            console.error('❌ Usuario:', esSuperAmigo ? 'SuperAmigo' : 'Cliente');
             alert('Error al enviar: ' + (data.error || data.message || 'Error desconocido'));
         }
     })
     .catch(function(err) {
         console.error('❌ Error de red:', err);
+        console.error('❌ Stack:', err.stack);
         alert('Error de conexión. Por favor, intenta nuevamente.');
     })
     .finally(function() {
@@ -2778,7 +2796,8 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Polling cada 3 segundos
-setInterval(cargarNuevosMensajes, 3000);
+// Polling más rápido para chat en tiempo real (cada 1 segundo)
+setInterval(cargarNuevosMensajes, 1000);
 
 scrollToBottom();
 
@@ -3073,65 +3092,74 @@ document.addEventListener('click', function(e) {
 {% endif %}
 
 <script>
+// Inicialización común para todos los usuarios
+console.log('Script de página de detalle iniciado');
+
 // Modal cotizador (solo para SuperAmigos)
 {% if es_superamigo %}
-var abrirBtn = document.getElementById('abrirCotizadorBtn');
-var modal = document.getElementById('cotizadorModal');
-var cerrarBtn = document.getElementById('cerrarCotizador');
-var cancelarBtn = document.getElementById('cancelarCotizacion');
-var cotizadorForm = document.getElementById('cotizadorForm');
-var cotizadorError = document.getElementById('cotizadorError');
+(function() {
+    var abrirBtn = document.getElementById('abrirCotizadorBtn');
+    var modal = document.getElementById('cotizadorModal');
+    var cerrarBtn = document.getElementById('cerrarCotizador');
+    var cancelarBtn = document.getElementById('cancelarCotizacion');
+    var cotizadorForm = document.getElementById('cotizadorForm');
+    var cotizadorError = document.getElementById('cotizadorError');
 
-if (abrirBtn) {
-    abrirBtn.addEventListener('click', function() { 
-        modal.classList.add('show');
-    });
-}
-if (cerrarBtn) {
-    cerrarBtn.addEventListener('click', function() { 
-        modal.classList.remove('show');
-    });
-}
-if (cancelarBtn) {
-    cancelarBtn.addEventListener('click', function() { 
-        modal.classList.remove('show');
-    });
-}
-
-// Cerrar al hacer click fuera del modal
-modal.addEventListener('click', function(e) {
-    if (e.target === modal) {
-        modal.classList.remove('show');
+    if (abrirBtn) {
+        abrirBtn.addEventListener('click', function() { 
+            modal.classList.add('show');
+        });
     }
-});
-
-cotizadorForm.addEventListener('submit', function(e){
-    e.preventDefault();
-    cotizadorError.style.display = 'none';
-
-    var formData = new FormData(cotizadorForm);
-    // Enviar via fetch a la ruta crear_cotizacion
-    fetch('{% url "crear_cotizacion" solicitud.id %}', {
-        method: 'POST',
-        headers: { 'X-Requested-With': 'XMLHttpRequest' },
-        body: new URLSearchParams(Array.from(formData.entries()))
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-        if (data.success) {
-            // Mostrar éxito y recargar para ver la cotización
+    if (cerrarBtn) {
+        cerrarBtn.addEventListener('click', function() { 
             modal.classList.remove('show');
-            location.reload();
-        } else {
-            cotizadorError.textContent = data.error || 'Error al crear cotización';
-            cotizadorError.style.display = 'block';
-        }
-    })
-    .catch(function(err) {
-        cotizadorError.textContent = 'Error de red';
-        cotizadorError.style.display = 'block';
-    });
-});
+        });
+    }
+    if (cancelarBtn) {
+        cancelarBtn.addEventListener('click', function() { 
+            modal.classList.remove('show');
+        });
+    }
+
+    // Cerrar al hacer click fuera del modal
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.classList.remove('show');
+            }
+        });
+    }
+
+    if (cotizadorForm) {
+        cotizadorForm.addEventListener('submit', function(e){
+            e.preventDefault();
+            cotizadorError.style.display = 'none';
+
+            var formData = new FormData(cotizadorForm);
+            // Enviar via fetch a la ruta crear_cotizacion
+            fetch('{% url "crear_cotizacion" solicitud.id %}', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: new URLSearchParams(Array.from(formData.entries()))
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    // Mostrar éxito y recargar para ver la cotización
+                    modal.classList.remove('show');
+                    location.reload();
+                } else {
+                    cotizadorError.textContent = data.error || 'Error al crear cotización';
+                    cotizadorError.style.display = 'block';
+                }
+            })
+            .catch(function(err) {
+                cotizadorError.textContent = 'Error de red';
+                cotizadorError.style.display = 'block';
+            });
+        });
+    }
+})();
 {% endif %}
 
 // Toggle del código promocional
@@ -3551,6 +3579,9 @@ document.addEventListener('click', function(e) {
 {% endif %}
 
 <script>
+// Inicialización de scripts adicionales
+console.log('Scripts adicionales cargados');
+
 // ============================================
 // COUNTDOWN TIMER PARA CHECK-IN
 // ============================================
