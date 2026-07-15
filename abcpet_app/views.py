@@ -4117,17 +4117,15 @@ def detalle_reserva(request, solicitud_id):
                 cotizacion.save()
                 
                 # Crear mensaje automático notificando al cliente
-                mensaje_notificacion = f"""💰 Nueva Cotización de Servicio
+                mensaje_notificacion = f"""Nueva cotización de servicio
 
-El SuperAmigo ha enviado una cotización personalizada para tu reserva.
+El ABCPet Amigo ha enviado una cotización personalizada para tu reserva.
 
-📅 Período: {solicitud.fecha_inicio.strftime('%d/%m/%Y')} - {solicitud.fecha_fin.strftime('%d/%m/%Y')}
-🌙 Noches: {numero_noches}
-💵 Total: ${int(cotizacion.total_final):,}
-
-{mensaje_superamigo if mensaje_superamigo else ''}
-
-Esta cotización expira en 48 horas. Por favor revísala y responde."""
+Período: {solicitud.fecha_inicio.strftime('%d/%m/%Y')} a {solicitud.fecha_fin.strftime('%d/%m/%Y')}
+Noches: {numero_noches}
+Total: ${int(cotizacion.total_final):,} CLP
+{chr(10) + mensaje_superamigo if mensaje_superamigo else ''}
+Esta cotización expira en 48 horas. Revísala y responde cuando puedas."""
                 
                 MensajeSolicitud.objects.create(
                     solicitud=solicitud,
@@ -4312,14 +4310,14 @@ Esta cotización expira en 48 horas. Por favor revísala y responde."""
                 solicitud.save()
                 
                 # Crear mensaje automático en el chat
-                mensaje_confirmacion = f"""✅ Cotización Aprobada y Pagada
+                mensaje_confirmacion = f"""Cotización aprobada y pagada
 
-El cliente ha aprobado la cotización y el pago ha sido procesado exitosamente.
+El cliente aprobó la cotización y el pago se procesó correctamente.
 
-💰 Monto pagado: ${int(cotizacion.total_final):,}
-📅 Fechas confirmadas: {solicitud.fecha_inicio.strftime('%d/%m/%Y')} - {solicitud.fecha_fin.strftime('%d/%m/%Y')}
+Monto pagado: ${int(cotizacion.total_final):,} CLP
+Fechas confirmadas: {solicitud.fecha_inicio.strftime('%d/%m/%Y')} a {solicitud.fecha_fin.strftime('%d/%m/%Y')}
 
-La reserva está ahora confirmada. ¡Pueden coordinar los detalles finales!"""
+La reserva está confirmada. Ya pueden coordinar los detalles finales."""
                 
                 MensajeSolicitud.objects.create(
                     solicitud=solicitud,
@@ -4356,9 +4354,9 @@ La reserva está ahora confirmada. ¡Pueden coordinar los detalles finales!"""
                 cotizacion.rechazar(mensaje_cliente)
                 
                 # Crear mensaje en el chat
-                mensaje_rechazo = f"""❌ Cotización Rechazada
+                mensaje_rechazo = f"""Cotización rechazada
 
-El cliente ha rechazado la cotización de ${int(cotizacion.total_final):,}.
+El cliente rechazó la cotización de ${int(cotizacion.total_final):,} CLP.
 
 Puedes enviar una nueva cotización ajustada si deseas continuar con la negociación."""
                 
@@ -4581,20 +4579,17 @@ def confirmar_reserva_host(request, solicitud_id):
         traceback.print_exc()
     
     # 3. Crear mensaje automático notificando al cliente
-    mensaje_notificacion = f"""✅ **Reserva Confirmada por el ABCPet Amigo**
+    mensaje_notificacion = f"""Reserva confirmada por el ABCPet Amigo
 
-¡Buenas noticias! He confirmado tu solicitud de reserva.
+He confirmado tu solicitud de reserva. Estos son los detalles:
 
-**Número de Reserva:** {solicitud.numero_reserva}
+Número de reserva: {solicitud.numero_reserva}
+Fechas: {solicitud.fecha_inicio.strftime('%d/%m/%Y')} a {solicitud.fecha_fin.strftime('%d/%m/%Y')}
+Noches: {solicitud.noches or solicitud.calcular_dias()}
+Mascotas: {solicitud.numero_mascotas}
+Total: ${int(solicitud.precio_total):,} CLP
 
-📅 **Fechas:** {solicitud.fecha_inicio.strftime('%d/%m/%Y')} - {solicitud.fecha_fin.strftime('%d/%m/%Y')}
-🌙 **Noches:** {solicitud.noches or solicitud.calcular_dias()}
-🐾 **Mascotas:** {solicitud.numero_mascotas}
-💵 **Total:** ${int(solicitud.precio_total):,} CLP
-
-Ahora necesitas confirmar y pagar la reserva con tus créditos ABCPet para completar el proceso.
-
-Una vez confirmada, podremos coordinar todos los detalles. ¡Espero con ansias cuidar de tus compañeros peludos! 🐕🐈"""
+El siguiente paso es confirmar y pagar la reserva con tus créditos ABCPet para completar el proceso. Cuando esté lista, coordinamos todos los detalles del cuidado."""
     
     MensajeSolicitud.objects.create(
         solicitud=solicitud,
@@ -4682,17 +4677,16 @@ def confirmar_reserva_cliente(request, solicitud_id):
     solicitud.confirmar_cliente()
     
     # Crear mensaje automático
-    mensaje_notificacion = f"""🎉 **¡Reserva Confirmada y Pagada!**
+    mensaje_notificacion = f"""Reserva confirmada y pagada
 
-**Número de Reserva:** {solicitud.numero_reserva}
+He confirmado y pagado la reserva con mis créditos ABCPet.
 
-¡Perfecto! He confirmado y pagado la reserva con mis créditos ABCPet.
+Número de reserva: {solicitud.numero_reserva}
+Monto pagado: ${int(precio_total):,} CLP
+Fechas: {solicitud.fecha_inicio.strftime('%d/%m/%Y')} a {solicitud.fecha_fin.strftime('%d/%m/%Y')}
+Mascotas: {solicitud.numero_mascotas}
 
-💳 **Monto pagado:** ${int(precio_total):,} CLP
-📅 **Fechas:** {solicitud.fecha_inicio.strftime('%d/%m/%Y')} - {solicitud.fecha_fin.strftime('%d/%m/%Y')}
-🐾 **Mascotas:** {solicitud.numero_mascotas}
-
-La reserva está ahora completamente confirmada. ¡Espero con ansias que cuides de mis mascotas! 🐕🐈"""
+La reserva está completamente confirmada. Quedo atento para coordinar el cuidado de tus mascotas."""
     
     MensajeSolicitud.objects.create(
         solicitud=solicitud,
