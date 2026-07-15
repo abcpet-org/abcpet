@@ -192,6 +192,10 @@ class SolicitudReserva(models.Model):
     
     # Control
     leida_por_superamigo = models.BooleanField(default=False, verbose_name='Leída por SuperAmigo')
+
+    # Indicador "escribiendo..." (chat en tiempo real)
+    cliente_escribiendo_at = models.DateTimeField(null=True, blank=True, verbose_name='Cliente escribiendo')
+    superamigo_escribiendo_at = models.DateTimeField(null=True, blank=True, verbose_name='SuperAmigo escribiendo')
     
     # Confirmación de reserva
     confirmada_por_host = models.BooleanField(default=False, verbose_name='Confirmada por Host')

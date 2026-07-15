@@ -140,6 +140,7 @@ urlpatterns = [
     path('crear-cotizacion/<int:solicitud_id>/', views.crear_cotizacion, name='crear_cotizacion'),
     path('pagar-cotizacion/<int:cotizacion_id>/', views.pagar_cotizacion, name='pagar_cotizacion'),
     path('api/mensajes/<int:solicitud_id>/ultimos/', views.api_mensajes_ultimos, name='api_mensajes_ultimos'),
+    path('api/mensajes/<int:solicitud_id>/typing/', views.api_typing, name='api_typing'),
     
     # Super Admin Dashboard
     path('superadmin/', views.superadmin_dashboard, name='superadmin_dashboard'),

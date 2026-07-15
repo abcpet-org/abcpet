@@ -8868,12 +8868,36 @@ def api_mensajes_ultimos(request, solicitud_id):
                 'leido': msg.leido
             })
         
-        return JsonResponse({'success': True, 'mensajes': mensajes_data})
-        
+        # Indicador "escribiendo..." del otro participante (activo si escribió en los últimos 6s)
+        umbral = timezone.now() - timedelta(seconds=6)
+        otro_at = solicitud.superamigo_escribiendo_at if request.user == solicitud.cliente else solicitud.cliente_escribiendo_at
+        otro_escribiendo = bool(otro_at and otro_at >= umbral)
+
+        return JsonResponse({'success': True, 'mensajes': mensajes_data, 'otro_escribiendo': otro_escribiendo})
+
     except SolicitudReserva.DoesNotExist:
         return JsonResponse({'success': False, 'error': 'Solicitud no encontrada'}, status=404)
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+def api_typing(request, solicitud_id):
+    """Marca que el usuario actual está escribiendo en esta reserva (para el indicador)."""
+    from abcpet_app.host_registration.models import SolicitudReserva
+    from django.http import JsonResponse
+    try:
+        solicitud = SolicitudReserva.objects.get(id=solicitud_id)
+        if request.user != solicitud.cliente and request.user != solicitud.superamigo:
+            return JsonResponse({'success': False}, status=403)
+        ahora = timezone.now()
+        if request.user == solicitud.cliente:
+            SolicitudReserva.objects.filter(id=solicitud.id).update(cliente_escribiendo_at=ahora)
+        else:
+            SolicitudReserva.objects.filter(id=solicitud.id).update(superamigo_escribiendo_at=ahora)
+        return JsonResponse({'success': True})
+    except SolicitudReserva.DoesNotExist:
+        return JsonResponse({'success': False}, status=404)
 
 
 @login_required

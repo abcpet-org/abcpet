@@ -140,6 +140,24 @@ html, body {
     opacity: 0.6;
 }
 
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px 2px;
+    font-size: 12.5px;
+    color: #8A8598;
+    font-weight: 600;
+}
+.typing-dots { display: inline-flex; gap: 3px; }
+.typing-dots span {
+    width: 6px; height: 6px; border-radius: 50%; background: #FF385C;
+    display: inline-block; animation: typingBlink 1.2s infinite ease-in-out;
+}
+.typing-dots span:nth-child(2) { animation-delay: .2s; }
+.typing-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes typingBlink { 0%,80%,100% { opacity:.25; transform: translateY(0);} 40% { opacity:1; transform: translateY(-3px);} }
+
 .chat-input-container {
     position: fixed;
     bottom: 0;
@@ -1828,7 +1846,12 @@ html, body {
             </div>
             {% endfor %}
         </div>
-        
+
+        <div id="typingIndicator" class="typing-indicator" style="display:none">
+            <span class="typing-dots"><span></span><span></span><span></span></span>
+            <span class="typing-text">{% if es_superamigo %}{{ solicitud.cliente.get_full_name|default:"El cliente" }}{% else %}{{ solicitud.superamigo.get_full_name|default:"El cuidador" }}{% endif %} está escribiendo…</span>
+        </div>
+
         <div class="chat-input-container">
             <form id="chatForm" method="post" onsubmit="return enviarMensaje();">
                 {% csrf_token %}
@@ -2562,6 +2585,18 @@ console.log('🔍 solicitudId definido:', solicitudId);
 var csrftoken = '{{ csrf_token }}';
 console.log('🔍 csrftoken definido');
 
+// Notifica al otro participante que estoy escribiendo (throttle 3s)
+var _ultimoTyping = 0;
+function notificarEscribiendo() {
+    var ahora = Date.now();
+    if (ahora - _ultimoTyping < 3000) return;
+    _ultimoTyping = ahora;
+    fetch('/api/mensajes/' + solicitudId + '/typing/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrftoken }
+    }).catch(function() {});
+}
+
 var esSuperAmigo = {% if es_superamigo %}true{% else %}false{% endif %};
 console.log('🔍 esSuperAmigo definido:', esSuperAmigo);
 
@@ -2693,6 +2728,7 @@ document.addEventListener('DOMContentLoaded', function() {
         input.addEventListener('input', function() {
             this.style.height = 'auto';
             this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            notificarEscribiendo();
         });
 
         input.addEventListener('keydown', function(e) {
@@ -2779,6 +2815,14 @@ function cargarNuevosMensajes() {
             if (hayNuevos) {
                 scrollToBottom();
             }
+        }
+        // Indicador "escribiendo..." del otro participante
+        var ti = document.getElementById('typingIndicator');
+        if (ti) {
+            var mostrar = !!data.otro_escribiendo;
+            var estaba = ti.style.display !== 'none';
+            ti.style.display = mostrar ? 'flex' : 'none';
+            if (mostrar && !estaba) scrollToBottom();
         }
     })
     .catch(function(err) { console.error('Error al cargar mensajes:', err); });
