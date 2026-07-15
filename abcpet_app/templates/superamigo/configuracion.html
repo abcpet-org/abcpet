@@ -45,6 +45,7 @@
         <nav class="flex-1 overflow-y-auto no-sb p-4 space-y-1">
             <div class="text-[11px] font-bold uppercase tracking-wider text-ink-mute px-3 pb-2 pt-1">Cuidador</div>
             <a href="{% url 'superamigo:dashboard' %}" class="navlink"><i class="fas fa-gauge-high"></i> Panel</a>
+            <a href="{% url 'superamigo:servicios' %}" class="navlink"><i class="fas fa-hand-holding-heart"></i> Servicios</a>
             <a href="{% url 'reservas_superamigo' %}" class="navlink"><i class="fas fa-calendar-check"></i> Solicitudes</a>
             <a href="{% url 'superamigo:mensajes' %}" class="navlink"><i class="fas fa-comments"></i> Mensajes</a>
             <a href="{% url 'superamigo:finanzas' %}" class="navlink"><i class="fas fa-chart-line"></i> Finanzas</a>
@@ -72,7 +73,6 @@
             <!-- tabs -->
             <div class="card p-1.5 flex gap-1 overflow-x-auto no-sb mb-6">
                 <button class="tab active" data-tab="perfil"><i class="fas fa-user mr-1.5"></i> Perfil</button>
-                <button class="tab" data-tab="servicios"><i class="fas fa-hand-holding-heart mr-1.5"></i> Servicios</button>
                 <button class="tab" data-tab="ubicacion"><i class="fas fa-location-dot mr-1.5"></i> Ubicación</button>
                 <button class="tab" data-tab="galeria"><i class="fas fa-images mr-1.5"></i> Galería</button>
                 <button class="tab" data-tab="pagos"><i class="fas fa-building-columns mr-1.5"></i> Pagos</button>
@@ -134,35 +134,6 @@
                         </div>
                         <div class="text-right"><button class="btn-teal text-white font-bold px-6 py-2.5 rounded-xl">Guardar</button></div>
                     </form>
-                </div>
-            </section>
-
-            <!-- ============ SERVICIOS ============ -->
-            <section data-panel="servicios" class="space-y-6 hidden">
-                <div class="card p-6">
-                    <div class="sect-t"><i class="fas fa-hand-holding-heart"></i> Mis servicios</div>
-                    <p style="font-size:14px;color:var(--neutral-600);margin-top:-8px;margin-bottom:18px">Activa los servicios que ofreces y configura sus tarifas. Los cambios se reflejan en tu perfil público.</p>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">
-                        {% for s in servicios_menu %}
-                        <div style="border:1.5px solid {% if s.activo %}var(--primary){% else %}#e6e8ee{% endif %};{% if not s.activo %}border-style:dashed;background:#fbfcfd;{% endif %}border-radius:16px;padding:16px;display:flex;flex-direction:column">
-                            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-                                <div style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:18px;{% if s.activo %}background:#e9f7f5;color:#0d9488{% else %}background:#f0f1f5;color:#b0b6c2{% endif %}"><i class="fas {{ s.icono }}"></i></div>
-                                <div style="min-width:0"><div style="font-weight:800">{{ s.nombre }}</div><div style="font-size:12.5px;color:var(--neutral-500)">{{ s.descripcion }}</div></div>
-                            </div>
-                            {% if s.activo %}
-                                {% if s.completado %}<span style="align-self:flex-start;font-size:11px;font-weight:800;text-transform:uppercase;background:#dcfce7;color:#166534;padding:3px 9px;border-radius:99px;margin-bottom:12px"><i class="fas fa-check"></i> Configurado</span>
-                                {% else %}<span style="align-self:flex-start;font-size:11px;font-weight:800;text-transform:uppercase;background:#fef9c3;color:#854d0e;padding:3px 9px;border-radius:99px;margin-bottom:12px">Pendiente</span>{% endif %}
-                                <div style="margin-top:auto;display:flex;align-items:center;gap:8px">
-                                    <a href="{% url s.url %}" class="btn {% if s.completado %}btn-outline{% else %}btn-primary{% endif %}" style="flex:1;justify-content:center;padding:9px 12px;font-size:13px">{% if s.completado %}Editar{% else %}Configurar{% endif %}</a>
-                                    <form method="post" onsubmit="return confirm('¿Desactivar {{ s.nombre }}? Podrás reactivarlo cuando quieras.');">{% csrf_token %}<input type="hidden" name="form_type" value="toggle_servicio"><input type="hidden" name="servicio_tipo" value="{{ s.tipo }}"><button type="submit" style="background:none;border:none;color:var(--neutral-500);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;padding:6px">Desactivar</button></form>
-                                </div>
-                            {% else %}
-                                <span style="align-self:flex-start;font-size:11px;font-weight:800;text-transform:uppercase;background:#f0f1f5;color:var(--neutral-500);padding:3px 9px;border-radius:99px;margin-bottom:12px">No ofrecido</span>
-                                <form method="post" style="margin-top:auto">{% csrf_token %}<input type="hidden" name="form_type" value="toggle_servicio"><input type="hidden" name="servicio_tipo" value="{{ s.tipo }}"><button class="btn btn-outline" type="submit" style="width:100%;justify-content:center;padding:9px 12px;font-size:13px"><i class="fas fa-plus"></i> Activar servicio</button></form>
-                            {% endif %}
-                        </div>
-                        {% endfor %}
-                    </div>
                 </div>
             </section>
 

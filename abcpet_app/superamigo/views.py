@@ -31,6 +31,54 @@ def verificar_superamigo(user):
         return False
 
 
+# Catálogo fijo de los 6 servicios de la plataforma
+CATALOGO_SERVICIOS = [
+    ('hospedaje',     'Hospedaje',       'fa-house-chimney',  'host_registration:config_hospedaje',     'servicio_hospedaje',     ConfiguracionHospedaje,     'En tu hogar · por noche'),
+    ('cuidado_casa',  'Cuidado en Casa', 'fa-house-user',     'host_registration:config_cuidado_casa',  'servicio_cuidado_casa',  ConfiguracionCuidadoCasa,   'En casa del cliente'),
+    ('guarderia',     'Guardería',       'fa-sun',            'host_registration:config_guarderia',     'servicio_guarderia',     ConfiguracionGuarderia,     'Guardería de día'),
+    ('paseos',        'Paseos',          'fa-person-walking', 'host_registration:config_paseos',        'servicio_paseos',        ConfiguracionPaseos,        'Paseos por el vecindario'),
+    ('visitas',       'Visitas',         'fa-door-open',      'host_registration:config_visitas',       'servicio_visitas',       ConfiguracionVisitas,       'Visitas a domicilio'),
+    ('entrenamiento', 'Entrenamiento',   'fa-graduation-cap', 'host_registration:config_entrenamiento', 'servicio_entrenamiento', ConfiguracionEntrenamiento, 'Sesiones de adiestramiento'),
+]
+
+
+@login_required
+def servicios_view(request):
+    """Página dedicada para gestionar (activar/desactivar/configurar) los servicios del cuidador."""
+    if not verificar_superamigo(request.user):
+        messages.warning(request, 'Debes ser un SuperAmigo aprobado para acceder a esta sección.')
+        return redirect('host_registration:centro_progreso')
+
+    progreso, _ = ProgresoRegistroHost.objects.get_or_create(user=request.user)
+
+    if request.method == 'POST' and request.POST.get('toggle_servicio'):
+        tipo = request.POST.get('toggle_servicio')
+        row = next((c for c in CATALOGO_SERVICIOS if c[0] == tipo), None)
+        if row:
+            attr = row[4]
+            nuevo = not getattr(progreso, attr)
+            setattr(progreso, attr, nuevo)
+            progreso.servicios_completado = True
+            progreso.save()
+            messages.success(request, f'{row[1]} {"activado" if nuevo else "desactivado"}.')
+        return redirect('superamigo:servicios')
+
+    servicios = []
+    for tipo, nombre, icono, url, attr, Modelo, desc in CATALOGO_SERVICIOS:
+        activo = getattr(progreso, attr)
+        servicios.append({
+            'tipo': tipo, 'nombre': nombre, 'icono': icono, 'url': url, 'descripcion': desc,
+            'activo': activo, 'completado': activo and Modelo.objects.filter(user=request.user).exists(),
+        })
+
+    context = {
+        'servicios': servicios,
+        'servicios_activos': sum(1 for s in servicios if s['activo']),
+        'servicios_configurados': sum(1 for s in servicios if s['completado']),
+    }
+    return render(request, 'superamigo/servicios.html', context)
+
+
 @login_required
 def dashboard_view(request):
     """Dashboard principal SuperAmigo"""

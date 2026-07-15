@@ -9,6 +9,7 @@ app_name = 'superamigo'
 
 urlpatterns = [
     path('dashboard/', views.dashboard_view, name='dashboard'),
+    path('servicios/', views.servicios_view, name='servicios'),
     path('reservas/', views.reservas_view, name='reservas'),
     path('mensajes/', views.mensajes_view, name='mensajes'),
     path('finanzas/', views.finanzas_view, name='finanzas'),
