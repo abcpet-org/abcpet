@@ -1,209 +1,3666 @@
+{% extends 'abcpet_app/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reserva #{{ solicitud.numero_reserva }} · ABCPet</title>
-    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699',amber:'#FFB400'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
-    <style>
-        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
-        body{background:#f5f6f9;color:#181423}a{text-decoration:none}
-        .card{background:#fff;border:1px solid #ececf1;border-radius:20px}
-        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}.btn-grad:hover{filter:brightness(1.05);box-shadow:0 14px 34px -10px rgba(225,29,72,.6)}
-        .btn-grad:disabled{opacity:.6}
-        .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;font-size:13px;font-weight:700}
-        .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f2f3f7}.row:last-child{border-bottom:none}
-        .row .k{color:#8A8598;font-size:14px}.row .v{font-weight:700;font-size:14.5px;text-align:right}
-        .sect-t{font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:14px}
-        .sect-t i{width:32px;height:32px;border-radius:9px;background:#FFF1F3;color:#E11D48;display:grid;place-items:center;font-size:14px}
-        .bubble{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.4}
-        .bubble.me{background:linear-gradient(135deg,#FF5A6E,#E11D48);color:#fff;border-bottom-right-radius:5px}
-        .bubble.them{background:#f1f2f6;color:#181423;border-bottom-left-radius:5px}
-        ::selection{background:#FF385C;color:#fff}
-    </style>
-</head>
-<body>
-    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-[#ececf1]">
-        <div class="max-w-5xl mx-auto flex items-center justify-between h-16 px-4 sm:px-6">
-            <div class="flex items-center gap-3">
-                <a href="{% if es_superamigo %}{% url 'reservas_superamigo' %}{% else %}{% url 'reservas_usuario' %}{% endif %}" class="w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1] text-ink-soft hover:text-brand hover:border-brand transition"><i class="fas fa-arrow-left"></i></a>
-                <a href="/"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
+{% load custom_filters %}
+
+{% block title %}{{ solicitud.get_servicio_tipo_display }} - ABC Pet{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Ocultar footer en esta vista */
+footer {
+    display: none !important;
+}
+
+html, body {
+    background: #fafafa !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    color: #000;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+}
+
+.container, .container-fluid, .main-content, main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+.airbnb-layout {
+    display: grid;
+    grid-template-columns: 1fr 580px;
+    height: calc(100vh - 70px) !important;
+    width: 100vw !important;
+    margin-top: 70px !important;
+    padding: 0 !important;
+    gap: 0;
+    background: #fafafa;
+    position: fixed !important;
+    top: 70px !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+}
+
+
+/* ========== CHAT PRINCIPAL ========== */
+.chat-main {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: #fff;
+    border-right: 1px solid #e0e0e0;
+    overflow: hidden;
+    position: relative;
+}
+
+.chat-header {
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.chat-header-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #000 0%, #333 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.chat-header-info h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #000;
+    margin: 0 0 4px 0;
+}
+
+.chat-header-info p {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+}
+
+.chat-messages {
+    position: absolute;
+    top: 106px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 32px;
+    padding-bottom: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.message-bubble {
+    max-width: 70%;
+    padding: 14px 18px;
+    border-radius: 16px;
+    position: relative;
+    line-height: 1.5;
+    font-size: 15px;
+}
+
+.message-bubble.received {
+    background: #f5f5f5;
+    color: #000;
+    align-self: flex-start;
+    border: 1px solid #e0e0e0;
+}
+
+.message-bubble.sent {
+    background: #000;
+    color: #fff;
+    align-self: flex-end;
+}
+
+.message-bubble-time {
+    display: block;
+    font-size: 11px;
+    margin-top: 6px;
+    opacity: 0.6;
+}
+
+.chat-input-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: calc((100vw - 580px));
+    background: #fff;
+    border-top: 1px solid #e0e0e0;
+    padding: 24px 32px;
+    z-index: 100;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.chat-input-wrapper {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+}
+
+.chat-input {
+    flex: 1;
+    min-height: 52px;
+    max-height: 140px;
+    padding: 14px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 26px;
+    font-size: 15px;
+    font-family: inherit;
+    resize: none;
+    transition: all 0.2s;
+    line-height: 1.5;
+}
+
+.chat-input:focus {
+    outline: none;
+    border-color: #000;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+}
+
+.chat-input::placeholder {
+    color: #999;
+}
+
+.chat-send-button {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #000;
+    color: #fff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.chat-send-button:hover {
+    background: #333;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.chat-send-button:active {
+    transform: scale(0.98);
+}
+
+.chat-send-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: scale(1);
+}
+
+.chat-send-button svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* ========== SIDEBAR DE DETALLES ========== */
+.reservation-sidebar {
+    background: #fff;
+    height: 100%;
+    overflow-y: auto;
+    border-left: 1px solid #e0e0e0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.reservation-details {
+    padding: 32px;
+    padding-bottom: 100px;
+    overflow-y: auto;
+    min-height: 0;
+    flex: 1;
+}
+
+.reservation-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 24px;
+}
+
+.reserva-numero-box {
+    background: #f5f5f5;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    border: 1px solid #e0e0e0;
+}
+
+.reserva-numero-label {
+    font-size: 11px;
+    color: #666;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.reserva-numero-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #000;
+    font-family: 'Monaco', 'Courier New', monospace;
+}
+
+.estado-badge-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+}
+
+.estado-badge-detail.pendiente {
+    background: #fff;
+    color: #000;
+    border: 2px solid #000;
+}
+
+.estado-badge-detail.confirmada_host,
+.estado-badge-detail.aceptada {
+    background: #000;
+    color: #fff;
+    border: 2px solid #000;
+}
+
+.estado-badge-detail.completada {
+    background: #f5f5f5;
+    color: #000;
+    border: 2px solid #e0e0e0;
+}
+
+.detail-section {
+    margin-bottom: 32px;
+}
+
+.detail-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #000;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.detail-item-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #fafafa;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    border: 1px solid #f0f0f0;
+}
+
+.detail-icon-box {
+    width: 40px;
+    height: 40px;
+    background: #fff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid #e0e0e0;
+}
+
+.detail-icon-box svg {
+    width: 20px;
+    height: 20px;
+    stroke: #000;
+}
+
+.detail-text {
+    flex: 1;
+}
+
+.detail-label {
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.detail-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+}
+
+.precio-total-box {
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.precio-total-label {
+    font-size: 11px;
+    color: #666;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.precio-total-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #000;
+}
+
+.precio-desglose {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.precio-desglose-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+}
+
+.precio-desglose-label {
+    color: #666;
+}
+
+.precio-desglose-value {
+    color: #000;
+    font-weight: 600;
+}
+
+.btn-action {
+    width: 100%;
+    padding: 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-confirmar {
+    background: #000;
+    color: #fff;
+}
+
+.btn-confirmar:hover {
+    background: #333;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-pagar {
+    background: #10b981;
+    color: #fff;
+}
+
+.btn-pagar:hover {
+    background: #059669;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.btn-aceptar {
+    background: #00a680;
+    color: #fff;
+}
+
+.btn-aceptar:hover {
+    background: #008f6e;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 166, 128, 0.3);
+}
+
+.btn-rechazar {
+    background: #fff;
+    color: #222;
+    border: 1px solid #ddd;
+}
+
+.btn-rechazar:hover {
+    background: #f5f5f5;
+    border-color: #bbb;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.promo-code-section {
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 16px;
+    margin-bottom: 16px;
+}
+
+.promo-code-toggle {
+    background: none;
+    border: none;
+    color: #000;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    width: 100%;
+    justify-content: flex-start;
+}
+
+.promo-code-toggle:hover {
+    color: #10b981;
+}
+
+.promo-code-form {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.promo-code-form.active {
+    display: block;
+}
+
+.promo-input-wrapper {
+    display: flex;
+    gap: 8px;
+}
+
+.promo-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.promo-input:focus {
+    outline: none;
+    border-color: #10b981;
+}
+
+.promo-apply-btn {
+    padding: 12px 20px;
+    background: #000;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.promo-apply-btn:hover {
+    background: #333;
+}
+
+.estado-pago {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #fef3c7;
+    color: #d97706;
+    margin-top: 8px;
+}
+
+.estado-pago-completado {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    background: #10b981;
+    color: #fff;
+    margin-top: 12px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+.estado-pago-completado svg {
+    width: 16px;
+    height: 16px;
+}
+
+.superamigo-confirmado {
+    background: #f0fdf4;
+    border: 2px solid #10b981;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.superamigo-confirmado .detail-section-title {
+    color: #10b981;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.superamigo-card-confirmado {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-top: 16px;
+}
+
+.superamigo-foto {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 3px solid #10b981;
+}
+
+.superamigo-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.superamigo-info {
+    flex: 1;
+}
+
+.superamigo-nombre {
+    font-size: 18px;
+    font-weight: 700;
+    color: #000;
+    margin: 0 0 12px 0;
+}
+
+.superamigo-detalle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.superamigo-detalle svg {
+    color: #10b981;
+    flex-shrink: 0;
+}
+
+.btn-coordinar-reserva {
+    margin-top: 16px;
+    width: 100%;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-coordinar-reserva:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+/* Check-in Countdown */
+.checkin-countdown-box {
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.checkin-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #717171;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+.checkin-header svg {
+    color: #000;
+}
+
+.countdown-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.countdown-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.countdown-number {
+    font-size: 32px;
+    font-weight: 600;
+    color: #000;
+    line-height: 1;
+    min-width: 50px;
+    text-align: center;
+}
+
+.countdown-label {
+    font-size: 11px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.countdown-separator {
+    font-size: 24px;
+    font-weight: 600;
+    color: #666;
+    padding: 0 4px;
+}
+
+/* Recibo Box */
+.recibo-box {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.recibo-box:hover {
+    border-color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.recibo-icon {
+    width: 48px;
+    height: 48px;
+    background: #fafafa;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.recibo-icon svg {
+    color: #000;
+}
+
+.recibo-content {
+    flex: 1;
+}
+
+.recibo-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 4px;
+}
+
+.recibo-subtitle {
+    font-size: 13px;
+    color: #666;
+}
+
+/* Modal Recibo */
+.modal-recibo {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+}
+
+.modal-recibo-content {
+    background: white;
+    border-radius: 12px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-recibo-header {
+    padding: 32px 32px 24px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.modal-recibo-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #000;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.3px;
+}
+
+.modal-recibo-subtitle {
+    font-size: 14px;
+    color: #666;
+}
+
+.modal-recibo-body {
+    padding: 32px;
+}
+
+.recibo-section {
+    margin-bottom: 32px;
+}
+
+.recibo-section:last-child {
+    margin-bottom: 0;
+}
+
+.recibo-section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #717171;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 16px 0;
+}
+
+.recibo-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.recibo-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.recibo-info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.recibo-info-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #717171;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.recibo-info-value {
+    font-size: 15px;
+    color: #222;
+    font-weight: 400;
+}
+
+.recibo-total-box {
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.recibo-total-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+}
+
+.recibo-total-value {
+    font-size: 24px;
+    font-weight: 600;
+    color: #000;
+}
+
+.modal-recibo-footer {
+    padding: 24px 32px;
+    border-top: 1px solid #e5e5e5;
+    display: flex;
+    gap: 12px;
+}
+
+.btn-descargar-pdf {
+    flex: 1;
+    padding: 14px 20px;
+    background: #000;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-descargar-pdf:hover {
+    background: #333;
+    transform: scale(1.02);
+}
+
+.btn-descargar-pdf svg {
+    flex-shrink: 0;
+}
+
+/* Estilos del contenido del modal de recibo */
+.modal-recibo-header {
+    padding: 24px 32px;
+    border-bottom: 1px solid #e5e5e5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+}
+
+.modal-recibo-header h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #000;
+    margin: 0;
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.modal-close-btn:hover {
+    background: #f5f5f5;
+}
+
+.modal-close-btn svg {
+    color: #717171;
+}
+
+.modal-recibo-body {
+    padding: 32px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.recibo-section {
+    margin-bottom: 32px;
+}
+
+.recibo-section:last-child {
+    margin-bottom: 0;
+}
+
+.recibo-section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #717171;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 16px 0;
+}
+
+.recibo-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.recibo-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.recibo-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #717171;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.recibo-value {
+    font-size: 15px;
+    color: #000;
+    font-weight: 400;
+}
+
+.recibo-badge-success {
+    display: inline-flex;
+    padding: 4px 12px;
+    background: #ecfdf5;
+    color: #059669;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    width: fit-content;
+}
+
+.recibo-mono {
+    font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+    font-size: 13px;
+}
+
+.recibo-total-item {
+    grid-column: 1 / -1;
+    padding-top: 16px;
+    border-top: 2px solid #e5e5e5;
+    margin-top: 8px;
+}
+
+.recibo-total-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #000;
+}
+
+/* Lista de mascotas en recibo */
+.recibo-pets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.recibo-pet-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+}
+
+.recibo-pet-icon {
+    font-size: 28px;
+    line-height: 1;
+}
+
+.recibo-pet-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.recibo-pet-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+}
+
+.recibo-pet-details {
+    font-size: 13px;
+    color: #717171;
+}
+
+/* Tarjeta de SuperAmigo en recibo */
+.recibo-superamigo-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+}
+
+.recibo-superamigo-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e5e5e5;
+}
+
+.recibo-superamigo-avatar-placeholder {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #e5e5e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+    color: #717171;
+}
+
+.recibo-superamigo-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.recibo-superamigo-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+}
+
+.recibo-superamigo-location {
+    font-size: 13px;
+    color: #717171;
+}
+
+/* Countdown completado */
+.countdown-completed {
+    font-size: 18px;
+    font-weight: 600;
+    color: #059669;
+    text-align: center;
+    padding: 12px;
+}
+
+/* Responsive para modal de recibo */
+@media (max-width: 768px) {
+    .modal-recibo-content {
+        max-width: 95%;
+        margin: 20px;
+    }
+    
+    .modal-recibo-header {
+        padding: 20px;
+    }
+    
+    .modal-recibo-body {
+        padding: 24px 20px;
+    }
+    
+    .recibo-info-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .modal-recibo-footer {
+        padding: 20px;
+    }
+}
+
+.btn-cerrar-modal {
+    padding: 14px 20px;
+    background: white;
+    color: #000;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-cerrar-modal:hover {
+    border-color: #000;
+}
+
+/* Modal SuperAmigo - Estilo minimalista */
+.modal-superamigo {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-superamigo-content {
+    background: white;
+    border-radius: 12px;
+    max-width: 580px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    z-index: 1;
+}
+
+.modal-close-btn:hover {
+    background: #f5f5f5;
+    transform: scale(1.1);
+}
+
+.modal-close-btn svg {
+    color: #000;
+}
+
+.modal-header {
+    padding: 48px 32px 32px;
+    text-align: center;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.modal-superamigo-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 0 auto 20px;
+    border: 3px solid #e5e5e5;
+}
+
+.modal-superamigo-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.modal-superamigo-avatar svg {
+    width: 100%;
+    height: 100%;
+    padding: 22px;
+    background: #fafafa;
+    color: #666;
+}
+
+.modal-superamigo-nombre {
+    font-size: 24px;
+    font-weight: 600;
+    color: #000;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.3px;
+}
+
+.modal-superamigo-rol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+    color: #666;
+    font-weight: 400;
+}
+
+.modal-superamigo-rol svg {
+    color: #10b981;
+}
+
+.modal-body {
+    padding: 32px;
+}
+
+.modal-info-section {
+    margin-bottom: 32px;
+}
+
+.modal-info-section:last-child {
+    margin-bottom: 0;
+}
+
+.modal-section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #717171;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.modal-section-title svg {
+    color: #000;
+    width: 16px;
+    height: 16px;
+}
+
+.modal-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.modal-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.modal-info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.modal-info-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #717171;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.modal-info-value {
+    font-size: 15px;
+    color: #222;
+    font-weight: 400;
+    word-break: break-word;
+}
+
+.modal-experiencia-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+}
+
+.experiencia-numero {
+    font-size: 32px;
+    font-weight: 600;
+    color: #000;
+    line-height: 1;
+}
+
+.experiencia-texto {
+    font-size: 14px;
+    color: #666;
+}
+
+.modal-footer {
+    padding: 24px 32px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.btn-modal-chat {
+    width: 100%;
+    padding: 14px 20px;
+    background: #000;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-modal-chat:hover {
+    background: #333;
+    transform: scale(1.02);
+}
+    margin-bottom: 8px;
+}
+
+.superamigo-detalle svg {
+    flex-shrink: 0;
+    stroke: #10b981;
+}
+
+.btn-rechazar {
+    background: #fff;
+    color: #666;
+    border: 2px solid #e0e0e0;
+}
+
+.btn-rechazar:hover {
+    background: #f5f5f5;
+    border-color: #000;
+    color: #000;
+}
+
+.btn-cotizar {
+    background: #f5f5f5;
+    color: #000;
+    border: 2px solid #e0e0e0;
+}
+
+.btn-cotizar:hover {
+    background: #fff;
+    border-color: #000;
+}
+
+.mascota-card {
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.mascota-card:hover {
+    border-color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.mascota-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mascota-foto-small {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e0e0e0;
+}
+
+.mascota-nombre {
+    font-size: 16px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 2px;
+}
+
+.mascota-raza-small {
+    font-size: 13px;
+    color: #666;
+}
+
+/* Ocultar sidebar de mensajes */
+.messages-sidebar {
+    display: none !important;
+}
+
+.cotizacion-card { background: #f9fafb; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.cotizacion-aprobada { border-color: #10b981; background: #ecfdf5; }
+.cotizacion-pendiente { border-color: #f59e0b; }
+.cotizacion-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.cotizacion-numero { font-weight: 700; color: #111827; }
+.cotizacion-estado { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #e5e7eb; }
+.btn-pagar-principal { transition: transform 0.2s; }
+.btn-pagar-principal:hover { transform: scale(1.02); box-shadow: 0 6px 20px rgba(255,56,92,0.4) !important; }
+
+
+/* Modal Cotizador */
+#cotizadorModal { display: none !important; }
+#cotizadorModal.show { display: flex !important; }
+
+/* Modal Confirmación */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+}
+.modal-overlay.show {
+    display: flex !important;
+}
+.modal-content {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 700px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    animation: modalSlideIn 0.3s ease-out;
+}
+@keyframes modalSlideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+.modal-header {
+    padding: 32px 32px 24px 32px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.modal-header h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #000;
+    display: flex;
+    align-items: center;
+}
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 32px;
+    color: #666;
+    cursor: pointer;
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+    line-height: 1;
+}
+.modal-close:hover {
+    background: #f5f5f5;
+    color: #000;
+}
+.modal-body {
+    padding: 24px 32px 32px 32px;
+}
+.modal-detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid #f5f5f5;
+    align-items: center;
+}
+.modal-detail-row:last-child {
+    border-bottom: none;
+}
+.modal-detail-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: #666;
+}
+.modal-detail-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+    text-align: right;
+}
+.modal-section {
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+.modal-section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #000;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+}
+.modal-total {
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 16px;
+}
+.modal-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.modal-total-label {
+    font-size: 17px;
+    font-weight: 600;
+    color: #000;
+}
+.modal-total-amount {
+    font-size: 32px;
+    font-weight: 700;
+    color: #000;
+}
+.modal-footer {
+    padding: 24px 32px 32px 32px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    gap: 12px;
+}
+.modal-btn {
+    flex: 1;
+    padding: 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.modal-btn-cancel {
+    background: #fff;
+    color: #666;
+}
+.modal-btn-cancel:hover {
+    background: #fafafa;
+    border-color: #000;
+    color: #000;
+}
+.modal-btn-confirm {
+    background: #000;
+    color: #fff;
+    border-color: #000;
+}
+.modal-btn-confirm:hover {
+    background: #333;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+.modal-btn-confirm:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Modal Ficha Mascota */
+.modal-mascota {
+    max-width: 900px;
+}
+.modal-mascota .modal-body {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+.mascota-header-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 24px;
+    border-radius: 12px;
+    color: white;
+    text-align: center;
+    margin-bottom: 24px;
+}
+.mascota-foto-grande {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid white;
+    margin: 0 auto 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.mascota-nombre-grande {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.mascota-raza {
+    font-size: 16px;
+    opacity: 0.9;
+}
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.info-card {
+    background: #f9fafb;
+    padding: 16px;
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+}
+.info-card-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+.info-card-label {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+.info-card-value {
+    font-size: 16px;
+    color: #111827;
+    font-weight: 600;
+}
+.badge-si {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #d1fae5;
+    color: #065f46;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.badge-no {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.alert-medicacion {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    padding: 16px;
+    border-radius: 8px;
+    margin-top: 16px;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="airbnb-layout">
+    
+    <!-- COLUMNA 1: Sidebar de Conversaciones (25%) -->
+    <div class="messages-sidebar">
+        <div class="messages-header">
+            <h2>Mensajes</h2>
+            <div class="messages-tabs">
+                <button class="tab-button active" data-filter="all">Todos</button>
+                <button class="tab-button" data-filter="unread">No leídos</button>
             </div>
-            <div class="text-sm text-ink-mute">Reserva <span class="font-bold text-ink">#{{ solicitud.numero_reserva }}</span></div>
         </div>
-    </header>
-
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
-        {% if messages %}<div class="mb-5 space-y-2">{% for m in messages %}
-            <div class="text-sm font-medium px-4 py-3 rounded-xl {% if m.tags == 'success' %}bg-emerald-50 text-emerald-700{% elif m.tags == 'error' %}bg-brand-50 text-brand-dark{% else %}bg-amber-50 text-amber-700{% endif %}">{{ m }}</div>
-        {% endfor %}</div>{% endif %}
-
-        <!-- estado header -->
-        <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
-            <div>
-                <h1 class="text-2xl font-extrabold">{{ solicitud.get_servicio_tipo_display }}</h1>
-                <p class="text-ink-soft text-sm mt-0.5">Solicitada el {{ solicitud.fecha_creacion|date:"d M Y" }}</p>
+        
+        <div class="messages-list">
+            <div class="message-item active">
+                <div class="message-avatar">
+                    {% if es_superamigo %}{{ solicitud.cliente.get_full_name.0|default:'C'|upper }}{% else %}{{ solicitud.superamigo.get_full_name.0|default:'S'|upper }}{% endif %}
+                </div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="message-name">{% if es_superamigo %}{{ solicitud.cliente.get_full_name|default:solicitud.cliente.username }}{% else %}{{ solicitud.superamigo.get_full_name|default:solicitud.superamigo.username }}{% endif %}</span>
+                        <span class="message-time">{{ solicitud.fecha_solicitud|timesince }}</span>
+                    </div>
+                    <div class="message-preview">{{ solicitud.get_servicio_tipo_display }} • {{ solicitud.fecha_inicio|date:"d M" }}</div>
+                </div>
             </div>
-            {% if solicitud.estado == 'pendiente' %}<span class="badge bg-amber-50 text-amber-700"><i class="fas fa-clock"></i> Pendiente</span>
-            {% elif solicitud.estado == 'confirmada_host' %}<span class="badge bg-brand-50 text-brand-dark"><i class="fas fa-hand-holding-dollar"></i> Por pagar</span>
-            {% elif solicitud.estado == 'confirmada_cliente' %}<span class="badge bg-sky-50 text-sky-600"><i class="fas fa-hourglass-half"></i> En proceso</span>
-            {% elif solicitud.estado == 'aceptada' %}<span class="badge bg-emerald-50 text-emerald-700"><i class="fas fa-circle-check"></i> Confirmada y pagada</span>
-            {% elif solicitud.estado == 'completada' %}<span class="badge" style="background:rgba(0,166,153,.12);color:#0d9488"><i class="fas fa-flag-checkered"></i> Completada</span>
-            {% else %}<span class="badge bg-[#f0f1f5] text-ink-mute"><i class="fas fa-ban"></i> {{ solicitud.get_estado_display }}</span>{% endif %}
         </div>
-
-        <div class="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
-            <div class="space-y-6">
-                <!-- resumen -->
-                <div class="card p-6">
-                    <div class="sect-t"><i class="fas fa-calendar-check"></i> Detalle de la reserva</div>
-                    <div class="row"><span class="k">Servicio</span><span class="v">{{ solicitud.get_servicio_tipo_display }}</span></div>
-                    <div class="row"><span class="k">Fechas</span><span class="v">{{ solicitud.fecha_inicio|date:"d M Y" }} – {{ solicitud.fecha_fin|date:"d M Y" }}</span></div>
-                    {% if solicitud.hora_inicio %}<div class="row"><span class="k">Horario</span><span class="v">{{ solicitud.hora_inicio }} – {{ solicitud.hora_fin }}</span></div>{% endif %}
-                    <div class="row"><span class="k">Duración</span><span class="v">{{ dias }} día{{ dias|pluralize }}</span></div>
-                    <div class="row"><span class="k">Mascotas</span><span class="v">{{ solicitud.numero_mascotas }}</span></div>
+    </div>
+    
+    <!-- COLUMNA 2: Chat Principal (45%) -->
+    <div class="chat-main">
+        <div class="chat-header">
+            <div class="chat-header-avatar">{% if es_superamigo %}{{ solicitud.cliente.get_full_name.0|default:'C'|upper }}{% else %}{{ solicitud.superamigo.get_full_name.0|default:'S'|upper }}{% endif %}</div>
+            <div class="chat-header-info">
+                <h3>{% if es_superamigo %}{{ solicitud.cliente.get_full_name|default:solicitud.cliente.username }}{% else %}{{ solicitud.superamigo.get_full_name|default:solicitud.superamigo.username }}{% endif %}</h3>
+                <p>{{ solicitud.get_servicio_tipo_display }} • {{ solicitud.fecha_inicio|date:"d M" }} - {{ solicitud.fecha_fin|date:"d M Y" }}</p>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message-bubble received">
+                <strong>Solicitud de reserva:</strong><br>
+                {{ solicitud.mensaje_cliente|linebreaks }}
+                <span class="message-bubble-time">{{ solicitud.fecha_solicitud|date:"d M Y, H:i" }}</span>
+            </div>
+            
+            {% for mensaje in mensajes %}
+            <div class="message-bubble {% if mensaje.remitente == request.user %}sent{% else %}received{% endif %}">
+                {{ mensaje.contenido|linebreaks }}
+                <span class="message-bubble-time">{{ mensaje.fecha_envio|date:"d M Y, H:i" }}{% if mensaje.remitente == request.user %}{% if mensaje.leido %} ✓✓{% else %} ✓{% endif %}{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="chat-input-container">
+            <form id="chatForm" method="post" onsubmit="return enviarMensaje();">
+                {% csrf_token %}
+                <div class="chat-input-wrapper">
+                    <textarea name="mensaje" class="chat-input" placeholder="Escribe un mensaje..." rows="1" id="messageInput"></textarea>
+                    <button type="button" class="chat-send-button" id="sendButton" onclick="enviarMensaje()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
                 </div>
-
-                <!-- mensaje del cliente / detalles -->
-                {% if solicitud.mensaje_cliente or solicitud.detalles_mascotas %}
-                <div class="card p-6">
-                    <div class="sect-t"><i class="fas fa-note-sticky"></i> Indicaciones</div>
-                    {% if solicitud.mensaje_cliente %}<p class="text-ink-soft leading-relaxed whitespace-pre-line">{{ solicitud.mensaje_cliente }}</p>{% endif %}
-                    {% if solicitud.detalles_mascotas %}<p class="text-ink-soft leading-relaxed whitespace-pre-line mt-3 pt-3 border-t border-[#f2f3f7]">{{ solicitud.detalles_mascotas }}</p>{% endif %}
+            </form>
+        </div>
+    </div>
+    
+    <!-- COLUMNA 3: Detalles y Cotizaciones -->
+    <div class="reservation-sidebar">
+        <div class="reservation-details">
+            <div class="reservation-header">
+                <h2>Detalles</h2>
+            </div>
+            
+            {% if solicitud.numero_reserva %}
+            <div class="reserva-numero-box">
+                <div class="reserva-numero-label">Número de Reserva</div>
+                <div class="reserva-numero-value">{{ solicitud.numero_reserva }}</div>
+            </div>
+            {% endif %}
+            
+            <!-- Estado Badge -->
+            <span class="estado-badge-detail {{ solicitud.estado }}">
+                {% if solicitud.estado == 'pendiente' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Pendiente
+                {% elif solicitud.estado == 'confirmada_host' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    Confirmada por Host
+                {% elif solicitud.estado == 'aceptada' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    Aceptada
+                {% elif solicitud.estado == 'completada' %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Completada
+                {% endif %}
+            </span>
+            
+            <!-- Botones de acción para SuperAmigo cuando está pendiente -->
+            {% if es_superamigo and solicitud.estado == 'pendiente' %}
+            <form method="POST" style="margin: 16px 0;">
+                {% csrf_token %}
+                <div style="display: flex; gap: 12px;">
+                    <button type="submit" name="aceptar" class="btn-action btn-aceptar" style="flex: 1; background: #00a680; color: white; border: none; padding: 14px 24px; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        Aceptar Solicitud
+                    </button>
+                    <button type="submit" name="rechazar" class="btn-action btn-rechazar" style="flex: 1; background: #fff; color: #222; border: 1px solid #ddd; padding: 14px 24px; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        Rechazar
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+            
+            <!-- Estado de pago para SuperAmigo -->
+            {% if es_superamigo %}
+                {% if solicitud.estado == 'pendiente' %}
+                <div class="estado-pago">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Esperando tu confirmación
+                </div>
+                {% elif solicitud.estado == 'confirmada_host' %}
+                <div class="estado-pago">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    Esperando pago del cliente
                 </div>
                 {% endif %}
-
-                <!-- cuidador (vista cliente) -->
-                {% if not es_superamigo and superamigo_info %}
-                <div class="card p-6">
-                    <div class="sect-t"><i class="fas fa-user-nurse"></i> Tu cuidador</div>
-                    <div class="flex items-center gap-4">
-                        <div class="w-14 h-14 rounded-2xl bg-brand text-white grid place-items-center text-xl font-extrabold overflow-hidden shrink-0">
-                            {% if superamigo_info.foto %}<img src="{{ superamigo_info.foto }}" onerror="this.remove()" class="w-full h-full object-cover">{% else %}{{ superamigo_info.nombre|first|upper }}{% endif %}
-                        </div>
-                        <div class="min-w-0">
-                            <div class="font-extrabold">{{ superamigo_info.nombre }}</div>
-                            <div class="text-sm text-ink-mute">{% if superamigo_info.valoracion %}<span class="text-amber">★</span> {{ superamigo_info.valoracion }} · {% endif %}{{ superamigo_info.ubicacion }}</div>
-                        </div>
-                        <a href="{% url 'perfil_superamigo' superamigo_info.id %}" class="ml-auto border border-[#e6e8ee] font-bold px-4 py-2 rounded-xl text-sm hover:bg-[#f7f8fb] shrink-0">Ver perfil</a>
+            {% endif %}
+            
+            <!-- Estado "Reservación Pagada" en verde cuando está aceptada -->
+            {% if solicitud.estado == 'aceptada' %}
+            <div class="estado-pago-completado">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                Reservación Pagada
+            </div>
+            
+            <!-- Check-in Countdown -->
+            <div class="checkin-countdown-box">
+                <div class="checkin-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>Check-in en:</span>
+                </div>
+                <div id="countdown-timer" class="countdown-timer" 
+                     data-checkin="{{ solicitud.fecha_inicio|date:'Y-m-d' }}"
+                     data-checkin-time="{% if solicitud.hora_inicio %}{{ solicitud.hora_inicio|time:'H:i' }}{% else %}00:00{% endif %}">
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="days">0</span>
+                        <span class="countdown-label">Días</span>
                     </div>
-                    {% if superamigo_info.telefono and solicitud.estado == 'aceptada' %}<div class="mt-4 text-sm text-ink-soft"><i class="fas fa-phone text-brand"></i> {{ superamigo_info.telefono }}</div>{% endif %}
+                    <div class="countdown-separator">:</div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="hours">00</span>
+                        <span class="countdown-label">Horas</span>
+                    </div>
+                    <div class="countdown-separator">:</div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="minutes">00</span>
+                        <span class="countdown-label">Minutos</span>
+                    </div>
+                    <div class="countdown-separator">:</div>
+                    <div class="countdown-item">
+                        <span class="countdown-number" id="seconds">00</span>
+                        <span class="countdown-label">Segundos</span>
+                    </div>
                 </div>
-                {% endif %}
-
-                <!-- mascotas (vista host) -->
-                {% if es_superamigo and mascotas_info %}
-                <div class="card p-6">
-                    <div class="sect-t"><i class="fas fa-paw"></i> Mascotas del cliente</div>
-                    <div class="space-y-4">
-                        {% for m in mascotas_info %}
-                        <div class="flex gap-3 pb-4 border-b border-[#f2f3f7] last:border-0 last:pb-0">
-                            <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand grid place-items-center overflow-hidden shrink-0">{% if m.foto_principal %}<img src="{{ m.foto_principal }}" onerror="this.remove()" class="w-full h-full object-cover">{% else %}<i class="fas {% if m.tipo == 'Gato' %}fa-cat{% else %}fa-dog{% endif %}"></i>{% endif %}</div>
-                            <div class="min-w-0">
-                                <div class="font-bold">{{ m.nombre }} <span class="text-ink-mute font-normal text-sm">· {{ m.tipo }} · {{ m.raza }}</span></div>
-                                <div class="text-sm text-ink-soft mt-0.5">{{ m.edad }} años · {{ m.peso }} kg · {{ m.sexo }}{% if m.consume_medicacion %} · <span class="text-brand">medicación</span>{% endif %}</div>
-                                {% if m.sobre_mascota %}<div class="text-xs text-ink-mute mt-1 line-clamp-2">{{ m.sobre_mascota }}</div>{% endif %}
+            </div>
+            
+            <!-- Recibo de Reserva -->
+            <div class="recibo-box" onclick="abrirModalRecibo()">
+                <div class="recibo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                </div>
+                <div class="recibo-content">
+                    <div class="recibo-title">Mi recibo de reserva</div>
+                    <div class="recibo-subtitle">Ver detalles completos y descargar PDF</div>
+                </div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </div>
+            {% endif %}
+            
+            <!-- Mensaje para cliente cuando está pendiente -->
+            {% if not es_superamigo and solicitud.estado == 'pendiente' %}
+            <div class="estado-pago">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                Esperando confirmación del host
+            </div>
+            {% endif %}
+            
+            <!-- Botón Pagar para Usuario cuando el host ya confirmó -->
+            {% if not es_superamigo and solicitud.estado == 'confirmada_host' %}
+            <button id="pagarReservaBtn" class="btn-action btn-pagar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                    <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+                Pagar Reservación
+            </button>
+            
+            <!-- Sección Código Promocional -->
+            <div class="promo-code-section">
+                <button type="button" class="promo-code-toggle" onclick="togglePromoCode()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    ¿Tienes un código promocional?
+                </button>
+                <div id="promoCodeForm" class="promo-code-form">
+                    <div class="promo-input-wrapper">
+                        <input type="text" id="promoCodeInput" class="promo-input" placeholder="Ingresa tu código" maxlength="20">
+                        <button type="button" class="promo-apply-btn" onclick="aplicarCodigo()">Aplicar</button>
+                    </div>
+                    <div id="promoMessage" style="margin-top: 8px; font-size: 13px;"></div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Información del ABCPet Amigo cuando la reserva está pagada -->
+            {% if solicitud.estado == 'aceptada' and superamigo_info %}
+            <div class="detail-section superamigo-confirmado">
+                <div class="detail-section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    Tu ABCPet Amigo
+                </div>
+                
+                <div class="superamigo-card-confirmado">
+                    {% if superamigo_info.foto_principal %}
+                    <div class="superamigo-foto">
+                        <img src="{{ superamigo_info.foto_principal }}" alt="{{ superamigo_info.nombre_completo }}">
+                    </div>
+                    {% endif %}
+                    
+                    <div class="superamigo-info">
+                        <h3 class="superamigo-nombre">{{ superamigo_info.nombre_completo }}</h3>
+                        
+                        {% if superamigo_info.ubicacion %}
+                        <div class="superamigo-detalle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            {{ superamigo_info.ubicacion }}
+                        </div>
+                        {% endif %}
+                        
+                        {% if superamigo_info.telefono %}
+                        <div class="superamigo-detalle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            {{ superamigo_info.telefono }}
+                        </div>
+                        {% endif %}
+                        
+                        {% if superamigo_info.experiencia_anos %}
+                        <div class="superamigo-detalle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                <path d="M12 2v20M2 12h20"></path>
+                            </svg>
+                            {{ superamigo_info.experiencia_anos }} años de experiencia
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Botón para coordinar -->
+                        <button type="button" class="btn-coordinar-reserva" onclick="mostrarModalSuperAmigo()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            Coordinar mi reserva
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Fechas -->
+            <div class="detail-section">
+                <div class="detail-section-title">Fechas y Duración</div>
+                
+                <div class="detail-item-box">
+                    <div class="detail-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </div>
+                    <div class="detail-text">
+                        <div class="detail-label">Inicio</div>
+                        <div class="detail-value">{{ solicitud.fecha_inicio|date:"d M Y" }}{% if solicitud.hora_inicio %} - {{ solicitud.hora_inicio|time:"H:i" }}{% endif %}</div>
+                    </div>
+                </div>
+                
+                <div class="detail-item-box">
+                    <div class="detail-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </div>
+                    <div class="detail-text">
+                        <div class="detail-label">Fin</div>
+                        <div class="detail-value">{{ solicitud.fecha_fin|date:"d M Y" }}{% if solicitud.hora_fin %} - {{ solicitud.hora_fin|time:"H:i" }}{% endif %}</div>
+                    </div>
+                </div>
+                
+                <div class="detail-item-box">
+                    <div class="detail-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
+                    <div class="detail-text">
+                        <div class="detail-label">Duración</div>
+                        <div class="detail-value">{{ solicitud.noches }} noche{{ solicitud.noches|pluralize }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Precio Total -->
+            <div class="precio-total-box">
+                <div class="precio-total-label">Total de la Reserva</div>
+                <div class="precio-total-value">${{ solicitud.precio_total|format_currency }}</div>
+                
+                <div class="precio-desglose">
+                    <div class="precio-desglose-item">
+                        <span class="precio-desglose-label">Servicio: {{ solicitud.get_servicio_tipo_display }}</span>
+                        <span class="precio-desglose-value">${{ solicitud.precio_total|format_currency }}</span>
+                    </div>
+                    <div class="precio-desglose-item">
+                        <span class="precio-desglose-label">Duración</span>
+                        <span class="precio-desglose-value">{{ solicitud.fecha_inicio|date:"d M" }} - {{ solicitud.fecha_fin|date:"d M Y" }}</span>
+                    </div>
+                    <div class="precio-desglose-item">
+                        <span class="precio-desglose-label">Mascotas</span>
+                        <span class="precio-desglose-value">{{ solicitud.numero_mascotas }} mascota{{ solicitud.numero_mascotas|pluralize }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mascotas -->
+            <div class="detail-section">
+                <div class="detail-section-title">Mascotas ({{ solicitud.numero_mascotas }})</div>
+                
+                {% if mascotas_info %}
+                    {% for mascota in mascotas_info %}
+                    <div class="mascota-card" onclick="abrirModalMascota({{ forloop.counter0 }})">
+                        <div class="mascota-card-header">
+                            {% if mascota.foto_principal %}
+                            <img src="{{ mascota.foto_principal }}" alt="{{ mascota.nombre }}" class="mascota-foto-small">
+                            {% else %}
+                            <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #000 0%, #333 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 18px; border: 2px solid #e0e0e0;">
+                                {{ mascota.nombre|first|upper }}
                             </div>
+                            {% endif %}
+                            <div style="flex: 1;">
+                                <div class="mascota-nombre">{{ mascota.nombre }}</div>
+                                <div class="mascota-raza-small">{{ mascota.tipo }} • {{ mascota.raza }}</div>
+                            </div>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
                         </div>
-                        {% endfor %}
                     </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación de Reserva (SuperAmigo) -->
+<div id="modalConfirmarReserva" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                Confirmar Reservación
+            </h3>
+            <button class="modal-close" onclick="cerrarModalConfirmar()">×</button>
+        </div>
+        
+        <div class="modal-body">
+            <div style="background: #fef3c7; border: 1px solid #f59e0b; padding: 16px; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: flex-start; gap: 12px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" width="20" height="20" style="flex-shrink: 0; margin-top: 2px;">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <div>
+                    <div style="font-size: 13px; color: #d97706; font-weight: 700;">Importante</div>
+                    <div style="font-size: 12px; color: #92400e; margin-top: 4px; line-height: 1.4;">Al confirmar, el cliente podrá proceder con el pago</div>
+                </div>
+            </div>
+            
+            <div class="modal-section">
+                <div class="modal-section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Información General
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Número de Reserva</span>
+                    <span class="modal-detail-value" style="font-family: monospace; color: #059669;">{{ solicitud.numero_reserva }}</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Cliente</span>
+                    <span class="modal-detail-value">{{ solicitud.cliente.get_full_name|default:solicitud.cliente.username }}</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Servicio</span>
+                    <span class="modal-detail-value">{{ solicitud.get_servicio_tipo_display }}</span>
+                </div>
+            </div>
+            
+            <div class="modal-section">
+                <div class="modal-section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    Fechas y Duración
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Fecha de Inicio</span>
+                    <span class="modal-detail-value">{{ solicitud.fecha_inicio|date:"d M Y" }}{% if solicitud.hora_inicio %} - {{ solicitud.hora_inicio|time:"H:i" }}{% endif %}</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Fecha de Fin</span>
+                    <span class="modal-detail-value">{{ solicitud.fecha_fin|date:"d M Y" }}{% if solicitud.hora_fin %} - {{ solicitud.hora_fin|time:"H:i" }}{% endif %}</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Duración</span>
+                    <span class="modal-detail-value">{{ solicitud.noches }} noche{{ solicitud.noches|pluralize }}</span>
+                </div>
+                {% if solicitud.horas_adicionales %}
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Horas Adicionales</span>
+                    <span class="modal-detail-value">{{ solicitud.horas_adicionales }} hora{{ solicitud.horas_adicionales|pluralize }}</span>
                 </div>
                 {% endif %}
-
-                <!-- chat -->
-                <div class="card p-6">
-                    <div class="sect-t"><i class="fas fa-comments"></i> Mensajes</div>
-                    <div class="space-y-3 max-h-96 overflow-y-auto pr-1" id="chat">
-                        {% for msg in mensajes %}
-                        <div class="flex {% if msg.remitente == request.user %}justify-end{% endif %}">
-                            <div class="bubble {% if msg.remitente == request.user %}me{% else %}them{% endif %}">
-                                {{ msg.contenido }}
-                                <div class="text-[10px] mt-1 {% if msg.remitente == request.user %}text-white/70{% else %}text-ink-mute{% endif %}">{{ msg.fecha_envio|date:"d M · H:i" }}</div>
-                            </div>
-                        </div>
-                        {% empty %}
-                        <p class="text-ink-mute text-sm text-center py-4">Aún no hay mensajes. Escribe para coordinar los detalles.</p>
-                        {% endfor %}
+            </div>
+            
+            <div class="modal-section">
+                <div class="modal-section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                        <circle cx="12" cy="10" r="3"></circle>
+                        <path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 6.9 8 11.7z"></path>
+                    </svg>
+                    Mascotas
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Cantidad</span>
+                    <span class="modal-detail-value">{{ solicitud.numero_mascotas }} mascota{{ solicitud.numero_mascotas|pluralize }}</span>
+                </div>
+                {% if solicitud.detalles_mascotas %}
+                <div style="margin-top: 12px; padding: 12px; background: #f9fafb; border-radius: 8px;">
+                    <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px; font-weight: 600;">Detalles:</div>
+                    <div style="font-size: 13px; color: #374151; white-space: pre-line;">{{ solicitud.detalles_mascotas }}</div>
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if solicitud.mensaje_cliente %}
+            <div class="modal-section">
+                <div class="modal-section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    Mensaje del Cliente
+                </div>
+                <div style="padding: 12px; background: #f9fafb; border-radius: 8px; border-left: 3px solid #10b981;">
+                    <div style="font-size: 13px; color: #374151; white-space: pre-line;">{{ solicitud.mensaje_cliente }}</div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="modal-section">
+                <div class="modal-section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display: inline-block; vertical-align: middle; margin-right: 8px;">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    Detalles Financieros
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Precio por noche</span>
+                    <span class="modal-detail-value">${{ solicitud.precio_por_noche|format_currency }}</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Número de noches × mascotas</span>
+                    <span class="modal-detail-value">{{ solicitud.noches }} × {{ solicitud.numero_mascotas }}</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Subtotal noches</span>
+                    <span class="modal-detail-value">${{ solicitud.precio_por_noche|mul:solicitud.noches|mul:solicitud.numero_mascotas|format_currency }}</span>
+                </div>
+                {% if solicitud.precio_horas_adicionales %}
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Horas Adicionales ({{ solicitud.horas_adicionales }}h)</span>
+                    <span class="modal-detail-value">${{ solicitud.precio_horas_adicionales|format_currency }}</span>
+                </div>
+                {% endif %}
+                <div class="modal-detail-row" style="padding-top: 16px; margin-top: 12px; border-top: 1px solid #e0e0e0;">
+                    <span class="modal-detail-label" style="font-weight: 700;">Subtotal Servicio</span>
+                    <span class="modal-detail-value" style="font-weight: 700;">${{ solicitud.precio_base|format_currency }}</span>
+                </div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Tarifa de Servicio ABCPet</span>
+                    <span class="modal-detail-value">${{ solicitud.tarifa_servicio|format_currency }}</span>
+                </div>
+                
+                <div class="modal-total">
+                    <div class="modal-total-row">
+                        <span class="modal-total-label">Total a cobrar al cliente</span>
+                        <span class="modal-total-amount">${{ solicitud.precio_total|format_currency }}</span>
                     </div>
-                    {% if chat_bloqueado %}
-                    <p class="text-sm text-ink-mute mt-4 text-center"><i class="fas fa-lock"></i> El chat está cerrado para esta reserva.</p>
-                    {% else %}
-                    <form method="post" class="flex items-center gap-2 mt-4 pt-4 border-t border-[#f2f3f7]">
-                        {% csrf_token %}
-                        <input name="mensaje" required placeholder="Escribe un mensaje..." class="flex-1 px-4 py-3 border border-[#e6e8ee] rounded-xl text-sm focus:outline-none focus:border-brand">
-                        <button class="btn-grad text-white w-11 h-11 rounded-xl grid place-items-center shrink-0"><i class="fas fa-paper-plane"></i></button>
-                    </form>
+                </div>
+            </div>
+                
+            <div style="background: #d1fae5; border: 1px solid #10b981; padding: 20px; border-radius: 12px; margin-bottom: 16px;">
+                <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" width="22" height="22" style="flex-shrink: 0; margin-top: 2px;">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <div style="flex: 1;">
+                        <div style="font-size: 14px; color: #059669; font-weight: 700; margin-bottom: 6px;">Tu ganancia (75% del subtotal)</div>
+                        <div style="font-size: 32px; font-weight: 700; color: #059669;">${{ solicitud.precio_base|mul:0.75|format_currency }}</div>
+                    </div>
+                </div>
+                
+                <div style="border-top: 1px solid #a7f3d0; padding-top: 12px;">
+                    <div style="font-size: 12px; color: #047857; margin-bottom: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Desglose</div>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; color: #047857; margin-bottom: 6px;">
+                        <span>• Subtotal servicio</span>
+                        <span style="font-weight: 600;">${{ solicitud.precio_base|format_currency }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; color: #047857; margin-bottom: 6px;">
+                        <span>• Tú recibes (75%)</span>
+                        <span style="font-weight: 700;">${{ solicitud.precio_base|mul:0.75|format_currency }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; color: #047857;">
+                        <span>• ABCPet comisión (25%)</span>
+                        <span style="font-weight: 600;">${{ solicitud.precio_base|mul:0.25|format_currency }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background: #fef3c7; border: 1px solid #f59e0b; padding: 14px; border-radius: 10px;">
+                <div style="font-size: 13px; color: #92400e; text-align: center; line-height: 1.5;">
+                    <strong>Nota:</strong> La tarifa de servicio de ${{ solicitud.tarifa_servicio|format_currency }} la paga el cliente y va completa a ABCPet
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-cancel" onclick="cerrarModalConfirmar()">Cancelar</button>
+            <button id="btnConfirmarFinal" class="modal-btn modal-btn-confirm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display: inline-block; vertical-align: middle; margin-right: 6px;">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                Confirmar Reservación
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ficha Completa de Mascota -->
+<div id="modalFichaMascota" class="modal-overlay">
+    <div class="modal-content modal-mascota">
+        <div class="modal-header">
+            <h3>🐾 Ficha Clínica de Mascota</h3>
+            <button class="modal-close" onclick="cerrarModalMascota()">×</button>
+        </div>
+        
+        <div class="modal-body">
+            <!-- Header con foto y nombre -->
+            <div class="mascota-header-card">
+                <img id="mascotaFotoModal" src="" alt="Foto mascota" class="mascota-foto-grande">
+                <div class="mascota-nombre-grande" id="mascotaNombreModal"></div>
+                <div class="mascota-raza" id="mascotaTipoRazaModal"></div>
+            </div>
+            
+            <!-- Grid de información básica -->
+            <div class="modal-section">
+                <div class="modal-section-title">📊 Información Básica</div>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-card-icon">🎂</div>
+                        <div class="info-card-label">Edad</div>
+                        <div class="info-card-value" id="mascotaEdadModal"></div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-icon">⚖️</div>
+                        <div class="info-card-label">Peso</div>
+                        <div class="info-card-value" id="mascotaPesoModal"></div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-icon">⚧</div>
+                        <div class="info-card-label">Sexo</div>
+                        <div class="info-card-value" id="mascotaSexoModal"></div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-icon">⚡</div>
+                        <div class="info-card-label">Nivel de Energía</div>
+                        <div class="info-card-value" id="mascotaEnergiaModal"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Salud -->
+            <div class="modal-section">
+                <div class="modal-section-title">🏥 Información de Salud</div>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-card-label">Vacunas al día</div>
+                        <div id="mascotaVacunasModal"></div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-label">Microchip</div>
+                        <div id="mascotaMicrochipModal"></div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-label">Esterilizado</div>
+                        <div id="mascotaEsterilizadoModal"></div>
+                    </div>
+                </div>
+                
+                <div id="mascotaMedicacionContainer" style="display: none;">
+                    <div class="alert-medicacion">
+                        <div style="font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                            <span style="font-size: 20px;">💊</span>
+                            <span>Consume Medicación</span>
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <strong>Medicamentos:</strong> <span id="mascotaMedicamentosModal"></span>
+                        </div>
+                        <div>
+                            <strong>Detalles:</strong> <span id="mascotaDetallesMedicacionModal"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-detail-row" style="margin-top: 16px;">
+                    <span class="modal-detail-label">Información Veterinaria</span>
+                    <div id="mascotaVeterinarioModal" style="color: #374151; font-size: 14px; margin-top: 4px;"></div>
+                </div>
+            </div>
+            
+            <!-- Comportamiento -->
+            <div class="modal-section">
+                <div class="modal-section-title">🎭 Comportamiento</div>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-card-label">Amigable con niños</div>
+                        <div id="mascotaNinosModal"></div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-label">Amigable con perros</div>
+                        <div id="mascotaPerrosModal"></div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-label">Puede estar solo</div>
+                        <div id="mascotaSoloModal"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alimentación -->
+            <div class="modal-section">
+                <div class="modal-section-title">🍖 Alimentación</div>
+                <div class="modal-detail-row">
+                    <span class="modal-detail-label">Horarios de alimentación</span>
+                    <div id="mascotaAlimentacionModal" style="color: #374151; font-size: 14px; margin-top: 4px; white-space: pre-wrap;"></div>
+                </div>
+            </div>
+            
+            <!-- Sobre la mascota -->
+            <div class="modal-section">
+                <div class="modal-section-title">📝 Sobre la Mascota</div>
+                <div id="mascotaSobreModal" style="color: #374151; font-size: 14px; line-height: 1.6; white-space: pre-wrap;"></div>
+            </div>
+            
+            <!-- Información adicional -->
+            <div class="modal-section" id="mascotaAlgoMasContainer" style="display: none;">
+                <div class="modal-section-title">ℹ️ Información Adicional</div>
+                <div id="mascotaAlgoMasModal" style="color: #374151; font-size: 14px; line-height: 1.6; white-space: pre-wrap;"></div>
+            </div>
+            
+            <!-- Galería de fotos -->
+            <div class="modal-section" id="mascotaGaleriaContainer" style="display: none;">
+                <div class="modal-section-title">📸 Galería de Fotos</div>
+                <div id="mascotaGaleriaModal" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px;"></div>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-cancel" onclick="cerrarModalMascota()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+console.log('🔍 SCRIPT PRINCIPAL INICIANDO - Línea 2545');
+
+// DEBUGGING - Capturar errores globales
+window.addEventListener('error', function(e) {
+    console.error('❌❌❌ ERROR GLOBAL CAPTURADO:', e.message);
+    console.error('Archivo:', e.filename);
+    console.error('Línea:', e.lineno, 'Columna:', e.colno);
+    console.error('Stack:', e.error);
+});
+
+console.log('🔍 Error handler instalado');
+
+// Variables globales
+var solicitudId = {{ solicitud.id }};
+console.log('🔍 solicitudId definido:', solicitudId);
+
+var csrftoken = '{{ csrf_token }}';
+console.log('🔍 csrftoken definido');
+
+var esSuperAmigo = {% if es_superamigo %}true{% else %}false{% endif %};
+console.log('🔍 esSuperAmigo definido:', esSuperAmigo);
+
+var estadoSolicitud = '{{ solicitud.estado }}';
+console.log('🔍 estadoSolicitud definido:', estadoSolicitud);
+
+console.log('✅ Chat inicializado');
+console.log('📋 Solicitud ID:', solicitudId);
+console.log('👤 Es SuperAmigo:', esSuperAmigo);
+console.log('📊 Estado solicitud:', estadoSolicitud);
+console.log('👤 Usuario actual:', '{{ request.user.username }}');
+
+// Función principal para enviar mensajes
+window.enviarMensaje = function() {
+    console.log('📤 Intentando enviar mensaje...');
+    console.log('👤 Enviando como:', esSuperAmigo ? 'SuperAmigo' : 'Cliente');
+    console.log('📊 Estado actual:', estadoSolicitud);
+    
+    var input = document.getElementById('messageInput');
+    var sendButton = document.getElementById('sendButton');
+    
+    if (!input) {
+        console.error('❌ No se encontró el campo de mensaje');
+        return false;
+    }
+    
+    var mensaje = input.value.trim();
+    if (!mensaje) {
+        console.warn('⚠️ Mensaje vacío');
+        input.focus();
+        return false;
+    }
+    
+    console.log('✅ Mensaje válido:', mensaje);
+    
+    // Deshabilitar botón y input mientras se envía
+    if (sendButton) sendButton.disabled = true;
+    input.disabled = true;
+    
+    var csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+    if (!csrfInput) {
+        console.error('❌ No se encontró CSRF token');
+        if (sendButton) sendButton.disabled = false;
+        input.disabled = false;
+        return false;
+    }
+    
+    var formData = new FormData();
+    formData.append('mensaje', mensaje);
+    formData.append('csrfmiddlewaretoken', csrfInput.value);
+    
+    console.log('📡 Enviando solicitud AJAX...');
+    
+    fetch(window.location.href, {
+        method: 'POST',
+        body: formData,
+        headers: {'X-Requested-With': 'XMLHttpRequest'}
+    })
+    .then(function(r) { 
+        console.log('📥 Respuesta recibida:', r.status);
+        return r.json(); 
+    })
+    .then(function(data) {
+        console.log('📦 Datos recibidos:', data);
+        console.log('📦 Success:', data.success);
+        console.log('📦 Data completa:', JSON.stringify(data));
+        
+        if (data.success) {
+            console.log('✅ Mensaje enviado exitosamente');
+            console.log('👤 Enviado por:', esSuperAmigo ? 'SuperAmigo' : 'Cliente');
+            
+            // Limpiar input
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Cargar nuevos mensajes inmediatamente desde el servidor
+            cargarNuevosMensajes();
+        } else {
+            console.error('❌ Error del servidor:', data.error || data.message);
+            console.error('❌ Estado solicitud:', estadoSolicitud);
+            console.error('❌ Usuario:', esSuperAmigo ? 'SuperAmigo' : 'Cliente');
+            alert('Error al enviar: ' + (data.error || data.message || 'Error desconocido'));
+        }
+    })
+    .catch(function(err) {
+        console.error('❌ Error de red:', err);
+        console.error('❌ Stack:', err.stack);
+        alert('Error de conexión. Por favor, intenta nuevamente.');
+    })
+    .finally(function() {
+        // Re-habilitar botón e input
+        if (sendButton) sendButton.disabled = false;
+        input.disabled = false;
+        input.focus();
+    });
+    
+    return false;
+};
+
+console.log('Función definida. Tipo:', typeof window.enviarMensaje);
+console.log('SCRIPT COMPLETADO');
+
+
+function scrollToBottom(smooth = false) {
+    var chat = document.getElementById('chatMessages');
+    if (chat) {
+        if (smooth) {
+            chat.scrollTo({
+                top: chat.scrollHeight,
+                behavior: 'smooth'
+            });
+        } else {
+            chat.scrollTop = chat.scrollHeight;
+        }
+    }
+}
+
+// Auto-resize del textarea
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('✅ DOM cargado');
+    
+    // Scroll inicial al cargar la página
+    setTimeout(function() {
+        scrollToBottom(false);
+    }, 100);
+    
+    var input = document.getElementById('messageInput');
+    if (input) {
+        input.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                console.log('⌨️ Enter presionado');
+                enviarMensaje();
+            }
+        });
+    }
+    
+    console.log('✅ Event listeners agregados correctamente');
+});
+
+function aprobarCotizacion(id) {
+    if (!confirm('¿Aprobar esta cotización?')) return;
+    fetch('/aprobar-cotizacion/' + id + '/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrftoken, 'Content-Type': 'application/json' }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) { if (data.success) location.reload(); else alert('Error'); })
+    .catch(function() { alert('Error'); });
+}
+
+function rechazarCotizacion(id) {
+    if (!confirm('¿Rechazar esta cotización?')) return;
+    fetch('/rechazar-cotizacion/' + id + '/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrftoken, 'Content-Type': 'application/json' }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) { if (data.success) location.reload(); else alert('Error'); })
+    .catch(function() { alert('Error'); });
+}
+
+function procesarPago(id) {
+    window.location.href = '/pagar-cotizacion/' + id + '/';
+}
+
+// Sistema de chat en tiempo real con polling mejorado
+var ultimoMensajeId = 0;
+var mensajesCargados = new Set();
+
+// Obtener el ID del último mensaje visible
+function obtenerUltimoMensajeId() {
+    var mensajes = document.querySelectorAll('.message-bubble');
+    if (mensajes.length > 0) {
+        // Intentar obtener el ID del último mensaje desde un atributo data
+        var ultimo = mensajes[mensajes.length - 1];
+        return ultimo.dataset.messageId || ultimoMensajeId;
+    }
+    return ultimoMensajeId;
+}
+
+// Cargar nuevos mensajes
+function cargarNuevosMensajes() {
+    fetch('/api/mensajes/' + solicitudId + '/ultimos/', { 
+        headers: { 'X-CSRFToken': csrftoken } 
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.mensajes && data.mensajes.length > 0) {
+            var chat = document.getElementById('chatMessages');
+            var hayNuevos = false;
+            
+            data.mensajes.forEach(function(msg) {
+                // Usar un identificador único basado en contenido + fecha
+                var msgKey = msg.contenido + '_' + msg.fecha;
+                
+                if (!mensajesCargados.has(msgKey)) {
+                    mensajesCargados.add(msgKey);
+                    var div = document.createElement('div');
+                    div.className = 'message-bubble ' + (msg.es_mio ? 'sent' : 'received');
+                    div.innerHTML = msg.contenido.replace(/\n/g, '<br>') + 
+                                  '<span class="message-bubble-time">' + msg.fecha + 
+                                  (msg.es_mio ? (msg.leido ? ' ✓✓' : ' ✓') : '') + '</span>';
+                    chat.appendChild(div);
+                    hayNuevos = true;
+                }
+            });
+            
+            if (hayNuevos) {
+                scrollToBottom();
+            }
+        }
+    })
+    .catch(function(err) { console.error('Error al cargar mensajes:', err); });
+}
+
+// Inicializar mensajes cargados con los existentes
+document.addEventListener('DOMContentLoaded', function() {
+    var mensajesExistentes = document.querySelectorAll('.message-bubble');
+    mensajesExistentes.forEach(function(msg) {
+        var contenido = msg.textContent.split('\n')[0]; // Obtener solo el contenido sin timestamp
+        var timeEl = msg.querySelector('.message-bubble-time');
+        var time = timeEl ? timeEl.textContent : '';
+        var msgKey = contenido + '_' + time;
+        mensajesCargados.add(msgKey);
+    });
+});
+
+// Polling cada 3 segundos
+// Polling más rápido para chat en tiempo real (cada 1 segundo)
+setInterval(cargarNuevosMensajes, 1000);
+
+scrollToBottom();
+
+// Funciones del modal
+function abrirModalConfirmar() {
+    document.getElementById('modalConfirmarReserva').classList.add('show');
+}
+
+function cerrarModalConfirmar() {
+    document.getElementById('modalConfirmarReserva').classList.remove('show');
+}
+
+// Cerrar modal al hacer clic fuera
+document.addEventListener('click', function(e) {
+    var modal = document.getElementById('modalConfirmarReserva');
+    if (e.target === modal) {
+        cerrarModalConfirmar();
+    }
+});
+
+// Debug
+console.log('SolicitudId:', solicitudId);
+console.log('CSRF Token:', csrftoken);
+
+// Confirmar reserva (SuperAmigo)
+var confirmarReservaBtn = document.getElementById('confirmarReservaBtn');
+console.log('Botón confirmar encontrado:', confirmarReservaBtn);
+
+if (confirmarReservaBtn) {
+    console.log('Agregando event listener al botón de confirmar');
+    confirmarReservaBtn.addEventListener('click', function() {
+        console.log('Click en confirmar reserva - abriendo modal');
+        abrirModalConfirmar();
+    });
+} else {
+    console.error('NO se encontró el botón confirmarReservaBtn');
+}
+
+// Botón final de confirmación en el modal
+const btnConfirmarFinal = document.getElementById('btnConfirmarFinal');
+if (btnConfirmarFinal) {
+    btnConfirmarFinal.addEventListener('click', function() {
+        this.disabled = true;
+        this.textContent = 'Confirmando...';
+        
+        console.log('Enviando fetch a:', '/reserva/' + solicitudId + '/confirmar-host/');
+        
+        fetch('/reserva/' + solicitudId + '/confirmar-host/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(function(r) {
+            console.log('Respuesta recibida:', r.status);
+            return r.json();
+        })
+        .then(function(data) {
+            console.log('Data recibida:', data);
+            if (data.success) {
+                cerrarModalConfirmar();
+                alert('Reserva confirmada exitosamente\n\nNúmero de reserva: ' + data.numero_reserva);
+                location.reload();
+            } else {
+                alert('Error: ' + (data.error || 'No se pudo confirmar la reserva'));
+                btn.disabled = false;
+                btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display: inline-block; vertical-align: middle; margin-right: 6px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>Confirmar Reservación';
+            }
+        })
+        .catch(function(err) {
+            console.error('Error en fetch:', err);
+            alert('Error al confirmar la reserva: ' + err.message);
+            btn.disabled = false;
+            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display: inline-block; vertical-align: middle; margin-right: 6px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>Confirmar Reservación';
+        });
+    });
+}
+
+// Confirmar y pagar (Cliente)
+var confirmarYPagarBtn = document.getElementById('confirmarYPagarBtn');
+if (confirmarYPagarBtn) {
+    confirmarYPagarBtn.addEventListener('click', function() {
+        var total = {{ solicitud.precio_total|floatformat:0 }};
+        var saldo = {% if user_wallet %}{{ user_wallet.saldo|floatformat:0 }}{% else %}0{% endif %};
+        
+        if (saldo < total) {
+            alert('⚠️ Saldo insuficiente\n\nTu saldo: $' + saldo.toLocaleString() + ' CLP\nNecesitas: $' + total.toLocaleString() + ' CLP\n\nPor favor recarga tu billetera ABCPet.');
+            return;
+        }
+        
+        if (!confirm('¿Confirmar y pagar esta reserva con tus créditos ABCPet?\n\nTotal a pagar: $' + total.toLocaleString() + ' CLP\nTu saldo actual: $' + saldo.toLocaleString() + ' CLP\nSaldo después del pago: $' + (saldo - total).toLocaleString() + ' CLP')) return;
+        
+        this.disabled = true;
+        this.textContent = 'Procesando pago...';
+        
+        fetch('/reserva/' + solicitudId + '/confirmar-cliente/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                alert('🎉 ¡Reserva confirmada y pagada!\n\nNúmero de reserva: ' + data.numero_reserva + '\nSaldo restante: $' + Math.floor(data.saldo_restante).toLocaleString() + ' CLP');
+                location.reload();
+            } else {
+                alert('Error: ' + (data.error || 'No se pudo procesar el pago'));
+                this.disabled = false;
+                this.textContent = '💳 Confirmar y Pagar con Créditos ABCPet';
+            }
+        })
+        .catch(err => {
+            alert('Error al procesar el pago');
+            console.error(err);
+            this.disabled = false;
+            this.textContent = '💳 Confirmar y Pagar con Créditos ABCPet';
+        });
+    });
+}
+
+// Array de datos de mascotas
+var mascotasData = [];
+{% if mascotas_info %}
+mascotasData = [
+    {% for mascota in mascotas_info %}
+    {
+        nombre: "{{ mascota.nombre|escapejs }}",
+        tipo: "{{ mascota.tipo|escapejs }}",
+        raza: "{{ mascota.raza|default:'Sin especificar'|escapejs }}",
+        edad: "{{ mascota.edad|escapejs }}",
+        peso: "{{ mascota.peso|escapejs }}",
+        sexo: "{{ mascota.sexo|escapejs }}",
+        esterilizado: {{ mascota.esterilizado|yesno:"true,false,false" }},
+        vacunas_al_dia: {{ mascota.vacunas_al_dia|yesno:"true,false,false" }},
+        con_microchip: {{ mascota.con_microchip|yesno:"true,false,false" }},
+        amigable_con_ninos: {{ mascota.amigable_con_ninos|yesno:"true,false,false" }},
+        amigable_con_perros: {{ mascota.amigable_con_perros|yesno:"true,false,false" }},
+        nivel_energia: "{{ mascota.nivel_energia|default:'Sin especificar'|escapejs }}",
+        horarios_alimentacion: "{{ mascota.horarios_alimentacion|default:'Sin especificar'|escapejs }}",
+        puede_dejar_solo: {{ mascota.puede_dejar_solo|yesno:"true,false,false" }},
+        consume_medicacion: {{ mascota.consume_medicacion|yesno:"true,false,false" }},
+        medicamentos: "{{ mascota.medicamentos|default:'Sin especificar'|escapejs }}",
+        detalles_medicacion: "{{ mascota.detalles_medicacion|default:'Sin especificar'|escapejs }}",
+        informacion_veterinaria: "{{ mascota.informacion_veterinaria|default:'Sin información'|escapejs }}",
+        sobre_mascota: "{{ mascota.sobre_mascota|default:'Sin información adicional'|escapejs }}",
+        algo_mas_saber: "{{ mascota.algo_mas_saber|default:''|escapejs }}",
+        foto_principal: "{{ mascota.foto_principal }}",
+        fotos: [
+            {% for foto in mascota.fotos %}
+            "{{ foto }}"{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+{% endif %}
+
+// Funciones del modal de mascota
+function abrirModalMascota(index) {
+    if (index < 0 || index >= mascotasData.length) {
+        console.error('Índice de mascota inválido:', index);
+        return;
+    }
+    
+    var mascota = mascotasData[index];
+    
+    // Header con foto y nombre
+    document.getElementById('mascotaFotoModal').src = mascota.foto_principal || '/static/images/default-pet.png';
+    document.getElementById('mascotaNombreModal').textContent = mascota.nombre;
+    document.getElementById('mascotaTipoRazaModal').textContent = mascota.tipo + ' • ' + mascota.raza;
+    
+    // Información básica
+    document.getElementById('mascotaEdadModal').textContent = mascota.edad;
+    document.getElementById('mascotaPesoModal').textContent = mascota.peso;
+    document.getElementById('mascotaSexoModal').textContent = mascota.sexo;
+    document.getElementById('mascotaEnergiaModal').textContent = mascota.nivel_energia;
+    
+    // Salud
+    document.getElementById('mascotaVacunasModal').innerHTML = mascota.vacunas_al_dia ? 
+        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+    document.getElementById('mascotaMicrochipModal').innerHTML = mascota.con_microchip ? 
+        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+    document.getElementById('mascotaEsterilizadoModal').innerHTML = mascota.esterilizado ? 
+        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+    
+    // Medicación
+    const medicacionContainer = document.getElementById('mascotaMedicacionContainer');
+    if (mascota.consume_medicacion) {
+        document.getElementById('mascotaMedicamentosModal').textContent = mascota.medicamentos;
+        document.getElementById('mascotaDetallesMedicacionModal').textContent = mascota.detalles_medicacion;
+        medicacionContainer.style.display = 'block';
+    } else {
+        medicacionContainer.style.display = 'none';
+    }
+    
+    document.getElementById('mascotaVeterinarioModal').textContent = mascota.informacion_veterinaria;
+    
+    // Comportamiento
+    document.getElementById('mascotaNinosModal').innerHTML = mascota.amigable_con_ninos ? 
+        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+    document.getElementById('mascotaPerrosModal').innerHTML = mascota.amigable_con_perros ? 
+        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+    document.getElementById('mascotaSoloModal').innerHTML = mascota.puede_dejar_solo ? 
+        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+    
+    // Alimentación
+    document.getElementById('mascotaAlimentacionModal').textContent = mascota.horarios_alimentacion;
+    
+    // Sobre la mascota
+    document.getElementById('mascotaSobreModal').textContent = mascota.sobre_mascota;
+    
+    // Información adicional
+    const algoMasContainer = document.getElementById('mascotaAlgoMasContainer');
+    if (mascota.algo_mas_saber && mascota.algo_mas_saber.trim() !== '') {
+        document.getElementById('mascotaAlgoMasModal').textContent = mascota.algo_mas_saber;
+        algoMasContainer.style.display = 'block';
+    } else {
+        algoMasContainer.style.display = 'none';
+    }
+    
+    // Galería de fotos
+    var galeriaContainer = document.getElementById('mascotaGaleriaContainer');
+    var galeriaModal = document.getElementById('mascotaGaleriaModal');
+    if (mascota.fotos && mascota.fotos.length > 0) {
+        var fotosHTML = '';
+        for (var i = 0; i < mascota.fotos.length; i++) {
+            var foto = mascota.fotos[i];
+            fotosHTML += '<img src="' + foto + '" alt="Foto mascota" style="width: 100%; height: 120px; object-fit: cover; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer;" onclick="window.open(\'' + foto + '\', \'_blank\')">';
+        }
+        galeriaModal.innerHTML = fotosHTML;
+        galeriaContainer.style.display = 'block';
+    } else {
+        galeriaContainer.style.display = 'none';
+    }
+    
+    // Mostrar modal
+    document.getElementById('modalFichaMascota').classList.add('show');
+}
+
+function cerrarModalMascota() {
+    document.getElementById('modalFichaMascota').classList.remove('show');
+}
+
+// Cerrar modal al hacer clic fuera
+document.addEventListener('click', function(e) {
+    var modalMascota = document.getElementById('modalFichaMascota');
+    if (e.target === modalMascota) {
+        cerrarModalMascota();
+    }
+});
+
+</script>
+
+<!-- Modal Cotizador (SuperAmigo) -->
+{% if es_superamigo %}
+<div id="cotizadorModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background:#111827; color:white; width:720px; max-width:95%; border-radius:12px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0;">Enviar Cotización</h3>
+            <button id="cerrarCotizador" style="background:none; border:none; color:#f3f4f6; font-size:20px; cursor:pointer;">✕</button>
+        </div>
+        <form id="cotizadorForm">
+            {% csrf_token %}
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <label style="display:block;">Precio por noche
+                    <input name="precio_por_noche" type="number" step="1" min="0" required style="width:100%; padding:8px; border-radius:8px; border:1px solid #374151; background:#0b1220; color:white;">
+                </label>
+                <label style="display:block;">Horas adicionales
+                    <input name="horas_adicionales" type="number" step="0.5" min="0" value="0" style="width:100%; padding:8px; border-radius:8px; border:1px solid #374151; background:#0b1220; color:white;">
+                </label>
+                <label style="display:block;">Precio horas adicionales
+                    <input name="precio_horas_adicionales" type="number" step="1" min="0" value="0" style="width:100%; padding:8px; border-radius:8px; border:1px solid #374151; background:#0b1220; color:white;">
+                </label>
+                <label style="display:block;">Descuento monto (opcional)
+                    <input name="descuento_monto" type="number" step="1" min="0" value="0" style="width:100%; padding:8px; border-radius:8px; border:1px solid #374151; background:#0b1220; color:white;">
+                </label>
+            </div>
+            <label style="display:block; margin-top:10px;">Mensaje al cliente
+                <textarea name="mensaje_superamigo" rows="4" style="width:100%; padding:8px; border-radius:8px; border:1px solid #374151; background:#0b1220; color:white;"></textarea>
+            </label>
+            <div style="display:flex; gap:10px; margin-top:12px;">
+                <button type="submit" style="flex:1; padding:12px; background:#10b981; color:black; border-radius:10px; font-weight:700; border:none;">Enviar cotización</button>
+                <button type="button" id="cancelarCotizacion" style="flex:1; padding:12px; background:#374151; color:white; border-radius:10px; font-weight:700; border:none;">Cancelar</button>
+            </div>
+            <div id="cotizadorError" style="color:#fecaca; margin-top:8px; display:none;"></div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<script>
+// Inicialización común para todos los usuarios
+console.log('Script de página de detalle iniciado');
+
+// Modal cotizador (solo para SuperAmigos)
+{% if es_superamigo %}
+(function() {
+    var abrirBtn = document.getElementById('abrirCotizadorBtn');
+    var modal = document.getElementById('cotizadorModal');
+    var cerrarBtn = document.getElementById('cerrarCotizador');
+    var cancelarBtn = document.getElementById('cancelarCotizacion');
+    var cotizadorForm = document.getElementById('cotizadorForm');
+    var cotizadorError = document.getElementById('cotizadorError');
+
+    if (abrirBtn) {
+        abrirBtn.addEventListener('click', function() { 
+            modal.classList.add('show');
+        });
+    }
+    if (cerrarBtn) {
+        cerrarBtn.addEventListener('click', function() { 
+            modal.classList.remove('show');
+        });
+    }
+    if (cancelarBtn) {
+        cancelarBtn.addEventListener('click', function() { 
+            modal.classList.remove('show');
+        });
+    }
+
+    // Cerrar al hacer click fuera del modal
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.classList.remove('show');
+            }
+        });
+    }
+
+    if (cotizadorForm) {
+        cotizadorForm.addEventListener('submit', function(e){
+            e.preventDefault();
+            cotizadorError.style.display = 'none';
+
+            var formData = new FormData(cotizadorForm);
+            // Enviar via fetch a la ruta crear_cotizacion
+            fetch('{% url "crear_cotizacion" solicitud.id %}', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: new URLSearchParams(Array.from(formData.entries()))
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    // Mostrar éxito y recargar para ver la cotización
+                    modal.classList.remove('show');
+                    location.reload();
+                } else {
+                    cotizadorError.textContent = data.error || 'Error al crear cotización';
+                    cotizadorError.style.display = 'block';
+                }
+            })
+            .catch(function(err) {
+                cotizadorError.textContent = 'Error de red';
+                cotizadorError.style.display = 'block';
+            });
+        });
+    }
+})();
+{% endif %}
+
+// Toggle del código promocional
+function togglePromoCode() {
+    var form = document.getElementById('promoCodeForm');
+    form.classList.toggle('active');
+}
+
+// Aplicar código promocional
+function aplicarCodigo() {
+    var input = document.getElementById('promoCodeInput');
+    var codigo = input.value.trim().toUpperCase();
+    var messageDiv = document.getElementById('promoMessage');
+    
+    if (!codigo) {
+        messageDiv.style.color = '#dc2626';
+        messageDiv.textContent = 'Por favor ingresa un código';
+        return;
+    }
+    
+    messageDiv.style.color = '#666';
+    messageDiv.textContent = 'Validando código...';
+    
+    // Aquí irá la llamada a la API para validar el código
+    fetch('/api/validar-codigo-promo/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            codigo: codigo,
+            reserva_id: {{ solicitud.id }}
+        })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.success) {
+            messageDiv.style.color = '#10b981';
+            messageDiv.textContent = '✓ Código aplicado: ' + data.descuento + '% de descuento';
+            // Actualizar el precio mostrado
+            setTimeout(function() { location.reload(); }, 1500);
+        } else {
+            messageDiv.style.color = '#dc2626';
+            messageDiv.textContent = '✗ ' + (data.error || 'Código inválido');
+        }
+    })
+    .catch(function(err) {
+        messageDiv.style.color = '#dc2626';
+        messageDiv.textContent = '✗ Error al validar el código';
+    });
+}
+
+// Función para procesar el pago con Transbank
+document.addEventListener('DOMContentLoaded', function() {
+    var btnPagar = document.getElementById('pagarReservaBtn');
+    if (btnPagar) {
+        btnPagar.addEventListener('click', function() {
+            var btn = this;
+            var originalText = btn.innerHTML;
+            
+            // Confirmar pago
+            if (!confirm('¿Deseas proceder con el pago de ${{ solicitud.precio_total|floatformat:0 }} a través de Transbank?')) {
+                return;
+            }
+            
+            // Deshabilitar botón
+            btn.disabled = true;
+            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10"></circle></svg> Procesando...';
+            btn.style.opacity = '0.6';
+            
+            // Iniciar pago con Transbank
+            fetch('{% url "iniciar_pago_reserva" solicitud.id %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(function(r) {
+                if (!r.ok) {
+                    return r.json().then(function(err) {
+                        throw new Error(err.error || 'Error al procesar el pago');
+                    });
+                }
+                return r.json();
+            })
+            .then(function(data) {
+                console.log('Respuesta de servidor:', data);
+                if (data.success && data.payment_url && data.token) {
+                    // Crear formulario para redirigir a Transbank con POST
+                    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="20 6 9 17 4 12"></polyline></svg> Redirigiendo a Transbank...';
+                    console.log('Redirigiendo a:', data.payment_url);
+                    console.log('Token:', data.token);
+                    
+                    // Crear formulario oculto para POST a Transbank
+                    var form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = data.payment_url;
+                    
+                    var tokenInput = document.createElement('input');
+                    tokenInput.type = 'hidden';
+                    tokenInput.name = 'token_ws';
+                    tokenInput.value = data.token;
+                    
+                    form.appendChild(tokenInput);
+                    document.body.appendChild(form);
+                    
+                    // Submit el formulario
+                    setTimeout(function() {
+                        form.submit();
+                    }, 500);
+                } else {
+                    console.error('Respuesta sin payment_url o token:', data);
+                    throw new Error(data.error || 'Error al iniciar el pago');
+                }
+            })
+            .catch(function(err) {
+                alert('Error: ' + err.message);
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                btn.style.opacity = '1';
+            });
+        });
+    }
+});
+
+// Agregar estilo de animación de spin para el loading
+var style = document.createElement('style');
+style.textContent = '@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }';
+document.head.appendChild(style);
+
+// Función para mostrar/ocultar modal del SuperAmigo
+function mostrarModalSuperAmigo() {
+    document.getElementById('modalSuperAmigo').style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function cerrarModalSuperAmigo() {
+    document.getElementById('modalSuperAmigo').style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// Cerrar modal al hacer click fuera
+document.addEventListener('click', function(e) {
+    var modal = document.getElementById('modalSuperAmigo');
+    if (e.target === modal) {
+        cerrarModalSuperAmigo();
+    }
+});
+</script>
+
+<!-- Modal información completa del SuperAmigo -->
+{% if solicitud.estado == 'aceptada' and superamigo_info %}
+<div id="modalSuperAmigo" class="modal-superamigo">
+    <div class="modal-superamigo-content">
+        <button class="modal-close-btn" onclick="cerrarModalSuperAmigo()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        
+        <div class="modal-header">
+            <div class="modal-superamigo-avatar">
+                {% if superamigo_info.foto_principal %}
+                <img src="{{ superamigo_info.foto_principal }}" alt="{{ superamigo_info.nombre_completo }}">
+                {% else %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                {% endif %}
+            </div>
+            <h2 class="modal-superamigo-nombre">{{ superamigo_info.nombre_completo }}</h2>
+            <p class="modal-superamigo-rol">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M12 2v20M2 12h20"></path>
+                </svg>
+                ABCPet Amigo Verificado
+            </p>
+        </div>
+        
+        <div class="modal-body">
+            <div class="modal-info-section">
+                <h3 class="modal-section-title">
+                    Información de Contacto
+                </h3>
+                
+                <div class="modal-info-grid">
+                    {% if superamigo_info.email %}
+                    <div class="modal-info-item">
+                        <span class="modal-info-label">Email</span>
+                        <span class="modal-info-value">{{ superamigo_info.email }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if superamigo_info.telefono %}
+                    <div class="modal-info-item">
+                        <span class="modal-info-label">Teléfono</span>
+                        <span class="modal-info-value">{{ superamigo_info.telefono }}</span>
+                    </div>
                     {% endif %}
                 </div>
             </div>
-
-            <!-- sidebar: precio + acciones -->
-            <div class="lg:sticky lg:top-24 h-fit space-y-4">
-                <div class="card p-6">
-                    <div class="font-extrabold text-lg mb-4">Resumen de pago</div>
-                    <div class="space-y-1 text-sm">
-                        {% if solicitud.precio_por_noche %}<div class="row"><span class="k">$<span data-price="{{ solicitud.precio_por_noche|floatformat:0 }}"></span> × {{ solicitud.noches }} noche{{ solicitud.noches|pluralize }}</span><span class="v">$<span data-price="{{ solicitud.precio_base|floatformat:0 }}"></span></span></div>{% endif %}
-                        {% if solicitud.precio_horas_adicionales %}<div class="row"><span class="k">Horas adicionales</span><span class="v">$<span data-price="{{ solicitud.precio_horas_adicionales|floatformat:0 }}"></span></span></div>{% endif %}
-                        <div class="row"><span class="k">Tarifa de servicio</span><span class="v">$<span data-price="{{ solicitud.tarifa_servicio|floatformat:0 }}"></span></span></div>
+            
+            <div class="modal-info-section">
+                <h3 class="modal-section-title">
+                    Ubicación
+                </h3>
+                
+                <div class="modal-info-grid">
+                    {% if superamigo_info.direccion %}
+                    <div class="modal-info-item full-width">
+                        <span class="modal-info-label">Dirección</span>
+                        <span class="modal-info-value">{{ superamigo_info.direccion }}</span>
                     </div>
-                    <div class="border-t border-[#f0f1f5] mt-3 pt-3 flex justify-between items-baseline">
-                        <span class="font-extrabold">Total</span><span class="text-2xl font-extrabold">$<span data-price="{{ solicitud.precio_total|floatformat:0 }}"></span></span>
+                    {% endif %}
+                    
+                    {% if superamigo_info.comuna %}
+                    <div class="modal-info-item">
+                        <span class="modal-info-label">Comuna</span>
+                        <span class="modal-info-value">{{ superamigo_info.comuna }}</span>
                     </div>
-
-                    <!-- ACCIONES -->
-                    {% if not es_superamigo %}
-                        {% if solicitud.estado == 'confirmada_host' %}
-                        <button id="payBtn" class="btn-grad text-white font-bold w-full py-4 rounded-xl mt-5 flex items-center justify-center gap-2"><i class="fas fa-lock"></i> Pagar reserva</button>
-                        <div class="flex items-center justify-center gap-2 text-xs text-ink-mute mt-3"><i class="fas fa-shield-halved text-teal"></i> Pago seguro con WebPay Plus</div>
-                        {% elif solicitud.estado == 'pendiente' %}
-                        <div class="mt-5 text-center text-sm text-ink-soft bg-amber-50 text-amber-700 rounded-xl py-3 px-4"><i class="fas fa-clock"></i> Esperando que el cuidador confirme</div>
-                        {% elif solicitud.estado == 'aceptada' %}
-                        <div class="mt-5 text-center text-sm bg-emerald-50 text-emerald-700 rounded-xl py-3 px-4"><i class="fas fa-circle-check"></i> Reserva pagada y confirmada</div>
-                        {% elif solicitud.estado == 'completada' %}
-                        <div class="mt-5 text-center text-sm rounded-xl py-3 px-4" style="background:rgba(0,166,153,.12);color:#0d9488"><i class="fas fa-flag-checkered"></i> Servicio completado</div>
-                        {% else %}
-                        <div class="mt-5 text-center text-sm text-ink-mute bg-[#f5f6f9] rounded-xl py-3 px-4">{{ solicitud.get_estado_display }}</div>
-                        {% endif %}
-                    {% else %}
-                        {% if solicitud.estado == 'pendiente' %}
-                        <form method="post" action="{% url 'confirmar_reserva_host' solicitud.id %}" class="mt-5">
-                            {% csrf_token %}
-                            <button class="btn-grad text-white font-bold w-full py-4 rounded-xl flex items-center justify-center gap-2"><i class="fas fa-check"></i> Confirmar solicitud</button>
-                        </form>
-                        <p class="text-xs text-ink-mute text-center mt-2">El cliente podrá pagar una vez confirmes.</p>
-                        {% elif solicitud.estado == 'confirmada_host' %}
-                        <div class="mt-5 text-center text-sm bg-brand-50 text-brand-dark rounded-xl py-3 px-4"><i class="fas fa-hourglass-half"></i> Esperando el pago del cliente</div>
-                        {% elif solicitud.estado == 'aceptada' %}
-                        <div class="mt-5 text-center text-sm bg-emerald-50 text-emerald-700 rounded-xl py-3 px-4"><i class="fas fa-circle-check"></i> Reserva pagada</div>
-                        {% else %}
-                        <div class="mt-5 text-center text-sm text-ink-mute bg-[#f5f6f9] rounded-xl py-3 px-4">{{ solicitud.get_estado_display }}</div>
-                        {% endif %}
+                    {% endif %}
+                    
+                    {% if superamigo_info.region %}
+                    <div class="modal-info-item">
+                        <span class="modal-info-label">Región</span>
+                        <span class="modal-info-value">{{ superamigo_info.region }}</span>
+                    </div>
                     {% endif %}
                 </div>
             </div>
+            
+            {% if superamigo_info.experiencia_anos %}
+            <div class="modal-info-section">
+                <h3 class="modal-section-title">
+                    Experiencia
+                </h3>
+                
+                <div class="modal-experiencia-badge">
+                    <span class="experiencia-numero">{{ superamigo_info.experiencia_anos }}</span>
+                    <span class="experiencia-texto">Años cuidando mascotas</span>
+                </div>
+            </div>
+            {% endif %}
         </div>
-        <div class="h-10"></div>
-    </main>
+        
+        <div class="modal-footer">
+            <button class="btn-modal-chat" onclick="cerrarModalSuperAmigo()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                Enviar Mensaje
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
 
-    <script>
-        document.querySelectorAll('[data-price]').forEach(el=>{const n=parseInt(el.dataset.price||'0',10);el.textContent=isNaN(n)?'0':n.toLocaleString('es-CL');});
-        const chat=document.getElementById('chat'); if(chat) chat.scrollTop=chat.scrollHeight;
-        function getCookie(n){const v=document.cookie.match('(^|;)\\s*'+n+'\\s*=\\s*([^;]+)');return v?v.pop():'';}
-        const pb=document.getElementById('payBtn');
-        if(pb){pb.addEventListener('click',async()=>{
-            pb.disabled=true;const old=pb.innerHTML;pb.innerHTML='<i class="fas fa-spinner fa-spin"></i> Conectando con WebPay...';
-            try{
-                const res=await fetch('{% url "iniciar_pago_reserva" solicitud.id %}',{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken'),'X-Requested-With':'XMLHttpRequest'}});
-                const data=await res.json();
-                if(data.success&&data.payment_url){window.location.href=data.payment_url;}
-                else{alert(data.error||'No se pudo iniciar el pago.');pb.disabled=false;pb.innerHTML=old;}
-            }catch(e){alert('Error de conexión con el pago.');pb.disabled=false;pb.innerHTML=old;}
-        });}
-    </script>
-</body>
-</html>
+<!-- Modal Recibo de Reserva -->
+{% if solicitud.estado == 'aceptada' %}
+<div id="modal-recibo" class="modal-recibo">
+    <div class="modal-recibo-content">
+        <div class="modal-recibo-header">
+            <h3>Mi Recibo de Reserva</h3>
+            <button class="modal-close-btn" onclick="cerrarModalRecibo()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="modal-recibo-body">
+            <!-- Información General -->
+            <div class="recibo-section">
+                <h4 class="recibo-section-title">INFORMACIÓN GENERAL</h4>
+                <div class="recibo-info-grid">
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">NÚMERO DE RESERVA</span>
+                        <span class="recibo-value">#{{ solicitud.numero_reserva }}</span>
+                    </div>
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">ESTADO</span>
+                        <span class="recibo-value recibo-badge-success">Confirmada</span>
+                    </div>
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">CLIENTE</span>
+                        <span class="recibo-value">{{ solicitud.cliente.get_full_name|default:solicitud.cliente.email }}</span>
+                    </div>
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">CORREO</span>
+                        <span class="recibo-value">{{ solicitud.cliente.email }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fechas y Duración -->
+            <div class="recibo-section">
+                <h4 class="recibo-section-title">FECHAS Y DURACIÓN</h4>
+                <div class="recibo-info-grid">
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">CHECK-IN</span>
+                        <span class="recibo-value">
+                            {{ solicitud.fecha_inicio|date:"d/m/Y" }}
+                            {% if solicitud.hora_inicio %} {{ solicitud.hora_inicio|time:"H:i" }}{% endif %}
+                        </span>
+                    </div>
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">CHECK-OUT</span>
+                        <span class="recibo-value">
+                            {{ solicitud.fecha_fin|date:"d/m/Y" }}
+                            {% if solicitud.hora_fin %} {{ solicitud.hora_fin|time:"H:i" }}{% endif %}
+                        </span>
+                    </div>
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">DURACIÓN</span>
+                        <span class="recibo-value">
+                            {% if solicitud.noches %}
+                                {{ solicitud.noches }} noche(s)
+                            {% else %}
+                                {{ solicitud.calcular_dias }} día(s)
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">TIPO DE SERVICIO</span>
+                        <span class="recibo-value">{{ solicitud.get_servicio_tipo_display }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mascotas -->
+            <div class="recibo-section">
+                <h4 class="recibo-section-title">MASCOTAS</h4>
+                <div class="recibo-pets-list">
+                    {% for mascota in solicitud.mascotas.all %}
+                    <div class="recibo-pet-item">
+                        <div class="recibo-pet-icon">
+                            {% if mascota.tipo_mascota == 'Perro' %}
+                            🐕
+                            {% elif mascota.tipo_mascota == 'Gato' %}
+                            🐈
+                            {% else %}
+                            🐾
+                            {% endif %}
+                        </div>
+                        <div class="recibo-pet-info">
+                            <span class="recibo-pet-name">{{ mascota.nombre_mascota }}</span>
+                            <span class="recibo-pet-details">{{ mascota.tipo_mascota }} • {{ mascota.raza|default:"Sin raza" }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Pago y Transacción -->
+            <div class="recibo-section">
+                <h4 class="recibo-section-title">PAGO Y TRANSACCIÓN</h4>
+                <div class="recibo-info-grid">
+                    {% if solicitud.transbank_transaction_id %}
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">ID TRANSACCIÓN</span>
+                        <span class="recibo-value recibo-mono">{{ solicitud.transbank_transaction_id }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">MÉTODO DE PAGO</span>
+                        <span class="recibo-value">Transbank WebPay Plus</span>
+                    </div>
+                    <div class="recibo-info-item">
+                        <span class="recibo-label">FECHA DE PAGO</span>
+                        <span class="recibo-value">{{ solicitud.fecha_actualizacion|date:"d/m/Y H:i" }}</span>
+                    </div>
+                    <div class="recibo-info-item recibo-total-item">
+                        <span class="recibo-label">TOTAL PAGADO</span>
+                        <span class="recibo-value recibo-total-value">{{ solicitud.precio_total|format_currency }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SuperAmigo -->
+            {% if superamigo_info %}
+            <div class="recibo-section">
+                <h4 class="recibo-section-title">SUPERAMIGO ANFITRIÓN</h4>
+                <div class="recibo-superamigo-card">
+                    {% if superamigo_info.foto_principal %}
+                    <img src="{{ superamigo_info.foto_principal }}" alt="{{ superamigo_info.nombre_completo }}" class="recibo-superamigo-avatar">
+                    {% else %}
+                    <div class="recibo-superamigo-avatar-placeholder">
+                        {{ superamigo_info.nombre_completo|first }}
+                    </div>
+                    {% endif %}
+                    <div class="recibo-superamigo-info">
+                        <span class="recibo-superamigo-name">{{ superamigo_info.nombre_completo }}</span>
+                        <span class="recibo-superamigo-location">📍 {{ superamigo_info.ubicacion }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="modal-recibo-footer">
+            <button class="btn-descargar-pdf" onclick="descargarReciboPDF()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Descargar PDF
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+// Inicialización de scripts adicionales
+console.log('Scripts adicionales cargados');
+
+// ============================================
+// COUNTDOWN TIMER PARA CHECK-IN
+// ============================================
+{% if solicitud.estado == 'aceptada' %}
+(function() {
+    const countdownElement = document.getElementById('countdown-timer');
+    if (!countdownElement) return;
+
+    const dateStr = countdownElement.getAttribute('data-checkin');
+    const timeStr = countdownElement.getAttribute('data-checkin-time');
+    const checkinDate = new Date(dateStr + 'T' + timeStr + ':00');
+    
+    function updateCountdown() {
+        const now = new Date();
+        const diff = checkinDate - now;
+
+        if (diff <= 0) {
+            // Check-in ya pasó
+            countdownElement.innerHTML = '<div class="countdown-completed">✅ Check-in completado</div>';
+            return;
+        }
+
+        // Calcular tiempo restante
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        // Actualizar DOM
+        document.getElementById('days').textContent = String(days).padStart(2, '0');
+        document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+        document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    // Actualizar inmediatamente y luego cada segundo
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+})();
+{% endif %}
+
+// ============================================
+// FUNCIONES DEL MODAL DE RECIBO
+// ============================================
+function abrirModalRecibo() {
+    const modal = document.getElementById('modal-recibo');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function cerrarModalRecibo() {
+    const modal = document.getElementById('modal-recibo');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// Cerrar al hacer click fuera del modal
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('modal-recibo');
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                cerrarModalRecibo();
+            }
+        });
+    }
+});
+
+// ============================================
+// FUNCIÓN DE DESCARGA DE PDF
+// ============================================
+function descargarReciboPDF() {
+    // Redirigir a la vista de descarga de PDF
+    window.location.href = '{% url "descargar_recibo_pdf" solicitud.id %}';
+}
+</script>
+
+{% endblock %}
