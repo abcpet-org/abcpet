@@ -1822,7 +1822,7 @@ html, body {
             </div>
             
             {% for mensaje in mensajes %}
-            <div class="message-bubble {% if mensaje.remitente == request.user %}sent{% else %}received{% endif %}">
+            <div class="message-bubble {% if mensaje.remitente == request.user %}sent{% else %}received{% endif %}" data-message-id="{{ mensaje.id }}">
                 {{ mensaje.contenido|linebreaks }}
                 <span class="message-bubble-time">{{ mensaje.fecha_envio|date:"d M Y, H:i" }}{% if mensaje.remitente == request.user %}{% if mensaje.leido %} ✓✓{% else %} ✓{% endif %}{% endif %}</span>
             </div>
@@ -2760,15 +2760,16 @@ function cargarNuevosMensajes() {
             var hayNuevos = false;
             
             data.mensajes.forEach(function(msg) {
-                // Usar un identificador único basado en contenido + fecha
-                var msgKey = msg.contenido + '_' + msg.fecha;
-                
+                // Deduplicar por ID de mensaje (robusto)
+                var msgKey = String(msg.id);
+
                 if (!mensajesCargados.has(msgKey)) {
                     mensajesCargados.add(msgKey);
                     var div = document.createElement('div');
                     div.className = 'message-bubble ' + (msg.es_mio ? 'sent' : 'received');
-                    div.innerHTML = msg.contenido.replace(/\n/g, '<br>') + 
-                                  '<span class="message-bubble-time">' + msg.fecha + 
+                    div.dataset.messageId = msg.id;
+                    div.innerHTML = msg.contenido.replace(/\n/g, '<br>') +
+                                  '<span class="message-bubble-time">' + msg.fecha +
                                   (msg.es_mio ? (msg.leido ? ' ✓✓' : ' ✓') : '') + '</span>';
                     chat.appendChild(div);
                     hayNuevos = true;
@@ -2785,13 +2786,9 @@ function cargarNuevosMensajes() {
 
 // Inicializar mensajes cargados con los existentes
 document.addEventListener('DOMContentLoaded', function() {
-    var mensajesExistentes = document.querySelectorAll('.message-bubble');
+    var mensajesExistentes = document.querySelectorAll('.message-bubble[data-message-id]');
     mensajesExistentes.forEach(function(msg) {
-        var contenido = msg.textContent.split('\n')[0]; // Obtener solo el contenido sin timestamp
-        var timeEl = msg.querySelector('.message-bubble-time');
-        var time = timeEl ? timeEl.textContent : '';
-        var msgKey = contenido + '_' + time;
-        mensajesCargados.add(msgKey);
+        mensajesCargados.add(String(msg.dataset.messageId));
     });
 });
 
