@@ -76,6 +76,11 @@
     .message-bubble.sent{align-self:flex-end;background:var(--grad-brand);color:#fff;border-bottom-right-radius:5px}
     .message-bubble-time{display:block;font-size:11px;margin-top:5px;opacity:.6}
     .message-bubble.sent .message-bubble-time{color:#fff;opacity:.85}
+    .message-bubble.pending{opacity:.72}
+    .message-bubble.failed{background:#fef2f2!important;color:#b91c1c!important;border:1px solid #fecaca;cursor:pointer}
+    .message-bubble.failed .message-bubble-time{color:#b91c1c;opacity:1}
+    .message-bubble.new-in{animation:bubbleIn .18s ease-out}
+    @keyframes bubbleIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
     .typing-indicator{display:flex;align-items:center;gap:8px;padding:4px 22px 2px;font-size:12.5px;color:var(--mute);font-weight:600}
     .typing-dots{display:inline-flex;gap:3px}
@@ -1101,91 +1106,88 @@ console.log('📊 Estado solicitud:', estadoSolicitud);
 console.log('👤 Usuario actual:', '{{ request.user.username }}');
 
 // Función principal para enviar mensajes
+function escaparHtml(t) {
+    var d = document.createElement('div');
+    d.textContent = t;
+    return d.innerHTML;
+}
+
+// Envío con UI optimista: el mensaje aparece al instante y el POST va en segundo plano
 window.enviarMensaje = function() {
-    console.log('📤 Intentando enviar mensaje...');
-    console.log('👤 Enviando como:', esSuperAmigo ? 'SuperAmigo' : 'Cliente');
-    console.log('📊 Estado actual:', estadoSolicitud);
-    
     var input = document.getElementById('messageInput');
-    var sendButton = document.getElementById('sendButton');
-    
-    if (!input) {
-        console.error('❌ No se encontró el campo de mensaje');
-        return false;
-    }
-    
+    if (!input) return false;
+
     var mensaje = input.value.trim();
-    if (!mensaje) {
-        console.warn('⚠️ Mensaje vacío');
-        input.focus();
-        return false;
-    }
-    
-    console.log('✅ Mensaje válido:', mensaje);
-    
-    // Deshabilitar botón y input mientras se envía
-    if (sendButton) sendButton.disabled = true;
-    input.disabled = true;
-    
+    if (!mensaje) { input.focus(); return false; }
+
     var csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
-    if (!csrfInput) {
-        console.error('❌ No se encontró CSRF token');
-        if (sendButton) sendButton.disabled = false;
-        input.disabled = false;
-        return false;
-    }
-    
+    if (!csrfInput) { console.error('No se encontró CSRF token'); return false; }
+
+    var chat = document.getElementById('chatMessages');
+
+    // 1) Pintar la burbuja de inmediato (optimista)
+    var burbuja = document.createElement('div');
+    burbuja.className = 'message-bubble sent pending';
+    var tempId = 'tmp-' + Date.now() + '-' + Math.round(Math.random() * 1e6);
+    burbuja.dataset.tempId = tempId;
+    burbuja.innerHTML = escaparHtml(mensaje).replace(/\n/g, '<br>') +
+        '<span class="message-bubble-time"><i class="fas fa-clock" style="font-size:9px;opacity:.8"></i></span>';
+    chat.appendChild(burbuja);
+    scrollToBottom();
+
+    // 2) Limpiar input al instante y mantener el foco (sin bloquear)
+    input.value = '';
+    input.style.height = 'auto';
+    input.focus();
+
+    var tiempoSpan = burbuja.querySelector('.message-bubble-time');
+
+    // 3) Enviar en segundo plano
     var formData = new FormData();
     formData.append('mensaje', mensaje);
     formData.append('csrfmiddlewaretoken', csrfInput.value);
-    
-    console.log('📡 Enviando solicitud AJAX...');
-    
+
     fetch(window.location.href, {
         method: 'POST',
         body: formData,
         headers: {'X-Requested-With': 'XMLHttpRequest'}
     })
-    .then(function(r) { 
-        console.log('📥 Respuesta recibida:', r.status);
-        return r.json(); 
-    })
+    .then(function(r) { return r.json(); })
     .then(function(data) {
-        console.log('📦 Datos recibidos:', data);
-        console.log('📦 Success:', data.success);
-        console.log('📦 Data completa:', JSON.stringify(data));
-        
-        if (data.success) {
-            console.log('✅ Mensaje enviado exitosamente');
-            console.log('👤 Enviado por:', esSuperAmigo ? 'SuperAmigo' : 'Cliente');
-            
-            // Limpiar input
-            input.value = '';
-            input.style.height = 'auto';
-            
-            // Cargar nuevos mensajes inmediatamente desde el servidor
-            cargarNuevosMensajes();
+        if (data && data.success) {
+            burbuja.classList.remove('pending');
+            if (data.id) {
+                // Si el polling ya insertó la versión real, quitar la optimista
+                if (mensajesCargados.has(String(data.id))) {
+                    burbuja.remove();
+                    return;
+                }
+                mensajesCargados.add(String(data.id));
+                burbuja.dataset.messageId = data.id;
+            }
+            if (tiempoSpan) tiempoSpan.innerHTML = (data.fecha || '') + ' ✓';
         } else {
-            console.error('❌ Error del servidor:', data.error || data.message);
-            console.error('❌ Estado solicitud:', estadoSolicitud);
-            console.error('❌ Usuario:', esSuperAmigo ? 'SuperAmigo' : 'Cliente');
-            alert('Error al enviar: ' + (data.error || data.message || 'Error desconocido'));
+            burbuja.classList.add('failed');
+            if (tiempoSpan) tiempoSpan.textContent = 'No se pudo enviar · toca para reintentar';
+            burbuja.onclick = function() { reintentarMensaje(burbuja, mensaje); };
         }
     })
-    .catch(function(err) {
-        console.error('❌ Error de red:', err);
-        console.error('❌ Stack:', err.stack);
-        alert('Error de conexión. Por favor, intenta nuevamente.');
-    })
-    .finally(function() {
-        // Re-habilitar botón e input
-        if (sendButton) sendButton.disabled = false;
-        input.disabled = false;
-        input.focus();
+    .catch(function() {
+        burbuja.classList.add('failed');
+        if (tiempoSpan) tiempoSpan.textContent = 'Sin conexión · toca para reintentar';
+        burbuja.onclick = function() { reintentarMensaje(burbuja, mensaje); };
     });
-    
+
     return false;
 };
+
+// Reintentar un mensaje fallido
+function reintentarMensaje(burbuja, mensaje) {
+    burbuja.remove();
+    var input = document.getElementById('messageInput');
+    if (input) { input.value = mensaje; }
+    enviarMensaje();
+}
 
 console.log('Función definida. Tipo:', typeof window.enviarMensaje);
 console.log('SCRIPT COMPLETADO');
@@ -1293,7 +1295,7 @@ function cargarNuevosMensajes() {
                 if (!mensajesCargados.has(msgKey)) {
                     mensajesCargados.add(msgKey);
                     var div = document.createElement('div');
-                    div.className = 'message-bubble ' + (msg.es_mio ? 'sent' : 'received');
+                    div.className = 'message-bubble new-in ' + (msg.es_mio ? 'sent' : 'received');
                     div.dataset.messageId = msg.id;
                     div.innerHTML = msg.contenido.replace(/\n/g, '<br>') +
                                   '<span class="message-bubble-time">' + msg.fecha +

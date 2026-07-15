@@ -4007,7 +4007,12 @@ def detalle_reserva(request, solicitud_id):
                     
                     if is_ajax:
                         print(f"✅ Devolviendo JSON response")
-                        return JsonResponse({'success': True, 'message': 'Mensaje enviado'})
+                        return JsonResponse({
+                            'success': True,
+                            'message': 'Mensaje enviado',
+                            'id': nuevo_mensaje.id,
+                            'fecha': nuevo_mensaje.fecha_envio.strftime('%d %b %Y, %H:%M'),
+                        })
                     
                     messages.success(request, 'Mensaje enviado')
                     return redirect('detalle_reserva', solicitud_id=solicitud_id)
