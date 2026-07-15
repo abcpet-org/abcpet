@@ -228,8 +228,21 @@
     .recibo-total-value{font-size:20px;font-weight:800;color:var(--brand-dark)}
     .experiencia-numero{font-size:20px;font-weight:800;color:var(--ink)}
     .experiencia-texto{font-size:12px;color:var(--mute)}
-    .badge-si{color:var(--green-tx);font-weight:700}
-    .badge-no{color:var(--mute);font-weight:700}
+    .badge-si{display:inline-flex;align-items:center;gap:5px;background:#dcfce7;color:#166534;font-weight:700;font-size:12px;padding:4px 11px;border-radius:999px}
+    .badge-no{display:inline-flex;align-items:center;gap:5px;background:#f0f1f5;color:#8A8598;font-weight:700;font-size:12px;padding:4px 11px;border-radius:999px}
+    /* Modal ficha de mascota */
+    .modal-pet{max-width:480px;position:relative}
+    .pet-modal-head{text-align:center;padding:26px 22px 4px}
+    .pet-modal-foto{width:88px;height:88px;border-radius:50%;object-fit:cover;margin:0 auto 12px;border:3px solid #fff;box-shadow:0 10px 24px -10px rgba(24,20,35,.35);background:var(--bg)}
+    .pet-modal-nombre{margin:0;font-size:20px;font-weight:800}
+    .pet-modal-raza{font-size:13.5px;color:var(--mute);font-weight:600;margin-top:2px}
+    .modal-section-title i{color:var(--brand);font-size:13px}
+    .pet-note{background:var(--bg);border-radius:12px;padding:12px;margin-top:10px}
+    .pet-note-label{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--mute);font-weight:700;margin-bottom:4px}
+    .pet-note-text{font-size:14px;color:var(--soft);line-height:1.6;white-space:pre-wrap;word-break:break-word}
+    .pet-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+    .pet-gallery img{width:100%;height:110px;object-fit:cover;border-radius:12px;cursor:pointer;transition:.15s}
+    .pet-gallery img:hover{transform:scale(1.03)}
 
     /* ===== MODALES (genérico + superamigo) ===== */
     .modal-overlay{position:fixed;inset:0;background:rgba(24,20,35,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
@@ -948,133 +961,75 @@
 
 <!-- Modal Ficha Completa de Mascota -->
 <div id="modalFichaMascota" class="modal-overlay">
-    <div class="modal-content modal-mascota">
-        <div class="modal-header">
-            <h3>🐾 Ficha Clínica de Mascota</h3>
-            <button class="modal-close" onclick="cerrarModalMascota()">×</button>
+    <div class="modal-content modal-pet">
+        <button class="modal-close" onclick="cerrarModalMascota()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+
+        <div class="pet-modal-head">
+            <img id="mascotaFotoModal" src="" alt="" class="pet-modal-foto">
+            <h2 class="pet-modal-nombre" id="mascotaNombreModal"></h2>
+            <div class="pet-modal-raza" id="mascotaTipoRazaModal"></div>
         </div>
-        
+
         <div class="modal-body">
-            <!-- Header con foto y nombre -->
-            <div class="mascota-header-card">
-                <img id="mascotaFotoModal" src="" alt="Foto mascota" class="mascota-foto-grande">
-                <div class="mascota-nombre-grande" id="mascotaNombreModal"></div>
-                <div class="mascota-raza" id="mascotaTipoRazaModal"></div>
-            </div>
-            
-            <!-- Grid de información básica -->
             <div class="modal-section">
-                <div class="modal-section-title">📊 Información Básica</div>
+                <div class="modal-section-title"><i class="fas fa-circle-info"></i> Información básica</div>
                 <div class="info-grid">
-                    <div class="info-card">
-                        <div class="info-card-icon">🎂</div>
-                        <div class="info-card-label">Edad</div>
-                        <div class="info-card-value" id="mascotaEdadModal"></div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-card-icon">⚖️</div>
-                        <div class="info-card-label">Peso</div>
-                        <div class="info-card-value" id="mascotaPesoModal"></div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-card-icon">⚧</div>
-                        <div class="info-card-label">Sexo</div>
-                        <div class="info-card-value" id="mascotaSexoModal"></div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-card-icon">⚡</div>
-                        <div class="info-card-label">Nivel de Energía</div>
-                        <div class="info-card-value" id="mascotaEnergiaModal"></div>
-                    </div>
+                    <div class="info-card"><div class="info-card-icon"><i class="fas fa-cake-candles"></i></div><div class="info-card-label">Edad</div><div class="info-card-value" id="mascotaEdadModal"></div></div>
+                    <div class="info-card"><div class="info-card-icon"><i class="fas fa-weight-hanging"></i></div><div class="info-card-label">Peso</div><div class="info-card-value" id="mascotaPesoModal"></div></div>
+                    <div class="info-card"><div class="info-card-icon"><i class="fas fa-venus-mars"></i></div><div class="info-card-label">Sexo</div><div class="info-card-value" id="mascotaSexoModal"></div></div>
+                    <div class="info-card"><div class="info-card-icon"><i class="fas fa-bolt"></i></div><div class="info-card-label">Energía</div><div class="info-card-value" id="mascotaEnergiaModal"></div></div>
                 </div>
             </div>
-            
-            <!-- Salud -->
+
             <div class="modal-section">
-                <div class="modal-section-title">🏥 Información de Salud</div>
+                <div class="modal-section-title"><i class="fas fa-heart-pulse"></i> Salud</div>
                 <div class="info-grid">
-                    <div class="info-card">
-                        <div class="info-card-label">Vacunas al día</div>
-                        <div id="mascotaVacunasModal"></div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-card-label">Microchip</div>
-                        <div id="mascotaMicrochipModal"></div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-card-label">Esterilizado</div>
-                        <div id="mascotaEsterilizadoModal"></div>
+                    <div class="info-card"><div class="info-card-label">Vacunas al día</div><div id="mascotaVacunasModal" style="margin-top:7px"></div></div>
+                    <div class="info-card"><div class="info-card-label">Microchip</div><div id="mascotaMicrochipModal" style="margin-top:7px"></div></div>
+                    <div class="info-card"><div class="info-card-label">Esterilizado</div><div id="mascotaEsterilizadoModal" style="margin-top:7px"></div></div>
+                </div>
+                <div id="mascotaMedicacionContainer" style="display:none">
+                    <div class="alert-medicacion" style="flex-direction:column;gap:6px;margin-top:12px">
+                        <div style="font-weight:700;display:flex;align-items:center;gap:8px"><i class="fas fa-pills"></i> Consume medicación</div>
+                        <div><strong>Medicamentos:</strong> <span id="mascotaMedicamentosModal"></span></div>
+                        <div><strong>Detalles:</strong> <span id="mascotaDetallesMedicacionModal"></span></div>
                     </div>
                 </div>
-                
-                <div id="mascotaMedicacionContainer" style="display: none;">
-                    <div class="alert-medicacion">
-                        <div style="font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
-                            <span style="font-size: 20px;">💊</span>
-                            <span>Consume Medicación</span>
-                        </div>
-                        <div style="margin-bottom: 8px;">
-                            <strong>Medicamentos:</strong> <span id="mascotaMedicamentosModal"></span>
-                        </div>
-                        <div>
-                            <strong>Detalles:</strong> <span id="mascotaDetallesMedicacionModal"></span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="modal-detail-row" style="margin-top: 16px;">
-                    <span class="modal-detail-label">Información Veterinaria</span>
-                    <div id="mascotaVeterinarioModal" style="color: #374151; font-size: 14px; margin-top: 4px;"></div>
-                </div>
+                <div class="pet-note"><div class="pet-note-label">Información veterinaria</div><div id="mascotaVeterinarioModal" class="pet-note-text"></div></div>
             </div>
-            
-            <!-- Comportamiento -->
+
             <div class="modal-section">
-                <div class="modal-section-title">🎭 Comportamiento</div>
+                <div class="modal-section-title"><i class="fas fa-paw"></i> Comportamiento</div>
                 <div class="info-grid">
-                    <div class="info-card">
-                        <div class="info-card-label">Amigable con niños</div>
-                        <div id="mascotaNinosModal"></div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-card-label">Amigable con perros</div>
-                        <div id="mascotaPerrosModal"></div>
-                    </div>
-                    <div class="info-card">
-                        <div class="info-card-label">Puede estar solo</div>
-                        <div id="mascotaSoloModal"></div>
-                    </div>
+                    <div class="info-card"><div class="info-card-label">Amigable con niños</div><div id="mascotaNinosModal" style="margin-top:7px"></div></div>
+                    <div class="info-card"><div class="info-card-label">Amigable con perros</div><div id="mascotaPerrosModal" style="margin-top:7px"></div></div>
+                    <div class="info-card"><div class="info-card-label">Puede estar solo</div><div id="mascotaSoloModal" style="margin-top:7px"></div></div>
                 </div>
             </div>
-            
-            <!-- Alimentación -->
+
             <div class="modal-section">
-                <div class="modal-section-title">🍖 Alimentación</div>
-                <div class="modal-detail-row">
-                    <span class="modal-detail-label">Horarios de alimentación</span>
-                    <div id="mascotaAlimentacionModal" style="color: #374151; font-size: 14px; margin-top: 4px; white-space: pre-wrap;"></div>
-                </div>
+                <div class="modal-section-title"><i class="fas fa-utensils"></i> Alimentación</div>
+                <div class="pet-note"><div class="pet-note-label">Horarios</div><div id="mascotaAlimentacionModal" class="pet-note-text"></div></div>
             </div>
-            
-            <!-- Sobre la mascota -->
+
             <div class="modal-section">
-                <div class="modal-section-title">📝 Sobre la Mascota</div>
-                <div id="mascotaSobreModal" style="color: #374151; font-size: 14px; line-height: 1.6; white-space: pre-wrap;"></div>
+                <div class="modal-section-title"><i class="fas fa-note-sticky"></i> Sobre la mascota</div>
+                <div id="mascotaSobreModal" class="pet-note-text"></div>
             </div>
-            
-            <!-- Información adicional -->
-            <div class="modal-section" id="mascotaAlgoMasContainer" style="display: none;">
-                <div class="modal-section-title">ℹ️ Información Adicional</div>
-                <div id="mascotaAlgoMasModal" style="color: #374151; font-size: 14px; line-height: 1.6; white-space: pre-wrap;"></div>
+
+            <div class="modal-section" id="mascotaAlgoMasContainer" style="display:none">
+                <div class="modal-section-title"><i class="fas fa-circle-exclamation"></i> Información adicional</div>
+                <div id="mascotaAlgoMasModal" class="pet-note-text"></div>
             </div>
-            
-            <!-- Galería de fotos -->
-            <div class="modal-section" id="mascotaGaleriaContainer" style="display: none;">
-                <div class="modal-section-title">📸 Galería de Fotos</div>
-                <div id="mascotaGaleriaModal" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px;"></div>
+
+            <div class="modal-section" id="mascotaGaleriaContainer" style="display:none">
+                <div class="modal-section-title"><i class="fas fa-images"></i> Galería</div>
+                <div id="mascotaGaleriaModal" class="pet-gallery"></div>
             </div>
         </div>
-        
+
         <div class="modal-footer">
             <button class="modal-btn modal-btn-cancel" onclick="cerrarModalMascota()">Cerrar</button>
         </div>
@@ -1516,6 +1471,20 @@ mascotasData = [
 ];
 {% endif %}
 
+// Formatea valores que llegan como lista de Python ("['Mañana', 'Tarde']") a texto legible
+function formatearLista(v) {
+    if (v === null || v === undefined || v === '') return 'Sin especificar';
+    var s = String(v).trim();
+    if (s.charAt(0) === '[') {
+        try {
+            var arr = JSON.parse(s.replace(/'/g, '"'));
+            if (Array.isArray(arr)) return arr.length ? arr.join(', ') : 'Sin especificar';
+        } catch (e) {}
+        s = s.replace(/[\[\]']/g, '').trim();
+    }
+    return s || 'Sin especificar';
+}
+
 // Funciones del modal de mascota
 function abrirModalMascota(index) {
     if (index < 0 || index >= mascotasData.length) {
@@ -1538,11 +1507,11 @@ function abrirModalMascota(index) {
     
     // Salud
     document.getElementById('mascotaVacunasModal').innerHTML = mascota.vacunas_al_dia ? 
-        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+        '<span class="badge-si"><i class="fas fa-check"></i> Sí</span>' : '<span class="badge-no"><i class="fas fa-xmark"></i> No</span>';
     document.getElementById('mascotaMicrochipModal').innerHTML = mascota.con_microchip ? 
-        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+        '<span class="badge-si"><i class="fas fa-check"></i> Sí</span>' : '<span class="badge-no"><i class="fas fa-xmark"></i> No</span>';
     document.getElementById('mascotaEsterilizadoModal').innerHTML = mascota.esterilizado ? 
-        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+        '<span class="badge-si"><i class="fas fa-check"></i> Sí</span>' : '<span class="badge-no"><i class="fas fa-xmark"></i> No</span>';
     
     // Medicación
     const medicacionContainer = document.getElementById('mascotaMedicacionContainer');
@@ -1558,14 +1527,14 @@ function abrirModalMascota(index) {
     
     // Comportamiento
     document.getElementById('mascotaNinosModal').innerHTML = mascota.amigable_con_ninos ? 
-        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+        '<span class="badge-si"><i class="fas fa-check"></i> Sí</span>' : '<span class="badge-no"><i class="fas fa-xmark"></i> No</span>';
     document.getElementById('mascotaPerrosModal').innerHTML = mascota.amigable_con_perros ? 
-        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+        '<span class="badge-si"><i class="fas fa-check"></i> Sí</span>' : '<span class="badge-no"><i class="fas fa-xmark"></i> No</span>';
     document.getElementById('mascotaSoloModal').innerHTML = mascota.puede_dejar_solo ? 
-        '<span class="badge-si">✓ Sí</span>' : '<span class="badge-no">✗ No</span>';
+        '<span class="badge-si"><i class="fas fa-check"></i> Sí</span>' : '<span class="badge-no"><i class="fas fa-xmark"></i> No</span>';
     
-    // Alimentación
-    document.getElementById('mascotaAlimentacionModal').textContent = mascota.horarios_alimentacion;
+    // Alimentación (formatear listas tipo ['Mañana','Tarde'] -> "Mañana, Tarde")
+    document.getElementById('mascotaAlimentacionModal').textContent = formatearLista(mascota.horarios_alimentacion);
     
     // Sobre la mascota
     document.getElementById('mascotaSobreModal').textContent = mascota.sobre_mascota;
@@ -1586,7 +1555,7 @@ function abrirModalMascota(index) {
         var fotosHTML = '';
         for (var i = 0; i < mascota.fotos.length; i++) {
             var foto = mascota.fotos[i];
-            fotosHTML += '<img src="' + foto + '" alt="Foto mascota" style="width: 100%; height: 120px; object-fit: cover; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer;" onclick="window.open(\'' + foto + '\', \'_blank\')">';
+            fotosHTML += '<img src="' + foto + '" alt="" onclick="window.open(\'' + foto + '\', \'_blank\')">';
         }
         galeriaModal.innerHTML = fotosHTML;
         galeriaContainer.style.display = 'block';
