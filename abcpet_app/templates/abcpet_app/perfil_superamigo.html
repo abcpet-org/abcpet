@@ -52,7 +52,7 @@
             <div class="grid grid-cols-4 grid-rows-2 gap-2 h-[280px] sm:h-[420px] rounded-2xl overflow-hidden">
                 {% for foto in fotos_galeria|slice:":5" %}
                 <div class="{% if forloop.first %}col-span-2 row-span-2{% endif %} bg-[#eef0f6] relative overflow-hidden">
-                    <img src="{{ foto.imagen.url }}" onerror="this.style.opacity=0" class="w-full h-full object-cover object-top hover:scale-105 transition duration-500" alt="">
+                    <img src="{{ foto.imagen.url }}" onerror="this.style.opacity=0" class="w-full h-full object-cover hover:scale-105 transition duration-500" style="object-position:center 25%" alt="">
                 </div>
                 {% endfor %}
             </div>

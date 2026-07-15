@@ -118,7 +118,7 @@
                     <a href="{% url 'perfil_superamigo' r.user_id %}" class="hcard block bg-white border border-[#ececf1] rounded-2xl overflow-hidden" data-id="{{ r.user_id }}">
                         <div class="relative h-44 bg-gradient-to-br from-brand-50 to-[#eef0f6] grid place-items-center">
                             <i class="fas fa-user-nurse text-4xl text-brand/25"></i>
-                            {% if r.foto_url %}<img src="{{ r.foto_url }}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover object-top" alt="{{ r.nombre }}">{% endif %}
+                            {% if r.foto_url %}<img src="{{ r.foto_url }}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" style="object-position:center 28%" alt="{{ r.nombre }}">{% endif %}
                             <span class="absolute top-3 left-3 bg-white/90 backdrop-blur text-ink text-xs font-bold px-2.5 py-1 rounded-full"><i class="fas fa-shield-heart text-brand"></i> Verificado</span>
                             {% if r.precio_desde %}<span class="absolute bottom-3 right-3 bg-white text-ink text-sm font-extrabold px-3 py-1.5 rounded-full shadow">Desde $<span data-price="{{ r.precio_desde|floatformat:0 }}"></span></span>{% endif %}
                         </div>
