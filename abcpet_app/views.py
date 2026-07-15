@@ -3291,7 +3291,7 @@ def perfil_superamigo(request, user_id):
             'nombre': 'Entrenamiento',
             'descripcion': 'sesiones personalizadas',
             'icono': '🎓',
-            'precio': float(config.tarifa_sesion_individual),
+            'precio': float(config.tarifa_base_sesion),
             'unidad': 'por sesión',
         })
     
@@ -3424,7 +3424,7 @@ def solicitar_reserva(request, user_id):
             'tipo': 'entrenamiento',
             'nombre': 'Entrenamiento',
             'descripcion': 'sesiones personalizadas',
-            'precio': float(config.tarifa_sesion_individual),
+            'precio': float(config.tarifa_base_sesion),
             'unidad': 'por sesión',
         })
     
