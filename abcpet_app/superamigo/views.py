@@ -351,7 +351,21 @@ def configuracion_view(request):
                 except Exception as e:
                     messages.error(request, f'Error al cambiar la contraseña: {str(e)}')
             return redirect('superamigo:configuracion')
-    
+
+        elif form_type == 'toggle_servicio':
+            tipo = request.POST.get('servicio_tipo')
+            attr_map = {'hospedaje':'servicio_hospedaje','cuidado_casa':'servicio_cuidado_casa','guarderia':'servicio_guarderia','paseos':'servicio_paseos','visitas':'servicio_visitas','entrenamiento':'servicio_entrenamiento'}
+            nombres = {'hospedaje':'Hospedaje','cuidado_casa':'Cuidado en Casa','guarderia':'Guardería','paseos':'Paseos','visitas':'Visitas','entrenamiento':'Entrenamiento'}
+            _prog = ProgresoRegistroHost.objects.get(user=request.user)
+            attr = attr_map.get(tipo)
+            if attr:
+                nuevo = not getattr(_prog, attr)
+                setattr(_prog, attr, nuevo)
+                _prog.servicios_completado = True
+                _prog.save()
+                messages.success(request, f'{nombres[tipo]} {"activado" if nuevo else "desactivado"}.')
+            return redirect('superamigo:configuracion')
+
     # Obtener progreso
     progreso = ProgresoRegistroHost.objects.get(user=request.user)
     
@@ -430,7 +444,25 @@ def configuracion_view(request):
         1 if progreso.servicio_paseos else 0,
         1 if progreso.servicio_entrenamiento else 0
     ])
-    
+
+    # Catálogo de los 6 servicios para la pestaña "Servicios"
+    _CATALOGO = [
+        ('hospedaje','Hospedaje','fa-house-chimney','host_registration:config_hospedaje','servicio_hospedaje',ConfiguracionHospedaje,'En tu hogar · por noche'),
+        ('cuidado_casa','Cuidado en Casa','fa-house-user','host_registration:config_cuidado_casa','servicio_cuidado_casa',ConfiguracionCuidadoCasa,'En casa del cliente'),
+        ('guarderia','Guardería','fa-sun','host_registration:config_guarderia','servicio_guarderia',ConfiguracionGuarderia,'Guardería de día'),
+        ('paseos','Paseos','fa-person-walking','host_registration:config_paseos','servicio_paseos',ConfiguracionPaseos,'Paseos por el vecindario'),
+        ('visitas','Visitas','fa-door-open','host_registration:config_visitas','servicio_visitas',ConfiguracionVisitas,'Visitas a domicilio'),
+        ('entrenamiento','Entrenamiento','fa-graduation-cap','host_registration:config_entrenamiento','servicio_entrenamiento',ConfiguracionEntrenamiento,'Sesiones de adiestramiento'),
+    ]
+    servicios_menu = []
+    for _tipo,_nombre,_icono,_url,_attr,_Modelo,_desc in _CATALOGO:
+        _activo = getattr(progreso, _attr)
+        servicios_menu.append({
+            'tipo':_tipo,'nombre':_nombre,'icono':_icono,'url':_url,'descripcion':_desc,
+            'activo':_activo,'completado':_activo and _Modelo.objects.filter(user=request.user).exists(),
+        })
+
+
     # Regiones y comunas de Chile para el formulario
     from abcpet_app.models import UserProfile
     regiones = UserProfile.REGIONES_CHILE
@@ -495,6 +527,7 @@ def configuracion_view(request):
         'verificacion': verificacion,
         'servicios_config': servicios_config,
         'servicios_activos': servicios_activos,
+        'servicios_menu': servicios_menu,
         'regiones': regiones,
         'comunas': comunas,
         'total_reservas': total_reservas,
