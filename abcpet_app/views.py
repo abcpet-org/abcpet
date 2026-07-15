@@ -3265,7 +3265,7 @@ def perfil_superamigo(request, user_id):
             'nombre': 'Paseos',
             'descripcion': 'en tu vecindario',
             'icono': '🚶',
-            'precio': float(config.tarifa_30_minutos),
+            'precio': float(config.tarifa_base_paseo),
             'unidad': 'por paseo',
         })
     
@@ -3275,7 +3275,7 @@ def perfil_superamigo(request, user_id):
             'nombre': 'Visitas',
             'descripcion': 'visitas en tu hogar',
             'icono': '🚪',
-            'precio': float(config.tarifa_base_visita),
+            'precio': float(config.tarifa_por_visita),
             'unidad': 'por visita',
         })
     
@@ -3394,7 +3394,7 @@ def solicitar_reserva(request, user_id):
             'tipo': 'paseos',
             'nombre': 'Paseos',
             'descripcion': 'en tu vecindario',
-            'precio': float(config.tarifa_30_minutos),
+            'precio': float(config.tarifa_base_paseo),
             'unidad': 'por paseo',
         })
 
@@ -3403,7 +3403,7 @@ def solicitar_reserva(request, user_id):
             'tipo': 'visitas',
             'nombre': 'Visitas',
             'descripcion': 'visitas en tu hogar',
-            'precio': float(config.tarifa_base_visita),
+            'precio': float(config.tarifa_por_visita),
             'unidad': 'por visita',
         })
 
