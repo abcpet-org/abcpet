@@ -3218,8 +3218,7 @@ def perfil_superamigo(request, user_id):
     # Obtener servicios y precios
     servicios_disponibles = []
     
-    if progreso.servicio_hospedaje:
-        config = ConfiguracionHospedaje.objects.get(user=progreso.user)
+    if progreso.servicio_hospedaje and (config := ConfiguracionHospedaje.objects.filter(user=progreso.user).first()):
         servicios_disponibles.append({
             'tipo': 'hospedaje',
             'nombre': 'Hospedaje',
@@ -3240,8 +3239,7 @@ def perfil_superamigo(request, user_id):
             'jardin_cercado': config.jardin_cercado,
         })
     
-    if progreso.servicio_cuidado_casa:
-        config = ConfiguracionCuidadoCasa.objects.get(user=progreso.user)
+    if progreso.servicio_cuidado_casa and (config := ConfiguracionCuidadoCasa.objects.filter(user=progreso.user).first()):
         servicios_disponibles.append({
             'tipo': 'cuidado_casa',
             'nombre': 'Cuidado en Casa',
@@ -3251,8 +3249,7 @@ def perfil_superamigo(request, user_id):
             'unidad': 'por noche',
         })
     
-    if progreso.servicio_guarderia:
-        config = ConfiguracionGuarderia.objects.get(user=progreso.user)
+    if progreso.servicio_guarderia and (config := ConfiguracionGuarderia.objects.filter(user=progreso.user).first()):
         servicios_disponibles.append({
             'tipo': 'guarderia',
             'nombre': 'Guardería Diurna',
@@ -3262,8 +3259,7 @@ def perfil_superamigo(request, user_id):
             'unidad': 'por día',
         })
     
-    if progreso.servicio_paseos:
-        config = ConfiguracionPaseos.objects.get(user=progreso.user)
+    if progreso.servicio_paseos and (config := ConfiguracionPaseos.objects.filter(user=progreso.user).first()):
         servicios_disponibles.append({
             'tipo': 'paseos',
             'nombre': 'Paseos',
@@ -3273,8 +3269,7 @@ def perfil_superamigo(request, user_id):
             'unidad': 'por paseo',
         })
     
-    if progreso.servicio_visitas:
-        config = ConfiguracionVisitas.objects.get(user=progreso.user)
+    if progreso.servicio_visitas and (config := ConfiguracionVisitas.objects.filter(user=progreso.user).first()):
         servicios_disponibles.append({
             'tipo': 'visitas',
             'nombre': 'Visitas',
@@ -3284,8 +3279,7 @@ def perfil_superamigo(request, user_id):
             'unidad': 'por visita',
         })
     
-    if progreso.servicio_entrenamiento:
-        config = ConfiguracionEntrenamiento.objects.get(user=progreso.user)
+    if progreso.servicio_entrenamiento and (config := ConfiguracionEntrenamiento.objects.filter(user=progreso.user).first()):
         servicios_disponibles.append({
             'tipo': 'entrenamiento',
             'nombre': 'Entrenamiento',
@@ -3368,8 +3362,7 @@ def solicitar_reserva(request, user_id):
     # Obtener servicios disponibles con precios
     servicios_disponibles = []
     
-    if progreso.servicio_hospedaje:
-        config = ConfiguracionHospedaje.objects.get(user=superamigo)
+    if progreso.servicio_hospedaje and (config := ConfiguracionHospedaje.objects.filter(user=superamigo).first()):
         servicios_disponibles.append({
             'tipo': 'hospedaje',
             'nombre': 'Hospedaje',
@@ -3377,9 +3370,8 @@ def solicitar_reserva(request, user_id):
             'precio': float(config.tarifa_base_noche),
             'unidad': 'por noche',
         })
-    
-    if progreso.servicio_cuidado_casa:
-        config = ConfiguracionCuidadoCasa.objects.get(user=superamigo)
+
+    if progreso.servicio_cuidado_casa and (config := ConfiguracionCuidadoCasa.objects.filter(user=superamigo).first()):
         servicios_disponibles.append({
             'tipo': 'cuidado_casa',
             'nombre': 'Cuidado en Casa',
@@ -3387,9 +3379,8 @@ def solicitar_reserva(request, user_id):
             'precio': float(config.tarifa_base_noche),
             'unidad': 'por noche',
         })
-    
-    if progreso.servicio_guarderia:
-        config = ConfiguracionGuarderia.objects.get(user=superamigo)
+
+    if progreso.servicio_guarderia and (config := ConfiguracionGuarderia.objects.filter(user=superamigo).first()):
         servicios_disponibles.append({
             'tipo': 'guarderia',
             'nombre': 'Guardería Diurna',
@@ -3397,9 +3388,8 @@ def solicitar_reserva(request, user_id):
             'precio': float(config.tarifa_base_dia),
             'unidad': 'por día',
         })
-    
-    if progreso.servicio_paseos:
-        config = ConfiguracionPaseos.objects.get(user=superamigo)
+
+    if progreso.servicio_paseos and (config := ConfiguracionPaseos.objects.filter(user=superamigo).first()):
         servicios_disponibles.append({
             'tipo': 'paseos',
             'nombre': 'Paseos',
@@ -3407,9 +3397,8 @@ def solicitar_reserva(request, user_id):
             'precio': float(config.tarifa_30_minutos),
             'unidad': 'por paseo',
         })
-    
-    if progreso.servicio_visitas:
-        config = ConfiguracionVisitas.objects.get(user=superamigo)
+
+    if progreso.servicio_visitas and (config := ConfiguracionVisitas.objects.filter(user=superamigo).first()):
         servicios_disponibles.append({
             'tipo': 'visitas',
             'nombre': 'Visitas',
@@ -3417,9 +3406,8 @@ def solicitar_reserva(request, user_id):
             'precio': float(config.tarifa_base_visita),
             'unidad': 'por visita',
         })
-    
-    if progreso.servicio_entrenamiento:
-        config = ConfiguracionEntrenamiento.objects.get(user=superamigo)
+
+    if progreso.servicio_entrenamiento and (config := ConfiguracionEntrenamiento.objects.filter(user=superamigo).first()):
         servicios_disponibles.append({
             'tipo': 'entrenamiento',
             'nombre': 'Entrenamiento',
