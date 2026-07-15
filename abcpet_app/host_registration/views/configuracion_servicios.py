@@ -18,66 +18,55 @@ def configuracion_servicios_view(request):
         progreso = ProgresoRegistroHost.objects.get(user=request.user)
     except ProgresoRegistroHost.DoesNotExist:
         return redirect('host_registration:seleccion_servicios')
-    
-    servicios_pendientes = []
-    if progreso.servicio_hospedaje:
-        config_existe = ConfiguracionHospedaje.objects.filter(user=request.user).exists()
-        servicios_pendientes.append({
-            'nombre': 'Hospedaje',
-            'url': 'host_registration:config_hospedaje',
-            'completado': config_existe
+
+    # Catálogo de los 6 servicios disponibles
+    CATALOGO = [
+        ('hospedaje',      'servicio_hospedaje',      ConfiguracionHospedaje,     'Hospedaje',        'host_registration:config_hospedaje',      'fa-house-chimney',  'En tu hogar · por noche'),
+        ('cuidado_casa',   'servicio_cuidado_casa',   ConfiguracionCuidadoCasa,   'Cuidado en Casa',  'host_registration:config_cuidado_casa',   'fa-house-user',     'En casa del cliente'),
+        ('guarderia',      'servicio_guarderia',      ConfiguracionGuarderia,     'Guardería',        'host_registration:config_guarderia',      'fa-sun',            'Guardería de día'),
+        ('paseos',         'servicio_paseos',         ConfiguracionPaseos,        'Paseos',           'host_registration:config_paseos',         'fa-person-walking', 'Paseos por el vecindario'),
+        ('visitas',        'servicio_visitas',        ConfiguracionVisitas,       'Visitas',          'host_registration:config_visitas',        'fa-door-open',      'Visitas a domicilio'),
+        ('entrenamiento',  'servicio_entrenamiento',  ConfiguracionEntrenamiento, 'Entrenamiento',    'host_registration:config_entrenamiento',  'fa-graduation-cap', 'Sesiones de adiestramiento'),
+    ]
+
+    # Activar / desactivar un servicio desde el hub
+    if request.method == 'POST' and request.POST.get('toggle_servicio'):
+        tipo = request.POST.get('toggle_servicio')
+        attr = next((c[1] for c in CATALOGO if c[0] == tipo), None)
+        if attr:
+            nuevo = not getattr(progreso, attr)
+            setattr(progreso, attr, nuevo)
+            progreso.servicios_completado = True
+            progreso.save()
+            nombre = next(c[3] for c in CATALOGO if c[0] == tipo)
+            messages.success(request, f'{nombre} {"activado" if nuevo else "desactivado"}.')
+        return redirect('host_registration:configuracion_servicios')
+
+    servicios = []
+    for tipo, attr, Modelo, nombre, url, icono, desc in CATALOGO:
+        activo = getattr(progreso, attr)
+        servicios.append({
+            'tipo': tipo,
+            'nombre': nombre,
+            'url': url,
+            'icono': icono,
+            'descripcion': desc,
+            'activo': activo,
+            'completado': activo and Modelo.objects.filter(user=request.user).exists(),
         })
-    
-    if progreso.servicio_cuidado_casa:
-        config_existe = ConfiguracionCuidadoCasa.objects.filter(user=request.user).exists()
-        servicios_pendientes.append({
-            'nombre': 'Cuidado en Casa',
-            'url': 'host_registration:config_cuidado_casa',
-            'completado': config_existe
-        })
-    
-    if progreso.servicio_visitas:
-        config_existe = ConfiguracionVisitas.objects.filter(user=request.user).exists()
-        servicios_pendientes.append({
-            'nombre': 'Visitas',
-            'url': 'host_registration:config_visitas',
-            'completado': config_existe
-        })
-    
-    if progreso.servicio_guarderia:
-        config_existe = ConfiguracionGuarderia.objects.filter(user=request.user).exists()
-        servicios_pendientes.append({
-            'nombre': 'Guardería',
-            'url': 'host_registration:config_guarderia',
-            'completado': config_existe
-        })
-    
-    if progreso.servicio_paseos:
-        config_existe = ConfiguracionPaseos.objects.filter(user=request.user).exists()
-        servicios_pendientes.append({
-            'nombre': 'Paseos',
-            'url': 'host_registration:config_paseos',
-            'completado': config_existe
-        })
-    
-    if progreso.servicio_entrenamiento:
-        config_existe = ConfiguracionEntrenamiento.objects.filter(user=request.user).exists()
-        servicios_pendientes.append({
-            'nombre': 'Entrenamiento',
-            'url': 'host_registration:config_entrenamiento',
-            'completado': config_existe
-        })
-    
-    todos_completados = all(servicio['completado'] for servicio in servicios_pendientes)
-    
+
+    activos = [s for s in servicios if s['activo']]
+    todos_completados = bool(activos) and all(s['completado'] for s in activos)
+
     if todos_completados and not progreso.configuracion_completado:
         progreso.configuracion_completado = True
         progreso.save()
-    
+
     context = {
         'progreso': progreso,
-        'servicios': servicios_pendientes,
-        'todos_completados': todos_completados
+        'servicios': servicios,
+        'servicios_activos': len(activos),
+        'todos_completados': todos_completados,
     }
     return render(request, 'host_registration/configuracion_servicios.html', context)
 

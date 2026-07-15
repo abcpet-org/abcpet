@@ -1,0 +1,29 @@
+{% extends "administrador/panel/base.html" %}
+{% block title %}Modelos{% endblock %}
+{% block heading %}Todos los modelos{% endblock %}
+{% block extra_css %}
+.app-block{margin-bottom:24px}
+.app-title{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:10px}
+.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.model-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;transition:.15s}
+.model-card:hover{border-color:var(--brand);box-shadow:0 8px 20px -14px var(--brand);transform:translateY(-2px)}
+.model-card .name{font-weight:600;font-size:14px}
+.model-card .cnt{background:#eef0f4;color:#475569;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb"><i class="fas fa-database"></i> {{ total_models }} modelos · clic para gestionar registros en tiempo real</div>
+{% for g in groups %}
+<div class="app-block">
+    <div class="app-title">{{ g.app_title }}</div>
+    <div class="model-grid">
+        {% for m in g.models %}
+        <a href="{{ m.url }}" class="model-card">
+            <span class="name">{{ m.verbose_name_plural }}</span>
+            <span class="cnt">{% if m.count is not None %}{{ m.count }}{% else %}—{% endif %}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -96,7 +96,13 @@ def wallet_dashboard(request):
             'ultimos_4_digitos': None,  # TODO: Guardar esto en el modelo
         })
     
+    # Saldo disponible del monedero
+    from abcpet_app.models import UserWallet
+    wallet = UserWallet.objects.filter(user=user).first()
+    saldo = wallet.balance if wallet else 0
+
     context = {
+        'saldo': saldo,
         'total_pagado': stats['total_pagado'] or 0,
         'total_transacciones': stats['total_transacciones'] or 0,
         'transacciones_mes': transacciones_mes,
@@ -107,7 +113,7 @@ def wallet_dashboard(request):
         'transacciones': transacciones,
         'page_title': 'Historial Financiero',
     }
-    
+
     return render(request, 'wallet/dashboard.html', context)
 
 

@@ -212,21 +212,9 @@ def edit_profile(request):
 
 
 def signup(request):
-    if request.method == 'POST':
-        form = CustomUserCreationForm(request.POST)
-        if form.is_valid():
-            user = form.save(commit=False)
-            user.is_active = False  # Desactivar la cuenta hasta que el email sea confirmado
-            user.save()
-
-            # Enviar email de confirmación
-            send_confirmation_email(user)
-
-            # Redirigir a una página que indique al usuario verificar su email
-            return redirect('email_confirmation_sent')
-    else:
-        form = CustomUserCreationForm()
-    return render(request, 'abcpet_app/signup.html', {'form': form})
+    # Registro unificado: todo el alta de cuentas usa el flujo multi-paso
+    # con verificación por código OTP (login_step1 → ... → login_step5).
+    return redirect('login_step1')
 
     
 
@@ -964,9 +952,35 @@ class MascotaDetailView(LoginRequiredMixin, ListView):
     
   
     
+@login_required
 def editar_mascota(request):
-    # Lógica para editar la mascota
-    return render(request, 'dashboard/editar_mascota.html', {})
+    # La mascota se identifica por query param (GET) o campo oculto (POST)
+    mascota_id = request.POST.get('mascota_id') or request.GET.get('mascota_id')
+    if not mascota_id:
+        messages.error(request, 'No se indicó la mascota a editar.')
+        return redirect('dashboard')
+
+    mascota = get_object_or_404(Mascota, id=mascota_id, user=request.user)
+
+    if request.method == 'POST':
+        form = MascotaForm(request.POST, request.FILES, instance=mascota)
+        if form.is_valid():
+            m = form.save(commit=False)
+            m.user = request.user
+            if not m.consume_medicacion:
+                m.detalles_medicacion = "No aplica"
+            m.save()
+            # Agregar nuevas fotos a la galería (las existentes se conservan)
+            for uploaded_file in request.FILES.getlist('galeria_fotos'):
+                MascotaFoto.objects.create(mascota=m, imagen=uploaded_file)
+            messages.success(request, f'¡{m.nombre_mascota} actualizado correctamente!')
+            return redirect('mascota_dashboard', m.id, m.nombre_mascota.lower())
+        else:
+            print(f"Errores al editar mascota: {form.errors}")
+    else:
+        form = MascotaForm(instance=mascota)
+
+    return render(request, 'dashboard/editar_mascota.html', {'form': form, 'mascota': mascota})
 
 
 

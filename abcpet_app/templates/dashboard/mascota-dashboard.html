@@ -1,537 +1,180 @@
-{% extends 'abcpet_app/base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ mascota.nombre_mascota }} · ABCPet</title>
+    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699',amber:'#FFB400'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <style>
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
+        body{background:#f5f6f9;color:#181423}a{text-decoration:none}
+        .no-sb::-webkit-scrollbar{display:none}
+        .navlink{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-weight:600;font-size:14.5px;color:#4B4658;transition:.15s}
+        .navlink i{width:20px;text-align:center;font-size:16px}
+        .navlink:hover{background:#FFF1F3;color:#E11D48}
+        .navlink.active{background:linear-gradient(135deg,#FF5A6E,#E11D48);color:#fff;box-shadow:0 10px 22px -10px rgba(225,29,72,.6)}
+        .card{background:#fff;border:1px solid #ececf1;border-radius:20px}
+        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}.btn-grad:hover{filter:brightness(1.05);box-shadow:0 14px 34px -10px rgba(225,29,72,.6)}
+        .reveal{opacity:0;transform:translateY(16px);animation:rv .6s cubic-bezier(.2,.8,.2,1) forwards}@keyframes rv{to{opacity:1;transform:none}}
+        .chip{display:inline-flex;align-items:center;gap:7px;background:#f4f5f9;border:1px solid #ececf1;border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;color:#4B4658}
+        .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #f2f3f7}
+        .row:last-child{border-bottom:none}
+        .row .k{color:#8A8598;font-size:14px;font-weight:500}
+        .row .v{color:#181423;font-size:14.5px;font-weight:700;text-align:right}
+        .yes{color:#0d9488;font-weight:700}.no{color:#a3a9b8;font-weight:600}
+        .sect-t{font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:6px}
+        .sect-t i{width:34px;height:34px;border-radius:10px;background:#FFF1F3;color:#E11D48;display:grid;place-items:center;font-size:15px}
+        ::selection{background:#FF385C;color:#fff}
+    </style>
+</head>
+<body>
+<div class="flex min-h-screen">
 
-{% load mathfilters %}
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static z-50 inset-y-0 left-0 w-[264px] bg-white border-r border-[#ececf1] flex flex-col -translate-x-full lg:translate-x-0 transition-transform">
+        <div class="h-16 flex items-center px-6 border-b border-[#ececf1]">
+            <a href="{% url 'dashboard' %}"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
+        </div>
+        <nav class="flex-1 overflow-y-auto no-sb p-4 space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-mute px-3 pb-2 pt-1">Menú</div>
+            <a href="{% url 'dashboard' %}" class="navlink"><i class="fas fa-house"></i> Inicio</a>
+            <a href="{% url 'resultados_busqueda' %}" class="navlink"><i class="fas fa-magnifying-glass"></i> Buscar cuidadores</a>
+            <a href="{% url 'dashboard' %}#mascotas" class="navlink active"><i class="fas fa-paw"></i> Mis mascotas</a>
+            <a href="{% url 'reservas_usuario' %}" class="navlink"><i class="fas fa-calendar-check"></i> Mis reservas</a>
+            <a href="{% url 'wallet_dashboard' %}" class="navlink"><i class="fas fa-wallet"></i> Monedero</a>
+            <a href="{% url 'mi_perfil' %}" class="navlink"><i class="fas fa-user"></i> Mi perfil</a>
+        </nav>
+        <div class="p-4 border-t border-[#ececf1]">
+            <a href="{% url 'logout' %}" class="navlink"><i class="fas fa-right-from-bracket"></i> Cerrar sesión</a>
+        </div>
+    </aside>
+    <div id="overlay" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden"></div>
 
-{% block title %}{{ mascota.nombre_mascota }} | ABCPet{% endblock %}
+    <!-- MAIN -->
+    <div class="flex-1 min-w-0 flex flex-col">
+        <header class="h-16 bg-white/90 backdrop-blur border-b border-[#ececf1] sticky top-0 z-30 flex items-center gap-3 px-4 sm:px-6">
+            <button id="menuBtn" class="lg:hidden w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1]"><i class="fas fa-bars"></i></button>
+            <a href="{% url 'dashboard' %}#mascotas" class="w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1] text-ink-soft hover:text-brand hover:border-brand transition"><i class="fas fa-arrow-left"></i></a>
+            <div class="font-extrabold text-ink truncate">{{ mascota.nombre_mascota }}</div>
+        </header>
 
-{% block extra_css %}
-<style>
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    background: #fafafa;
-    color: #000;
-    line-height: 1.5;
-}
+        <main class="p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
 
-.mascota-profile-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 40px 20px;
-}
-
-.profile-header {
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    padding: 40px;
-    margin-bottom: 24px;
-    display: flex;
-    gap: 32px;
-    align-items: flex-start;
-}
-
-.profile-image-large {
-    width: 200px;
-    height: 200px;
-    border-radius: 12px;
-    object-fit: cover;
-    background: linear-gradient(135deg, #f5f5f5 0%, #e5e5e5 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.profile-image-large img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 12px;
-}
-
-.profile-image-placeholder {
-    font-size: 80px;
-    color: #717171;
-}
-
-.profile-info {
-    flex: 1;
-}
-
-.profile-name {
-    font-size: 36px;
-    font-weight: 700;
-    color: #000;
-    margin-bottom: 8px;
-}
-
-.profile-type {
-    font-size: 18px;
-    color: #717171;
-    margin-bottom: 20px;
-}
-
-.profile-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 24px;
-}
-
-.tag-large {
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.tag-active {
-    background: #e8f5e9;
-    color: #00a699;
-}
-
-.tag-sterilized {
-    background: #e7f5ff;
-    color: #1971c2;
-}
-
-.tag-microchip {
-    background: #fff3e0;
-    color: #e67700;
-}
-
-.tag-friendly {
-    background: #e8f5e9;
-    color: #2e7d32;
-}
-
-.profile-actions {
-    display: flex;
-    gap: 12px;
-}
-
-.btn-edit {
-    background: #000;
-    color: #fff;
-    padding: 12px 24px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 15px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.btn-edit:hover {
-    background: #333;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-
-.btn-back {
-    background: #f5f5f5;
-    color: #000;
-    padding: 12px 24px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 15px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    border: 1px solid #e5e5e5;
-}
-
-.btn-back:hover {
-    background: #e5e5e5;
-}
-
-.info-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 24px;
-    margin-bottom: 24px;
-}
-
-.info-card {
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    padding: 24px;
-}
-
-.info-card-title {
-    font-size: 14px;
-    color: #717171;
-    font-weight: 500;
-    margin-bottom: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.info-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid #f5f5f5;
-}
-
-.info-item:last-child {
-    border-bottom: none;
-}
-
-.info-label {
-    font-size: 15px;
-    color: #717171;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.info-value {
-    font-size: 15px;
-    color: #000;
-    font-weight: 500;
-}
-
-.info-icon {
-    width: 20px;
-    text-align: center;
-    color: #717171;
-}
-
-.description-card {
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    padding: 24px;
-    margin-bottom: 24px;
-}
-
-.description-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: #000;
-    margin-bottom: 16px;
-}
-
-.description-text {
-    font-size: 15px;
-    color: #717171;
-    line-height: 1.7;
-}
-
-.photos-section {
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    padding: 24px;
-    margin-bottom: 24px;
-}
-
-.photos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 16px;
-}
-
-.photo-item {
-    width: 100%;
-    height: 150px;
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.photo-item:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-
-.photo-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-@media (max-width: 768px) {
-    .profile-header {
-        flex-direction: column;
-        padding: 24px;
-    }
-    
-    .profile-image-large {
-        width: 100%;
-        height: 250px;
-    }
-    
-    .profile-name {
-        font-size: 28px;
-    }
-    
-    .profile-actions {
-        flex-direction: column;
-    }
-    
-    .btn-edit, .btn-back {
-        width: 100%;
-        justify-content: center;
-    }
-    
-    .info-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .mascota-profile-container {
-        padding: 20px 16px;
-    }
-}
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="mascota-profile-container">
-    <div class="profile-header">
-        <div class="profile-image-large">
-            {% if mascota.mascotafoto_set.all.0.imagen %}
-                <img src="{{ mascota.mascotafoto_set.all.0.imagen.url }}" alt="{{ mascota.nombre_mascota }}">
-            {% else %}
-                <div class="profile-image-placeholder">
-                    <i class="fas fa-paw"></i>
+            <!-- HERO -->
+            <div class="card reveal overflow-hidden">
+                <div class="grid md:grid-cols-[320px_1fr]">
+                    <div class="relative h-64 md:h-full min-h-[240px] bg-gradient-to-br from-brand-50 to-[#eef0f6] grid place-items-center">
+                        <i class="fas {% if mascota.tipo_mascota == 'Gato' %}fa-cat{% else %}fa-dog{% endif %} text-7xl text-brand/25"></i>
+                        {% if fotos_mascota %}
+                        <img src="{{ fotos_mascota.0.imagen.url }}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" alt="{{ mascota.nombre_mascota }}">
+                        {% endif %}
+                    </div>
+                    <div class="p-6 sm:p-8">
+                        <div class="flex items-center gap-2">
+                            <span class="chip !bg-brand-50 !text-brand-dark !border-brand-100"><i class="fas {% if mascota.tipo_mascota == 'Gato' %}fa-cat{% else %}fa-dog{% endif %}"></i> {{ mascota.get_tipo_mascota_display }}</span>
+                            <span class="chip">{{ mascota.raza }}</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl font-extrabold mt-3">{{ mascota.nombre_mascota }}</h1>
+                        <div class="mt-5 flex flex-wrap gap-2.5">
+                            <span class="chip"><i class="fas fa-cake-candles text-ink-mute"></i> {{ edad_texto|default:mascota.edad }}</span>
+                            <span class="chip"><i class="fas fa-weight-scale text-ink-mute"></i> {{ mascota.peso }} kg</span>
+                            <span class="chip"><i class="fas {% if mascota.sexo == 'Hembra' %}fa-venus{% else %}fa-mars{% endif %} text-ink-mute"></i> {{ mascota.get_sexo_display }}</span>
+                            <span class="chip"><i class="fas fa-bolt text-ink-mute"></i> Energía {{ mascota.get_nivel_energia_display }}</span>
+                        </div>
+                        <div class="mt-7 flex flex-wrap gap-3">
+                            <a href="{% url 'resultados_busqueda' %}?tipo_mascota={{ mascota.tipo_mascota|lower }}" class="btn-grad text-white font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2"><i class="fas fa-magnifying-glass"></i> Buscar cuidador</a>
+                            <a href="{% url 'editar_mascota' %}?mascota_id={{ mascota.id }}" class="border border-[#e6e8ee] text-ink font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2 hover:bg-[#f7f8fb]"><i class="fas fa-pen"></i> Editar</a>
+                            <a href="{% url 'dashboard' %}#mascotas" class="border border-[#e6e8ee] text-ink font-bold px-6 py-3 rounded-xl inline-flex items-center gap-2 hover:bg-[#f7f8fb]">Volver</a>
+                        </div>
+                    </div>
                 </div>
+            </div>
+
+            <!-- GALERÍA -->
+            {% if fotos_mascota %}
+            <div class="mt-6 reveal" id="galeria-sect">
+                <div class="sect-t mb-3"><i class="fas fa-images"></i> Galería</div>
+                <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+                    {% for foto in fotos_mascota %}
+                    <div class="aspect-square rounded-xl overflow-hidden bg-[#eef0f6]">
+                        <img src="{{ foto.imagen.url }}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover" alt="">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
             {% endif %}
-        </div>
-        
-        <div class="profile-info">
-            <h1 class="profile-name">{{ mascota.nombre_mascota }}</h1>
-            <p class="profile-type">{{ mascota.tipo_mascota }} • {{ mascota.raza }}</p>
-            
-            <div class="profile-tags">
-                <span class="tag-large tag-active">
-                    <i class="fas fa-heart"></i>
-                    Activo
-                </span>
-                {% if mascota.esterilizado_castrado %}
-                <span class="tag-large tag-sterilized">
-                    <i class="fas fa-check-circle"></i>
-                    Esterilizado
-                </span>
-                {% endif %}
-                {% if mascota.con_microchip %}
-                <span class="tag-large tag-microchip">
-                    <i class="fas fa-microchip"></i>
-                    Con Microchip
-                </span>
-                {% endif %}
-                {% if mascota.amigable_con_ninos %}
-                <span class="tag-large tag-friendly">
-                    <i class="fas fa-baby"></i>
-                    Amigable con niños
-                </span>
-                {% endif %}
+
+            <!-- INFO GRID -->
+            <div class="mt-6 grid lg:grid-cols-2 gap-6">
+
+                <!-- Ficha -->
+                <div class="card reveal p-6">
+                    <div class="sect-t"><i class="fas fa-id-card"></i> Ficha general</div>
+                    <div class="row"><span class="k">Tipo</span><span class="v">{{ mascota.get_tipo_mascota_display }}</span></div>
+                    <div class="row"><span class="k">Raza</span><span class="v">{{ mascota.raza }}</span></div>
+                    <div class="row"><span class="k">Sexo</span><span class="v">{{ mascota.get_sexo_display }}</span></div>
+                    <div class="row"><span class="k">Edad</span><span class="v">{{ edad_texto|default:mascota.edad }}</span></div>
+                    <div class="row"><span class="k">Peso</span><span class="v">{{ mascota.peso }} kg</span></div>
+                    <div class="row"><span class="k">Nacimiento / adopción</span><span class="v">{{ mascota.fecha_adopcion_nacimiento|date:"d M Y"|default:"—" }}</span></div>
+                    <div class="row"><span class="k">Nivel de energía</span><span class="v">{{ mascota.get_nivel_energia_display }}</span></div>
+                </div>
+
+                <!-- Convivencia -->
+                <div class="card reveal p-6">
+                    <div class="sect-t"><i class="fas fa-heart"></i> Personalidad y convivencia</div>
+                    <div class="row"><span class="k">Microchip</span><span class="v">{% if mascota.con_microchip %}<span class="yes"><i class="fas fa-check"></i> Sí</span>{% else %}<span class="no">No</span>{% endif %}</span></div>
+                    <div class="row"><span class="k">Esterilizado / castrado</span><span class="v">{% if mascota.esterilizado_castrado %}<span class="yes"><i class="fas fa-check"></i> Sí</span>{% else %}<span class="no">No</span>{% endif %}</span></div>
+                    <div class="row"><span class="k">Amigable con niños</span><span class="v">{% if mascota.amigable_con_ninos %}<span class="yes"><i class="fas fa-check"></i> Sí</span>{% else %}<span class="no">No</span>{% endif %}</span></div>
+                    <div class="row"><span class="k">Amigable con perros</span><span class="v">{% if mascota.amigable_con_perros %}<span class="yes"><i class="fas fa-check"></i> Sí</span>{% else %}<span class="no">No</span>{% endif %}</span></div>
+                    <div class="row"><span class="k">Puede quedarse solo</span><span class="v">{{ mascota.get_puede_dejar_solo_display }}</span></div>
+                    <div class="row"><span class="k">Alimentación</span><span class="v">
+                        {% if horarios_alimentacion %}{% for h in horarios_alimentacion %}<span class="chip !py-1 !px-2.5 ml-1">{{ h }}</span>{% endfor %}{% else %}—{% endif %}
+                    </span></div>
+                </div>
+
+                <!-- Salud -->
+                <div class="card reveal p-6">
+                    <div class="sect-t"><i class="fas fa-briefcase-medical"></i> Salud</div>
+                    <div class="row"><span class="k">Consume medicación</span><span class="v">{% if mascota.consume_medicacion %}<span class="yes"><i class="fas fa-check"></i> Sí</span>{% else %}<span class="no">No</span>{% endif %}</span></div>
+                    {% if mascota.consume_medicacion %}
+                    <div class="row"><span class="k">Medicamentos</span><span class="v">{{ mascota.medicamentos|default:"—" }}</span></div>
+                    <div class="row"><span class="k">Detalles</span><span class="v">{{ mascota.detalles_medicacion|default:"—" }}</span></div>
+                    {% endif %}
+                    <div class="row"><span class="k">Veterinaria</span><span class="v">{{ mascota.informacion_veterinaria|default:"—" }}</span></div>
+                    <div class="row"><span class="k">Seguro</span><span class="v">{{ mascota.proveedor_seguro_mascotas|default:"—" }}</span></div>
+                </div>
+
+                <!-- Sobre -->
+                <div class="card reveal p-6">
+                    <div class="sect-t"><i class="fas fa-comment"></i> Sobre {{ mascota.nombre_mascota }}</div>
+                    <p class="text-ink-soft leading-relaxed mt-2 whitespace-pre-line">{{ mascota.sobre_tu_mascota|default:"Sin descripción." }}</p>
+                </div>
             </div>
-            
-            <div class="profile-actions">
-                <a href="/detalle_mascota/" class="btn-back">
-                    <i class="fas fa-arrow-left"></i>
-                    Volver a Mis Mascotas
-                </a>
+
+            <!-- Notas cuidador -->
+            <div class="card reveal p-6 mt-6">
+                <div class="sect-t"><i class="fas fa-clipboard-list"></i> Notas para el cuidador</div>
+                <p class="text-ink-soft leading-relaxed mt-2 whitespace-pre-line">{{ mascota.algo_mas_ninera_deba_saber|default:"Sin notas adicionales." }}</p>
             </div>
-        </div>
+
+            <div class="h-10"></div>
+        </main>
     </div>
-    
-    <div class="info-grid">
-        <div class="info-card">
-            <h3 class="info-card-title">Información Básica</h3>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-birthday-cake info-icon"></i>
-                    Edad
-                </span>
-                <span class="info-value">
-                    {% if mascota.edad %}
-                        {{ mascota.edad }} año{{ mascota.edad|pluralize }}
-                    {% else %}
-                        No especificada
-                    {% endif %}
-                </span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-venus-mars info-icon"></i>
-                    Sexo
-                </span>
-                <span class="info-value">{{ mascota.sexo|default:"No especificado" }}</span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-weight info-icon"></i>
-                    Peso
-                </span>
-                <span class="info-value">
-                    {% if mascota.peso %}
-                        {{ mascota.peso }} kg
-                    {% else %}
-                        No especificado
-                    {% endif %}
-                </span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-palette info-icon"></i>
-                    Color
-                </span>
-                <span class="info-value">{{ mascota.color|default:"No especificado" }}</span>
-            </div>
-        </div>
-        
-        <div class="info-card">
-            <h3 class="info-card-title">Salud</h3>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-syringe info-icon"></i>
-                    Vacunas al día
-                </span>
-                <span class="info-value">
-                    {% if mascota.vacunas_al_dia %}
-                        <i class="fas fa-check-circle" style="color: #00a699;"></i> Sí
-                    {% else %}
-                        <i class="fas fa-times-circle" style="color: #e53935;"></i> No
-                    {% endif %}
-                </span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-cut info-icon"></i>
-                    Esterilizado
-                </span>
-                <span class="info-value">
-                    {% if mascota.esterilizado_castrado %}
-                        <i class="fas fa-check-circle" style="color: #00a699;"></i> Sí
-                    {% else %}
-                        <i class="fas fa-times-circle" style="color: #e53935;"></i> No
-                    {% endif %}
-                </span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-microchip info-icon"></i>
-                    Microchip
-                </span>
-                <span class="info-value">
-                    {% if mascota.con_microchip %}
-                        <i class="fas fa-check-circle" style="color: #00a699;"></i> Sí
-                    {% else %}
-                        <i class="fas fa-times-circle" style="color: #e53935;"></i> No
-                    {% endif %}
-                </span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-pills info-icon"></i>
-                    Medicación
-                </span>
-                <span class="info-value">
-                    {% if mascota.necesita_medicacion %}
-                        Sí requiere
-                    {% else %}
-                        No requiere
-                    {% endif %}
-                </span>
-            </div>
-        </div>
-        
-        <div class="info-card">
-            <h3 class="info-card-title">Comportamiento</h3>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-users info-icon"></i>
-                    Sociable
-                </span>
-                <span class="info-value">
-                    {% if mascota.sociable %}
-                        <i class="fas fa-check-circle" style="color: #00a699;"></i> Sí
-                    {% else %}
-                        <i class="fas fa-times-circle" style="color: #e53935;"></i> No
-                    {% endif %}
-                </span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-baby info-icon"></i>
-                    Amigable con niños
-                </span>
-                <span class="info-value">
-                    {% if mascota.amigable_con_ninos %}
-                        <i class="fas fa-check-circle" style="color: #00a699;"></i> Sí
-                    {% else %}
-                        <i class="fas fa-times-circle" style="color: #e53935;"></i> No
-                    {% endif %}
-                </span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-dog info-icon"></i>
-                    Amigable con otros perros
-                </span>
-                <span class="info-value">
-                    {% if mascota.amigable_con_otros_perros %}
-                        <i class="fas fa-check-circle" style="color: #00a699;"></i> Sí
-                    {% else %}
-                        <i class="fas fa-times-circle" style="color: #e53935;"></i> No
-                    {% endif %}
-                </span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">
-                    <i class="fas fa-cat info-icon"></i>
-                    Amigable con gatos
-                </span>
-                <span class="info-value">
-                    {% if mascota.amigable_con_gatos %}
-                        <i class="fas fa-check-circle" style="color: #00a699;"></i> Sí
-                    {% else %}
-                        <i class="fas fa-times-circle" style="color: #e53935;"></i> No
-                    {% endif %}
-                </span>
-            </div>
-        </div>
-    </div>
-    
-    {% if mascota.notas or mascota.descripcion %}
-    <div class="description-card">
-        <h3 class="description-title">
-            <i class="fas fa-file-alt"></i>
-            Notas Adicionales
-        </h3>
-        <p class="description-text">
-            {{ mascota.notas|default:mascota.descripcion|default:"Sin notas adicionales" }}
-        </p>
-    </div>
-    {% endif %}
-    
-    {% if mascota.mascotafoto_set.all %}
-    <div class="photos-section">
-        <h3 class="description-title">
-            <i class="fas fa-images"></i>
-            Fotos de {{ mascota.nombre_mascota }} ({{ mascota.mascotafoto_set.all|length }})
-        </h3>
-        <div class="photos-grid">
-            {% for foto in mascota.mascotafoto_set.all %}
-            <div class="photo-item">
-                <img src="{{ foto.imagen.url }}" alt="{{ mascota.nombre_mascota }}">
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-    {% endif %}
 </div>
-{% endblock %}
+
+<script>
+    const sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');
+    document.getElementById('menuBtn').addEventListener('click',()=>{sb.classList.remove('-translate-x-full');ov.classList.remove('hidden');});
+    ov.addEventListener('click',()=>{sb.classList.add('-translate-x-full');ov.classList.add('hidden');});
+    document.querySelectorAll('.reveal').forEach((el,i)=>el.style.animationDelay=(i%6*55)+'ms');
+    // ocultar galería si ninguna foto carga
+    window.addEventListener('load',()=>{const g=document.getElementById('galeria-sect');
+        if(g){const imgs=[...g.querySelectorAll('img')];if(imgs.length && !imgs.some(i=>i.complete&&i.naturalWidth>0)) g.style.display='none';}});
+</script>
+</body>
+</html>

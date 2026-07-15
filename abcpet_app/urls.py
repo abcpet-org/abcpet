@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 from rest_framework.authtoken.views import obtain_auth_token
 from django.contrib.auth import views as auth_views
 from . import views
+from . import admin_panel
 from .views import (
     # Vistas de autenticación y perfil
     signup, login_view, logout_view, CustomLoginView,
@@ -184,8 +185,16 @@ urlpatterns = [
     
     # Administración
     path('administrador/login/', admin_login, name='admin_login'),
-    path('administrador/dashboard/', admin_dashboard, name='admin_dashboard'),
     path('administrador/logout/', admin_logout, name='admin_logout'),
+
+    # Panel de administración moderno (gestiona todos los modelos en tiempo real)
+    path('administrador/', admin_panel.panel_home, name='panel_home'),
+    path('administrador/dashboard/', admin_panel.panel_home, name='admin_dashboard'),
+    path('administrador/modelos/', admin_panel.panel_index, name='panel_index'),
+    path('administrador/m/<str:app_label>/<str:model_name>/', admin_panel.panel_list, name='panel_list'),
+    path('administrador/m/<str:app_label>/<str:model_name>/nuevo/', admin_panel.panel_create, name='panel_create'),
+    path('administrador/m/<str:app_label>/<str:model_name>/<str:pk>/editar/', admin_panel.panel_edit, name='panel_edit'),
+    path('administrador/m/<str:app_label>/<str:model_name>/<str:pk>/eliminar/', admin_panel.panel_delete, name='panel_delete'),
     path('user-management/', views.user_management_view, name='user_management'),
     path('site-settings/', views.site_settings_view, name='site_settings'),
     path('edit-user/<int:user_id>/', views.edit_user_view, name='edit_user'),

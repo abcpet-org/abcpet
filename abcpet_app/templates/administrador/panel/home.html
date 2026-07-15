@@ -1,0 +1,78 @@
+{% extends "administrador/panel/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block extra_css %}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:26px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;transition:.18s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 12px 28px -16px rgba(0,0,0,.25)}
+.stat .ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+.stat .num{font-size:30px;font-weight:800;line-height:1}
+.stat .lbl{font-size:13px;color:var(--muted);font-weight:600}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.panel-h h3{font-size:15px;font-weight:700}
+.panel-h a{font-size:13px;color:var(--brand);font-weight:600}
+table.mini{width:100%;border-collapse:collapse;font-size:13px}
+table.mini th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+table.mini td{padding:9px 10px;border-bottom:1px solid #f1f2f6}
+table.mini tr:last-child td{border-bottom:none}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb"><i class="fas fa-bolt"></i> Conectado a producción · {{ total_models }} modelos gestionables en tiempo real</div>
+
+<div class="stat-grid">
+    {% for c in cards %}
+    <a href="{{ c.url }}" class="stat">
+        <div class="ico" style="background:{{ c.color }}"><i class="fas {{ c.icon }}"></i></div>
+        <div class="num">{{ c.count }}</div>
+        <div class="lbl">{{ c.label }}</div>
+    </a>
+    {% endfor %}
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <div class="panel-h">
+            <h3><i class="fas fa-users" style="color:var(--brand)"></i> Usuarios recientes</h3>
+            <a href="{% url 'panel_list' 'abcpet_app' 'customuser' %}">Ver todos →</a>
+        </div>
+        <table class="mini">
+            <thead><tr><th>Usuario</th><th>Email</th><th>Rol</th><th>Estado</th></tr></thead>
+            <tbody>
+                {% for u in recent_users %}
+                <tr>
+                    <td><a href="{% url 'panel_edit' 'abcpet_app' 'customuser' u.id %}" style="font-weight:600;color:var(--brand)">{{ u.username }}</a></td>
+                    <td>{{ u.email|default:"—" }}</td>
+                    <td>{% if u.is_staff %}<span class="badge indigo">Staff</span>{% else %}<span class="badge gray">Usuario</span>{% endif %}</td>
+                    <td>{% if u.is_active %}<span class="badge green">Activo</span>{% else %}<span class="badge gray">Inactivo</span>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="color:var(--muted)">Sin datos</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <div class="panel-h">
+            <h3><i class="fas fa-calendar-check" style="color:#0ea5e9"></i> Reservas recientes</h3>
+            <a href="{% url 'panel_list' 'host_registration' 'solicitudreserva' %}">Ver todas →</a>
+        </div>
+        <table class="mini">
+            <thead><tr><th>N° Reserva</th><th>Detalle</th></tr></thead>
+            <tbody>
+                {% for r in recent_reservas %}
+                <tr>
+                    <td><a href="{% url 'panel_edit' 'host_registration' 'solicitudreserva' r.pk %}" style="font-weight:600;color:var(--brand)">#{{ r.pk }}</a></td>
+                    <td>{{ r }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="2" style="color:var(--muted)">Sin datos</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

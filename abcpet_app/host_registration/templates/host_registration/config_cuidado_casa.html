@@ -2,7 +2,10 @@
 
 {% block title %}Configurar Cuidado en Casa - ABCPet{% endblock %}
 
-{% block content %}
+{% block page_title %}Configuración de Cuidado en Casa{% endblock %}
+{% block header_title %}Configuración de Cuidado en Casa{% endblock %}
+{% block header_subtitle %}Configura tu servicio de cuidado en el hogar del cliente{% endblock %}
+{% block registration_content %}
 <style>
     .back-link {
         display: inline-flex;
@@ -91,10 +94,7 @@
     }
 </style>
 
-<a href="{% url 'host_registration:configuracion_servicios' %}" class="back-link">← Volver</a>
-
-<h1 class="form-title">Configuración de Cuidado en Casa</h1>
-<p class="form-subtitle">Configura tu servicio de cuidado en el hogar del cliente</p>
+<a href="{% url 'host_registration:configuracion_servicios' %}" class="back-link">← Volver a servicios</a>
 
 <form method="post">
     {% csrf_token %}

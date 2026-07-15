@@ -1,12 +1,16 @@
 {% load static %}
-
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ABCPet - Tu mascota merece vacaciones de cinco estrellas</title>
-    <link href="https://fonts.googleapis.com/css2?family=Circular:wght@300;400;500;600;700&family=Cereal:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>ABCPet · Cuidadores de mascotas de confianza en todo Chile</title>
+    <meta name="description" content="Encuentra cuidadores verificados para tu mascota en Chile: hospedaje, paseos, guardería, visitas a domicilio y más. Reserva en línea con pago seguro WebPay.">
+    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -15,1497 +19,526 @@
             theme: {
                 extend: {
                     colors: {
-                        airbnb: {
-                            red: '#FF385C',
-                            'red-dark': '#E31C5F',
-                            'red-light': '#FF5A6E',
-                            black: '#222222',
-                            'black-light': '#484848',
-                            gray: '#717171',
-                            'gray-light': '#B0B0B0',
-                            'gray-border': '#DDDDDD',
-                            'gray-bg': '#F7F7F7',
-                            'blue': '#008489',
-                            'yellow': '#FFB400',
-                            'green': '#00A699'
-                        }
+                        brand: { DEFAULT:'#FF385C', dark:'#E11D48', light:'#FF6B82', 50:'#FFF1F3', 100:'#FFE0E6' },
+                        ink: { DEFAULT:'#181423', soft:'#4B4658', mute:'#8A8598' },
+                        teal:'#00A699', amber:'#FFB400'
                     },
-                    fontFamily: {
-                        circular: ['Circular', 'Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif'],
-                        cereal: ['Cereal', 'Helvetica Neue', 'Helvetica', 'Arial', 'sans-serif']
-                    },
-                    fontSize: {
-                        '2xs': '0.6875rem',
-                        '3xs': '0.625rem'
-                    },
-                    spacing: {
-                        '18': '4.5rem',
-                        '88': '22rem',
-                        '128': '32rem'
-                    },
-                    borderRadius: {
-                        '2xl': '1rem',
-                        '3xl': '1.5rem'
-                    },
-                    animation: {
-                        'fade-in': 'fadeIn 0.3s ease-in',
-                        'slide-up': 'slideUp 0.3s ease-out',
-                        'bounce-subtle': 'bounceSubtle 0.6s ease-out',
-                        'scale-in': 'scaleIn 0.2s ease-out'
-                    }
+                    fontFamily: { sans:['Plus Jakarta Sans','system-ui','sans-serif'] },
+                    borderRadius: { '4xl':'2rem' }
                 }
             }
         }
     </script>
     <style>
-        * {
-            font-family: 'Circular', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
-        
-        .hero-gradient {
-            background: linear-gradient(135deg, rgba(255, 56, 92, 0.1) 0%, rgba(255, 56, 92, 0.05) 100%);
-        }
-        
-        .glass-effect {
-            backdrop-filter: blur(20px);
-            background: rgba(255, 255, 255, 0.95);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        
-        .search-shadow {
-            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.12);
-        }
-        
-        .card-hover {
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        
-        .card-hover:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.15);
-        }
-        
-        .image-hover {
-            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        
-        .card-hover:hover .image-hover {
-            transform: scale(1.08);
-        }
-        
-        .gradient-text {
-            background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        
-        .floating-hearts {
-            animation: float 6s ease-in-out infinite alternate;
-        }
-        
-        @keyframes float {
-            from { transform: translateY(0px) rotate(0deg); }
-            to { transform: translateY(-20px) rotate(5deg); }
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        
-        @keyframes slideUp {
-            from { transform: translateY(30px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-        
-        @keyframes bounceSubtle {
-            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-            40% { transform: translateY(-10px); }
-            60% { transform: translateY(-5px); }
-        }
-        
-        @keyframes scaleIn {
-            from { transform: scale(0.9); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-        
-        .dropdown-enter {
-            animation: slideUp 0.2s ease-out;
-        }
-        
-        .badge-shine {
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .badge-shine::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            animation: shine 2s infinite;
-        }
-        
-        @keyframes shine {
-            0% { left: -100%; }
-            100% { left: 100%; }
-        }
-        
-        .scroll-hide::-webkit-scrollbar {
-            display: none;
-        }
-        
-        .scroll-hide {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        
-        .category-active {
-            background: linear-gradient(135deg, #FF385C 0%, #E31C5F 100%);
-            color: white;
-            box-shadow: 0 8px 25px rgba(255, 56, 92, 0.35);
-        }
-        
-        .dropdown-menu {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            position: absolute;
-            left: 0;
-            top: 100%;
-            background: white;
-            width: 100%;
-            z-index: 50;
-            border-radius: 16px;
-            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
-            margin-top: 8px;
-            border: 1px solid #DDDDDD;
-        }
-        
-        .dropdown-menu.show {
-            max-height: 400px;
-        }
-        
-        .flatpickr-calendar {
-            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12) !important;
-            border-radius: 16px !important;
-            border: 1px solid #DDDDDD !important;
-        }
-        
-        .section-reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.6s ease-out;
-        }
-        
-        .section-reveal.revealed {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        
-        .parallax-bg {
-            background-attachment: fixed;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-size: cover;
-        }
-        
-        .trust-badge {
-            background: linear-gradient(135deg, rgba(0, 166, 153, 0.1) 0%, rgba(0, 132, 137, 0.1) 100%);
-            border: 1px solid rgba(0, 166, 153, 0.2);
-        }
-        
-        .premium-shadow {
-            box-shadow: 
-                0 4px 6px rgba(0, 0, 0, 0.05),
-                0 10px 15px rgba(0, 0, 0, 0.08),
-                0 20px 25px rgba(0, 0, 0, 0.05);
-        }
-        
-        .navigation-blur {
-            backdrop-filter: blur(12px);
-            background: rgba(255, 255, 255, 0.9);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        
-        .hero-text-shadow {
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+        html,body{overflow-x:hidden}
+        body{color:#181423;-webkit-font-smoothing:antialiased}
+        .glass{backdrop-filter:blur(16px);background:rgba(255,255,255,.82);border-bottom:1px solid rgba(0,0,0,.05)}
+        .hero-wash{background:
+            radial-gradient(60% 55% at 82% 8%,rgba(255,56,92,.16),transparent 60%),
+            radial-gradient(50% 50% at 8% 20%,rgba(255,180,0,.14),transparent 55%),
+            radial-gradient(60% 60% at 50% 100%,rgba(0,166,153,.10),transparent 60%),
+            linear-gradient(180deg,#fff 0%,#FFF7F8 100%)}
+        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}
+        .btn-grad:hover{filter:brightness(1.05);box-shadow:0 14px 34px -10px rgba(225,29,72,.6)}
+        .text-grad{background:linear-gradient(120deg,#FF385C,#FF8A00);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .card-hover{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+        .card-hover:hover{transform:translateY(-6px);box-shadow:0 26px 50px -24px rgba(24,20,35,.35)}
+        .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+        .reveal.in{opacity:1;transform:none}
+        .dropdown{position:absolute;top:calc(100% + 10px);left:0;min-width:230px;background:#fff;border-radius:1rem;box-shadow:0 22px 60px -18px rgba(24,20,35,.35);border:1px solid #eee;opacity:0;visibility:hidden;transform:translateY(8px);transition:.2s;z-index:60}
+        .dropdown.open{opacity:1;visibility:visible;transform:none}
+        .float{animation:float 6s ease-in-out infinite}
+        .float.d1{animation-delay:1.5s}.float.d2{animation-delay:3s}
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+        .marquee{display:flex;gap:3rem;animation:scrollx 26s linear infinite;white-space:nowrap}
+        @keyframes scrollx{to{transform:translateX(-50%)}}
+        .no-scrollbar::-webkit-scrollbar{display:none}
+        ::selection{background:#FF385C;color:#fff}
     </style>
 </head>
-<body class="bg-white text-airbnb-black antialiased">
-    <!-- Navigation Header -->
-    <header class="navigation-blur sticky top-0 z-50 transition-all duration-300" id="navbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16 lg:h-20">
-                <!-- Logo -->
-                <div class="flex items-center flex-shrink-0">
-                    <a href="/" class="flex items-center group">
-                        <img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-8 sm:h-9 lg:h-10 w-auto group-hover:scale-105 transition-transform duration-200">
-                    </a>
-                </div>
-                
-                <!-- Main Search Bar -->
-                <div class="hidden lg:block">
-                    <div class="search-shadow bg-white rounded-full border border-airbnb-gray-border hover:shadow-2xl transition-all duration-300">
-                        <form action="{% url 'resultados_busqueda' %}" method="GET" class="flex items-center">
-                            <!-- Location -->
-                            <div class="flex-1 px-5 py-3 relative hover:bg-airbnb-gray-bg hover:bg-opacity-50 rounded-l-full transition-all duration-200 cursor-pointer">
-                                <div class="text-xs font-bold text-airbnb-black mb-0.5">¿Dónde?</div>
-                                <div class="text-sm text-airbnb-gray comuna-toggle flex items-center justify-between min-w-[140px]">
-                                    <span id="selected-comuna" class="truncate">Buscar destinos</span>
-                                    <input type="hidden" name="comuna" id="comuna-input" value="">
-                                    <i class="fas fa-chevron-down text-xs ml-2"></i>
-                                </div>
-                                <!-- Dropdown -->
-                                <div id="comunas-dropdown" class="dropdown-menu">
-                                    <div class="p-3">
-                                        <div class="space-y-1">
-                                            <div class="comuna-option px-4 py-3 text-sm hover:bg-airbnb-gray-bg cursor-pointer rounded-lg transition-colors flex items-center" data-value="">
-                                                <i class="fas fa-map-marker-alt text-airbnb-gray mr-3"></i>
-                                                Cualquier lugar
-                                            </div>
-                                            <div class="comuna-option px-4 py-3 text-sm hover:bg-airbnb-gray-bg cursor-pointer rounded-lg transition-colors flex items-center" data-value="Las Condes">
-                                                <i class="fas fa-map-marker-alt text-airbnb-gray mr-3"></i>
-                                                Las Condes
-                                            </div>
-                                            <div class="comuna-option px-4 py-3 text-sm hover:bg-airbnb-gray-bg cursor-pointer rounded-lg transition-colors flex items-center" data-value="Vitacura">
-                                                <i class="fas fa-map-marker-alt text-airbnb-gray mr-3"></i>
-                                                Vitacura
-                                            </div>
-                                            <div class="comuna-option px-4 py-3 text-sm hover:bg-airbnb-gray-bg cursor-pointer rounded-lg transition-colors flex items-center" data-value="Lo Barnechea">
-                                                <i class="fas fa-map-marker-alt text-airbnb-gray mr-3"></i>
-                                                Lo Barnechea
-                                            </div>
-                                            <div class="comuna-option px-4 py-3 text-sm hover:bg-airbnb-gray-bg cursor-pointer rounded-lg transition-colors flex items-center" data-value="Providencia">
-                                                <i class="fas fa-map-marker-alt text-airbnb-gray mr-3"></i>
-                                                Providencia
-                                            </div>
-                                            <div class="comuna-option px-4 py-3 text-sm hover:bg-airbnb-gray-bg cursor-pointer rounded-lg transition-colors flex items-center" data-value="Ñuñoa">
-                                                <i class="fas fa-map-marker-alt text-airbnb-gray mr-3"></i>
-                                                Ñuñoa
-                                            </div>
-                                            <div class="comuna-option px-4 py-3 text-sm hover:bg-airbnb-gray-bg cursor-pointer rounded-lg transition-colors flex items-center" data-value="La Reina">
-                                                <i class="fas fa-map-marker-alt text-airbnb-gray mr-3"></i>
-                                                La Reina
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="w-px h-10 bg-airbnb-gray-border"></div>
-                            
-                            <!-- Dates -->
-                            <div class="flex-1 px-5 py-3 relative hover:bg-airbnb-gray-bg hover:bg-opacity-50 transition-all duration-200 cursor-pointer">
-                                <div class="text-xs font-bold text-airbnb-black mb-0.5">¿Cuándo?</div>
-                                <div class="text-sm text-airbnb-gray date-toggle min-w-[120px]">
-                                    <span id="selected-date">Agrega fechas</span>
-                                    <input type="hidden" name="fecha_inicio" id="date-start-input">
-                                    <input type="hidden" name="fecha_fin" id="date-end-input">
-                                </div>
-                            </div>
-                            
-                            <div class="w-px h-10 bg-airbnb-gray-border"></div>
-                            
-                            <!-- Pet Type -->
-                            <div class="flex-1 px-5 py-3 relative hover:bg-airbnb-gray-bg hover:bg-opacity-50 transition-all duration-200 cursor-pointer">
-                                <div class="text-xs font-bold text-airbnb-black mb-0.5">Mascota</div>
-                                <div class="text-sm text-airbnb-gray pet-type-toggle flex items-center justify-between min-w-[100px]">
-                                    <span id="selected-pet-type">Todas</span>
-                                    <input type="hidden" name="tipo_mascota" id="pet-type-input" value="">
-                                    <i class="fas fa-chevron-down text-xs ml-2"></i>
-                                </div>
-                                <!-- Dropdown -->
-                                <div id="pet-type-dropdown" class="dropdown-menu">
-                                    <div class="p-3">
-                                        <div class="space-y-1">
-                                            <div class="pet-type-option px-4 py-3 text-sm hover:bg-airbnb-gray-bg cursor-pointer rounded-lg transition-colors flex items-center" data-value="">
-                                                <i class="fas fa-paw text-airbnb-gray mr-3"></i>
-                                                Todas las mascotas
-                                            </div>
-                                            <div class="pet-type-option px-4 py-3 text-sm hover:bg-airbnb-gray-bg cursor-pointer rounded-lg transition-colors flex items-center" data-value="perro">
-                                                <i class="fas fa-dog text-airbnb-gray mr-3"></i>
-                                                Perros
-                                            </div>
-                                            <div class="pet-type-option px-4 py-3 text-sm hover:bg-airbnb-gray-bg cursor-pointer rounded-lg transition-colors flex items-center" data-value="gato">
-                                                <i class="fas fa-cat text-airbnb-gray mr-3"></i>
-                                                Gatos
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- Search Button -->
-                            <div class="pr-2 pl-3">
-                                <button type="submit" class="bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white p-3.5 rounded-full hover:shadow-lg transition-all duration-200 hover:scale-105 flex items-center justify-center">
-                                    <i class="fas fa-search text-base"></i>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-                
-                <!-- Right Navigation -->
-                <div class="flex items-center space-x-2 sm:space-x-4">
-                    <a href="{% url 'register_host1' %}" class="hidden lg:block text-sm font-semibold text-airbnb-black hover:bg-airbnb-gray-bg px-4 py-3 rounded-full transition-all duration-200">
-                        Conviértete en anfitrión ABCPet
-                    </a>
-                    
-                    <!-- User Menu -->
-                    <div class="relative">
-                        <button class="flex items-center space-x-2 sm:space-x-3 border border-airbnb-gray-border rounded-full py-1.5 px-2 sm:py-2 sm:px-4 hover:shadow-md transition-all duration-200 bg-white" id="user-menu">
-                            <i class="fas fa-bars text-airbnb-gray text-sm sm:text-base"></i>
-                            <div class="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-br from-airbnb-red to-airbnb-red-dark rounded-full flex items-center justify-center">
-                                <i class="fas fa-user text-white text-xs sm:text-sm"></i>
-                            </div>
-                        </button>
-                        
-                        <!-- Dropdown Menu -->
-                        <div id="user-dropdown" class="hidden absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-airbnb-gray-border animate-fade-in">
-                            <div class="py-2">
-                                <div class="px-4 py-3 border-b border-airbnb-gray-border">
-                                    <p class="text-sm font-semibold text-airbnb-black">¡Hola!</p>
-                                    <p class="text-xs text-airbnb-gray">Bienvenido a ABCPet</p>
-                                </div>
-                                <a href="{% url 'signup' %}" class="block px-4 py-3 text-sm text-airbnb-black hover:bg-airbnb-gray-bg transition-colors">
-                                    <i class="fas fa-sign-in-alt mr-3 text-airbnb-gray"></i>
-                                    Iniciar sesión
-                                </a>
-                                <a href="{% url 'signup' %}" class="block px-4 py-3 text-sm text-airbnb-black hover:bg-airbnb-gray-bg transition-colors">
-                                    <i class="fas fa-user-plus mr-3 text-airbnb-gray"></i>
-                                    Registrarse
-                                </a>
-                                <div class="border-t border-airbnb-gray-border mt-2 pt-2">
-                                    <a href="{% url 'register_host1' %}" class="block px-4 py-3 text-sm text-airbnb-black hover:bg-airbnb-gray-bg transition-colors">
-                                        <i class="fas fa-home mr-3 text-airbnb-gray"></i>
-                                        Conviértete en anfitrión
-                                    </a>
-                                    <a href="{% url 'dashboard' %}" class="block px-4 py-3 text-sm text-airbnb-black hover:bg-airbnb-gray-bg transition-colors">
-                                        <i class="fas fa-question-circle mr-3 text-airbnb-gray"></i>
-                                        Centro de ayuda
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Mobile Search - ELIMINADA -->
-        </div>
-    </header>
-    
-    <!-- Hero Section -->
-    <section class="hero-gradient relative overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-32">
-            <div class="text-center relative z-10">
-                <!-- Floating Elements - Hidden on mobile -->
-                <div class="hidden lg:block absolute -top-10 left-10 floating-hearts opacity-20">
-                    <i class="fas fa-heart text-airbnb-red text-2xl"></i>
-                </div>
-                <div class="hidden lg:block absolute top-20 right-20 floating-hearts opacity-30" style="animation-delay: -2s;">
-                    <i class="fas fa-paw text-airbnb-red text-xl"></i>
-                </div>
-                <div class="hidden lg:block absolute -bottom-5 left-1/4 floating-hearts opacity-25" style="animation-delay: -4s;">
-                    <i class="fas fa-heart text-airbnb-red text-lg"></i>
-                </div>
-                
-                <div class="animate-slide-up">
-                    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold text-airbnb-black mb-4 sm:mb-6 lg:mb-8 hero-text-shadow leading-tight px-4">
-                        Tu mascota merece<br>
-                        <span class="gradient-text">vacaciones de lujo</span>
-                    </h1>
-                    <p class="text-base sm:text-lg lg:text-2xl text-airbnb-gray mb-8 sm:mb-10 lg:mb-12 max-w-3xl mx-auto leading-relaxed px-4">
-                        Encuentra cuidadores excepcionales que abrirán las puertas de su hogar a tu compañero de cuatro patas
-                    </p>
-                </div>
-                
-                <!-- Hero CTA -->
-                <div class="animate-bounce-subtle px-4">
-                    <a href="{% url 'signup' %}" class="inline-flex items-center bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white text-base sm:text-lg font-semibold px-8 sm:px-12 py-4 sm:py-5 rounded-2xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 group">
-                        <span>Comenzar búsqueda</span>
-                        <i class="fas fa-arrow-right ml-3 group-hover:translate-x-1 transition-transform duration-200"></i>
-                    </a>
-                </div>
-                
-                <!-- Trust Indicators -->
-                <div class="mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto px-4">
-                    <div class="trust-badge rounded-2xl p-4 sm:p-6 text-center animate-scale-in" style="animation-delay: 0.2s;">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-airbnb-green rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                            <i class="fas fa-shield-alt text-white text-lg sm:text-xl"></i>
-                        </div>
-                        <h3 class="font-semibold text-airbnb-black mb-2 text-sm sm:text-base">Protección garantizada</h3>
-                        <p class="text-xs sm:text-sm text-airbnb-gray">Todos nuestros anfitriones están verificados y asegurados</p>
-                    </div>
-                    
-                    <div class="trust-badge rounded-2xl p-4 sm:p-6 text-center animate-scale-in" style="animation-delay: 0.4s;">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-airbnb-yellow rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                            <i class="fas fa-star text-white text-lg sm:text-xl"></i>
-                        </div>
-                        <h3 class="font-semibold text-airbnb-black mb-2 text-sm sm:text-base">Calidad superior</h3>
-                        <p class="text-xs sm:text-sm text-airbnb-gray">Más de 10,000 mascotas felices y dueños satisfechos</p>
-                    </div>
-                    
-                    <div class="trust-badge rounded-2xl p-4 sm:p-6 text-center animate-scale-in sm:col-span-2 md:col-span-1" style="animation-delay: 0.6s;">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-airbnb-blue rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                            <i class="fas fa-heart text-white text-lg sm:text-xl"></i>
-                        </div>
-                        <h3 class="font-semibold text-airbnb-black mb-2 text-sm sm:text-base">Amor incondicional</h3>
-                        <p class="text-xs sm:text-sm text-airbnb-gray">Cuidadores apasionados que aman a las mascotas</p>
-                    </div>
-                </div>
+<body class="bg-white">
+
+<!-- ============ NAVBAR ============ -->
+<header id="nav" class="glass sticky top-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 lg:h-20">
+            <a href="/" class="flex items-center shrink-0">
+                <img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7 lg:h-8 w-auto">
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-8 text-[15px] font-semibold text-ink-soft">
+                <a href="#servicios" class="hover:text-brand transition-colors">Servicios</a>
+                <a href="#como" class="hover:text-brand transition-colors">Cómo funciona</a>
+                <a href="#comunas" class="hover:text-brand transition-colors">Comunas</a>
+                <a href="#opiniones" class="hover:text-brand transition-colors">Opiniones</a>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="{% url 'host_registration:centro_progreso' %}" class="hidden sm:inline-flex items-center gap-2 text-[15px] font-bold text-ink hover:bg-brand-50 px-3.5 py-2.5 rounded-full transition-colors">
+                    <i class="fas fa-heart text-brand"></i> Ofrece tu servicio
+                </a>
+                <a href="{% url 'login' %}" class="hidden sm:inline-flex text-[15px] font-semibold text-ink-soft hover:text-brand px-3 py-2.5 transition-colors">Ingresar</a>
+                <a href="{% url 'signup' %}" class="btn-grad text-white text-[15px] font-bold px-5 py-2.5 rounded-full transition-all shadow-lg shadow-brand/25">Crear cuenta</a>
+                <button id="menu-btn" class="lg:hidden w-10 h-10 grid place-items-center rounded-full border border-black/10 text-ink"><i class="fas fa-bars"></i></button>
             </div>
         </div>
-        
-        <!-- Background Pattern - Hidden on mobile -->
-        <div class="hidden lg:block absolute inset-0 opacity-5">
-            <div class="absolute top-20 left-20 transform rotate-12">
-                <i class="fas fa-paw text-airbnb-red text-8xl"></i>
-            </div>
-            <div class="absolute bottom-32 right-32 transform -rotate-12">
-                <i class="fas fa-heart text-airbnb-red text-6xl"></i>
-            </div>
-            <div class="absolute top-1/2 left-1/4 transform rotate-45">
-                <i class="fas fa-bone text-airbnb-red text-4xl"></i>
-            </div>
+    </div>
+    <!-- mobile menu -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-black/5 bg-white px-4 py-4 space-y-1">
+        <a href="#servicios" class="block px-3 py-3 rounded-xl font-semibold text-ink-soft hover:bg-brand-50">Servicios</a>
+        <a href="#como" class="block px-3 py-3 rounded-xl font-semibold text-ink-soft hover:bg-brand-50">Cómo funciona</a>
+        <a href="#comunas" class="block px-3 py-3 rounded-xl font-semibold text-ink-soft hover:bg-brand-50">Comunas</a>
+        <a href="#opiniones" class="block px-3 py-3 rounded-xl font-semibold text-ink-soft hover:bg-brand-50">Opiniones</a>
+        <div class="pt-2 flex gap-2">
+            <a href="{% url 'login' %}" class="flex-1 text-center border border-black/10 font-bold py-3 rounded-full">Ingresar</a>
+            <a href="{% url 'host_registration:centro_progreso' %}" class="flex-1 text-center bg-ink text-white font-bold py-3 rounded-full">Ofrece tu servicio</a>
         </div>
-    </section>
-    
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        
-        <!-- Featured Hosts Section -->
-        <section class="mb-16 sm:mb-20 section-reveal">
-            <div class="text-center mb-12 sm:mb-16 px-4">
-                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-airbnb-black mb-4 sm:mb-6">
-                    Anfitriones <span class="gradient-text">excepcionales</span>
-                </h2>
-                <p class="text-base sm:text-lg lg:text-xl text-airbnb-gray max-w-2xl mx-auto">
-                    Cuidadores de 5 estrellas que brindan amor, atención y el mejor cuidado para tu mascota
+    </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero-wash relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 lg:pt-24 lg:pb-28">
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+            <!-- copy -->
+            <div class="lg:col-span-6 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 bg-white/80 border border-black/5 rounded-full pl-1.5 pr-4 py-1.5 text-sm font-semibold text-ink-soft shadow-sm reveal">
+                    <span class="bg-brand-100 text-brand-dark text-xs font-bold px-2.5 py-1 rounded-full">🇨🇱 Chile</span>
+                    +1.000 cuidadores verificados
+                </div>
+                <h1 class="mt-6 text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.05] tracking-tight reveal">
+                    El mejor cuidado para tu <span class="text-grad">mejor amigo</span>
+                </h1>
+                <p class="mt-5 text-lg text-ink-soft max-w-xl mx-auto lg:mx-0 reveal">
+                    Conecta con cuidadores de confianza cerca de ti: hospedaje, paseos, guardería y más. Reserva en minutos con pago seguro <strong class="text-ink">WebPay</strong>.
                 </p>
-            </div>
-            
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-                <!-- Host Card 1 -->
-                <div class="card-hover bg-white rounded-3xl overflow-hidden premium-shadow group">
-                    <div class="relative overflow-hidden aspect-square">
-                        <img src="{% static 'abcpet_app/images/host1.jpg' %}" alt="Carolina Martínez" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                        
-                        <!-- Heart Icon -->
-                        <button class="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white hover:scale-110 transition-all duration-200 group-hover:bg-airbnb-red group-hover:text-white">
-                            <i class="far fa-heart text-airbnb-black group-hover:text-white"></i>
+
+                <!-- SEARCH -->
+                <form id="buscar" action="{% url 'resultados_busqueda' %}" method="GET"
+                      class="mt-8 bg-white rounded-3xl lg:rounded-full shadow-2xl shadow-ink/10 border border-black/5 p-2 flex flex-col lg:flex-row lg:items-center gap-1 reveal">
+                    <!-- comuna -->
+                    <div class="relative flex-1">
+                        <button type="button" data-dd="dd-comuna" class="w-full text-left px-5 py-3 rounded-2xl lg:rounded-full hover:bg-brand-50 transition">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wide text-ink">¿Dónde?</div>
+                            <div class="flex items-center justify-between text-[15px] text-ink-soft">
+                                <span id="lbl-comuna">Elige comuna</span>
+                                <i class="fas fa-chevron-down text-xs text-ink-mute"></i>
+                            </div>
                         </button>
-                        
-                        <!-- Premium Badge -->
-                        <div class="absolute top-4 left-4 badge-shine bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white text-xs font-bold py-2 px-4 rounded-full">
-                            PREMIUM
-                        </div>
-                        
-                        <!-- Location & Pet Types -->
-                        <div class="absolute bottom-4 left-4 right-4">
-                            <div class="flex items-center justify-between">
-                                <div class="bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
-                                    <span class="text-xs font-medium text-airbnb-black">Las Condes</span>
-                                </div>
-                                <div class="flex space-x-2">
-                                    <div class="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center">
-                                        <i class="fas fa-dog text-airbnb-black text-xs"></i>
-                                    </div>
-                                    <div class="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center">
-                                        <i class="fas fa-cat text-airbnb-black text-xs"></i>
-                                    </div>
-                                </div>
+                        <input type="hidden" name="comuna" id="in-comuna" value="">
+                        <div id="dd-comuna" class="dropdown p-2">
+                            <div class="max-h-64 overflow-auto no-scrollbar">
+                                <div class="opt-comuna px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="">Cualquier lugar</div>
+                                <div class="opt-comuna px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="Las Condes">Las Condes</div>
+                                <div class="opt-comuna px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="Vitacura">Vitacura</div>
+                                <div class="opt-comuna px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="Lo Barnechea">Lo Barnechea</div>
+                                <div class="opt-comuna px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="Providencia">Providencia</div>
+                                <div class="opt-comuna px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="Ñuñoa">Ñuñoa</div>
+                                <div class="opt-comuna px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="La Reina">La Reina</div>
+                                <div class="opt-comuna px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="Maipú">Maipú</div>
+                                <div class="opt-comuna px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="Santiago">Santiago Centro</div>
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="p-6">
-                        <div class="flex items-start justify-between mb-3">
-                            <div>
-                                <h3 class="text-lg font-bold text-airbnb-black mb-1">Carolina Martínez</h3>
-                                <p class="text-sm text-airbnb-gray">Veterinaria • Parque Araucano</p>
-                            </div>
-                            <div class="flex items-center bg-airbnb-gray-bg rounded-full px-3 py-1">
-                                <i class="fas fa-star text-airbnb-yellow text-xs mr-1"></i>
-                                <span class="text-sm font-semibold text-airbnb-black">4.97</span>
-                            </div>
-                        </div>
-                        
-                        <p class="text-sm text-airbnb-gray mb-4 line-clamp-2">Casa con jardín amplio, ideal para perros grandes. Experiencia con tratamientos médicos.</p>
-                        
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="text-sm text-airbnb-gray">
-                                <span class="font-semibold text-airbnb-black">120</span> huéspedes
-                            </div>
-                            <div class="text-right">
-                                <span class="text-xl font-bold text-airbnb-black">$25.000</span>
-                                <span class="text-sm text-airbnb-gray">/noche</span>
-                            </div>
-                        </div>
-                        
-                        <a href="{% url 'signup' %}" class="block w-full bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white text-center py-3 rounded-2xl font-semibold hover:shadow-lg transition-all duration-200 transform hover:-translate-y-1">
-                            Ver perfil completo
-                        </a>
+                    <div class="hidden lg:block w-px h-9 bg-black/10"></div>
+                    <!-- fechas -->
+                    <div class="flex-1 px-5 py-3">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wide text-ink">¿Cuándo?</div>
+                        <input id="date-range" placeholder="Agrega fechas" readonly
+                               class="w-full bg-transparent text-[15px] text-ink-soft placeholder-ink-soft focus:outline-none cursor-pointer">
+                        <input type="hidden" name="fecha_inicio" id="in-inicio">
+                        <input type="hidden" name="fecha_fin" id="in-fin">
                     </div>
-                </div>
-                
-                <!-- Host Card 2 -->
-                <div class="card-hover bg-white rounded-3xl overflow-hidden premium-shadow group">
-                    <div class="relative overflow-hidden aspect-square">
-                        <img src="{% static 'abcpet_app/images/host2.jpg' %}" alt="Manuel Rodríguez" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                        
-                        <button class="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white hover:scale-110 transition-all duration-200 group-hover:bg-airbnb-red group-hover:text-white">
-                            <i class="far fa-heart text-airbnb-black group-hover:text-white"></i>
+                    <div class="hidden lg:block w-px h-9 bg-black/10"></div>
+                    <!-- mascota -->
+                    <div class="relative flex-1">
+                        <button type="button" data-dd="dd-pet" class="w-full text-left px-5 py-3 rounded-2xl lg:rounded-full hover:bg-brand-50 transition">
+                            <div class="text-[11px] font-extrabold uppercase tracking-wide text-ink">Mascota</div>
+                            <div class="flex items-center justify-between text-[15px] text-ink-soft">
+                                <span id="lbl-pet">Todas</span>
+                                <i class="fas fa-chevron-down text-xs text-ink-mute"></i>
+                            </div>
                         </button>
-                        
-                        <div class="absolute top-4 left-4 badge-shine bg-gradient-to-r from-airbnb-blue to-airbnb-green text-white text-xs font-bold py-2 px-4 rounded-full">
-                            ESPECIALISTA
-                        </div>
-                        
-                        <div class="absolute bottom-4 left-4 right-4">
-                            <div class="flex items-center justify-between">
-                                <div class="bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
-                                    <span class="text-xs font-medium text-airbnb-black">Vitacura</span>
-                                </div>
-                                <div class="flex space-x-2">
-                                    <div class="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center">
-                                        <i class="fas fa-dog text-airbnb-black text-xs"></i>
-                                    </div>
-                                </div>
-                            </div>
+                        <input type="hidden" name="tipo_mascota" id="in-pet" value="">
+                        <div id="dd-pet" class="dropdown p-2">
+                            <div class="opt-pet px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="" data-l="Todas"><i class="fas fa-paw text-ink-mute mr-2"></i>Todas las mascotas</div>
+                            <div class="opt-pet px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="perro" data-l="Perros"><i class="fas fa-dog text-ink-mute mr-2"></i>Perros</div>
+                            <div class="opt-pet px-4 py-2.5 rounded-xl hover:bg-brand-50 cursor-pointer text-sm" data-v="gato" data-l="Gatos"><i class="fas fa-cat text-ink-mute mr-2"></i>Gatos</div>
                         </div>
                     </div>
-                    
-                    <div class="p-6">
-                        <div class="flex items-start justify-between mb-3">
+                    <button type="submit" class="btn-grad text-white font-bold rounded-2xl lg:rounded-full px-6 py-4 lg:py-3.5 lg:px-6 flex items-center justify-center gap-2 transition-all">
+                        <i class="fas fa-magnifying-glass"></i><span class="lg:hidden xl:inline">Buscar</span>
+                    </button>
+                </form>
+
+                <!-- trust chips -->
+                <div class="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3 text-sm text-ink-soft reveal">
+                    <span class="inline-flex items-center gap-2"><i class="fas fa-shield-heart text-brand"></i> Cuidadores verificados</span>
+                    <span class="inline-flex items-center gap-2"><i class="fas fa-lock text-teal"></i> Pago protegido</span>
+                    <span class="inline-flex items-center gap-2"><i class="fas fa-star text-amber"></i> 4,9 · +5.000 reseñas</span>
+                </div>
+            </div>
+
+            <!-- visual -->
+            <div class="lg:col-span-6 relative reveal">
+                <div class="relative aspect-[4/5] max-w-md mx-auto">
+                    <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=900&q=80" alt="Perro feliz"
+                         class="absolute inset-0 w-full h-full object-cover rounded-[2.5rem] shadow-2xl">
+                    <div class="hidden sm:block absolute -left-8 top-10 bg-white rounded-2xl shadow-xl p-4 float w-52">
+                        <div class="flex items-center gap-3">
+                            <img src="https://i.pravatar.cc/80?img=32" class="w-11 h-11 rounded-full object-cover" alt="">
                             <div>
-                                <h3 class="text-lg font-bold text-airbnb-black mb-1">Manuel Rodríguez</h3>
-                                <p class="text-sm text-airbnb-gray">Adiestrador • Lo Curro</p>
-                            </div>
-                            <div class="flex items-center bg-airbnb-gray-bg rounded-full px-3 py-1">
-                                <i class="fas fa-star text-airbnb-yellow text-xs mr-1"></i>
-                                <span class="text-sm font-semibold text-airbnb-black">4.92</span>
+                                <div class="font-bold text-sm">Carolina M.</div>
+                                <div class="text-xs text-ink-mute">Las Condes</div>
                             </div>
                         </div>
-                        
-                        <p class="text-sm text-airbnb-gray mb-4 line-clamp-2">Entrenador profesional con 15 años de experiencia. Especialista en perros grandes y medianos.</p>
-                        
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="text-sm text-airbnb-gray">
-                                <span class="font-semibold text-airbnb-black">87</span> huéspedes
-                            </div>
-                            <div class="text-right">
-                                <span class="text-xl font-bold text-airbnb-black">$28.000</span>
-                                <span class="text-sm text-airbnb-gray">/noche</span>
-                            </div>
-                        </div>
-                        
-                        <a href="{% url 'signup' %}" class="block w-full bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white text-center py-3 rounded-2xl font-semibold hover:shadow-lg transition-all duration-200 transform hover:-translate-y-1">
-                            Ver perfil completo
-                        </a>
+                        <div class="mt-2 text-amber text-sm">★★★★★ <span class="text-ink-mute">(128)</span></div>
+                    </div>
+                    <div class="hidden sm:block absolute -right-6 bottom-16 bg-white rounded-2xl shadow-xl p-4 float d1 w-48">
+                        <div class="text-xs text-ink-mute">Reserva confirmada</div>
+                        <div class="font-extrabold text-ink">Hospedaje · 3 noches</div>
+                        <div class="mt-1 text-brand font-bold">$45.000 <span class="text-ink-mute font-medium text-xs">CLP</span></div>
+                    </div>
+                    <div class="absolute right-3 top-3 sm:right-6 sm:-top-4 bg-white rounded-2xl shadow-xl px-4 py-3 float d2">
+                        <div class="flex items-center gap-2 text-sm font-bold text-teal"><i class="fas fa-circle-check"></i> Pago con WebPay</div>
                     </div>
                 </div>
-                
-                <!-- Host Card 3 -->
-                <div class="card-hover bg-white rounded-3xl overflow-hidden premium-shadow group">
-                    <div class="relative overflow-hidden aspect-square">
-                        <img src="{% static 'abcpet_app/images/host3.jpg' %}" alt="Valentina Gómez" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                        
-                        <button class="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white hover:scale-110 transition-all duration-200 group-hover:bg-airbnb-red group-hover:text-white">
-                            <i class="far fa-heart text-airbnb-black group-hover:text-white"></i>
-                        </button>
-                        
-                        <div class="absolute top-4 left-4 badge-shine bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold py-2 px-4 rounded-full">
-                            CAT EXPERT
-                        </div>
-                        
-                        <div class="absolute bottom-4 left-4 right-4">
-                            <div class="flex items-center justify-between">
-                                <div class="bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
-                                    <span class="text-xs font-medium text-airbnb-black">Providencia</span>
-                                </div>
-                                <div class="flex space-x-2">
-                                    <div class="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center">
-                                        <i class="fas fa-cat text-airbnb-black text-xs"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="p-6">
-                        <div class="flex items-start justify-between mb-3">
-                            <div>
-                                <h3 class="text-lg font-bold text-airbnb-black mb-1">Valentina Gómez</h3>
-                                <p class="text-sm text-airbnb-gray">Especialista felina • Pedro de Valdivia</p>
-                            </div>
-                            <div class="flex items-center bg-airbnb-gray-bg rounded-full px-3 py-1">
-                                <i class="fas fa-star text-airbnb-yellow text-xs mr-1"></i>
-                                <span class="text-sm font-semibold text-airbnb-black">4.95</span>
-                            </div>
-                        </div>
-                        
-                        <p class="text-sm text-airbnb-gray mb-4 line-clamp-2">Ambiente tranquilo ideal para gatos tímidos. Especialista en comportamiento felino.</p>
-                        
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="text-sm text-airbnb-gray">
-                                <span class="font-semibold text-airbnb-black">65</span> huéspedes
-                            </div>
-                            <div class="text-right">
-                                <span class="text-xl font-bold text-airbnb-black">$22.000</span>
-                                <span class="text-sm text-airbnb-gray">/noche</span>
-                            </div>
-                        </div>
-                        
-                        <a href="{% url 'signup' %}" class="block w-full bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white text-center py-3 rounded-2xl font-semibold hover:shadow-lg transition-all duration-200 transform hover:-translate-y-1">
-                            Ver perfil completo
-                        </a>
-                    </div>
-                </div>
-                
-                <!-- Host Card 4 -->
-                <div class="card-hover bg-white rounded-3xl overflow-hidden premium-shadow group">
-                    <div class="relative overflow-hidden aspect-square">
-                        <img src="{% static 'abcpet_app/images/host4.jpg' %}" alt="Javier Soto" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                        
-                        <button class="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white hover:scale-110 transition-all duration-200 group-hover:bg-airbnb-red group-hover:text-white">
-                            <i class="far fa-heart text-airbnb-black group-hover:text-white"></i>
-                        </button>
-                        
-                        <div class="absolute top-4 left-4 badge-shine bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xs font-bold py-2 px-4 rounded-full">
-                            ECO-FRIENDLY
-                        </div>
-                        
-                        <div class="absolute bottom-4 left-4 right-4">
-                            <div class="flex items-center justify-between">
-                                <div class="bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
-                                    <span class="text-xs font-medium text-airbnb-black">Ñuñoa</span>
-                                </div>
-                                <div class="flex space-x-2">
-                                    <div class="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center">
-                                        <i class="fas fa-dog text-airbnb-black text-xs"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="p-6">
-                        <div class="flex items-start justify-between mb-3">
-                            <div>
-                                <h3 class="text-lg font-bold text-airbnb-black mb-1">Javier Soto</h3>
-                                <p class="text-sm text-airbnb-gray">Jardín orgánico • Plaza Ñuñoa</p>
-                            </div>
-                            <div class="flex items-center bg-airbnb-gray-bg rounded-full px-3 py-1">
-                                <i class="fas fa-star text-airbnb-yellow text-xs mr-1"></i>
-                                <span class="text-sm font-semibold text-airbnb-black">4.91</span>
-                            </div>
-                        </div>
-                        
-                        <p class="text-sm text-airbnb-gray mb-4 line-clamp-2">Casa con amplio jardín orgánico. Especialista en perros activos y aventureros.</p>
-                        
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="text-sm text-airbnb-gray">
-                                <span class="font-semibold text-airbnb-black">54</span> huéspedes
-                            </div>
-                            <div class="text-right">
-                                <span class="text-xl font-bold text-airbnb-black">$20.000</span>
-                                <span class="text-sm text-airbnb-gray">/noche</span>
-                            </div>
-                        </div>
-                        
-                        <a href="{% url 'signup' %}" class="block w-full bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white text-center py-3 rounded-2xl font-semibold hover:shadow-lg transition-all duration-200 transform hover:-translate-y-1">
-                            Ver perfil completo
-                        </a>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- View All Button -->
-            <div class="text-center mt-12">
-                <a href="{% url 'resultados_busqueda' %}" class="inline-flex items-center text-airbnb-red font-semibold text-lg hover:text-airbnb-red-dark transition-colors duration-200 group">
-                    <span>Ver todos los anfitriones</span>
-                    <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform duration-200"></i>
-                </a>
-            </div>
-        </section>
-        
-        <!-- Happy Pets Testimonials -->
-        <section class="mb-20 section-reveal">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl lg:text-5xl font-bold text-airbnb-black mb-6">
-                    Historias que nos <span class="gradient-text">inspiran</span>
-                </h2>
-                <p class="text-xl text-airbnb-gray max-w-2xl mx-auto">
-                    Miles de mascotas felices y dueños tranquilos confían en ABCPet
-                </p>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                <!-- Pet Story 1 -->
-                <div class="card-hover bg-white rounded-3xl overflow-hidden premium-shadow group">
-                    <div class="relative overflow-hidden h-64">
-                        <img src="{% static 'abcpet_app/images/pet1.jpg' %}" alt="Rocky" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-4 left-4 right-4 text-white">
-                            <h3 class="font-bold text-lg mb-1">Rocky</h3>
-                            <p class="text-sm opacity-90">Golden Retriever • 3 años</p>
-                        </div>
-                        <div class="absolute top-4 right-4 bg-airbnb-green text-white text-xs font-bold py-1 px-3 rounded-full">
-                            ⭐ Huésped VIP
-                        </div>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex items-center mb-4">
-                            <div class="flex text-airbnb-yellow">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                            <span class="text-sm text-airbnb-gray ml-2">Hace 2 días</span>
-                        </div>
-                        <p class="text-sm text-airbnb-gray mb-4 italic">"Rocky volvió más feliz que nunca. Carolina es increíble, nos mandó fotos todos los días y se nota que lo cuidó como si fuera suyo."</p>
-                        <div class="flex items-center">
-                            <img src="{% static 'abcpet_app/images/owner1.jpg' %}" alt="Marcela" class="w-8 h-8 rounded-full mr-3">
-                            <div>
-                                <p class="text-sm font-semibold text-airbnb-black">Marcela S.</p>
-                                <p class="text-xs text-airbnb-gray">Dueña de Rocky</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Pet Story 2 -->
-                <div class="card-hover bg-white rounded-3xl overflow-hidden premium-shadow group">
-                    <div class="relative overflow-hidden h-64">
-                        <img src="{% static 'abcpet_app/images/pet2.jpg' %}" alt="Luna" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-4 left-4 right-4 text-white">
-                            <h3 class="font-bold text-lg mb-1">Luna</h3>
-                            <p class="text-sm opacity-90">Gato Siamés • 2 años</p>
-                        </div>
-                        <div class="absolute top-4 right-4 bg-purple-500 text-white text-xs font-bold py-1 px-3 rounded-full">
-                            💜 Favorita
-                        </div>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex items-center mb-4">
-                            <div class="flex text-airbnb-yellow">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                            <span class="text-sm text-airbnb-gray ml-2">Hace 1 semana</span>
-                        </div>
-                        <p class="text-sm text-airbnb-gray mb-4 italic">"Valentina entiende perfectamente a los gatos. Luna siempre está relajada y feliz cuando vuelve de su casa."</p>
-                        <div class="flex items-center">
-                            <img src="{% static 'abcpet_app/images/owner2.jpg' %}" alt="Rodrigo" class="w-8 h-8 rounded-full mr-3">
-                            <div>
-                                <p class="text-sm font-semibold text-airbnb-black">Rodrigo M.</p>
-                                <p class="text-xs text-airbnb-gray">Dueño de Luna</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Pet Story 3 -->
-                <div class="card-hover bg-white rounded-3xl overflow-hidden premium-shadow group">
-                    <div class="relative overflow-hidden h-64">
-                        <img src="{% static 'abcpet_app/images/pet3.jpg' %}" alt="Max" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-4 left-4 right-4 text-white">
-                            <h3 class="font-bold text-lg mb-1">Max</h3>
-                            <p class="text-sm opacity-90">Bulldog Francés • 4 años</p>
-                        </div>
-                        <div class="absolute top-4 right-4 bg-airbnb-blue text-white text-xs font-bold py-1 px-3 rounded-full">
-                            🏆 Campeón
-                        </div>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex items-center mb-4">
-                            <div class="flex text-airbnb-yellow">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                            <span class="text-sm text-airbnb-gray ml-2">Hace 3 días</span>
-                        </div>
-                        <p class="text-sm text-airbnb-gray mb-4 italic">"Manuel es un profesional increíble. Max aprendió nuevos trucos y mejoró su comportamiento muchísimo."</p>
-                        <div class="flex items-center">
-                            <img src="{% static 'abcpet_app/images/owner3.jpg' %}" alt="Camila" class="w-8 h-8 rounded-full mr-3">
-                            <div>
-                                <p class="text-sm font-semibold text-airbnb-black">Camila R.</p>
-                                <p class="text-xs text-airbnb-gray">Dueña de Max</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Pet Story 4 -->
-                <div class="card-hover bg-white rounded-3xl overflow-hidden premium-shadow group">
-                    <div class="relative overflow-hidden h-64">
-                        <img src="{% static 'abcpet_app/images/pet4.jpg' %}" alt="Coco" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-4 left-4 right-4 text-white">
-                            <h3 class="font-bold text-lg mb-1">Coco</h3>
-                            <p class="text-sm opacity-90">Dachshund • 5 años</p>
-                        <img src="{% static 'abcpet_app/images/pet1.jpg' %}" alt="Milo" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-4 left-4 right-4 text-white">
-                            <h3 class="font-bold text-lg mb-1">Milo</h3>
-                            <p class="text-sm opacity-90">Labrador • 4 años</p>
-                        </div>
-                        <div class="absolute top-4 right-4 bg-green-500 text-white text-xs font-bold py-1 px-3 rounded-full">
-                            🌱 Eco-Pet
-                        </div>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex items-center mb-4">
-                            <div class="flex text-airbnb-yellow">
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                                <i class="fas fa-star"></i>
-                            </div>
-                            <span class="text-sm text-airbnb-gray ml-2">Hace 5 días</span>
-                        </div>
-                        <p class="text-sm text-airbnb-gray mb-4 italic">"El jardín de Javier es un paraíso para Coco. Le encanta correr entre las plantas y siempre vuelve muy activo."</p>
-                        <div class="flex items-center">
-                            <img src="{% static 'abcpet_app/images/owner4.jpg' %}" alt="Pablo" class="w-8 h-8 rounded-full mr-3">
-                            <div>
-                                <p class="text-sm font-semibold text-airbnb-black">Pablo G.</p>
-                                <p class="text-xs text-airbnb-gray">Dueño de Coco</p>
-                        <p class="text-sm text-airbnb-gray mb-4 italic">"El jardín de Javier es un paraíso para Milo. Le encanta correr entre las plantas y siempre vuelve muy activo."</p>
-                        <div class="flex items-center">
-                            <img src="{% static 'abcpet_app/images/owner1.jpg' %}" alt="Pablo" class="w-8 h-8 rounded-full mr-3">
-                            <div>
-                                <p class="text-sm font-semibold text-airbnb-black">Pablo G.</p>
-                                <p class="text-xs text-airbnb-gray">Dueño de Milo</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        
-        <!-- Location Explorer -->
-        <section class="mb-20 section-reveal">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl lg:text-5xl font-bold text-airbnb-black mb-6">
-                    Explora <span class="gradient-text">Santiago</span>
-                </h2>
-                <p class="text-xl text-airbnb-gray max-w-2xl mx-auto">
-                    Encuentra el cuidador perfecto en tu comuna favorita
-                </p>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Las Condes -->
-                <a href="{% url 'resultados_busqueda' %}?comuna=Las%20Condes" class="card-hover group">
-                    <div class="relative rounded-3xl overflow-hidden h-80 premium-shadow">
-                        <img src="{% static 'abcpet_app/images/vitacura.jpg' %}" alt="Las Condes" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-6 left-6 right-6 text-white">
-                            <h3 class="text-2xl font-bold mb-2">Las Condes</h3>
-                            <p class="text-sm opacity-90 mb-4">Zona premium con anfitriones de lujo</p>
-                            <div class="flex items-center justify-between">
-                                <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-                                    <span class="text-sm font-semibold">42 anfitriones</span>
-                                </div>
-                                <div class="flex items-center text-sm">
-                                    <span class="mr-2">Desde $19.000/noche</span>
-                                    <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform duration-200"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-                
-                <!-- Vitacura -->
-                <a href="{% url 'resultados_busqueda' %}?comuna=Vitacura" class="card-hover group">
-                    <div class="relative rounded-3xl overflow-hidden h-80 premium-shadow">
-                        <img src="{% static 'abcpet_app/images/lo-barnechea.jpg' %}" alt="Vitacura" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-6 left-6 right-6 text-white">
-                            <h3 class="text-2xl font-bold mb-2">Vitacura</h3>
-                            <p class="text-sm opacity-90 mb-4">Espacios verdes y casas con jardín</p>
-                            <div class="flex items-center justify-between">
-                                <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-                                    <span class="text-sm font-semibold">28 anfitriones</span>
-                                </div>
-                                <div class="flex items-center text-sm">
-                                    <span class="mr-2">Desde $22.000/noche</span>
-                                    <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform duration-200"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-                
-                <!-- Providencia -->
-                <a href="{% url 'resultados_busqueda' %}?comuna=Providencia" class="card-hover group">
-                    <div class="relative rounded-3xl overflow-hidden h-80 premium-shadow">
-                        <img src="{% static 'abcpet_app/images/la-reina.jpg' %}" alt="Providencia" class="image-hover w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                        <div class="absolute bottom-6 left-6 right-6 text-white">
-                            <h3 class="text-2xl font-bold mb-2">Providencia</h3>
-                            <p class="text-sm opacity-90 mb-4">Centro urbano con anfitriones expertos</p>
-                            <div class="flex items-center justify-between">
-                                <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2">
-                                    <span class="text-sm font-semibold">35 anfitriones</span>
-                                </div>
-                                <div class="flex items-center text-sm">
-                                    <span class="mr-2">Desde $18.000/noche</span>
-                                    <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform duration-200"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-        </section>
-        
-        <!-- How it Works -->
-        <section class="mb-20 section-reveal">
-            <div class="bg-gradient-to-br from-airbnb-gray-bg to-white rounded-3xl p-8 lg:p-16">
-                <div class="text-center mb-16">
-                    <h2 class="text-4xl lg:text-5xl font-bold text-airbnb-black mb-6">
-                        Así de <span class="gradient-text">fácil</span> es
-                    </h2>
-                    <p class="text-xl text-airbnb-gray max-w-2xl mx-auto">
-                        Tres pasos simples para que tu mascota viva la mejor experiencia
-                    </p>
-                </div>
-                
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-                    <!-- Step 1 -->
-                    <div class="text-center relative">
-                        <div class="relative inline-block mb-8">
-                            <div class="absolute -top-4 -left-4 w-16 h-16 bg-gradient-to-br from-airbnb-red to-airbnb-red-dark rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-2xl">
-                                1
-                            </div>
-                            <div class="w-24 h-24 bg-white rounded-3xl shadow-xl flex items-center justify-center">
-                                <i class="fas fa-search text-3xl text-airbnb-red"></i>
-                            </div>
-                        </div>
-                        <h3 class="text-2xl font-bold text-airbnb-black mb-4">Busca y compara</h3>
-                        <p class="text-airbnb-gray text-lg leading-relaxed">
-                            Explora perfiles verificados, lee reseñas reales y encuentra al anfitrión perfecto para tu mascota en tu zona preferida.
-                        </p>
-                    </div>
-                    
-                    <!-- Step 2 -->
-                    <div class="text-center relative">
-                        <div class="relative inline-block mb-8">
-                            <div class="absolute -top-4 -left-4 w-16 h-16 bg-gradient-to-br from-airbnb-red to-airbnb-red-dark rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-2xl">
-                                2
-                            </div>
-                            <div class="w-24 h-24 bg-white rounded-3xl shadow-xl flex items-center justify-center">
-                                <i class="fas fa-calendar-check text-3xl text-airbnb-red"></i>
-                            </div>
-                        </div>
-                        <h3 class="text-2xl font-bold text-airbnb-black mb-4">Reserva con confianza</h3>
-                        <p class="text-airbnb-gray text-lg leading-relaxed">
-                            Chatea con el anfitrión, programa una videollamada de presentación y reserva con pago 100% seguro y protegido.
-                        </p>
-                    </div>
-                    
-                    <!-- Step 3 -->
-                    <div class="text-center relative">
-                        <div class="relative inline-block mb-8">
-                            <div class="absolute -top-4 -left-4 w-16 h-16 bg-gradient-to-br from-airbnb-red to-airbnb-red-dark rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-2xl">
-                                3
-                            </div>
-                            <div class="w-24 h-24 bg-white rounded-3xl shadow-xl flex items-center justify-center">
-                                <i class="fas fa-heart text-3xl text-airbnb-red"></i>
-                            </div>
-                        </div>
-                        <h3 class="text-2xl font-bold text-airbnb-black mb-4">Relájate y disfruta</h3>
-                        <p class="text-airbnb-gray text-lg leading-relaxed">
-                            Recibe actualizaciones en tiempo real, fotos diarias y la tranquilidad de saber que tu mascota está en las mejores manos.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-        
-        <!-- Become Host CTA -->
-        <section class="mb-20 section-reveal">
-            <div class="relative rounded-3xl overflow-hidden premium-shadow">
-                <div class="absolute inset-0 bg-gradient-to-r from-airbnb-red via-airbnb-red-dark to-airbnb-red opacity-95"></div>
-                <div class="absolute inset-0 parallax-bg" style="background-image: url('{% static 'abcpet_app/images/become-host.jpg' %}'); opacity: 0.2;"></div>
-                
-                <div class="relative z-10 lg:flex items-center min-h-[500px]">
-                    <div class="lg:w-1/2 p-8 lg:p-16 text-white">
-                        <div class="floating-hearts absolute top-8 right-8">
-                            <i class="fas fa-paw text-white/30 text-3xl"></i>
-                        </div>
-                        
-                        <h2 class="text-4xl lg:text-5xl font-bold mb-6 hero-text-shadow">
-                            ¿Amas a los animales?
-                        </h2>
-                        <p class="text-xl mb-8 opacity-95 leading-relaxed">
-                            Únete a nuestra comunidad de anfitriones excepcionales y convierte tu pasión por las mascotas en una fuente de ingresos.
-                        </p>
-                        
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
-                            <div class="flex items-center">
-                                <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mr-4">
-                                    <i class="fas fa-dollar-sign text-white text-xl"></i>
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-lg">Hasta $500.000</p>
-                                    <p class="text-sm opacity-90">mensuales extra</p>
-                                </div>
-                            </div>
-                            
-                            <div class="flex items-center">
-                                <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mr-4">
-                                    <i class="fas fa-clock text-white text-xl"></i>
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-lg">Horarios flexibles</p>
-                                    <p class="text-sm opacity-90">tú decides cuándo</p>
-                                </div>
-                            </div>
-                            
-                            <div class="flex items-center">
-                                <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mr-4">
-                                    <i class="fas fa-shield-alt text-white text-xl"></i>
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-lg">Protección total</p>
-                                    <p class="text-sm opacity-90">seguro incluido</p>
-                                </div>
-                            </div>
-                            
-                            <div class="flex items-center">
-                                <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center mr-4">
-                                    <i class="fas fa-users text-white text-xl"></i>
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-lg">Comunidad activa</p>
-                                    <p class="text-sm opacity-90">apoyo constante</p>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <a href="{% url 'register_host1' %}" class="inline-flex items-center bg-white text-airbnb-red text-lg font-bold px-8 py-4 rounded-2xl hover:bg-gray-50 transition-all duration-300 transform hover:scale-105 shadow-2xl group">
-                            <span>Comenzar ahora</span>
-                            <i class="fas fa-arrow-right ml-3 group-hover:translate-x-1 transition-transform duration-200"></i>
-                        </a>
-                    </div>
-                    
-                    <div class="lg:w-1/2 p-8 lg:p-16 flex items-center justify-center">
-                        <div class="relative">
-                            <div class="w-64 h-64 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center">
-                                <div class="w-48 h-48 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
-                                    <i class="fas fa-home text-white text-8xl"></i>
-                                </div>
-                            </div>
-                            <div class="absolute -top-4 -right-4 floating-hearts">
-                                <i class="fas fa-heart text-white text-2xl"></i>
-                            </div>
-                            <div class="absolute -bottom-4 -left-4 floating-hearts" style="animation-delay: -3s;">
-                                <i class="fas fa-paw text-white text-xl"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-    
-    <!-- Footer -->
-    <footer class="bg-airbnb-gray-bg border-t border-airbnb-gray-border">
-        <div class="max-w-7xl mx-auto px-6 lg:px-8 py-16">
-            <!-- Main Footer Content -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-                <!-- Support Column -->
-                <div>
-                    <h3 class="text-lg font-bold text-airbnb-black mb-6">Soporte</h3>
-                    <ul class="space-y-4">
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Centro de ayuda</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">ABCPet Protect</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Recursos contra discriminación</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Opciones de cancelación</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Reportar problema</a></li>
-                    </ul>
-                </div>
-                
-                <!-- Hosting Column -->
-                <div>
-                    <h3 class="text-lg font-bold text-airbnb-black mb-6">Anfitriones</h3>
-                    <ul class="space-y-4">
-                        <li><a href="{% url 'register_host1' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Conviértete en anfitrión</a></li>
-                        <li><a href="{% url 'register_host1' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">ABCPet para Anfitriones</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Centro de recursos</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Foro de la comunidad</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Anfitriones responsables</a></li>
-                    </ul>
-                </div>
-                
-                <!-- Community Column -->
-                <div>
-                    <h3 class="text-lg font-bold text-airbnb-black mb-6">ABCPet</h3>
-                    <ul class="space-y-4">
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Sala de prensa</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Nuevas funciones</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Trabajos</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Inversores</a></li>
-                        <li><a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">ABCPet.org</a></li>
-                    </ul>
-                </div>
-                
-                <!-- Newsletter Column -->
-                <div>
-                    <h3 class="text-lg font-bold text-airbnb-black mb-6">Mantente conectado</h3>
-                    <p class="text-airbnb-gray mb-6">Recibe las últimas noticias, consejos y ofertas especiales para cuidar mejor a tu mascota.</p>
-                    
-                    <form class="mb-6">
-                        <div class="flex">
-                            <input type="email" placeholder="Tu email" class="flex-1 px-4 py-3 border border-airbnb-gray-border rounded-l-2xl focus:outline-none focus:ring-2 focus:ring-airbnb-red focus:border-transparent">
-                            <button type="submit" class="bg-gradient-to-r from-airbnb-red to-airbnb-red-dark text-white px-6 py-3 rounded-r-2xl hover:shadow-lg transition-all duration-200 transform hover:scale-105">
-                                <i class="fas fa-arrow-right"></i>
-                            </button>
-                        </div>
-                    </form>
-                    
-                    <!-- Social Media -->
-                    <div class="flex space-x-4">
-                        <a href="#" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-airbnb-gray hover:text-airbnb-red hover:shadow-md transition-all duration-200 transform hover:scale-110">
-                            <i class="fab fa-facebook-f"></i>
-                        </a>
-                        <a href="#" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-airbnb-gray hover:text-airbnb-red hover:shadow-md transition-all duration-200 transform hover:scale-110">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        <a href="#" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-airbnb-gray hover:text-airbnb-red hover:shadow-md transition-all duration-200 transform hover:scale-110">
-                            <i class="fab fa-instagram"></i>
-                        </a>
-                        <a href="#" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-airbnb-gray hover:text-airbnb-red hover:shadow-md transition-all duration-200 transform hover:scale-110">
-                            <i class="fab fa-youtube"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Language and Currency -->
-            <div class="border-t border-airbnb-gray-border pt-8 mb-8">
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between">
-                    <div class="flex flex-wrap items-center space-x-6 mb-4 md:mb-0">
-                        <button class="flex items-center text-airbnb-black font-semibold hover:text-airbnb-red transition-colors duration-200">
-                            <i class="fas fa-globe mr-2"></i>
-                            Español (CL)
-                        </button>
-                        <button class="flex items-center text-airbnb-black font-semibold hover:text-airbnb-red transition-colors duration-200">
-                            <span class="mr-2">$</span>
-                            CLP
-                        </button>
-                    </div>
-                    
-                    <div class="flex items-center space-x-6">
-                        <a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Términos de servicio</a>
-                        <a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Política de privacidad</a>
-                        <a href="{% url 'dashboard' %}" class="text-airbnb-gray hover:text-airbnb-black transition-colors duration-200 hover:underline">Mapa del sitio</a>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Copyright -->
-            <div class="text-center text-airbnb-gray">
-                <p>&copy; 2025 ABCPet, Inc. Todos los derechos reservados. Hecho con ♥ para mascotas en Chile.</p>
             </div>
         </div>
-    </footer>
-    
-    <!-- JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script>
-        // Enhanced JavaScript with modern interactions
-        document.addEventListener('DOMContentLoaded', function() {
-            initializeNavigation();
-            initializeSearchFunctionality();
-            initializeScrollAnimations();
-            initializeParallaxEffects();
-            initializeDatePicker();
-        });
-        
-        // Navigation functionality
-        function initializeNavigation() {
-            const navbar = document.getElementById('navbar');
-            const userMenu = document.getElementById('user-menu');
-            const userDropdown = document.getElementById('user-dropdown');
-            
-            // Navbar scroll effect
-            window.addEventListener('scroll', function() {
-                if (window.scrollY > 100) {
-                    navbar.classList.add('shadow-lg');
-                    navbar.style.backgroundColor = 'rgba(255, 255, 255, 0.95)';
-                } else {
-                    navbar.classList.remove('shadow-lg');
-                    navbar.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
-                }
-            });
-            
-            // User menu toggle
-            userMenu.addEventListener('click', function(e) {
-                e.stopPropagation();
-                userDropdown.classList.toggle('hidden');
-            });
-            
-            // Close user dropdown when clicking outside
-            document.addEventListener('click', function(event) {
-                if (!userMenu.contains(event.target)) {
-                    userDropdown.classList.add('hidden');
-                }
-            });
-        }
-        
-        // Enhanced search functionality
-        function initializeSearchFunctionality() {
-            const comunaToggle = document.querySelector('.comuna-toggle');
-            const petTypeToggle = document.querySelector('.pet-type-toggle');
-            const dateToggle = document.querySelector('.date-toggle');
-            
-            const comunasDropdown = document.getElementById('comunas-dropdown');
-            const petTypeDropdown = document.getElementById('pet-type-dropdown');
-            
-            // Comuna dropdown
-            if (comunaToggle) {
-                comunaToggle.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    toggleDropdown(comunasDropdown);
-                    closeDropdown(petTypeDropdown);
-                });
+    </div>
+</section>
+
+<!-- ============ LOGO / TRUST STRIP ============ -->
+<div class="border-y border-black/5 bg-white overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            <div><div class="text-2xl sm:text-3xl font-extrabold text-ink">+1.000</div><div class="text-sm text-ink-mute">Cuidadores</div></div>
+            <div><div class="text-2xl sm:text-3xl font-extrabold text-ink">+5.000</div><div class="text-sm text-ink-mute">Familias felices</div></div>
+            <div><div class="text-2xl sm:text-3xl font-extrabold text-ink">4,9<span class="text-amber">★</span></div><div class="text-sm text-ink-mute">Calificación media</div></div>
+            <div><div class="text-2xl sm:text-3xl font-extrabold text-ink">100%</div><div class="text-sm text-ink-mute">Pago protegido</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ SERVICIOS ============ -->
+<section id="servicios" class="py-20 lg:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto reveal">
+            <span class="text-brand font-bold uppercase tracking-widest text-sm">Servicios</span>
+            <h2 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">Todo lo que tu mascota necesita</h2>
+            <p class="mt-4 text-lg text-ink-soft">Elige el cuidado ideal según tu momento. Todos con cuidadores verificados y seguro incluido.</p>
+        </div>
+
+        <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <a href="#buscar" class="group card-hover bg-white rounded-3xl border border-black/5 p-7">
+                <div class="w-14 h-14 grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl group-hover:scale-110 transition"><i class="fas fa-house-chimney-window"></i></div>
+                <h3 class="mt-5 text-xl font-bold">Hospedaje</h3>
+                <p class="mt-2 text-ink-soft">Tu mascota se queda en el hogar de un cuidador, con fotos y actualizaciones diarias.</p>
+                <span class="mt-4 inline-flex items-center gap-2 font-bold text-brand">Explorar <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition"></i></span>
+            </a>
+            <a href="#buscar" class="group card-hover bg-white rounded-3xl border border-black/5 p-7">
+                <div class="w-14 h-14 grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl group-hover:scale-110 transition"><i class="fas fa-person-walking"></i></div>
+                <h3 class="mt-5 text-xl font-bold">Paseos</h3>
+                <p class="mt-2 text-ink-soft">Paseos con ruta en tiempo real para que tu perro gaste toda su energía.</p>
+                <span class="mt-4 inline-flex items-center gap-2 font-bold text-brand">Explorar <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition"></i></span>
+            </a>
+            <a href="#buscar" class="group card-hover bg-white rounded-3xl border border-black/5 p-7">
+                <div class="w-14 h-14 grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl group-hover:scale-110 transition"><i class="fas fa-sun"></i></div>
+                <h3 class="mt-5 text-xl font-bold">Guardería de día</h3>
+                <p class="mt-2 text-ink-soft">Compañía y juegos durante tu jornada laboral. Ideal para el día a día.</p>
+                <span class="mt-4 inline-flex items-center gap-2 font-bold text-brand">Explorar <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition"></i></span>
+            </a>
+            <a href="#buscar" class="group card-hover bg-white rounded-3xl border border-black/5 p-7">
+                <div class="w-14 h-14 grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl group-hover:scale-110 transition"><i class="fas fa-house-user"></i></div>
+                <h3 class="mt-5 text-xl font-bold">Visitas a domicilio</h3>
+                <p class="mt-2 text-ink-soft">Un cuidador va a tu casa a alimentar, jugar y dar cariño a tu mascota.</p>
+                <span class="mt-4 inline-flex items-center gap-2 font-bold text-brand">Explorar <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition"></i></span>
+            </a>
+            <a href="#buscar" class="group card-hover bg-white rounded-3xl border border-black/5 p-7">
+                <div class="w-14 h-14 grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl group-hover:scale-110 transition"><i class="fas fa-heart"></i></div>
+                <h3 class="mt-5 text-xl font-bold">Cuidado en casa</h3>
+                <p class="mt-2 text-ink-soft">El cuidador se queda en tu hogar, manteniendo la rutina de tu mascota.</p>
+                <span class="mt-4 inline-flex items-center gap-2 font-bold text-brand">Explorar <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition"></i></span>
+            </a>
+            <a href="#buscar" class="group card-hover bg-white rounded-3xl border border-black/5 p-7">
+                <div class="w-14 h-14 grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl group-hover:scale-110 transition"><i class="fas fa-graduation-cap"></i></div>
+                <h3 class="mt-5 text-xl font-bold">Entrenamiento</h3>
+                <p class="mt-2 text-ink-soft">Sesiones con especialistas para mejorar la conducta y el bienestar.</p>
+                <span class="mt-4 inline-flex items-center gap-2 font-bold text-brand">Explorar <i class="fas fa-arrow-right text-sm group-hover:translate-x-1 transition"></i></span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CÓMO FUNCIONA ============ -->
+<section id="como" class="py-20 lg:py-28 bg-gradient-to-b from-brand-50/60 to-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto reveal">
+            <span class="text-brand font-bold uppercase tracking-widest text-sm">Cómo funciona</span>
+            <h2 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">Reserva en 3 simples pasos</h2>
+        </div>
+        <div class="mt-14 grid md:grid-cols-3 gap-8">
+            <div class="reveal relative">
+                <div class="text-7xl font-extrabold text-brand-100">01</div>
+                <div class="-mt-8 relative">
+                    <div class="w-12 h-12 grid place-items-center rounded-xl bg-white shadow-lg text-brand text-xl mb-4"><i class="fas fa-magnifying-glass"></i></div>
+                    <h3 class="text-2xl font-bold">Busca y compara</h3>
+                    <p class="mt-2 text-ink-soft">Filtra por comuna, fecha y tipo de mascota. Revisa perfiles, fotos y reseñas reales.</p>
+                </div>
+            </div>
+            <div class="reveal relative">
+                <div class="text-7xl font-extrabold text-brand-100">02</div>
+                <div class="-mt-8 relative">
+                    <div class="w-12 h-12 grid place-items-center rounded-xl bg-white shadow-lg text-brand text-xl mb-4"><i class="fas fa-calendar-check"></i></div>
+                    <h3 class="text-2xl font-bold">Reserva con confianza</h3>
+                    <p class="mt-2 text-ink-soft">Paga en línea de forma segura con WebPay. Tu dinero está protegido hasta el servicio.</p>
+                </div>
+            </div>
+            <div class="reveal relative">
+                <div class="text-7xl font-extrabold text-brand-100">03</div>
+                <div class="-mt-8 relative">
+                    <div class="w-12 h-12 grid place-items-center rounded-xl bg-white shadow-lg text-brand text-xl mb-4"><i class="fas fa-face-smile"></i></div>
+                    <h3 class="text-2xl font-bold">Relájate y disfruta</h3>
+                    <p class="mt-2 text-ink-soft">Recibe fotos y mensajes en tiempo real. Tu mascota en las mejores manos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ POR QUÉ ABCPET ============ -->
+<section class="py-20 lg:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-14 items-center">
+        <div class="relative reveal">
+            <img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=900&q=80" alt="Gato feliz" class="rounded-[2.5rem] shadow-2xl w-full object-cover aspect-[5/4]">
+            <div class="absolute -bottom-6 -right-4 bg-white rounded-2xl shadow-xl p-5 w-56">
+                <div class="flex items-center gap-2 text-teal font-bold"><i class="fas fa-shield-heart"></i> Seguro incluido</div>
+                <p class="text-sm text-ink-mute mt-1">Cobertura veterinaria en cada reserva.</p>
+            </div>
+        </div>
+        <div class="reveal">
+            <span class="text-brand font-bold uppercase tracking-widest text-sm">Por qué ABCPet</span>
+            <h2 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">Tranquilidad total, de principio a fin</h2>
+            <div class="mt-8 space-y-6">
+                <div class="flex gap-4">
+                    <div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-brand-50 text-brand"><i class="fas fa-user-check"></i></div>
+                    <div><h3 class="font-bold text-lg">Cuidadores verificados</h3><p class="text-ink-soft">Validamos identidad y antecedentes de cada ABCPet Amigo.</p></div>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-brand-50 text-brand"><i class="fas fa-lock"></i></div>
+                    <div><h3 class="font-bold text-lg">Pagos seguros con WebPay</h3><p class="text-ink-soft">Transacciones protegidas y comprobante inmediato.</p></div>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-brand-50 text-brand"><i class="fas fa-comments"></i></div>
+                    <div><h3 class="font-bold text-lg">Soporte y chat en vivo</h3><p class="text-ink-soft">Mensajería directa con tu cuidador y ayuda cuando la necesites.</p></div>
+                </div>
+            </div>
+            <a href="{% url 'signup' %}" class="mt-9 inline-flex items-center gap-2 btn-grad text-white font-bold px-7 py-4 rounded-full transition-all">Empieza ahora <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- ============ COMUNAS ============ -->
+<section id="comunas" class="py-20 lg:py-28 bg-ink text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4 reveal">
+            <div>
+                <span class="text-brand-light font-bold uppercase tracking-widest text-sm">Cobertura</span>
+                <h2 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">Cuidadores en tu comuna</h2>
+            </div>
+            <p class="text-white/60 max-w-sm">Estamos creciendo en todo Chile. Encuentra cuidadores cerca de ti.</p>
+        </div>
+        <div class="mt-12 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <a href="{% url 'resultados_busqueda' %}?comuna=Las Condes" class="group relative rounded-2xl overflow-hidden aspect-[3/4] card-hover">
+                <img src="https://images.unsplash.com/photo-1444084316824-dc26d6657664?auto=format&fit=crop&w=400&q=70" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                <div class="absolute bottom-3 left-3 font-bold">Las Condes</div>
+            </a>
+            <a href="{% url 'resultados_busqueda' %}?comuna=Vitacura" class="group relative rounded-2xl overflow-hidden aspect-[3/4] card-hover">
+                <img src="https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=400&q=70" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                <div class="absolute bottom-3 left-3 font-bold">Vitacura</div>
+            </a>
+            <a href="{% url 'resultados_busqueda' %}?comuna=Providencia" class="group relative rounded-2xl overflow-hidden aspect-[3/4] card-hover">
+                <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=400&q=70" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                <div class="absolute bottom-3 left-3 font-bold">Providencia</div>
+            </a>
+            <a href="{% url 'resultados_busqueda' %}?comuna=Ñuñoa" class="group relative rounded-2xl overflow-hidden aspect-[3/4] card-hover">
+                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=400&q=70" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                <div class="absolute bottom-3 left-3 font-bold">Ñuñoa</div>
+            </a>
+            <a href="{% url 'resultados_busqueda' %}?comuna=La Reina" class="group relative rounded-2xl overflow-hidden aspect-[3/4] card-hover">
+                <img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=400&q=70" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                <div class="absolute bottom-3 left-3 font-bold">La Reina</div>
+            </a>
+            <a href="{% url 'resultados_busqueda' %}?comuna=Lo Barnechea" class="group relative rounded-2xl overflow-hidden aspect-[3/4] card-hover">
+                <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=400&q=70" class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                <div class="absolute bottom-3 left-3 font-bold">Lo Barnechea</div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ============ OPINIONES ============ -->
+<section id="opiniones" class="py-20 lg:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto reveal">
+            <span class="text-brand font-bold uppercase tracking-widest text-sm">Opiniones</span>
+            <h2 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">Familias chilenas que confían en nosotros</h2>
+        </div>
+        <div class="mt-14 grid md:grid-cols-3 gap-6">
+            <div class="reveal card-hover bg-white rounded-3xl border border-black/5 p-7">
+                <div class="text-amber mb-3">★★★★★</div>
+                <p class="text-ink-soft leading-relaxed">"Dejé a mi Rocky con una cuidadora en Ñuñoa y recibí fotos todos los días. Volví a un perro feliz. ¡Increíble servicio!"</p>
+                <div class="mt-6 flex items-center gap-3">
+                    <img src="https://i.pravatar.cc/80?img=45" class="w-11 h-11 rounded-full object-cover" alt="">
+                    <div><div class="font-bold">Valentina Gómez</div><div class="text-sm text-ink-mute">Ñuñoa, Santiago</div></div>
+                </div>
+            </div>
+            <div class="reveal card-hover bg-white rounded-3xl border border-black/5 p-7">
+                <div class="text-amber mb-3">★★★★★</div>
+                <p class="text-ink-soft leading-relaxed">"El paseador llegó puntual y me mandó la ruta del paseo. Súper profesional y mi perra quedó agotada de tanto jugar."</p>
+                <div class="mt-6 flex items-center gap-3">
+                    <img src="https://i.pravatar.cc/80?img=12" class="w-11 h-11 rounded-full object-cover" alt="">
+                    <div><div class="font-bold">Manuel Rodríguez</div><div class="text-sm text-ink-mute">Providencia, Santiago</div></div>
+                </div>
+            </div>
+            <div class="reveal card-hover bg-white rounded-3xl border border-black/5 p-7">
+                <div class="text-amber mb-3">★★★★★</div>
+                <p class="text-ink-soft leading-relaxed">"Pagué con WebPay en segundos y todo quedó registrado. La tranquilidad de saber que mi gata estaba bien cuidada no tiene precio."</p>
+                <div class="mt-6 flex items-center gap-3">
+                    <img src="https://i.pravatar.cc/80?img=32" class="w-11 h-11 rounded-full object-cover" alt="">
+                    <div><div class="font-bold">Javier Soto</div><div class="text-sm text-ink-mute">Las Condes, Santiago</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CTA ANFITRIÓN ============ -->
+<section class="pb-20 lg:pb-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="relative overflow-hidden rounded-[2.5rem] btn-grad text-white px-8 py-14 lg:px-16 lg:py-20 reveal">
+            <div class="relative z-10 max-w-2xl">
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">Gana dinero cuidando mascotas</h2>
+                <p class="mt-4 text-lg text-white/90">Conviértete en <strong>ABCPet Amigo</strong>, define tus servicios y precios, y recibe reservas de familias cerca de ti. Tú decides tu horario.</p>
+                <div class="mt-8 flex flex-col sm:flex-row gap-3">
+                    <a href="{% url 'host_registration:centro_progreso' %}" class="bg-white text-brand-dark font-bold px-7 py-4 rounded-full hover:bg-white/90 transition text-center">Quiero ser cuidador</a>
+                    <a href="#servicios" class="border-2 border-white/70 font-bold px-7 py-4 rounded-full hover:bg-white/10 transition text-center">Conocer más</a>
+                </div>
+            </div>
+            <i class="fas fa-paw absolute -right-8 -bottom-8 text-white/10 text-[16rem] rotate-12 pointer-events-none"></i>
+        </div>
+    </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="bg-ink text-white/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-10">
+            <div class="lg:col-span-2">
+                <img src="{% static 'abcpet_app/images/logo_white.png' %}" onerror="this.onerror=null;this.src='{% static 'abcpet_app/images/logo.png' %}'" alt="ABCPet" class="h-8 mb-4">
+                <p class="max-w-xs text-sm">La plataforma chilena que conecta a tu mascota con cuidadores de confianza. Con amor, en todo Chile. 🐾</p>
+                <div class="flex gap-3 mt-5">
+                    <a href="#" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand transition"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand transition"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand transition"><i class="fab fa-tiktok"></i></a>
+                    <a href="#" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand transition"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div>
+                <h3 class="text-white font-bold mb-4">Servicios</h3>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="#buscar" class="hover:text-white transition">Hospedaje</a></li>
+                    <li><a href="#buscar" class="hover:text-white transition">Paseos</a></li>
+                    <li><a href="#buscar" class="hover:text-white transition">Guardería</a></li>
+                    <li><a href="#buscar" class="hover:text-white transition">Visitas a domicilio</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-white font-bold mb-4">ABCPet</h3>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="#como" class="hover:text-white transition">Cómo funciona</a></li>
+                    <li><a href="{% url 'host_registration:centro_progreso' %}" class="hover:text-white transition">Ser cuidador</a></li>
+                    <li><a href="#opiniones" class="hover:text-white transition">Opiniones</a></li>
+                    <li><a href="{% url 'signup' %}" class="hover:text-white transition">Crear cuenta</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-white font-bold mb-4">Soporte</h3>
+                <ul class="space-y-2.5 text-sm">
+                    <li><a href="{% url 'login' %}" class="hover:text-white transition">Iniciar sesión</a></li>
+                    <li><a href="#" class="hover:text-white transition">Centro de ayuda</a></li>
+                    <li><a href="#" class="hover:text-white transition">Contáctanos</a></li>
+                    <li><a href="#" class="hover:text-white transition">Términos y privacidad</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-white/10 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+            <p>© 2026 ABCPet · Hecho con <i class="fas fa-heart text-brand"></i> en Chile</p>
+            <p class="flex items-center gap-2"><i class="fas fa-lock text-teal"></i> Pagos protegidos con WebPay</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ============ SCRIPTS ============ -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+<script>
+    // Navbar shadow on scroll
+    const nav = document.getElementById('nav');
+    addEventListener('scroll', () => nav.classList.toggle('shadow-lg', scrollY > 10));
+
+    // Mobile menu
+    document.getElementById('menu-btn').addEventListener('click', () =>
+        document.getElementById('mobile-menu').classList.toggle('hidden'));
+    document.querySelectorAll('#mobile-menu a').forEach(a =>
+        a.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden')));
+
+    // Dropdowns (comuna / pet)
+    function closeAll(except){ document.querySelectorAll('.dropdown').forEach(d=>{ if(d.id!==except) d.classList.remove('open'); }); }
+    document.querySelectorAll('[data-dd]').forEach(btn=>{
+        btn.addEventListener('click', e=>{ e.stopPropagation(); const id=btn.dataset.dd; const dd=document.getElementById(id); closeAll(id); dd.classList.toggle('open'); });
+    });
+    document.addEventListener('click', ()=>closeAll(null));
+
+    document.querySelectorAll('.opt-comuna').forEach(o=>o.addEventListener('click',()=>{
+        document.getElementById('in-comuna').value=o.dataset.v;
+        document.getElementById('lbl-comuna').textContent=o.textContent.trim();
+        document.getElementById('lbl-comuna').classList.add('text-ink','font-semibold');
+        closeAll(null);
+    }));
+    document.querySelectorAll('.opt-pet').forEach(o=>o.addEventListener('click',()=>{
+        document.getElementById('in-pet').value=o.dataset.v;
+        document.getElementById('lbl-pet').textContent=o.dataset.l;
+        document.getElementById('lbl-pet').classList.add('text-ink','font-semibold');
+        closeAll(null);
+    }));
+
+    // Date range picker
+    flatpickr("#date-range", {
+        mode:"range", minDate:"today", dateFormat:"Y-m-d",
+        locale: (window.flatpickr && flatpickr.l10ns && flatpickr.l10ns.es) ? "es" : "default",
+        onChange:(dates)=>{
+            const fmt=d=>d.toLocaleDateString('es-CL',{day:'numeric',month:'short'});
+            if(dates.length===2){
+                document.getElementById('in-inicio').value=dates[0].toISOString().slice(0,10);
+                document.getElementById('in-fin').value=dates[1].toISOString().slice(0,10);
+                document.getElementById('date-range').value=`${fmt(dates[0])} – ${fmt(dates[1])}`;
             }
-            
-            // Pet type dropdown
-            if (petTypeToggle) {
-                petTypeToggle.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    toggleDropdown(petTypeDropdown);
-                    closeDropdown(comunasDropdown);
-                });
-            }
-            
-            // Comuna selection
-            const comunaOptions = document.querySelectorAll('.comuna-option');
-            comunaOptions.forEach(option => {
-                option.addEventListener('click', function() {
-                    const value = this.getAttribute('data-value');
-                    const text = value || 'Buscar destinos';
-                    document.getElementById('selected-comuna').textContent = text;
-                    document.getElementById('comuna-input').value = value;
-                    closeDropdown(comunasDropdown);
-                    addSearchAnimation(comunaToggle);
-                });
-            });
-            
-            // Pet type selection
-            const petTypeOptions = document.querySelectorAll('.pet-type-option');
-            petTypeOptions.forEach(option => {
-                option.addEventListener('click', function() {
-                    const value = this.getAttribute('data-value');
-                    const text = this.textContent.trim();
-                    document.getElementById('selected-pet-type').textContent = text;
-                    document.getElementById('pet-type-input').value = value;
-                    closeDropdown(petTypeDropdown);
-                    addSearchAnimation(petTypeToggle);
-                });
-            });
-            
-            // Close dropdowns when clicking outside
-            document.addEventListener('click', function(event) {
-                if (!comunaToggle?.contains(event.target) && !comunasDropdown?.contains(event.target)) {
-                    closeDropdown(comunasDropdown);
-                }
-                if (!petTypeToggle?.contains(event.target) && !petTypeDropdown?.contains(event.target)) {
-                    closeDropdown(petTypeDropdown);
-                }
-            });
         }
-        
-        function toggleDropdown(dropdown) {
-            if (dropdown) {
-                dropdown.classList.toggle('show');
-                if (dropdown.classList.contains('show')) {
-                    dropdown.classList.add('dropdown-enter');
-                    setTimeout(() => dropdown.classList.remove('dropdown-enter'), 200);
-                }
-            }
-        }
-        
-        function closeDropdown(dropdown) {
-            if (dropdown) {
-                dropdown.classList.remove('show');
-            }
-        }
-        
-        function addSearchAnimation(element) {
-            element.classList.add('animate-pulse');
-            setTimeout(() => element.classList.remove('animate-pulse'), 600);
-        }
-        
-        // Scroll animations
-        function initializeScrollAnimations() {
-            const observerOptions = {
-                threshold: 0.1,
-                rootMargin: '0px 0px -50px 0px'
-            };
-            
-            const observer = new IntersectionObserver(function(entries) {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('revealed');
-                    }
-                });
-            }, observerOptions);
-            
-            // Observe all sections with reveal animation
-            document.querySelectorAll('.section-reveal').forEach(section => {
-                observer.observe(section);
-            });
-        }
-        
-        // Parallax effects
-        function initializeParallaxEffects() {
-            window.addEventListener('scroll', function() {
-                const scrolled = window.pageYOffset;
-                const parallaxElements = document.querySelectorAll('.parallax-bg');
-                
-                parallaxElements.forEach(element => {
-                    const rate = scrolled * -0.5;
-                    element.style.transform = `translateY(${rate}px)`;
-                });
-            });
-        }
-        
-        // Enhanced date picker
-        function initializeDatePicker() {
-            const dateToggle = document.querySelector('.date-toggle');
-            let datePickerInitialized = false;
-            let datePicker;
-            
-            if (!dateToggle) return;
-            
-            dateToggle.addEventListener('click', function(e) {
-                e.stopPropagation();
-                if (!datePickerInitialized) {
-                    initDatePicker();
-                } else {
-                    datePicker.open();
-                }
-            });
-            
-            function initDatePicker() {
-                datePicker = flatpickr(dateToggle, {
-                    mode: "range",
-                    dateFormat: "Y-m-d",
-                    minDate: "today",
-                    altInput: true,
-                    altFormat: "j F, Y",
-                    locale: {
-                        firstDayOfWeek: 1,
-                        weekdays: {
-                            shorthand: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'],
-                            longhand: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
-                        },
-                        months: {
-                            shorthand: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
-                            longhand: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
-                        }
-                    },
-                    onClose: function(selectedDates, dateStr) {
-                        if (selectedDates.length === 2) {
-                            const startDate = selectedDates[0];
-                            const endDate = selectedDates[1];
-                            
-                            document.getElementById('date-start-input').value = formatDate(startDate);
-                            document.getElementById('date-end-input').value = formatDate(endDate);
-                            
-                            const nights = Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24));
-                            const selectedDateElement = document.getElementById('selected-date');
-                            
-                            if (nights > 0) {
-                                selectedDateElement.textContent = `${nights} ${nights === 1 ? 'noche' : 'noches'}`;
-                            } else {
-                                selectedDateElement.textContent = 'Agrega fechas';
-                            }
-                            
-                            addSearchAnimation(dateToggle);
-                        }
-                    }
-                });
-                
-                datePickerInitialized = true;
-                datePicker.open();
-            }
-            
-            function formatDate(date) {
-                const year = date.getFullYear();
-                const month = String(date.getMonth() + 1).padStart(2, '0');
-                const day = String(date.getDate()).padStart(2, '0');
-                return `${year}-${month}-${day}`;
-            }
-        }
-        
-        // Heart animation for favorite buttons
-        document.querySelectorAll('.fa-heart').forEach(heart => {
-            heart.addEventListener('click', function(e) {
-                e.preventDefault();
-                this.classList.toggle('fas');
-                this.classList.toggle('far');
-                
-                if (this.classList.contains('fas')) {
-                    this.style.color = '#FF385C';
-                    this.classList.add('animate-bounce-subtle');
-                    setTimeout(() => this.classList.remove('animate-bounce-subtle'), 600);
-                } else {
-                    this.style.color = '';
-                }
-            });
-        });
-        
-        // Smooth scrolling for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
-        
-        // Loading animation for buttons
-        document.querySelectorAll('button, .btn').forEach(button => {
-            button.addEventListener('click', function() {
-                if (!this.classList.contains('loading')) {
-                    this.classList.add('animate-pulse');
-                    setTimeout(() => this.classList.remove('animate-pulse'), 200);
-                }
-            });
-        });
-    </script>
+    });
+
+    // Scroll reveal
+    const io=new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+    },{threshold:.12});
+    document.querySelectorAll('.reveal').forEach((el,i)=>{ el.style.transitionDelay=(i%4*60)+'ms'; io.observe(el); });
+</script>
 </body>
 </html>

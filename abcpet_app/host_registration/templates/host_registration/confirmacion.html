@@ -2,7 +2,9 @@
 
 {% block title %}Confirmación - ABCPet{% endblock %}
 
-{% block content %}
+{% block page_title %}Solicitud enviada{% endblock %}
+{% block header_section %}{% endblock %}
+{% block registration_content %}
 <style>
     .confirmation-container {
         text-align: center;
@@ -54,8 +56,8 @@
 </style>
 
 <div class="confirmation-container">
-    <div class="success-icon">🎉</div>
-    <h1 class="confirmation-title">¡Solicitud Enviada!</h1>
+    <div class="success-icon"><i class="fas fa-circle-check" style="color:#0d9488"></i></div>
+    <h1 class="confirmation-title" style="color:#0d9488">¡Solicitud enviada!</h1>
     <p class="confirmation-text">
         Tu solicitud para convertirte en SuperAmigo ha sido enviada exitosamente.
         Nuestro equipo la revisará en las próximas 24-48 horas.

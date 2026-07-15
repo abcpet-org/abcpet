@@ -1,639 +1,123 @@
-{% extends 'abcpet_app/base.html' %}
 {% load static %}
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitudes · Cuidador · ABCPet</title>
+    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <style>
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
+        body{background:#f5f6f9;color:#181423}a{text-decoration:none}.no-sb::-webkit-scrollbar{display:none}
+        .navlink{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-weight:600;font-size:14.5px;color:#4B4658;transition:.15s}
+        .navlink i{width:20px;text-align:center;font-size:16px}.navlink:hover{background:#e9f7f5;color:#0d9488}
+        .navlink.active{background:linear-gradient(135deg,#12b3a6,#0d9488);color:#fff;box-shadow:0 10px 22px -10px rgba(13,148,136,.6)}
+        .card{background:#fff;border:1px solid #ececf1;border-radius:18px}
+        .btn-teal{background:linear-gradient(135deg,#12b3a6,#0d9488)}.btn-teal:hover{filter:brightness(1.05);box-shadow:0 14px 34px -10px rgba(13,148,136,.55)}
+        .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700}
+        .tab{padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;color:#4B4658;cursor:pointer;border:1.5px solid #e6e8ee;background:#fff}
+        .tab.active{background:#181423;color:#fff;border-color:#181423}
+        ::selection{background:#0d9488;color:#fff}
+    </style>
+</head>
+<body>
+<div class="flex min-h-screen">
+    <aside id="sidebar" class="fixed lg:static z-50 inset-y-0 left-0 w-[264px] bg-white border-r border-[#ececf1] flex flex-col -translate-x-full lg:translate-x-0 transition-transform">
+        <div class="h-16 flex items-center gap-2 px-6 border-b border-[#ececf1]">
+            <a href="{% url 'superamigo:dashboard' %}"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-white bg-teal px-2 py-0.5 rounded-full">Cuidador</span>
+        </div>
+        <nav class="flex-1 overflow-y-auto no-sb p-4 space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-mute px-3 pb-2 pt-1">Cuidador</div>
+            <a href="{% url 'superamigo:dashboard' %}" class="navlink"><i class="fas fa-gauge-high"></i> Panel</a>
+            <a href="{% url 'reservas_superamigo' %}" class="navlink active"><i class="fas fa-calendar-check"></i> Solicitudes</a>
+            <a href="{% url 'superamigo:mensajes' %}" class="navlink"><i class="fas fa-comments"></i> Mensajes</a>
+            <a href="{% url 'superamigo:finanzas' %}" class="navlink"><i class="fas fa-chart-line"></i> Finanzas</a>
+            <a href="{% url 'superamigo:configuracion' %}" class="navlink"><i class="fas fa-gear"></i> Configuración</a>
+            <a href="{% url 'perfil_superamigo' request.user.id %}" class="navlink"><i class="fas fa-id-badge"></i> Mi perfil público</a>
+        </nav>
+        <div class="p-4 border-t border-[#ececf1] space-y-1">
+            <a href="{% url 'dashboard' %}" class="navlink"><i class="fas fa-arrow-right-arrow-left"></i> Ver como usuario</a>
+            <a href="{% url 'logout' %}" class="navlink"><i class="fas fa-right-from-bracket"></i> Cerrar sesión</a>
+        </div>
+    </aside>
+    <div id="overlay" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden"></div>
 
-{% block title %}Solicitudes Recibidas - SuperAmigo - ABC Pet{% endblock %}
+    <div class="flex-1 min-w-0 flex flex-col">
+        <header class="h-16 bg-white/90 backdrop-blur border-b border-[#ececf1] sticky top-0 z-30 flex items-center gap-3 px-4 sm:px-6">
+            <button id="menuBtn" class="lg:hidden w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1]"><i class="fas fa-bars"></i></button>
+            <div class="font-extrabold text-ink">Solicitudes recibidas</div>
+        </header>
 
-{% block extra_css %}
-<style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
+        <main class="p-4 sm:p-6 lg:p-8 max-w-4xl w-full mx-auto">
+            {% if messages %}<div class="mb-5 space-y-2">{% for m in messages %}
+                <div class="text-sm font-medium px-4 py-3 rounded-xl {% if m.tags == 'success' %}bg-emerald-50 text-emerald-700{% elif m.tags == 'error' %}bg-brand-50 text-brand-dark{% else %}bg-amber-50 text-amber-700{% endif %}">{{ m }}</div>
+            {% endfor %}</div>{% endif %}
 
-    body {
-        background: #fafafa;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-        color: #000;
-    }
+            <h1 class="text-2xl font-extrabold">Solicitudes de reserva</h1>
 
-    .main {
-        max-width: 1200px !important;
-        padding: 60px 32px !important;
-        margin: 0 auto;
-    }
+            {% if solicitudes %}
+            <div class="flex gap-2 mt-5 overflow-x-auto no-sb">
+                <div class="tab active" data-filter="all">Todas</div>
+                <div class="tab" data-filter="activa">Activas</div>
+                <div class="tab" data-filter="historial">Historial</div>
+            </div>
 
-    .page-header {
-        margin-bottom: 48px;
-    }
-
-    .page-title {
-        font-size: 36px;
-        font-weight: 700;
-        color: #000;
-        margin: 0 0 12px 0;
-        letter-spacing: -0.5px;
-    }
-
-    .page-subtitle {
-        font-size: 16px;
-        color: #666;
-        margin: 0;
-        font-weight: 400;
-    }
-
-    /* Card de Solicitud */
-    .solicitud-card {
-        background: #fff;
-        border: 1px solid #e0e0e0;
-        border-radius: 16px;
-        padding: 32px;
-        margin-bottom: 20px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-        overflow: hidden;
-    }
-
-    .solicitud-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
-        background: #000;
-        opacity: 0;
-        transition: opacity 0.3s;
-    }
-
-    .solicitud-card:hover {
-        border-color: #000;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-        transform: translateY(-2px);
-    }
-
-    .solicitud-card:hover::before {
-        opacity: 1;
-    }
-
-    /* Header de la Card */
-    .card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 24px;
-        padding-bottom: 24px;
-        border-bottom: 1px solid #f0f0f0;
-    }
-
-    .card-left {
-        flex: 1;
-    }
-
-    .reserva-numero {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #666;
-        font-family: 'Monaco', 'Courier New', monospace;
-        margin-bottom: 12px;
-        padding: 6px 12px;
-        background: #f5f5f5;
-        border-radius: 6px;
-    }
-
-    .cliente-info {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 8px;
-    }
-
-    .cliente-avatar {
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #000 0%, #333 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-weight: 700;
-        font-size: 18px;
-    }
-
-    .cliente-nombre {
-        font-size: 22px;
-        font-weight: 700;
-        color: #000;
-        margin: 0;
-    }
-
-    .servicio-tipo {
-        font-size: 14px;
-        color: #999;
-        margin-top: 4px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    /* Badge de Estado */
-    .estado-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 20px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-    }
-
-    .estado-pendiente {
-        background: #fff;
-        color: #000;
-        border: 2px solid #000;
-    }
-
-    .estado-confirmada_host {
-        background: #f5f5f5;
-        color: #666;
-        border: 2px solid #e0e0e0;
-    }
-
-    .estado-aceptada {
-        background: #000;
-        color: #fff;
-        border: 2px solid #000;
-    }
-
-    .estado-completada {
-        background: #f5f5f5;
-        color: #000;
-        border: 2px solid #e0e0e0;
-    }
-
-    .estado-rechazada {
-        background: #fff;
-        color: #999;
-        border: 2px solid #e0e0e0;
-        text-decoration: line-through;
-    }
-
-    /* Detalles */
-    .card-details {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 24px;
-        margin-bottom: 24px;
-    }
-
-    .detail-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .detail-icon {
-        width: 40px;
-        height: 40px;
-        background: #f5f5f5;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-
-    .detail-icon svg {
-        width: 20px;
-        height: 20px;
-    }
-
-    .detail-content {
-        flex: 1;
-    }
-
-    .detail-label {
-        font-size: 12px;
-        color: #999;
-        margin-bottom: 2px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .detail-value {
-        font-size: 15px;
-        font-weight: 600;
-        color: #000;
-    }
-
-    /* Footer con Precio y Acciones */
-    .card-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-top: 24px;
-        border-top: 1px solid #f0f0f0;
-    }
-
-    .precio-info {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .precio-label {
-        font-size: 12px;
-        color: #999;
-        margin-bottom: 4px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .precio-valor {
-        font-size: 28px;
-        font-weight: 700;
-        color: #000;
-    }
-
-    /* Botones de Acción */
-    .action-buttons {
-        display: flex;
-        gap: 12px;
-    }
-
-    .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 14px 24px;
-        border-radius: 10px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s;
-        text-decoration: none;
-        border: none;
-        outline: none;
-    }
-
-    .btn svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    .btn-primary {
-        background: #000;
-        color: #fff;
-        border: 2px solid #000;
-    }
-
-    .btn-primary:hover {
-        background: #333;
-        border-color: #333;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-
-    .btn-secondary {
-        background: #fff;
-        color: #000;
-        border: 2px solid #e0e0e0;
-    }
-
-    .btn-secondary:hover {
-        border-color: #000;
-        background: #f5f5f5;
-    }
-
-    .btn-danger {
-        background: #fff;
-        color: #000;
-        border: 2px solid #e0e0e0;
-    }
-
-    .btn-danger:hover {
-        background: #000;
-        color: #fff;
-        border-color: #000;
-    }
-
-    /* Badge Nueva */
-    .badge-nueva {
-        display: inline-flex;
-        align-items: center;
-        background: #000;
-        color: #fff;
-        padding: 4px 12px;
-        border-radius: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        margin-left: 12px;
-    }
-
-    /* Badge Mensajes */
-    .badge-mensajes {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #f5f5f5;
-        color: #000;
-        padding: 6px 12px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        margin-top: 8px;
-    }
-
-    /* Estado Vacío */
-    .empty-state {
-        background: #fff;
-        border: 1px solid #e0e0e0;
-        border-radius: 16px;
-        padding: 80px 40px;
-        text-align: center;
-    }
-
-    .empty-icon {
-        width: 80px;
-        height: 80px;
-        margin: 0 auto 24px;
-        opacity: 0.3;
-    }
-
-    .empty-title {
-        font-size: 22px;
-        font-weight: 700;
-        color: #000;
-        margin-bottom: 8px;
-    }
-
-    .empty-text {
-        font-size: 15px;
-        color: #666;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-        .main {
-            padding: 32px 16px !important;
-        }
-
-        .card-header {
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .card-details {
-            grid-template-columns: 1fr;
-        }
-
-        .card-footer {
-            flex-direction: column;
-            gap: 16px;
-            align-items: stretch;
-        }
-
-        .action-buttons {
-            flex-direction: column;
-        }
-
-        .btn {
-            justify-content: center;
-        }
-    }
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="page-header">
-    <h1 class="page-title">Solicitudes Recibidas</h1>
-    <p class="page-subtitle">Gestiona y responde a las solicitudes de tus clientes</p>
-</div>
-
-{% if solicitudes %}
-    {% for item in solicitudes %}
-    <div class="solicitud-card">
-        <!-- Header -->
-        <div class="card-header">
-            <div class="card-left">
-                <!-- Número de Reserva -->
-                <div class="reserva-numero">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                    {{ item.solicitud.numero_reserva }}
-                </div>
-
-                <!-- Cliente -->
-                <div class="cliente-info">
-                    <div class="cliente-avatar">{{ item.cliente_nombre.0|upper }}</div>
-                    <div>
-                        <h3 class="cliente-nombre">
-                            {{ item.cliente_nombre }}
-                            {% if item.solicitud.estado == 'pendiente' %}
-                            <span class="badge-nueva">NUEVA</span>
-                            {% endif %}
-                        </h3>
-                        <div class="servicio-tipo">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                            </svg>
-                            {{ item.solicitud.get_servicio_tipo_display }}
+            <div class="mt-6 space-y-4">
+                {% for item in solicitudes %}
+                {% with s=item.solicitud %}
+                <a href="{% url 'detalle_reserva' s.id %}" class="card block p-5 res-item hover:border-teal transition" data-grupo="{% if s.estado == 'completada' or s.estado == 'rechazada' or s.estado == 'cancelada' %}historial{% else %}activa{% endif %}">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-teal/10 text-teal grid place-items-center shrink-0"><i class="fas fa-user"></i></div>
+                            <div class="min-w-0">
+                                <div class="font-extrabold truncate">{{ item.cliente_nombre|default:"Cliente" }}</div>
+                                <div class="text-sm text-ink-mute">{{ s.get_servicio_tipo_display }}</div>
+                            </div>
                         </div>
+                        {% if s.estado == 'pendiente' %}<span class="badge bg-amber-50 text-amber-700"><i class="fas fa-bell"></i> Nueva solicitud</span>
+                        {% elif s.estado == 'confirmada_host' %}<span class="badge bg-brand-50 text-brand-dark"><i class="fas fa-hourglass-half"></i> Esperando pago</span>
+                        {% elif s.estado == 'aceptada' %}<span class="badge bg-emerald-50 text-emerald-700"><i class="fas fa-circle-check"></i> Confirmada</span>
+                        {% elif s.estado == 'completada' %}<span class="badge" style="background:rgba(0,166,153,.12);color:#0d9488"><i class="fas fa-flag-checkered"></i> Completada</span>
+                        {% else %}<span class="badge bg-[#f0f1f5] text-ink-mute"><i class="fas fa-ban"></i> {{ s.get_estado_display }}</span>{% endif %}
                     </div>
-                </div>
-
-                <!-- Badge de Mensajes -->
-                {% if item.mensajes_no_leidos > 0 %}
-                <div class="badge-mensajes">
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                    {{ item.mensajes_no_leidos }} mensaje{{ item.mensajes_no_leidos|pluralize }} sin leer
-                </div>
-                {% endif %}
+                    <div class="flex flex-wrap gap-x-5 gap-y-1.5 mt-4 text-sm text-ink-soft pl-14">
+                        <span><i class="fas fa-calendar text-ink-mute"></i> {{ s.fecha_inicio|date:"d M" }} – {{ s.fecha_fin|date:"d M Y" }}</span>
+                        {% if item.dias %}<span><i class="fas fa-moon text-ink-mute"></i> {{ item.dias }} día{{ item.dias|pluralize }}</span>{% endif %}
+                        <span><i class="fas fa-paw text-ink-mute"></i> {{ s.numero_mascotas }}</span>
+                        <span class="font-extrabold text-ink">$<span data-price="{{ s.precio_total|floatformat:0 }}">0</span></span>
+                        {% if item.mensajes_no_leidos %}<span class="text-brand font-bold"><i class="fas fa-comment"></i> {{ item.mensajes_no_leidos }} nuevo{{ item.mensajes_no_leidos|pluralize }}</span>{% endif %}
+                        <span class="text-ink-mute ml-auto">#{{ s.numero_reserva }} <i class="fas fa-chevron-right ml-1"></i></span>
+                    </div>
+                </a>
+                {% endwith %}
+                {% endfor %}
             </div>
-
-            <!-- Estado -->
-            <span class="estado-badge estado-{{ item.solicitud.estado }}">
-                {% if item.solicitud.estado == 'pendiente' %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                    Pendiente
-                {% elif item.solicitud.estado == 'confirmada_host' %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                    Confirmada
-                {% elif item.solicitud.estado == 'aceptada' %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                    Aceptada
-                {% elif item.solicitud.estado == 'rechazada' %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="15" y1="9" x2="9" y2="15"></line>
-                        <line x1="9" y1="9" x2="15" y2="15"></line>
-                    </svg>
-                    Rechazada
-                {% elif item.solicitud.estado == 'completada' %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    Completada
-                {% endif %}
-            </span>
-        </div>
-
-        <!-- Detalles -->
-        <div class="card-details">
-            <!-- Fechas -->
-            <div class="detail-item">
-                <div class="detail-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                </div>
-                <div class="detail-content">
-                    <div class="detail-label">Fechas</div>
-                    <div class="detail-value">{{ item.solicitud.fecha_inicio|date:"d M" }} - {{ item.solicitud.fecha_fin|date:"d M Y" }}</div>
-                </div>
+            <div id="empty-filter" class="hidden card p-10 text-center mt-4"><p class="text-ink-soft">No hay solicitudes en esta categoría.</p></div>
+            {% else %}
+            <div class="card p-12 text-center mt-8">
+                <div class="w-16 h-16 mx-auto grid place-items-center rounded-2xl bg-teal/10 text-teal text-2xl"><i class="fas fa-inbox"></i></div>
+                <h3 class="mt-4 font-bold text-lg">Aún no tienes solicitudes</h3>
+                <p class="text-ink-soft mt-1">Cuando un cliente te solicite un servicio, aparecerá aquí.</p>
+                <a href="{% url 'perfil_superamigo' request.user.id %}" class="mt-5 inline-flex items-center gap-2 btn-teal text-white font-bold px-6 py-3 rounded-xl"><i class="fas fa-id-badge"></i> Ver mi perfil público</a>
             </div>
-
-            <!-- Duración -->
-            <div class="detail-item">
-                <div class="detail-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                </div>
-                <div class="detail-content">
-                    <div class="detail-label">Duración</div>
-                    <div class="detail-value">{{ item.dias }} día{{ item.dias|pluralize }}</div>
-                </div>
-            </div>
-
-            <!-- Mascotas -->
-            <div class="detail-item">
-                <div class="detail-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="4" r="2"></circle>
-                        <circle cx="18" cy="8" r="2"></circle>
-                        <circle cx="20" cy="16" r="2"></circle>
-                        <circle cx="9" cy="20" r="2"></circle>
-                        <circle cx="2" cy="16" r="2"></circle>
-                        <path d="M11 6c0 2.5-2.5 3-2.5 3s0 6.5 3 8.5c3-2 3-8.5 3-8.5s-2.5-.5-2.5-3c0 0 0 0 0 0"></path>
-                    </svg>
-                </div>
-                <div class="detail-content">
-                    <div class="detail-label">Mascotas</div>
-                    <div class="detail-value">{{ item.solicitud.numero_mascotas }} mascota{{ item.solicitud.numero_mascotas|pluralize }}</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Footer con Precio y Acciones -->
-        <div class="card-footer">
-            <div class="precio-info">
-                <div class="precio-label">Total</div>
-                <div class="precio-valor">${{ item.solicitud.precio_total|floatformat:0 }}</div>
-            </div>
-
-            <div class="action-buttons">
-                {% if item.solicitud.estado == 'pendiente' %}
-                    <!-- Solicitud Pendiente -->
-                    {% if not item.tiene_cotizacion_pagada %}
-                    <button class="btn btn-danger" onclick="rechazarSolicitud({{ item.solicitud.id }}, event)" id="btn-rechazar-{{ item.solicitud.id }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="15" y1="9" x2="9" y2="15"></line>
-                            <line x1="9" y1="9" x2="15" y2="15"></line>
-                        </svg>
-                        Rechazar
-                    </button>
-                    {% endif %}
-                    <a href="{% url 'detalle_reserva' item.solicitud.id %}" class="btn btn-primary" onclick="event.stopPropagation()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                        </svg>
-                        Aceptar Solicitud
-                    </a>
-                {% else %}
-                    <!-- Solicitudes Confirmadas/Aceptadas/Completadas -->
-                    <a href="{% url 'detalle_reserva' item.solicitud.id %}" class="btn btn-secondary" onclick="event.stopPropagation()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                        </svg>
-                        Ver Detalles
-                    </a>
-                {% endif %}
-            </div>
-        </div>
+            {% endif %}
+            <div class="h-10"></div>
+        </main>
     </div>
-    {% endfor %}
-{% else %}
-    <div class="empty-state">
-        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
-        <h2 class="empty-title">No tienes solicitudes</h2>
-        <p class="empty-text">Las solicitudes de tus clientes aparecerán aquí</p>
-    </div>
-{% endif %}
-
+</div>
 <script>
-function rechazarSolicitud(solicitudId, event) {
-    event.stopPropagation();
-    
-    if (!confirm('¿Estás seguro de rechazar esta solicitud?\n\nEsto liberará las fechas bloqueadas y el cliente será notificado.')) {
-        return;
-    }
-    
-    // Obtener el token CSRF
-    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
-                      document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
-    
-    fetch(`/reserva/${solicitudId}/rechazar/`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': csrfToken
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('✓ Solicitud rechazada correctamente\n\nLas fechas han sido liberadas y están disponibles nuevamente.');
-            // Recargar la página para actualizar la lista
-            window.location.reload();
-        } else {
-            alert('Error: ' + (data.error || 'No se pudo rechazar la solicitud'));
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Error al rechazar la solicitud. Por favor, intenta nuevamente.');
-    });
-}
+    const sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');
+    document.getElementById('menuBtn').addEventListener('click',()=>{sb.classList.remove('-translate-x-full');ov.classList.remove('hidden');});
+    ov.addEventListener('click',()=>{sb.classList.add('-translate-x-full');ov.classList.add('hidden');});
+    document.querySelectorAll('[data-price]').forEach(el=>{const n=parseInt(el.dataset.price||'0',10);el.textContent=isNaN(n)?'0':n.toLocaleString('es-CL');});
+    const tabs=document.querySelectorAll('.tab'),items=document.querySelectorAll('.res-item'),ef=document.getElementById('empty-filter');
+    tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));t.classList.add('active');
+        const f=t.dataset.filter;let v=0;items.forEach(it=>{const show=(f==='all'||it.dataset.grupo===f);it.style.display=show?'':'none';if(show)v++;});if(ef)ef.classList.toggle('hidden',v>0);}));
 </script>
-{% endblock %}
+</body>
+</html>

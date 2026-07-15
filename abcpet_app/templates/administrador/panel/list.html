@@ -1,0 +1,80 @@
+{% extends "administrador/panel/base.html" %}
+{% block title %}{{ meta_title }}{% endblock %}
+{% block heading %}{{ meta_title }}{% endblock %}
+{% block extra_css %}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.search{display:flex;gap:8px;flex:1;max-width:420px}
+.search input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit}
+.search input:focus{outline:none;border-color:var(--brand)}
+.table-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+table.data{width:100%;border-collapse:collapse;font-size:13.5px}
+table.data th{text-align:left;padding:12px 14px;background:#fafbfc;border-bottom:1px solid var(--border);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;white-space:nowrap}
+table.data td{padding:12px 14px;border-bottom:1px solid #f1f2f6;vertical-align:middle;max-width:340px;overflow:hidden;text-overflow:ellipsis}
+table.data tr:last-child td{border-bottom:none}
+table.data tbody tr:hover{background:#f8fafc}
+.row-actions{display:flex;gap:6px;white-space:nowrap}
+.icon-btn{width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);background:#fff;color:var(--muted);font-size:13px}
+.icon-btn:hover{color:var(--brand);border-color:var(--brand)}
+.icon-btn.del:hover{color:var(--danger);border-color:var(--danger)}
+.pager{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:13px;color:var(--muted)}
+.pager .pages{display:flex;gap:6px}
+.pager a,.pager span.cur{padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;font-weight:600}
+.pager span.cur{background:var(--brand);color:#fff;border-color:var(--brand)}
+.empty{padding:50px;text-align:center;color:var(--muted)}
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'panel_index' %}">Modelos</a> / {{ meta_title }}</div>
+
+<div class="toolbar">
+    {% if has_search %}
+    <form class="search" method="get">
+        <input type="text" name="q" value="{{ query }}" placeholder="Buscar en {{ meta_title|lower }}...">
+        <button class="btn btn-light" type="submit"><i class="fas fa-magnifying-glass"></i></button>
+        {% if query %}<a class="btn btn-light" href="?"><i class="fas fa-xmark"></i></a>{% endif %}
+    </form>
+    {% else %}<div style="color:var(--muted);font-size:13px">{{ total }} registro{{ total|pluralize }}</div>{% endif %}
+    <a href="{{ create_url }}" class="btn btn-primary"><i class="fas fa-plus"></i> Nuevo</a>
+</div>
+
+<div class="table-wrap">
+    {% if rows %}
+    <table class="data">
+        <thead>
+            <tr>
+                {% for h in headers %}<th>{{ h }}</th>{% endfor %}
+                <th style="text-align:right">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                {% for cell in row.cells %}
+                <td>{% if forloop.first %}<a href="{{ row.edit_url }}" style="font-weight:600;color:var(--brand)">{{ cell|safe }}</a>{% else %}{{ cell|safe }}{% endif %}</td>
+                {% endfor %}
+                <td>
+                    <div class="row-actions" style="justify-content:flex-end">
+                        <a class="icon-btn" href="{{ row.edit_url }}" title="Editar"><i class="fas fa-pen"></i></a>
+                        <a class="icon-btn del" href="{{ row.delete_url }}" title="Eliminar"><i class="fas fa-trash"></i></a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty"><i class="fas fa-inbox" style="font-size:34px;display:block;margin-bottom:12px;opacity:.4"></i>No hay registros{% if query %} para «{{ query }}»{% endif %}.</div>
+    {% endif %}
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+<div class="pager">
+    <div>Mostrando {{ page.start_index }}–{{ page.end_index }} de {{ total }}</div>
+    <div class="pages">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">‹ Anterior</a>{% endif %}
+        <span class="cur">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Siguiente ›</a>{% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -4,872 +4,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>ABC Pet Project - Verificación de Cuenta</title>
+    <title>Crear cuenta · Verificación · ABCPet</title>
+    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
     <style>
-        /* Variables para consistencia del diseño */
-        :root {
-            --primary-color: #0b8a00;
-            --secondary-color: #000000;
-            --text-color: #333333;
-            --light-gray: #f5f5f5;
-            --medium-gray: #e0e0e0;
-            --dark-gray: #666666;
-            --shadow-color: rgba(0,0,0,0.1);
-            --transition-speed: 0.3s;
-            --border-radius: 5px;
-            --error-color: #e74c3c;
-            --success-color: #2ecc71;
-            --warning-color: #f39c12;
-        }
-        
-        /* Reseteo básico y estilos generales */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        
-        body, html {
-            height: 100%;
-            margin: 0;
-            font-family: 'Lato', sans-serif;
-            -webkit-text-size-adjust: 100%;
-            font-size: 15px;
-            color: var(--text-color);
-        }
-
-        /* Estructura principal */
-        .flex-container {
-            display: flex;
-            height: 100%;
-        }
-
-        .half {
-            flex: 1;
-            position: relative;
-        }
-
-        /* Lado de la imagen */
-        .image-side {
-            background-image: url('{% static "abcpet_app/images/login-abcpet.png" %}');
-            background-size: cover;
-            background-position: center;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .image-side::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1;
-        }
-
-        .logo {
-            position: absolute;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            max-width: 150px;
-            height: auto;
-            z-index: 2;
-            transition: transform var(--transition-speed);
-        }
-        
-        .logo:hover {
-            transform: translateX(-50%) scale(1.05);
-        }
-
-        .image-text {
-            position: relative;
-            color: white;
-            font-size: 32px;
-            text-align: center;
-            z-index: 2;
-            font-weight: 300;
-            max-width: 80%;
-            line-height: 1.3;
-        }
-
-        /* Lado del formulario */
-        .form-side {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 40px;
-            overflow-y: auto;
-        }
-
-        .form-content {
-            max-width: 450px;
-            width: 100%;
-            margin-top: 10vh;
-            animation: fadeIn 0.8s ease;
-        }
-
-        .additional-logo {
-            display: none;
-            text-align: center;
-            margin-bottom: 40px;
-        }
-
-        .additional-logo img {
-            max-width: 120px;
-            height: auto;
-        }
-
-        /* Indicadores de pasos */
-        .step-indicators {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 30px;
-        }
-
-        .step-indicator {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background-color: var(--medium-gray);
-            margin: 0 6px;
-            transition: all var(--transition-speed);
-        }
-
-        .step-indicator.active {
-            background-color: var(--secondary-color);
-            transform: scale(1.2);
-        }
-
-        /* Cabecera del formulario */
-        .form-side h1 {
-            font-weight: 700;
-            font-size: 22px;
-            text-align: center;
-            margin-bottom: 15px;
-            color: var(--secondary-color);
-        }
-
-        .subtitle {
-            font-family: 'Lato', sans-serif;
-            font-weight: 300;
-            text-align: center;
-            margin-bottom: 30px;
-            color: var(--dark-gray);
-            line-height: 1.5;
-        }
-
-        /* Campo de OTP */
-        .otp-container {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin: 30px 0;
-        }
-        
-        .otp-input {
-            width: 45px;
-            height: 55px;
-            font-size: 24px;
-            text-align: center;
-            border: 2px solid var(--medium-gray);
-            border-radius: var(--border-radius);
-            background-color: var(--light-gray);
-            transition: all 0.3s ease;
-            outline: none;
-            caret-color: var(--secondary-color);
-        }
-        
-        .otp-input:focus {
-            border-color: var(--secondary-color);
-            background-color: white;
-            box-shadow: 0 0 0 3px rgba(0,0,0,0.1);
-            transform: scale(1.05);
-        }
-        
-        .otp-input.filled {
-            background-color: #f0f8ff;
-            border-color: var(--secondary-color);
-        }
-
-        /* Temporizador */
-        .timer-container {
-            margin: 30px 0;
-            text-align: center;
-            font-size: 16px;
-            color: var(--dark-gray);
-        }
-        
-        .timer {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 20px;
-            font-weight: 700;
-            margin-top: 10px;
-        }
-        
-        .time-value {
-            width: 60px;
-            height: 60px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 50%;
-            margin: 0 5px;
-            background: linear-gradient(145deg, #f0f0f0, #dcdcdc);
-            box-shadow: 5px 5px 10px #d1d1d1, -5px -5px 10px #ffffff;
-        }
-        
-        .time-value.warning {
-            color: var(--error-color);
-            animation: pulse 1s infinite;
-        }
-        
-        .time-separator {
-            font-size: 24px;
-            margin: 0 5px;
-        }
-        
-        .email-highlight {
-            font-weight: 600;
-            color: var(--secondary-color);
-            animation: highlight 2s ease infinite;
-        }
-
-        @keyframes highlight {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-
-        /* Mensajes de estado */
-        .status-message {
-            text-align: center;
-            margin: 20px 0;
-            padding: 15px;
-            border-radius: var(--border-radius);
-            background-color: rgba(46, 204, 113, 0.1);
-            border-left: 4px solid var(--success-color);
-            animation: fadeIn 0.5s ease;
-        }
-        
-        .status-message.error {
-            background-color: rgba(231, 76, 60, 0.1);
-            border-left: 4px solid var(--error-color);
-        }
-        
-        .status-message.warning {
-            background-color: rgba(243, 156, 18, 0.1);
-            border-left: 4px solid var(--warning-color);
-        }
-        
-        .status-message i {
-            margin-right: 10px;
-        }
-
-        /* Botones */
-        .button-style {
-            background-color: var(--secondary-color);
-            color: white;
-            width: 100%;
-            padding: 15px;
-            border-radius: var(--border-radius);
-            border: none;
-            font-size: 16px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all var(--transition-speed);
-            font-family: 'Lato', sans-serif;
-            margin-top: 10px;
-            outline: none;
-            position: relative;
-            overflow: hidden;
-            text-align: center;
-            text-decoration: none;
-            display: block;
-        }
-
-        .button-style:hover:not(:disabled):not(.loading) {
-            background-color: #222;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px var(--shadow-color);
-        }
-        
-        .button-style:active:not(:disabled):not(.loading) {
-            transform: translateY(0);
-        }
-        
-        .button-style:disabled {
-            background-color: var(--medium-gray);
-            cursor: not-allowed;
-        }
-        
-        .button-style.secondary {
-            background-color: white;
-            color: var(--secondary-color);
-            border: 1px solid var(--secondary-color);
-        }
-        
-        .button-style.secondary:hover:not(:disabled):not(.loading) {
-            background-color: var(--light-gray);
-        }
-        
-        .button-link {
-            background: none;
-            color: var(--secondary-color);
-            border: none;
-            padding: 0;
-            font: inherit;
-            cursor: pointer;
-            text-decoration: underline;
-            margin-top: 15px;
-            display: inline-block;
-            transition: all 0.3s ease;
-        }
-        
-        .button-link:hover:not(:disabled) {
-            color: #444;
-        }
-        
-        .button-link:disabled {
-            color: var(--medium-gray);
-            cursor: not-allowed;
-            text-decoration: none;
-        }
-
-        /* Estado de carga (loading) */
-        .loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(255, 255, 255, 0.8);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            backdrop-filter: blur(3px);
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-        }
-        
-        .loading-overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
-        
-        .loading-spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid var(--light-gray);
-            border-top: 5px solid var(--secondary-color);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-        
-        .loading-message {
-            margin-top: 20px;
-            font-weight: 500;
-            color: var(--secondary-color);
-        }
-        
-        .button-style.loading {
-            position: relative;
-            color: transparent;
-        }
-        
-        .button-style.loading::after {
-            content: "";
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            top: calc(50% - 10px);
-            left: calc(50% - 10px);
-            border: 3px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            border-top: 3px solid #fff;
-            animation: spin 1s linear infinite;
-        }
-
-        /* Mensajes de alerta */
-        .messages {
-            width: 100%;
-            margin-bottom: 20px;
-        }
-        
-        .alert {
-            padding: 12px 15px;
-            margin-bottom: 10px;
-            border-radius: var(--border-radius);
-            font-size: 14px;
-            animation: slideIn 0.3s ease;
-        }
-        
-        .alert-error {
-            background-color: #ffebee;
-            color: #c62828;
-            border-left: 4px solid #ef5350;
-        }
-        
-        .alert-success {
-            background-color: #e8f5e9;
-            color: #2e7d32;
-            border-left: 4px solid #4caf50;
-        }
-        
-        .alert-warning {
-            background-color: #fff8e1;
-            color: #ff8f00;
-            border-left: 4px solid #ffb300;
-        }
-        
-        .alert-info {
-            background-color: #e3f2fd;
-            color: #1565c0;
-            border-left: 4px solid #2196f3;
-        }
-
-        /* Animaciones */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(-10px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-        
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-            40% { transform: translateY(-10px); }
-            60% { transform: translateY(-5px); }
-        }
-        
-        @keyframes typing {
-            from { width: 0 }
-            to { width: 100% }
-        }
-        
-        /* Para entrada de números */
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-
-        /* Responsividad */
-        @media screen and (max-width: 992px) {
-            .form-content {
-                margin-top: 5vh;
-            }
-            
-            .otp-input {
-                width: 40px;
-                height: 50px;
-                font-size: 20px;
-            }
-        }
-        
-        @media screen and (max-width: 768px) {
-            .half.image-side {
-                display: none;
-            }
-            
-            .form-side {
-                padding: 30px 20px;
-            }
-            
-            .additional-logo {
-                display: block;
-            }
-            
-            .form-content {
-                margin-top: 10px;
-            }
-            
-            .otp-input {
-                width: 35px;
-                height: 45px;
-                font-size: 18px;
-            }
-            
-            .timer .time-value {
-                width: 50px;
-                height: 50px;
-                font-size: 18px;
-            }
-        }
-        
-        @media screen and (max-width: 480px) {
-            .otp-container {
-                gap: 6px;
-            }
-            
-            .otp-input {
-                width: 30px;
-                height: 40px;
-                font-size: 16px;
-            }
-        }
-        
-        @media screen and (max-height: 700px) {
-            .form-content {
-                margin-top: 5vh;
-            }
-        }
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
+        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}.btn-grad:hover{filter:brightness(1.05);box-shadow:0 14px 34px -10px rgba(225,29,72,.6)}
+        .btn-grad:disabled{opacity:.5;filter:none;box-shadow:none;cursor:not-allowed}
+        .brand-panel{background:radial-gradient(120% 120% at 0% 0%,#FF5A6E 0%,#E11D48 55%,#B0123B 100%)}
+        .fade-up{animation:fu .6s cubic-bezier(.2,.8,.2,1) both}@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+        .stp{display:flex;gap:14px;align-items:center;opacity:.55}.stp.active{opacity:1}.stp.done{opacity:.9}
+        .stp .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.4)}
+        .stp.active .dot{background:#fff;color:#E11D48;border-color:#fff}.stp.done .dot{background:rgba(255,255,255,.35)}
+        .otp{width:100%;aspect-ratio:1;text-align:center;font-size:20px;font-weight:800;color:#181423;border:2px solid rgba(0,0,0,.12);border-radius:12px;transition:.15s;background:#fff}
+        .otp:focus{outline:none;border-color:#FF385C;box-shadow:0 0 0 4px rgba(255,56,92,.12)}
+        .otp.filled{border-color:#FF385C;background:#FFF1F3}
     </style>
 </head>
-<body>
-    <div class="flex-container">
-        <!-- Lado de imagen -->
-        <div class="half image-side">
-            <div class="image-text">Verificación de Cuenta</div>
-            <img class="logo" src="{% static 'abcpet_app/images/logo_white.png' %}" alt="Logo ABC Pet">
-        </div>
-        
-        <!-- Lado de formulario -->
-        <div class="half form-side">
-            <div class="form-content">
-                <!-- Logo para móviles -->
-                <div class="additional-logo">
-                    <img src="{% static 'abcpet_app/images/logo.png' %}" alt="Logo ABC Pet">
-                </div>
-                
-                <!-- Indicadores de pasos -->
-                <div class="step-indicators">
-                    <div class="step-indicator active"></div>
-                    <div class="step-indicator active"></div>
-                    <div class="step-indicator active"></div>
-                    <div class="step-indicator active"></div>
-                    <div class="step-indicator active"></div>
-                </div>
-                
-                <!-- Título y descripción -->
-                <h1>Verificación de Cuenta</h1>
-                <p class="subtitle">
-                    ¡Ya casi terminamos! Hemos enviado un código de verificación a tu correo electrónico.
-                </p>
-                
-                <!-- Mensajes de Django -->
-                {% if messages %}
-                <div class="messages">
-                    {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                </div>
-                {% endif %}
-                
-                <!-- Mensaje de estado con el correo electrónico -->
-                <div class="status-message">
-                    <i class="fas fa-envelope"></i>
-                    Código enviado a: <span class="email-highlight">{{ email }}</span>
-                </div>
-                
-                <!-- Temporizador -->
-                <div class="timer-container">
-                    <p>El código expirará en:</p>
-                    <div class="timer">
-                        <div class="time-value" id="timer-minutes">00</div>
-                        <div class="time-separator">:</div>
-                        <div class="time-value" id="timer-seconds">00</div>
-                    </div>
-                </div>
-                
-                <!-- Formulario para el código OTP -->
-                <form method="post" action="{% url 'login_step5' %}" id="otpForm">
-                    {% csrf_token %}
-                    
-                    <div class="otp-container">
-                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
-                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
-                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
-                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
-                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
-                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
-                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
-                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" required>
-                    </div>
-                    
-                    <!-- Campo oculto para enviar el código completo -->
-                    <input type="hidden" name="otp_code" id="otp_code_hidden">
-                    
-                    <button type="submit" class="button-style" id="verify-button" disabled>Verificar y continuar</button>
-                </form>
-                
-                {% if tiempo_restante <= 0 %}
-                <div class="status-message warning" style="margin-top: 25px;">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    El código ha expirado
-                </div>
-                <a href="{% url 'resend_otp' %}" class="button-style secondary" id="resend-button">
-                    Enviar nuevo código
-                </a>
-                {% else %}
-                <div style="text-align: center; margin-top: 25px;">
-                    <button type="button" class="button-link" id="resend-link" disabled>
-                        ¿No has recibido el código?
-                    </button>
-                </div>
-                {% endif %}
+<body class="bg-white min-h-screen lg:grid lg:grid-cols-2">
+
+    <aside class="brand-panel hidden lg:flex flex-col justify-between p-12 text-white relative overflow-hidden">
+        <a href="/"><img src="{% static 'abcpet_app/images/logo_white.png' %}" onerror="this.onerror=null;this.src='{% static 'abcpet_app/images/logo.png' %}'" alt="ABCPet" class="h-9"></a>
+        <div class="relative z-10">
+            <h1 class="text-4xl font-extrabold leading-tight mb-10">Casi listo,<br>solo un paso más 🎉</h1>
+            <div class="space-y-6">
+                <div class="stp done"><div class="dot"><i class="fas fa-check"></i></div><div><div class="font-bold">Correo</div><div class="text-white/70 text-sm">Tu email de acceso</div></div></div>
+                <div class="stp done"><div class="dot"><i class="fas fa-check"></i></div><div><div class="font-bold">Confirmación</div><div class="text-white/70 text-sm">Verifica tu correo</div></div></div>
+                <div class="stp done"><div class="dot"><i class="fas fa-check"></i></div><div><div class="font-bold">Contraseña</div><div class="text-white/70 text-sm">Protege tu cuenta</div></div></div>
+                <div class="stp done"><div class="dot"><i class="fas fa-check"></i></div><div><div class="font-bold">Datos personales</div><div class="text-white/70 text-sm">Cuéntanos de ti</div></div></div>
+                <div class="stp active"><div class="dot">5</div><div><div class="font-bold">Verificación</div><div class="text-white/70 text-sm">Código de seguridad</div></div></div>
             </div>
         </div>
-    </div>
-    
-    <!-- Overlay de carga -->
-    <div class="loading-overlay" id="loading-overlay">
-        <div>
-            <div class="loading-spinner"></div>
-            <div class="loading-message">Verificando tu código...</div>
+        <p class="relative z-10 text-white/70 text-sm">¿Ya tienes cuenta? <a href="{% url 'login' %}" class="text-white font-bold underline">Inicia sesión</a></p>
+        <i class="fas fa-paw absolute -right-10 -bottom-10 text-white/10 text-[18rem] rotate-12"></i>
+    </aside>
+
+    <main class="flex items-center justify-center p-6 sm:p-10">
+        <div class="w-full max-w-md fade-up">
+            <a href="/" class="lg:hidden inline-block mb-6"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-8"></a>
+            <div class="flex items-center gap-1.5 mb-6">
+                {% for i in "12345" %}<div class="h-1.5 flex-1 rounded-full bg-brand"></div>{% endfor %}
+            </div>
+
+            <div class="w-14 h-14 grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl mb-4"><i class="fas fa-shield-halved"></i></div>
+            <div class="text-sm font-semibold text-brand mb-1">Paso 5 de 5</div>
+            <h2 class="text-3xl font-extrabold text-ink">Verifica tu cuenta</h2>
+            <p class="mt-2 text-ink-soft">Ingresa el código de 4 dígitos que enviamos a tu correo electrónico.</p>
+
+            {% if messages %}<div class="mt-5 space-y-2">{% for m in messages %}
+                <div class="flex items-center gap-2.5 text-sm font-medium px-4 py-3 rounded-xl {% if m.tags == 'error' %}bg-brand-50 text-brand-dark{% elif m.tags == 'success' %}bg-emerald-50 text-emerald-700{% else %}bg-amber-50 text-amber-700{% endif %}"><i class="fas fa-circle-info"></i>{{ m }}</div>
+            {% endfor %}</div>{% endif %}
+
+            <form method="post" action="{% url 'login_step5' %}" class="mt-7" id="otpForm">
+                {% csrf_token %}
+                <input type="hidden" name="otp_code" id="otp_code">
+                <div class="grid grid-cols-4 gap-3 max-w-[300px]">
+                    {% for i in "1234" %}
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp" data-i="{{ forloop.counter0 }}" autocomplete="one-time-code">
+                    {% endfor %}
+                </div>
+
+                <div class="mt-5 text-sm text-ink-soft flex items-center gap-2">
+                    <i class="fas fa-clock text-ink-mute"></i>
+                    <span id="timer-wrap">El código expira en <b id="timer" class="text-ink">--:--</b></span>
+                </div>
+
+                <button type="submit" id="verifyBtn" class="btn-grad w-full text-white font-bold py-4 rounded-xl transition-all mt-6" disabled>Verificar y entrar</button>
+            </form>
+
+            <div class="mt-6 text-center text-ink-soft">
+                ¿No recibiste el código?
+                <a href="{% url 'resend_otp' %}" class="font-bold text-brand hover:underline">Reenviar código</a>
+            </div>
+            <a href="{% url 'login_step1' %}" class="mt-4 flex items-center justify-center gap-2 text-ink-mute text-sm font-semibold hover:text-brand"><i class="fas fa-arrow-left text-xs"></i> Empezar de nuevo</a>
         </div>
-    </div>
+    </main>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const otpInputs = document.querySelectorAll('.otp-input');
-            const form = document.getElementById('otpForm');
-            const otpHidden = document.getElementById('otp_code_hidden');
-            const verifyButton = document.getElementById('verify-button');
-            const resendLink = document.getElementById('resend-link');
-            const resendButton = document.getElementById('resend-button');
-            const loadingOverlay = document.getElementById('loading-overlay');
-            const timerMinutes = document.getElementById('timer-minutes');
-            const timerSeconds = document.getElementById('timer-seconds');
-            
-            // Botón siempre deshabilitado hasta llenar todos los campos
-            verifyButton.disabled = true;
-            
-            // Setup timer
-            let tiempoRestante = {{ tiempo_restante }};
-            
-            function formatTime(seconds) {
-                const mins = Math.floor(seconds / 60);
-                const secs = seconds % 60;
-                return {
-                    minutes: mins.toString().padStart(2, '0'),
-                    seconds: secs.toString().padStart(2, '0')
-                };
-            }
-            
-            function actualizarContador() {
-                if (tiempoRestante > 0) {
-                    tiempoRestante -= 1;
-                    const time = formatTime(tiempoRestante);
-                    timerMinutes.textContent = time.minutes;
-                    timerSeconds.textContent = time.seconds;
-                    
-                    // Agregar clase de advertencia cuando quedan menos de 30 segundos
-                    if (tiempoRestante <= 30) {
-                        timerMinutes.classList.add('warning');
-                        timerSeconds.classList.add('warning');
-                    }
-                    
-                    // Activar el enlace de reenvío cuando quedan 30 segundos
-                    if (tiempoRestante === 30 && resendLink) {
-                        resendLink.disabled = false;
-                        resendLink.textContent = "Reenviar código en 30s";
-                    }
-                    
-                    setTimeout(actualizarContador, 1000);
-                } else {
-                    timerMinutes.textContent = "00";
-                    timerSeconds.textContent = "00";
-                    // Recargar la página para mostrar el botón de reenvío
-                    location.reload();
-                }
-            }
-            
-            // Inicializar el tiempo al cargar
-            const initialTime = formatTime(tiempoRestante);
-            timerMinutes.textContent = initialTime.minutes;
-            timerSeconds.textContent = initialTime.seconds;
-            
-            // Iniciar el contador solo si hay tiempo restante
-            if (tiempoRestante > 0) {
-                actualizarContador();
-            }
-            
-            // Función para verificar si todos los campos están completos
-            function checkFormCompletion() {
-                let isComplete = true;
-                let otp = '';
-                
-                otpInputs.forEach(input => {
-                    if (!input.value) {
-                        isComplete = false;
-                    }
-                    otp += input.value;
-                });
-                
-                // Actualizar el campo oculto
-                otpHidden.value = otp;
-                
-                // Habilitar/deshabilitar el botón según si el formulario está completo
-                verifyButton.disabled = !isComplete;
-                
-                // Si está completo, enviar automáticamente
-                if (isComplete) {
-                    // Mostrar overlay de carga
-                    loadingOverlay.classList.add('active');
-                    
-                    // Pequeño retraso antes de enviar para mostrar el overlay
-                    setTimeout(() => {
-                        form.submit();
-                    }, 300);
-                }
-                
-                return isComplete;
-            }
-            
-            // Manejar inputs de OTP
-            otpInputs.forEach((input, index) => {
-                // Auto-focus en el primer input al cargar
-                if (index === 0) {
-                    setTimeout(() => input.focus(), 500);
-                }
-                
-                input.addEventListener('keyup', function(e) {
-                    // Validación: solo números
-                    if (!/^\d*$/.test(this.value)) {
-                        this.value = this.value.replace(/[^\d]/g, '');
-                        return;
-                    }
-                    
-                    // Si se ingresa un dígito, agregar clase y pasar al siguiente input
-                    if (this.value.length === 1) {
-                        this.classList.add('filled');
-                        
-                        // Mover al siguiente input
-                        if (index < otpInputs.length - 1) {
-                            otpInputs[index + 1].focus();
-                        } else {
-                            // En el último input, verificar si todo está completo
-                            this.blur();
-                            checkFormCompletion();
-                        }
-                    } else {
-                        this.classList.remove('filled');
-                    }
-                    
-                    // Si se presiona backspace/delete y está vacío, regresar al input anterior
-                    if ((e.key === 'Backspace' || e.key === 'Delete') && !this.value && index > 0) {
-                        otpInputs[index - 1].focus();
-                        otpInputs[index - 1].select();
-                    }
-                });
-                
-                // Pegar código OTP
-                input.addEventListener('paste', function(e) {
-                    e.preventDefault();
-                    
-                    // Obtener el texto pegado
-                    const pastedText = (e.clipboardData || window.clipboardData).getData('text');
-                    
-                    // Si contiene solo dígitos
-                    if (/^\d+$/.test(pastedText)) {
-                        const digits = pastedText.split('');
-                        
-                        // Rellenar los inputs con los dígitos
-                        otpInputs.forEach((input, i) => {
-                            if (i < digits.length) {
-                                input.value = digits[i];
-                                input.classList.add('filled');
-                            }
-                        });
-                        
-                        // Verificar si todo está completo después de pegar
-                        checkFormCompletion();
-                    }
-                });
-                
-                // Manejar teclas de dirección
-                input.addEventListener('keydown', function(e) {
-                    switch (e.key) {
-                        case 'ArrowLeft':
-                            e.preventDefault();
-                            if (index > 0) otpInputs[index - 1].focus();
-                            break;
-                        case 'ArrowRight':
-                            e.preventDefault();
-                            if (index < otpInputs.length - 1) otpInputs[index + 1].focus();
-                            break;
-                        case 'Delete':
-                            this.value = '';
-                            this.classList.remove('filled');
-                            break;
-                    }
-                });
-            });
-            
-            // Manejar envío del formulario manualmente (aunque no debería ser necesario con el envío automático)
-            form.addEventListener('submit', function(e) {
-                // Actualizar el valor del campo oculto una vez más para asegurar
-                let otp = '';
-                otpInputs.forEach(input => {
-                    otp += input.value;
-                });
-                otpHidden.value = otp;
-                
-                // Verificar si todos los campos están llenos
-                let isValid = otpHidden.value.length === 8;
-                
-                if (!isValid) {
-                    e.preventDefault();
-                    return;
-                }
-                
-                // Mostrar overlay de carga
-                loadingOverlay.classList.add('active');
-                verifyButton.classList.add('loading');
-                verifyButton.disabled = true;
-                
-                // Bloquear campos durante la verificación
-                otpInputs.forEach(input => {
-                    input.disabled = true;
-                });
-            });
-            
-            // Manejar botón/enlace de reenvío
-            if (resendLink) {
-                resendLink.addEventListener('click', function() {
-                    if (!this.disabled) {
-                        loadingOverlay.classList.add('active');
-                        window.location.href = "{% url 'resend_otp' %}";
-                    }
-                });
-            }
-            
-            if (resendButton) {
-                resendButton.addEventListener('click', function() {
-                    loadingOverlay.classList.add('active');
-                });
-            }
+        const LEN=4;
+        const boxes=[...document.querySelectorAll('.otp')],hidden=document.getElementById('otp_code'),btn=document.getElementById('verifyBtn');
+        function sync(){const v=boxes.map(b=>b.value).join('');hidden.value=v;btn.disabled=v.length!==LEN;
+            boxes.forEach(b=>b.classList.toggle('filled',b.value!==''));}
+        boxes.forEach((b,idx)=>{
+            b.addEventListener('input',e=>{b.value=b.value.replace(/\D/g,'').slice(-1);if(b.value&&idx<LEN-1)boxes[idx+1].focus();sync();
+                if(hidden.value.length===LEN){document.getElementById('otpForm').submit();}});
+            b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&idx>0){boxes[idx-1].focus();}});
+            b.addEventListener('paste',e=>{e.preventDefault();const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,LEN);
+                d.split('').forEach((c,i)=>{if(boxes[i])boxes[i].value=c;});sync();(boxes[Math.min(d.length,LEN-1)]||boxes[LEN-1]).focus();
+                if(hidden.value.length===LEN){document.getElementById('otpForm').submit();}});
         });
+        boxes[0].focus();
+
+        // countdown
+        let t={{ tiempo_restante|default:0 }};
+        const el=document.getElementById('timer'),wrap=document.getElementById('timer-wrap');
+        function tick(){if(t<=0){wrap.innerHTML='El código expiró. <a href="{% url 'resend_otp' %}" class="font-bold text-brand underline">Solicita uno nuevo</a>.';return;}
+            const m=String(Math.floor(t/60)).padStart(2,'0'),s=String(t%60).padStart(2,'0');el.textContent=m+':'+s;t--;setTimeout(tick,1000);}
+        tick();
     </script>
 </body>
 </html>

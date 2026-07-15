@@ -93,9 +93,31 @@ def mensajes_view(request):
     if not verificar_superamigo(request.user):
         messages.warning(request, 'Debes ser un SuperAmigo aprobado para acceder a esta sección.')
         return redirect('host_registration:centro_progreso')
-    
+
+    from abcpet_app.host_registration.models import SolicitudReserva, MensajeSolicitud
+
+    conversaciones = []
+    solicitudes = SolicitudReserva.objects.filter(superamigo=request.user).select_related('cliente')
+    for s in solicitudes:
+        msgs = MensajeSolicitud.objects.filter(solicitud=s).order_by('-fecha_envio')
+        ultimo = msgs.first()
+        if not ultimo:
+            continue
+        no_leidos = msgs.filter(leido=False).exclude(remitente=request.user).count()
+        conversaciones.append({
+            'solicitud': s,
+            'cliente_nombre': s.cliente.get_full_name() or s.cliente.username,
+            'ultimo': ultimo.contenido,
+            'ultimo_mio': ultimo.remitente_id == request.user.id,
+            'fecha': ultimo.fecha_envio,
+            'no_leidos': no_leidos,
+        })
+    conversaciones.sort(key=lambda x: x['fecha'], reverse=True)
+
     context = {
         'titulo': 'Mensajes',
+        'conversaciones': conversaciones,
+        'total_no_leidos': sum(c['no_leidos'] for c in conversaciones),
     }
     return render(request, 'superamigo/mensajes.html', context)
 

@@ -39,10 +39,10 @@ body { background: #f9fafb; font-family: -apple-system, BlinkMacSystemFont, 'Seg
 .fee-banner .promo { font-size: 32px; font-weight: 700; letter-spacing: -1px; }
 .fee-banner .promo-note { font-size: 13px; opacity: 0.8; margin-top: 8px; }
 .submit-card { border: 1px solid #bae6fd; background: #f0f9ff; }
-display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
-.btn, .btn-primary, .btn-secondary { padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-.btn-primary { background: #111827; color: white; }
-.btn-primary:hover { background: #1f2937; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+.actions, .form-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.btn, .btn-primary, .btn-secondary { padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; border: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-primary { background: linear-gradient(135deg,#12b3a6,#0d9488); color: white; }
+.btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(13,148,136,.55); }
 .btn-primary:disabled { background: #d1d5db; cursor: not-allowed; transform: none; box-shadow: none; }
 .btn-secondary { background: white; color: #6b7280; border: 1px solid #d1d5db; }
 .btn-secondary:hover { background: #f9fafb; border-color: #9ca3af; color: #374151; }
@@ -93,11 +93,6 @@ display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
                         Pendiente
                     {% endif %}
                 </span>
-            </div>
-            <div class="status-pill">
-                <span class="label">Fee de verificación</span>
-                <span class="value">Promoción activa</span>
-                <span class="badge badge-success">Sin costo</span>
             </div>
         </div>
     </div>
@@ -161,15 +156,6 @@ display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
                 </button>
             </div>
         </form>
-    </div>
-
-    <div class="card">
-        <h2>Fee de verificación</h2>
-        <div class="fee-banner">
-            <div class="regular">Precio regular: $49.990 CLP</div>
-            <div class="promo">Hoy pagas $0</div>
-            <p style="margin: 0; font-size: 14px;">Promoción exclusiva para nuevos SuperAmigos. Activaremos tu perfil sin costo.</p>
-        </div>
     </div>
 
     <div class="card submit-card">

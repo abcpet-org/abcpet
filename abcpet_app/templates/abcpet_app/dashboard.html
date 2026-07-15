@@ -1,737 +1,257 @@
-{% extends 'abcpet_app/base.html' %}
 {% load static %}
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi panel · ABCPet</title>
+    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699',amber:'#FFB400'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <style>
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
+        body{background:#f5f6f9;color:#181423}
+        a{text-decoration:none}
+        .sidebar{transition:transform .25s ease}
+        .navlink{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-weight:600;font-size:14.5px;color:#4B4658;transition:.15s}
+        .navlink i{width:20px;text-align:center;font-size:16px}
+        .navlink:hover{background:#FFF1F3;color:#E11D48}
+        .navlink.active{background:linear-gradient(135deg,#FF5A6E,#E11D48);color:#fff;box-shadow:0 10px 22px -10px rgba(225,29,72,.6)}
+        .card{background:#fff;border:1px solid #ececf1;border-radius:18px}
+        .card-hover{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+        .card-hover:hover{transform:translateY(-4px);box-shadow:0 22px 44px -26px rgba(24,20,35,.45)}
+        .reveal{opacity:0;transform:translateY(16px);animation:rv .6s cubic-bezier(.2,.8,.2,1) forwards}
+        @keyframes rv{to{opacity:1;transform:none}}
+        ::selection{background:#FF385C;color:#fff}
+        .no-sb::-webkit-scrollbar{display:none}
+    </style>
+</head>
+<body>
+<div class="flex min-h-screen">
 
-{% block title %}Dashboard | ABCPet{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<style>
-/* Ocultar footer en dashboard */
-.footer {
-    display: none !important;
-}
-
-/* Ocultar menú móvil inferior en dashboard */
-.mobile-bottom-nav {
-    display: none !important;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    background: #fafafa;
-    color: #000;
-    line-height: 1.5;
-}
-
-.dashboard-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 40px 20px;
-}
-
-.dashboard-header {
-    margin-bottom: 32px;
-}
-
-.dashboard-title {
-    font-size: 32px;
-    font-weight: 700;
-    color: #000;
-    margin-bottom: 8px;
-}
-
-.dashboard-subtitle {
-    font-size: 15px;
-    color: #717171;
-}
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 16px;
-    margin-bottom: 40px;
-}
-
-.stat-card {
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    padding: 24px;
-    transition: all 0.2s;
-    cursor: pointer;
-    position: relative;
-}
-
-.stat-card:hover {
-    border-color: #000;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-}
-
-.stat-icon {
-    width: 48px;
-    height: 48px;
-    background: #f5f5f5;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-}
-
-.stat-icon i {
-    font-size: 24px;
-    color: #000;
-}
-
-.stat-number {
-    font-size: 32px;
-    font-weight: 700;
-    color: #000;
-    margin-bottom: 4px;
-}
-
-.stat-label {
-    font-size: 13px;
-    color: #717171;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 8px;
-}
-
-.stat-change {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: #717171;
-}
-
-.stat-change.positive {
-    color: #00a699;
-}
-
-.stat-badge {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    background: #ef4444;
-    color: #fff;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.section {
-    margin-bottom: 40px;
-}
-
-.section-header {
-    margin-bottom: 20px;
-}
-
-.section-title {
-    font-size: 20px;
-    font-weight: 600;
-    color: #000;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.actions-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-}
-
-.action-card {
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    transition: all 0.2s;
-    text-decoration: none;
-    color: inherit;
-}
-
-.action-card:hover {
-    border-color: #000;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-}
-
-.action-icon {
-    width: 48px;
-    height: 48px;
-    background: #f5f5f5;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.action-icon i {
-    font-size: 20px;
-    color: #000;
-}
-
-.action-content {
-    flex: 1;
-}
-
-.action-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #000;
-    margin-bottom: 4px;
-}
-
-.action-description {
-    font-size: 13px;
-    color: #717171;
-}
-
-.action-arrow {
-    font-size: 16px;
-    color: #717171;
-}
-
-.action-badge {
-    background: #ef4444;
-    color: #fff;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 11px;
-    font-weight: 600;
-    margin-left: 8px;
-}
-
-.settings-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.setting-item {
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    padding: 16px 20px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    transition: all 0.2s;
-    text-decoration: none;
-    color: inherit;
-}
-
-.setting-item:hover {
-    border-color: #000;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-}
-
-.setting-icon {
-    width: 40px;
-    height: 40px;
-    background: #f5f5f5;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.setting-icon i {
-    font-size: 18px;
-    color: #000;
-}
-
-.setting-content {
-    flex: 1;
-}
-
-.setting-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #000;
-    margin-bottom: 2px;
-}
-
-.setting-description {
-    font-size: 13px;
-    color: #717171;
-}
-
-.setting-arrow {
-    font-size: 16px;
-    color: #717171;
-}
-
-@media (max-width: 768px) {
-    .dashboard-container {
-        padding: 24px 16px;
-    }
-    .dashboard-title {
-        font-size: 24px;
-    }
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr); /* 2 columnas en móvil */
-        gap: 12px; /* Espacio más pequeño en móvil */
-    }
-    .stat-card {
-        padding: 16px; /* Padding más pequeño en móvil */
-    }
-    .stat-icon {
-        font-size: 28px; /* Ícono un poco más pequeño */
-        width: 56px;
-        height: 56px;
-    }
-    .stat-number {
-        font-size: 28px; /* Número más compacto */
-    }
-    .stat-label {
-        font-size: 13px; /* Texto más pequeño */
-    }
-    .stat-change {
-        font-size: 12px; /* Cambio más pequeño */
-    }
-    .actions-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* Skeleton Loader Styles */
-.skeleton {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200% 100%;
-    animation: loading 1.5s ease-in-out infinite;
-    border-radius: 8px;
-}
-
-@keyframes loading {
-    0% {
-        background-position: 200% 0;
-    }
-    100% {
-        background-position: -200% 0;
-    }
-}
-
-.skeleton-stat-card {
-    background: #fff;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
-    padding: 24px;
-    height: 140px;
-}
-
-.skeleton-line {
-    height: 20px;
-    margin-bottom: 12px;
-    border-radius: 4px;
-}
-
-.skeleton-circle {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    margin-bottom: 16px;
-}
-
-.skeleton-title {
-    height: 40px;
-    width: 60%;
-    margin-bottom: 16px;
-    border-radius: 8px;
-}
-
-.dashboard-content {
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-.dashboard-content.loaded {
-    opacity: 1;
-}
-
-.skeleton-container {
-    display: block;
-}
-
-.skeleton-container.hidden {
-    display: none;
-}
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="dashboard-container">
-    <!-- Skeleton Loaders -->
-    <div id="skeletonLoader" class="skeleton-container">
-        <div style="margin-bottom: 32px;">
-            <div class="skeleton skeleton-title"></div>
+    <!-- ===== SIDEBAR ===== -->
+    <aside id="sidebar" class="sidebar fixed lg:static z-50 inset-y-0 left-0 w-[264px] bg-white border-r border-[#ececf1] flex flex-col -translate-x-full lg:translate-x-0">
+        <div class="h-16 flex items-center px-6 border-b border-[#ececf1]">
+            <a href="{% url 'dashboard' %}"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
         </div>
-        
-        <div class="stats-grid" style="margin-bottom: 32px;">
-            <div class="skeleton-stat-card">
-                <div class="skeleton skeleton-circle"></div>
-                <div class="skeleton skeleton-line" style="width: 80%;"></div>
-                <div class="skeleton skeleton-line" style="width: 60%;"></div>
-            </div>
-            <div class="skeleton-stat-card">
-                <div class="skeleton skeleton-circle"></div>
-                <div class="skeleton skeleton-line" style="width: 80%;"></div>
-                <div class="skeleton skeleton-line" style="width: 60%;"></div>
-            </div>
-            <div class="skeleton-stat-card">
-                <div class="skeleton skeleton-circle"></div>
-                <div class="skeleton skeleton-line" style="width: 80%;"></div>
-                <div class="skeleton skeleton-line" style="width: 60%;"></div>
-            </div>
-            <div class="skeleton-stat-card">
-                <div class="skeleton skeleton-circle"></div>
-                <div class="skeleton skeleton-line" style="width: 80%;"></div>
-                <div class="skeleton skeleton-line" style="width: 60%;"></div>
-            </div>
-        </div>
-        
-        <div class="stats-grid">
-            <div class="skeleton-stat-card">
-                <div class="skeleton skeleton-line" style="width: 70%; margin-bottom: 16px;"></div>
-                <div class="skeleton skeleton-line" style="width: 90%;"></div>
-                <div class="skeleton skeleton-line" style="width: 85%;"></div>
-            </div>
-            <div class="skeleton-stat-card">
-                <div class="skeleton skeleton-line" style="width: 70%; margin-bottom: 16px;"></div>
-                <div class="skeleton skeleton-line" style="width: 90%;"></div>
-                <div class="skeleton skeleton-line" style="width: 85%;"></div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Contenido Real del Dashboard -->
-    <div id="dashboardContent" class="dashboard-content">
-    <div class="dashboard-header">
-        <h1 class="dashboard-title">¡Hola, {{ user.first_name|default:"Usuario" }}! 👋</h1>
-        <p class="dashboard-subtitle">Bienvenido de vuelta a tu centro de control</p>
-    </div>
+        <nav class="flex-1 overflow-y-auto no-sb p-4 space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-mute px-3 pb-2 pt-1">Menú</div>
+            <a href="{% url 'dashboard' %}" class="navlink active"><i class="fas fa-house"></i> Inicio</a>
+            <a href="{% url 'resultados_busqueda' %}" class="navlink"><i class="fas fa-magnifying-glass"></i> Buscar cuidadores</a>
+            <a href="#mascotas" class="navlink"><i class="fas fa-paw"></i> Mis mascotas</a>
+            <a href="{% url 'reservas_usuario' %}" class="navlink"><i class="fas fa-calendar-check"></i> Mis reservas</a>
+            <a href="{% url 'wallet_dashboard' %}" class="navlink"><i class="fas fa-wallet"></i> Monedero</a>
+            <a href="{% url 'mi_perfil' %}" class="navlink"><i class="fas fa-user"></i> Mi perfil</a>
 
-    <div class="stats-grid">
-        <div class="stat-card" onclick="window.location.href='/detalle_mascota/'">
-            <div class="stat-icon"><i class="fas fa-paw"></i></div>
-            <div class="stat-number">{{ mascotas_count|default:0 }}</div>
-            <div class="stat-label">Mis Mascotas</div>
-            <div class="stat-change positive"><i class="fas fa-arrow-up"></i> Activas</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-mute px-3 pb-2 pt-4">Cuidadores</div>
+            {% if es_superamigo_aprobado %}
+            <a href="{% url 'superamigo:dashboard' %}" class="navlink"><i class="fas fa-briefcase"></i> Panel cuidador</a>
+            {% else %}
+            <a href="{% url 'host_registration:centro_progreso' %}" class="navlink"><i class="fas fa-hand-holding-heart"></i> Ofrece tu servicio</a>
+            {% endif %}
+        </nav>
+        <div class="p-4 border-t border-[#ececf1]">
+            <a href="{% url 'logout' %}" class="navlink"><i class="fas fa-right-from-bracket"></i> Cerrar sesión</a>
         </div>
+    </aside>
+    <div id="overlay" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden"></div>
 
-        <div class="stat-card" onclick="window.location.href='{% url 'reservas_usuario' %}'">
-            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
-            <div class="stat-number">{{ reservas_count|default:0 }}</div>
-            <div class="stat-label">Reservas Activas</div>
-            <div class="stat-change {% if reservas_count > 0 %}positive{% endif %}">
-                <i class="fas fa-{% if reservas_count > 0 %}check{% else %}minus{% endif %}"></i>
-                {% if reservas_count > 0 %}Ver reservas{% else %}Sin reservas{% endif %}
-            </div>
-            {% if reservas_count > 0 %}<span class="stat-badge">{{ reservas_count }}</span>{% endif %}
-        </div>
-
-        <div class="stat-card" onclick="window.location.href='/wallet/'">
-            <div class="stat-icon"><i class="fas fa-credit-card"></i></div>
-            <div class="stat-number">${{ total_pagado|default:0|floatformat:0 }}</div>
-            <div class="stat-label">Total Pagado</div>
-            <div class="stat-change {% if total_pagado > 0 %}positive{% endif %}">
-                <i class="fas fa-{% if total_pagado > 0 %}check{% else %}credit-card{% endif %}"></i>
-                {% if total_pagado > 0 %}Ver historial{% else %}Sin pagos{% endif %}
-            </div>
-        </div>
-
-        <div class="stat-card" onclick="window.location.href='/resultados_busqueda/'">
-            <div class="stat-icon"><i class="fas fa-calendar-plus"></i></div>
-            <div class="stat-number">+</div>
-            <div class="stat-label">Hacer Reserva</div>
-            <div class="stat-change positive"><i class="fas fa-search"></i> Buscar ahora</div>
-        </div>
-    </div>
-
-    <div class="section">
-        <div class="section-header">
-            <h2 class="section-title"><i class="fas fa-bolt"></i> Acciones Rápidas</h2>
-        </div>
-        <div class="actions-grid">
-            <a href="{% url 'crear_mascota' %}" class="action-card">
-                <div class="action-icon"><i class="fas fa-plus"></i></div>
-                <div class="action-content">
-                    <div class="action-title">Agregar Mascota</div>
-                    <div class="action-description">Registra una nueva mascota en tu perfil</div>
+    <!-- ===== MAIN ===== -->
+    <div class="flex-1 min-w-0 flex flex-col">
+        <!-- topbar -->
+        <header class="h-16 bg-white/90 backdrop-blur border-b border-[#ececf1] sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6">
+            <div class="flex items-center gap-3">
+                <button id="menuBtn" class="lg:hidden w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1]"><i class="fas fa-bars"></i></button>
+                <div>
+                    <div class="text-sm text-ink-mute leading-none">Bienvenido</div>
+                    <div class="font-extrabold text-ink leading-tight">{{ user.first_name|default:user.username }}</div>
                 </div>
-                <i class="fas fa-arrow-right action-arrow"></i>
-            </a>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="{% url 'reservas_usuario' %}" class="relative w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1] text-ink-soft hover:text-brand hover:border-brand transition">
+                    <i class="fas fa-bell"></i>
+                    {% if notifications_count %}<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-white text-[10px] font-bold grid place-items-center">{{ notifications_count }}</span>{% endif %}
+                </a>
+                <a href="{% url 'mi_perfil' %}" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-[#ececf1] hover:border-brand transition">
+                    <span class="w-8 h-8 rounded-full bg-brand text-white grid place-items-center font-bold text-sm" id="avatar-fallback">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+                    {% if user_profile.profile_picture %}
+                        <img src="{{ user_profile.profile_picture.url }}" class="w-8 h-8 rounded-full object-cover -ml-8" onload="document.getElementById('avatar-fallback').style.display='none'" onerror="this.remove()" alt="">
+                    {% endif %}
+                    <span class="hidden sm:block text-sm font-semibold text-ink">Mi perfil</span>
+                </a>
+            </div>
+        </header>
 
-            <a href="/detalle_mascota/" class="action-card">
-                <div class="action-icon"><i class="fas fa-paw"></i></div>
-                <div class="action-content">
-                    <div class="action-title">Ver Mascotas</div>
-                    <div class="action-description">Gestiona los perfiles de tus mascotas</div>
+        <main class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+            {% if show_welcome_modal %}
+            <div class="card reveal mb-6 p-5 flex items-center gap-4 border-l-4 border-l-brand">
+                <div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-brand-50 text-brand text-lg"><i class="fas fa-circle-check"></i></div>
+                <div class="flex-1">
+                    <div class="font-bold text-ink">Tu cuenta está verificada</div>
+                    <div class="text-sm text-ink-soft">Bienvenido a ABCPet. Empieza agregando a tu mascota o buscando un cuidador.</div>
                 </div>
-                <i class="fas fa-arrow-right action-arrow"></i>
-            </a>
+                <button onclick="this.parentElement.remove()" class="text-ink-mute hover:text-ink"><i class="fas fa-xmark"></i></button>
+            </div>
+            {% endif %}
 
-            <a href="{% url 'reservas_usuario' %}" class="action-card">
-                <div class="action-icon"><i class="fas fa-comments"></i></div>
-                <div class="action-content">
-                    <div class="action-title">
-                        Mensajes{% if mensajes_count > 0 %}<span class="action-badge">{{ mensajes_count }}</span>{% endif %}
+            <!-- HEADER -->
+            <div class="reveal">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Hola, {{ user.first_name|default:user.username }}</h1>
+                <p class="mt-1 text-ink-soft">Este es el resumen de tu cuenta y tus mascotas.</p>
+            </div>
+
+            <!-- PERFIL INCOMPLETO -->
+            {% if not perfil_completo %}
+            <div class="card reveal mt-6 p-5 sm:p-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-amber/10 text-amber text-lg"><i class="fas fa-circle-exclamation"></i></div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-ink">Completa tu perfil</div>
+                        <p class="text-sm text-ink-soft">Un perfil completo genera más confianza y agiliza tus reservas.</p>
+                        <div class="mt-4 grid sm:grid-cols-2 gap-2.5">
+                            <div class="flex items-center gap-2.5 text-sm {% if informacion_personal_completa %}text-ink-soft{% else %}text-ink font-semibold{% endif %}">
+                                <i class="fas {% if informacion_personal_completa %}fa-circle-check text-teal{% else %}fa-circle text-ink-mute/40{% endif %}"></i> Información personal</div>
+                            <div class="flex items-center gap-2.5 text-sm {% if cedula_verificada %}text-ink-soft{% else %}text-ink font-semibold{% endif %}">
+                                <i class="fas {% if cedula_verificada %}fa-circle-check text-teal{% else %}fa-circle text-ink-mute/40{% endif %}"></i> Cédula verificada</div>
+                            <div class="flex items-center gap-2.5 text-sm {% if direccion_completa %}text-ink-soft{% else %}text-ink font-semibold{% endif %}">
+                                <i class="fas {% if direccion_completa %}fa-circle-check text-teal{% else %}fa-circle text-ink-mute/40{% endif %}"></i> Dirección</div>
+                            <div class="flex items-center gap-2.5 text-sm {% if foto_perfil_completa %}text-ink-soft{% else %}text-ink font-semibold{% endif %}">
+                                <i class="fas {% if foto_perfil_completa %}fa-circle-check text-teal{% else %}fa-circle text-ink-mute/40{% endif %}"></i> Foto de perfil</div>
+                        </div>
                     </div>
-                    <div class="action-description">
-                        {% if mensajes_count > 0 %}{{ mensajes_count }} mensaje{{ mensajes_count|pluralize }} sin leer{% else %}Ver conversaciones{% endif %}
+                    <a href="{% url 'mi_perfil' %}" class="hidden sm:inline-flex items-center gap-2 shrink-0 bg-ink text-white text-sm font-bold px-4 py-2.5 rounded-xl hover:bg-black transition">Completar</a>
+                </div>
+                <a href="{% url 'mi_perfil' %}" class="sm:hidden mt-4 inline-flex w-full items-center justify-center gap-2 bg-ink text-white text-sm font-bold px-4 py-3 rounded-xl">Completar perfil</a>
+            </div>
+            {% endif %}
+
+            <!-- STATS -->
+            <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <a href="#mascotas" class="card card-hover reveal p-5">
+                    <div class="w-11 h-11 grid place-items-center rounded-xl bg-brand-50 text-brand text-lg"><i class="fas fa-paw"></i></div>
+                    <div class="mt-4 text-3xl font-extrabold">{{ mascotas_count }}</div>
+                    <div class="text-sm text-ink-mute font-semibold">Mascotas</div>
+                </a>
+                <a href="{% url 'reservas_usuario' %}" class="card card-hover reveal p-5">
+                    <div class="w-11 h-11 grid place-items-center rounded-xl bg-sky-50 text-sky-500 text-lg"><i class="fas fa-calendar-check"></i></div>
+                    <div class="mt-4 text-3xl font-extrabold">{{ reservas_count }}</div>
+                    <div class="text-sm text-ink-mute font-semibold">Reservas activas</div>
+                </a>
+                <a href="{% url 'wallet_dashboard' %}" class="card card-hover reveal p-5">
+                    <div class="w-11 h-11 grid place-items-center rounded-xl bg-violet-50 text-violet-500 text-lg"><i class="fas fa-wallet"></i></div>
+                    <div class="mt-4 text-3xl font-extrabold">${{ creditos|floatformat:0 }}</div>
+                    <div class="text-sm text-ink-mute font-semibold">Saldo monedero</div>
+                </a>
+                <a href="{% url 'reservas_usuario' %}" class="card card-hover reveal p-5">
+                    <div class="w-11 h-11 grid place-items-center rounded-xl bg-emerald-50 text-emerald-500 text-lg"><i class="fas fa-comment-dots"></i></div>
+                    <div class="mt-4 text-3xl font-extrabold">{{ mensajes_count }}</div>
+                    <div class="text-sm text-ink-mute font-semibold">Mensajes sin leer</div>
+                </a>
+            </div>
+
+            <!-- ACCIONES RÁPIDAS -->
+            <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <a href="{% url 'resultados_busqueda' %}" class="card card-hover reveal p-5 flex items-center gap-4">
+                    <div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-brand text-white"><i class="fas fa-magnifying-glass"></i></div>
+                    <div><div class="font-bold text-ink leading-tight">Buscar cuidador</div><div class="text-sm text-ink-mute">Cerca de ti</div></div>
+                </a>
+                <a href="{% url 'crear_mascota' %}" class="card card-hover reveal p-5 flex items-center gap-4">
+                    <div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-ink text-white"><i class="fas fa-plus"></i></div>
+                    <div><div class="font-bold text-ink leading-tight">Agregar mascota</div><div class="text-sm text-ink-mute">Registra a tu amigo</div></div>
+                </a>
+                <a href="{% url 'reservas_usuario' %}" class="card card-hover reveal p-5 flex items-center gap-4">
+                    <div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-sky-500 text-white"><i class="fas fa-calendar-check"></i></div>
+                    <div><div class="font-bold text-ink leading-tight">Ver reservas</div><div class="text-sm text-ink-mute">Historial y activas</div></div>
+                </a>
+                <a href="{% url 'wallet_dashboard' %}" class="card card-hover reveal p-5 flex items-center gap-4">
+                    <div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-violet-500 text-white"><i class="fas fa-circle-plus"></i></div>
+                    <div><div class="font-bold text-ink leading-tight">Recargar saldo</div><div class="text-sm text-ink-mute">Paga tus reservas</div></div>
+                </a>
+            </div>
+
+            <!-- MIS MASCOTAS -->
+            <div id="mascotas" class="mt-10 scroll-mt-24">
+                <div class="flex items-center justify-between reveal">
+                    <h2 class="text-xl font-extrabold tracking-tight">Mis mascotas</h2>
+                    <a href="{% url 'crear_mascota' %}" class="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline"><i class="fas fa-plus"></i> Agregar</a>
+                </div>
+
+                {% if mascotas %}
+                <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {% for mascota in mascotas %}
+                    <a href="{% url 'mascota_dashboard_simple' mascota.id %}" class="card card-hover reveal overflow-hidden">
+                        <div class="relative h-40 bg-gradient-to-br from-brand-50 to-[#f0f1f6] grid place-items-center">
+                            <i class="fas {% if mascota.tipo_mascota == 'Gato' %}fa-cat{% else %}fa-dog{% endif %} text-5xl text-brand/30"></i>
+                            {% with foto=mascota.mascotafoto_set.first %}
+                            {% if foto and foto.imagen %}
+                            <img src="{{ foto.imagen.url }}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" alt="{{ mascota.nombre_mascota }}">
+                            {% endif %}
+                            {% endwith %}
+                            <span class="absolute top-3 left-3 bg-white/90 backdrop-blur text-ink text-xs font-bold px-2.5 py-1 rounded-full">{{ mascota.get_tipo_mascota_display|default:mascota.tipo_mascota }}</span>
+                        </div>
+                        <div class="p-4">
+                            <div class="font-bold text-ink text-lg leading-tight">{{ mascota.nombre_mascota }}</div>
+                            <div class="text-sm text-ink-mute mt-0.5">{{ mascota.raza }}</div>
+                            <div class="mt-3 flex items-center gap-4 text-sm text-ink-soft">
+                                <span class="inline-flex items-center gap-1.5"><i class="fas fa-cake-candles text-ink-mute"></i> {{ mascota.edad }} años</span>
+                                <span class="inline-flex items-center gap-1.5"><i class="fas fa-weight-scale text-ink-mute"></i> {{ mascota.peso }} kg</span>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="card reveal mt-5 p-10 text-center">
+                    <div class="w-16 h-16 mx-auto grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl"><i class="fas fa-paw"></i></div>
+                    <h3 class="mt-4 font-bold text-lg">Aún no tienes mascotas registradas</h3>
+                    <p class="text-ink-soft mt-1">Agrega a tu mascota para poder reservar cuidadores.</p>
+                    <a href="{% url 'crear_mascota' %}" class="mt-5 inline-flex items-center gap-2 bg-brand text-white font-bold px-6 py-3 rounded-xl hover:bg-brand-dark transition"><i class="fas fa-plus"></i> Agregar mascota</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- PRÓXIMAS RESERVAS -->
+            <div class="mt-10">
+                <div class="flex items-center justify-between reveal">
+                    <h2 class="text-xl font-extrabold tracking-tight">Próximas reservas</h2>
+                    <a href="{% url 'reservas_usuario' %}" class="text-sm font-bold text-brand hover:underline">Ver todas</a>
+                </div>
+                {% if proximas_reservas %}
+                <div class="mt-5 space-y-3">
+                    {% for reserva in proximas_reservas %}
+                    <div class="card reveal p-4 flex items-center justify-between">
+                        <div class="font-semibold text-ink">{{ reserva }}</div>
+                        <a href="{% url 'reservas_usuario' %}" class="text-sm font-bold text-brand">Detalle</a>
                     </div>
+                    {% endfor %}
                 </div>
-                <i class="fas fa-arrow-right action-arrow"></i>
-            </a>
-
-            <a href="/resultados_busqueda/" class="action-card">
-                <div class="action-icon"><i class="fas fa-search"></i></div>
-                <div class="action-content">
-                    <div class="action-title">Buscar SuperAmigos</div>
-                    <div class="action-description">Encuentra el cuidador perfecto</div>
+                {% else %}
+                <div class="card reveal mt-5 p-10 text-center">
+                    <div class="w-16 h-16 mx-auto grid place-items-center rounded-2xl bg-sky-50 text-sky-500 text-2xl"><i class="fas fa-calendar-day"></i></div>
+                    <h3 class="mt-4 font-bold text-lg">No tienes reservas próximas</h3>
+                    <p class="text-ink-soft mt-1">Encuentra al cuidador ideal y reserva en minutos.</p>
+                    <a href="{% url 'resultados_busqueda' %}" class="mt-5 inline-flex items-center gap-2 bg-ink text-white font-bold px-6 py-3 rounded-xl hover:bg-black transition"><i class="fas fa-magnifying-glass"></i> Buscar cuidador</a>
                 </div>
-                <i class="fas fa-arrow-right action-arrow"></i>
-            </a>
-        </div>
-    </div>
+                {% endif %}
+            </div>
 
-    <div class="section">
-        <div class="section-header">
-            <h2 class="section-title"><i class="fas fa-cog"></i> Configuración</h2>
-        </div>
-        <div class="settings-list">
-            <a href="{% url 'mi_perfil' %}" class="setting-item">
-                <div class="setting-icon"><i class="fas fa-user-edit"></i></div>
-                <div class="setting-content">
-                    <div class="setting-title">Editar Perfil</div>
-                    <div class="setting-description">Actualiza tu información personal</div>
-                </div>
-                <i class="fas fa-arrow-right setting-arrow"></i>
-            </a>
-
-            <a href="/reset_password/" class="setting-item">
-                <div class="setting-icon"><i class="fas fa-lock"></i></div>
-                <div class="setting-content">
-                    <div class="setting-title">Seguridad</div>
-                    <div class="setting-description">Cambiar contraseña y configuración de seguridad</div>
-                </div>
-                <i class="fas fa-arrow-right setting-arrow"></i>
-            </a>
-        </div>
-    </div>
-    </div><!-- Cierre de dashboardContent -->
-</div><!-- Cierre de dashboard-container -->
-
-<!-- Modal de Bienvenida -->
-{% if show_welcome_modal %}
-<div id="welcomeModal" class="welcome-modal-overlay">
-    <div class="welcome-modal">
-        <!-- Logo abcpet -->
-        <div class="welcome-modal-logo">
-            <img src="https://abcpet.co/static/abcpet_app/images/logo.png" alt="abcpet" style="max-width: 140px; height: auto; margin-bottom: 20px;">
-        </div>
-        
-        <div class="welcome-modal-icon">
-            <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="40" cy="40" r="38" stroke="#E41E26" stroke-width="3"/>
-                <path d="M25 40l10 10 20-20" stroke="#E41E26" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-        </div>
-        <h2 class="welcome-modal-title">¡Cuenta verificada con éxito!</h2>
-        <p class="welcome-modal-subtitle">Configurando tu entorno personalizado...</p>
-        <div class="welcome-modal-loader">
-            <div class="loader-bar"></div>
-        </div>
+            <div class="h-10"></div>
+        </main>
     </div>
 </div>
 
-<style>
-.welcome-modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.85);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000;
-    animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-.welcome-modal {
-    background: white;
-    padding: 48px 40px;
-    border-radius: 20px;
-    max-width: 480px;
-    width: 90%;
-    text-align: center;
-    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
-    animation: slideUp 0.4s ease;
-    position: relative;
-    z-index: 10001;
-}
-
-@keyframes slideUp {
-    from {
-        transform: translateY(30px);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-.welcome-modal-icon {
-    margin: 0 auto 24px;
-    animation: checkmark 0.6s ease 0.3s both;
-}
-
-@keyframes checkmark {
-    0% {
-        transform: scale(0) rotate(-45deg);
-    }
-    50% {
-        transform: scale(1.2) rotate(5deg);
-    }
-    100% {
-        transform: scale(1) rotate(0);
-    }
-}
-
-.welcome-modal-title {
-    font-size: 26px;
-    font-weight: 700;
-    color: #1a1a1a;
-    margin: 0 0 12px 0;
-    line-height: 1.3;
-}
-
-.welcome-modal-subtitle {
-    font-size: 15px;
-    color: #666;
-    margin: 0 0 32px 0;
-    line-height: 1.5;
-}
-
-.welcome-modal-loader {
-    width: 100%;
-    height: 4px;
-    background: #f0f0f0;
-    border-radius: 2px;
-    overflow: hidden;
-    position: relative;
-}
-
-.loader-bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
-    width: 100%;
-    background: linear-gradient(90deg, #E41E26, #ff4757);
-    animation: loading 5s ease-in-out forwards;
-    border-radius: 2px;
-}
-
-@keyframes loading {
-    from {
-        transform: translateX(-100%);
-    }
-    to {
-        transform: translateX(0);
-    }
-}
-
-/* Responsive */
-@media (max-width: 600px) {
-    .welcome-modal {
-        padding: 36px 28px;
-        max-width: 340px;
-    }
-    
-    .welcome-modal-title {
-        font-size: 22px;
-    }
-    
-    .welcome-modal-subtitle {
-        font-size: 14px;
-    }
-    
-    .welcome-modal-icon svg {
-        width: 64px;
-        height: 64px;
-    }
-}
-</style>
-
 <script>
-// Auto-cerrar el modal después de 5 segundos
-setTimeout(function() {
-    const modal = document.getElementById('welcomeModal');
-    if (modal) {
-        modal.style.animation = 'fadeOut 0.3s ease';
-        setTimeout(() => {
-            modal.remove();
-        }, 300);
-    }
-}, 5000);
-
-// Agregar animación de fadeOut
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes fadeOut {
-        from { opacity: 1; }
-        to { opacity: 0; }
-    }
-`;
-document.head.appendChild(style);
+    const sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');
+    function open(){sb.classList.remove('-translate-x-full');ov.classList.remove('hidden');}
+    function close(){sb.classList.add('-translate-x-full');ov.classList.add('hidden');}
+    document.getElementById('menuBtn').addEventListener('click',open);
+    ov.addEventListener('click',close);
+    document.querySelectorAll('#sidebar a').forEach(a=>a.addEventListener('click',()=>{if(window.innerWidth<1024)close();}));
+    // stagger reveal
+    document.querySelectorAll('.reveal').forEach((el,i)=>el.style.animationDelay=(i%6*55)+'ms');
 </script>
-{% endif %}
-
-<script>
-// Skeleton Loader: Mostrar contenido después de que cargue la página
-document.addEventListener('DOMContentLoaded', function() {
-    const skeletonLoader = document.getElementById('skeletonLoader');
-    const dashboardContent = document.getElementById('dashboardContent');
-    
-    // Simular carga mínima de 800ms para mostrar skeleton
-    setTimeout(function() {
-        if (skeletonLoader) {
-            skeletonLoader.classList.add('hidden');
-        }
-        if (dashboardContent) {
-            dashboardContent.classList.add('loaded');
-        }
-    }, 800);
-});
-</script>
-
-{% endblock %}
+</body>
+</html>

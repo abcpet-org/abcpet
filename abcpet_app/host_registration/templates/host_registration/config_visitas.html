@@ -2,7 +2,10 @@
 
 {% block title %}Configurar Visitas - ABCPet{% endblock %}
 
-{% block content %}
+{% block page_title %}Configuración de Visitas{% endblock %}
+{% block header_title %}Configuración de Visitas{% endblock %}
+{% block header_subtitle %}Configura las tarifas y disponibilidad de este servicio.{% endblock %}
+{% block registration_content %}
 <style>
     .back-link {
         display: inline-flex;
@@ -65,9 +68,7 @@
     }
 </style>
 
-<a href="{% url 'host_registration:configuracion_servicios' %}" class="back-link">← Volver</a>
-
-<h1 class="form-title">Configuración de Visitas</h1>
+<a href="{% url 'host_registration:configuracion_servicios' %}" class="back-link">← Volver a servicios</a>
 
 <form method="post">
     {% csrf_token %}

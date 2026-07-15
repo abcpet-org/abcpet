@@ -27,15 +27,15 @@ def send_confirmation_email(user):
     
 def send_otp_email(user):
     """
-    Genera un código OTP de 8 dígitos y lo envía al correo del usuario
+    Genera un código OTP de 4 dígitos y lo envía al correo del usuario
     utilizando una plantilla HTML elegante y minimalista.
-    El código expira después de 2 minutos.
+    El código expira después de 10 minutos.
     """
-    # Generar código OTP aleatorio de 8 dígitos
-    otp_code = ''.join(random.choices(string.digits, k=8))
-    
-    # Calcular tiempo de expiración (2 minutos)
-    expiry_time = timezone.now() + timedelta(minutes=2)
+    # Generar código OTP aleatorio de 4 dígitos
+    otp_code = ''.join(random.choices(string.digits, k=4))
+
+    # Calcular tiempo de expiración (10 minutos)
+    expiry_time = timezone.now() + timedelta(minutes=10)
     
     # Guardar en la base de datos
     OTPCode.objects.filter(user=user, is_used=False).update(is_used=True)  # Invalidar códigos anteriores
@@ -58,7 +58,7 @@ def send_otp_email(user):
     
     Tu código de verificación es: {otp_code}
     
-    ⏱️ Este código expirará en 2 minutos.
+    ⏱️ Este código expirará en 10 minutos.
     
     Si no has solicitado este código, puedes ignorar este mensaje de manera segura.
     

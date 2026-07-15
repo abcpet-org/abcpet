@@ -1,617 +1,142 @@
-{% extends 'abcpet_app/base.html' %}
 {% load static %}
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis reservas · ABCPet</title>
+    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699',amber:'#FFB400'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <style>
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
+        body{background:#f5f6f9;color:#181423}a{text-decoration:none}.no-sb::-webkit-scrollbar{display:none}
+        .navlink{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-weight:600;font-size:14.5px;color:#4B4658;transition:.15s}
+        .navlink i{width:20px;text-align:center;font-size:16px}.navlink:hover{background:#FFF1F3;color:#E11D48}
+        .navlink.active{background:linear-gradient(135deg,#FF5A6E,#E11D48);color:#fff;box-shadow:0 10px 22px -10px rgba(225,29,72,.6)}
+        .card{background:#fff;border:1px solid #ececf1;border-radius:20px}
+        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}.btn-grad:hover{filter:brightness(1.05);box-shadow:0 14px 34px -10px rgba(225,29,72,.6)}
+        .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700}
+        .tab{padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;color:#4B4658;cursor:pointer;border:1.5px solid #e6e8ee;background:#fff}
+        .tab.active{background:#181423;color:#fff;border-color:#181423}
+        ::selection{background:#FF385C;color:#fff}
+    </style>
+</head>
+<body>
+<div class="flex min-h-screen">
+    <aside id="sidebar" class="fixed lg:static z-50 inset-y-0 left-0 w-[264px] bg-white border-r border-[#ececf1] flex flex-col -translate-x-full lg:translate-x-0 transition-transform">
+        <div class="h-16 flex items-center px-6 border-b border-[#ececf1]"><a href="{% url 'dashboard' %}"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a></div>
+        <nav class="flex-1 overflow-y-auto no-sb p-4 space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-mute px-3 pb-2 pt-1">Menú</div>
+            <a href="{% url 'dashboard' %}" class="navlink"><i class="fas fa-house"></i> Inicio</a>
+            <a href="{% url 'resultados_busqueda' %}" class="navlink"><i class="fas fa-magnifying-glass"></i> Buscar cuidadores</a>
+            <a href="{% url 'dashboard' %}#mascotas" class="navlink"><i class="fas fa-paw"></i> Mis mascotas</a>
+            <a href="{% url 'reservas_usuario' %}" class="navlink active"><i class="fas fa-calendar-check"></i> Mis reservas</a>
+            <a href="{% url 'wallet_dashboard' %}" class="navlink"><i class="fas fa-wallet"></i> Monedero</a>
+            <a href="{% url 'mi_perfil' %}" class="navlink"><i class="fas fa-user"></i> Mi perfil</a>
+        </nav>
+        <div class="p-4 border-t border-[#ececf1]"><a href="{% url 'logout' %}" class="navlink"><i class="fas fa-right-from-bracket"></i> Cerrar sesión</a></div>
+    </aside>
+    <div id="overlay" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden"></div>
 
-{% block title %}Mis Reservas - ABC Pet{% endblock %}
+    <div class="flex-1 min-w-0 flex flex-col">
+        <header class="h-16 bg-white/90 backdrop-blur border-b border-[#ececf1] sticky top-0 z-30 flex items-center gap-3 px-4 sm:px-6">
+            <button id="menuBtn" class="lg:hidden w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1]"><i class="fas fa-bars"></i></button>
+            <div class="font-extrabold text-ink">Mis reservas</div>
+        </header>
 
-{% block extra_css %}
-<style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
+        <main class="p-4 sm:p-6 lg:p-8 max-w-4xl w-full mx-auto">
+            {% if messages %}<div class="mb-5 space-y-2">{% for m in messages %}
+                <div class="text-sm font-medium px-4 py-3 rounded-xl {% if m.tags == 'success' %}bg-emerald-50 text-emerald-700{% elif m.tags == 'error' %}bg-brand-50 text-brand-dark{% else %}bg-amber-50 text-amber-700{% endif %}">{{ m }}</div>
+            {% endfor %}</div>{% endif %}
 
-    body {
-        background: #fafafa;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-        color: #000;
-    }
+            <div class="flex items-center justify-between flex-wrap gap-3">
+                <h1 class="text-2xl font-extrabold">Mis reservas</h1>
+                <a href="{% url 'resultados_busqueda' %}" class="btn-grad text-white font-bold px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2"><i class="fas fa-plus"></i> Nueva reserva</a>
+            </div>
 
-    .main {
-        max-width: 1200px !important;
-        padding: 60px 32px !important;
-        margin: 0 auto;
-    }
+            {% if solicitudes %}
+            <div class="flex gap-2 mt-5 overflow-x-auto no-sb">
+                <div class="tab active" data-filter="all">Todas</div>
+                <div class="tab" data-filter="activa">Activas</div>
+                <div class="tab" data-filter="historial">Historial</div>
+            </div>
 
-    .page-header {
-        margin-bottom: 48px;
-    }
+            <div class="mt-6 space-y-4" id="list">
+                {% for item in solicitudes %}
+                {% with s=item.solicitud %}
+                <div class="card p-5 res-item" data-grupo="{% if s.estado == 'completada' or s.estado == 'rechazada' or s.estado == 'cancelada' %}historial{% else %}activa{% endif %}">
+                    <div class="flex gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand grid place-items-center overflow-hidden shrink-0">
+                            {% if item.foto_url %}<img src="{{ item.foto_url }}" onerror="this.remove()" class="w-full h-full object-cover">{% else %}<i class="fas fa-user-nurse text-xl"></i>{% endif %}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="font-extrabold truncate">{{ s.superamigo.get_full_name|default:"Cuidador ABCPet" }}</div>
+                                    <div class="text-sm text-ink-mute truncate">{% if item.info_basica %}<i class="fas fa-location-dot text-brand"></i> {{ item.info_basica.comuna }} · {% endif %}{{ s.get_servicio_tipo_display }}</div>
+                                </div>
+                                {% if s.estado == 'pendiente' %}<span class="badge bg-amber-50 text-amber-700"><i class="fas fa-clock"></i> Pendiente</span>
+                                {% elif s.estado == 'confirmada_host' %}<span class="badge bg-brand-50 text-brand-dark"><i class="fas fa-hand-holding-dollar"></i> Por pagar</span>
+                                {% elif s.estado == 'confirmada_cliente' %}<span class="badge bg-sky-50 text-sky-600"><i class="fas fa-hourglass-half"></i> En proceso</span>
+                                {% elif s.estado == 'aceptada' %}<span class="badge bg-emerald-50 text-emerald-700"><i class="fas fa-circle-check"></i> Confirmada</span>
+                                {% elif s.estado == 'completada' %}<span class="badge bg-teal/10 text-teal"><i class="fas fa-flag-checkered"></i> Completada</span>
+                                {% else %}<span class="badge bg-[#f0f1f5] text-ink-mute"><i class="fas fa-ban"></i> {{ s.get_estado_display }}</span>{% endif %}
+                            </div>
 
-    .page-title {
-        font-size: 36px;
-        font-weight: 700;
-        color: #000;
-        margin: 0 0 12px 0;
-        letter-spacing: -0.5px;
-    }
+                            <div class="flex flex-wrap gap-x-5 gap-y-1.5 mt-3 text-sm text-ink-soft">
+                                <span><i class="fas fa-calendar text-ink-mute"></i> {{ s.fecha_inicio|date:"d M" }} – {{ s.fecha_fin|date:"d M Y" }}</span>
+                                {% if item.dias %}<span><i class="fas fa-moon text-ink-mute"></i> {{ item.dias }} día{{ item.dias|pluralize }}</span>{% endif %}
+                                <span><i class="fas fa-paw text-ink-mute"></i> {{ s.numero_mascotas }} mascota{{ s.numero_mascotas|pluralize }}</span>
+                                <span class="font-extrabold text-ink">$<span data-price="{{ s.precio_total|floatformat:0 }}">0</span></span>
+                            </div>
 
-    .page-subtitle {
-        font-size: 16px;
-        color: #666;
-        margin: 0;
-        font-weight: 400;
-    }
-
-    /* Card de Reserva */
-    .reserva-card {
-        background: #fff;
-        border: 1px solid #e0e0e0;
-        border-radius: 16px;
-        padding: 32px;
-        margin-bottom: 20px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-        overflow: hidden;
-        cursor: pointer;
-    }
-
-    .reserva-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 4px;
-        height: 100%;
-        background: #000;
-        opacity: 0;
-        transition: opacity 0.3s;
-    }
-
-    .reserva-card:hover {
-        border-color: #000;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-        transform: translateY(-2px);
-    }
-
-    .reserva-card:hover::before {
-        opacity: 1;
-    }
-
-    /* Header de la Card */
-    .card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 24px;
-        padding-bottom: 24px;
-        border-bottom: 1px solid #f0f0f0;
-    }
-
-    .card-left {
-        flex: 1;
-    }
-
-    .reserva-numero {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #666;
-        font-family: 'Monaco', 'Courier New', monospace;
-        margin-bottom: 12px;
-        padding: 6px 12px;
-        background: #f5f5f5;
-        border-radius: 6px;
-    }
-
-    .superamigo-info {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        margin-bottom: 8px;
-    }
-
-    .superamigo-avatar {
-        width: 56px;
-        height: 56px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #f0f0f0;
-    }
-
-    .superamigo-avatar-placeholder {
-        width: 56px;
-        height: 56px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #000 0%, #333 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-weight: 700;
-        font-size: 20px;
-        border: 2px solid #f0f0f0;
-    }
-
-    .superamigo-nombre {
-        font-size: 22px;
-        font-weight: 700;
-        color: #000;
-        margin: 0;
-    }
-
-    .servicio-tipo {
-        font-size: 14px;
-        color: #999;
-        margin-top: 4px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    /* Badge de Estado */
-    .estado-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 20px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-    }
-
-    .estado-pendiente {
-        background: #fff;
-        color: #000;
-        border: 2px solid #000;
-    }
-
-    .estado-confirmada_host {
-        background: #f5f5f5;
-        color: #666;
-        border: 2px solid #e0e0e0;
-    }
-
-    .estado-aceptada {
-        background: #000;
-        color: #fff;
-        border: 2px solid #000;
-    }
-
-    .estado-completada {
-        background: #f5f5f5;
-        color: #000;
-        border: 2px solid #e0e0e0;
-    }
-
-    .estado-rechazada {
-        background: #fff;
-        color: #999;
-        border: 2px solid #e0e0e0;
-        text-decoration: line-through;
-    }
-
-    /* Detalles */
-    .card-details {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 24px;
-        margin-bottom: 24px;
-    }
-
-    .detail-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .detail-icon {
-        width: 40px;
-        height: 40px;
-        background: #f5f5f5;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-
-    .detail-icon svg {
-        width: 20px;
-        height: 20px;
-    }
-
-    .detail-content {
-        flex: 1;
-    }
-
-    .detail-label {
-        font-size: 12px;
-        color: #999;
-        margin-bottom: 2px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .detail-value {
-        font-size: 15px;
-        font-weight: 600;
-        color: #000;
-    }
-
-    /* Footer con Precio y Acciones */
-    .card-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-top: 24px;
-        border-top: 1px solid #f0f0f0;
-        gap: 16px;
-    }
-    
-    .card-footer.with-actions {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 12px;
-    }
-    
-    .footer-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-    }
-    
-    .card-actions {
-        display: flex;
-        gap: 8px;
-        width: 100%;
-    }
-    
-    .btn-action {
-        flex: 1;
-        padding: 12px 16px;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        border: none;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        transition: all 0.2s;
-        text-decoration: none;
-    }
-    
-    .btn-action.btn-primary {
-        background: #000;
-        color: #fff;
-    }
-    
-    .btn-action.btn-primary:hover {
-        background: #333;
-    }
-    
-    .btn-action.btn-secondary {
-        background: #f5f5f5;
-        color: #000;
-        border: 1px solid #e5e5e5;
-    }
-    
-    .btn-action.btn-secondary:hover {
-        background: #e5e5e5;
-    }
-    
-    .btn-action svg {
-        width: 16px;
-        height: 16px;
-    }
-
-    .precio-info {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .precio-label {
-        font-size: 12px;
-        color: #999;
-        margin-bottom: 4px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .precio-valor {
-        font-size: 28px;
-        font-weight: 700;
-        color: #000;
-    }
-
-    /* Badge Mensajes */
-    .badge-mensajes {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #f5f5f5;
-        color: #000;
-        padding: 6px 12px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        margin-top: 8px;
-    }
-
-    /* Estado Vacío */
-    .empty-state {
-        background: #fff;
-        border: 1px solid #e0e0e0;
-        border-radius: 16px;
-        padding: 80px 40px;
-        text-align: center;
-    }
-
-    .empty-icon {
-        width: 80px;
-        height: 80px;
-        margin: 0 auto 24px;
-        opacity: 0.3;
-    }
-
-    .empty-title {
-        font-size: 22px;
-        font-weight: 700;
-        color: #000;
-        margin-bottom: 12px;
-    }
-
-    .empty-text {
-        font-size: 15px;
-        color: #666;
-        margin-bottom: 32px;
-    }
-
-    .btn-primary {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 14px 32px;
-        background: #000;
-        color: #fff;
-        text-decoration: none;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: 15px;
-        transition: all 0.2s;
-        border: 2px solid #000;
-    }
-
-    .btn-primary:hover {
-        background: #333;
-        border-color: #333;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        color: #fff;
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-        .main {
-            padding: 32px 16px !important;
-        }
-
-        .card-header {
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .card-details {
-            grid-template-columns: 1fr;
-        }
-
-        .card-footer {
-            flex-direction: column;
-            gap: 16px;
-            align-items: stretch;
-        }
-    }
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="page-header">
-    <h1 class="page-title">Mis Reservas</h1>
-    <p class="page-subtitle">Gestiona todas tus solicitudes de cuidado de mascotas</p>
-</div>
-
-{% if solicitudes %}
-    {% for item in solicitudes %}
-    <div class="reserva-card" onclick="window.location.href='{% url 'detalle_reserva' item.solicitud.id %}'">
-        <!-- Header -->
-        <div class="card-header">
-            <div class="card-left">
-                <!-- Número de Reserva -->
-                <div class="reserva-numero">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                    {{ item.solicitud.numero_reserva }}
-                </div>
-
-                <!-- SuperAmigo -->
-                <div class="superamigo-info">
-                    {% if item.foto_url %}
-                    <img src="{{ item.foto_url }}" alt="Foto" class="superamigo-avatar">
-                    {% else %}
-                    <div class="superamigo-avatar-placeholder">{{ item.solicitud.superamigo.get_full_name.0|upper }}</div>
-                    {% endif %}
-                    <div>
-                        <h3 class="superamigo-nombre">{{ item.solicitud.superamigo.get_full_name }}</h3>
-                        <div class="servicio-tipo">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                            </svg>
-                            {{ item.solicitud.get_servicio_tipo_display }}
+                            <div class="flex items-center gap-2 mt-4 flex-wrap">
+                                {% if s.estado == 'confirmada_host' %}
+                                <a href="{% url 'detalle_reserva' s.id %}" class="btn-grad text-white font-bold px-4 py-2 rounded-xl text-sm inline-flex items-center gap-2"><i class="fas fa-lock"></i> Pagar ahora</a>
+                                {% endif %}
+                                <a href="{% url 'detalle_reserva' s.id %}" class="border border-[#e6e8ee] text-ink font-bold px-4 py-2 rounded-xl text-sm inline-flex items-center gap-2 hover:bg-[#f7f8fb]">
+                                    <i class="fas fa-eye"></i> Ver detalle
+                                    {% if item.mensajes_no_leidos %}<span class="ml-1 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-white text-[10px] font-bold grid place-items-center">{{ item.mensajes_no_leidos }}</span>{% endif %}
+                                </a>
+                                <span class="text-xs text-ink-mute ml-auto">#{{ s.numero_reserva }}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
-
-                <!-- Badge de Mensajes -->
-                {% if item.mensajes_no_leidos > 0 %}
-                <div class="badge-mensajes">
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                    {{ item.mensajes_no_leidos }} mensaje{{ item.mensajes_no_leidos|pluralize }} sin leer
-                </div>
-                {% endif %}
+                {% endwith %}
+                {% endfor %}
             </div>
+            <div id="empty-filter" class="hidden card p-10 text-center mt-4"><p class="text-ink-soft">No hay reservas en esta categoría.</p></div>
 
-            <!-- Estado -->
-            <span class="estado-badge estado-{{ item.solicitud.estado }}">
-                {% if item.solicitud.estado == 'pendiente' %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                    Pendiente
-                {% elif item.solicitud.estado == 'confirmada_host' %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                    Confirmada
-                {% elif item.solicitud.estado == 'aceptada' %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                    Vigente
-                {% elif item.solicitud.estado == 'rechazada' %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="15" y1="9" x2="9" y2="15"></line>
-                        <line x1="9" y1="9" x2="15" y2="15"></line>
-                    </svg>
-                    Rechazada
-                {% elif item.solicitud.estado == 'completada' %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    Completada
-                {% endif %}
-            </span>
-        </div>
-
-        <!-- Detalles -->
-        <div class="card-details">
-            <!-- Fechas -->
-            <div class="detail-item">
-                <div class="detail-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                        <line x1="16" y1="2" x2="16" y2="6"></line>
-                        <line x1="8" y1="2" x2="8" y2="6"></line>
-                        <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                </div>
-                <div class="detail-content">
-                    <div class="detail-label">Fechas</div>
-                    <div class="detail-value">{{ item.solicitud.fecha_inicio|date:"d M" }} - {{ item.solicitud.fecha_fin|date:"d M Y" }}</div>
-                </div>
-            </div>
-
-            <!-- Duración -->
-            <div class="detail-item">
-                <div class="detail-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                </div>
-                <div class="detail-content">
-                    <div class="detail-label">Duración</div>
-                    <div class="detail-value">{{ item.dias }} día{{ item.dias|pluralize }}</div>
-                </div>
-            </div>
-
-            <!-- Mascotas -->
-            <div class="detail-item">
-                <div class="detail-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="4" r="2"></circle>
-                        <circle cx="18" cy="8" r="2"></circle>
-                        <circle cx="20" cy="16" r="2"></circle>
-                        <circle cx="9" cy="20" r="2"></circle>
-                        <circle cx="2" cy="16" r="2"></circle>
-                        <path d="M11 6c0 2.5-2.5 3-2.5 3s0 6.5 3 8.5c3-2 3-8.5 3-8.5s-2.5-.5-2.5-3c0 0 0 0 0 0"></path>
-                    </svg>
-                </div>
-                <div class="detail-content">
-                    <div class="detail-label">Mascotas</div>
-                    <div class="detail-value">{{ item.solicitud.numero_mascotas }} mascota{{ item.solicitud.numero_mascotas|pluralize }}</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Footer con Precio -->
-        <div class="card-footer {% if item.solicitud.estado == 'aceptada' %}with-actions{% endif %}">
-            {% if item.solicitud.estado == 'aceptada' %}
-            <div class="footer-row">
-                <div class="precio-info">
-                    <div class="precio-label">Total</div>
-                    <div class="precio-valor">${{ item.solicitud.precio_total|floatformat:0 }}</div>
-                </div>
-            </div>
-            <div class="card-actions">
-                <a href="{% url 'detalle_reserva' item.solicitud.id %}" class="btn-action btn-primary">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 20h9"></path>
-                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                    </svg>
-                    Gestionar reserva
-                </a>
-                <a href="{% url 'descargar_recibo_pdf' item.solicitud.id %}" class="btn-action btn-secondary" download>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="7 10 12 15 17 10"></polyline>
-                        <line x1="12" y1="15" x2="12" y2="3"></line>
-                    </svg>
-                    Descargar PDF
-                </a>
-            </div>
             {% else %}
-            <div class="precio-info">
-                <div class="precio-label">Total</div>
-                <div class="precio-valor">${{ item.solicitud.precio_total|floatformat:0 }}</div>
+            <div class="card p-12 text-center mt-8">
+                <div class="w-16 h-16 mx-auto grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl"><i class="fas fa-calendar-plus"></i></div>
+                <h3 class="mt-4 font-bold text-lg">Aún no tienes reservas</h3>
+                <p class="text-ink-soft mt-1">Encuentra al cuidador ideal y haz tu primera reserva.</p>
+                <a href="{% url 'resultados_busqueda' %}" class="mt-5 inline-flex items-center gap-2 btn-grad text-white font-bold px-6 py-3 rounded-xl"><i class="fas fa-magnifying-glass"></i> Buscar cuidador</a>
             </div>
             {% endif %}
-        </div>
+            <div class="h-10"></div>
+        </main>
     </div>
-    {% endfor %}
-{% else %}
-    <div class="empty-state">
-        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-        </svg>
-        <h2 class="empty-title">No tienes reservas</h2>
-        <p class="empty-text">Encuentra un SuperAmigo perfecto para cuidar a tu mascota</p>
-        <a href="{% url 'resultados_busqueda' %}" class="btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
-                <circle cx="11" cy="11" r="8"></circle>
-                <path d="m21 21-4.35-4.35"></path>
-            </svg>
-            Buscar SuperAmigos
-        </a>
-    </div>
-{% endif %}
-{% endblock %}
+</div>
+
+<script>
+    const sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');
+    document.getElementById('menuBtn').addEventListener('click',()=>{sb.classList.remove('-translate-x-full');ov.classList.remove('hidden');});
+    ov.addEventListener('click',()=>{sb.classList.add('-translate-x-full');ov.classList.add('hidden');});
+    document.querySelectorAll('[data-price]').forEach(el=>{const n=parseInt(el.dataset.price||'0',10);el.textContent=isNaN(n)?'0':n.toLocaleString('es-CL');});
+
+    const tabs=document.querySelectorAll('.tab'),items=document.querySelectorAll('.res-item'),ef=document.getElementById('empty-filter');
+    tabs.forEach(t=>t.addEventListener('click',()=>{
+        tabs.forEach(x=>x.classList.remove('active'));t.classList.add('active');
+        const f=t.dataset.filter;let visible=0;
+        items.forEach(it=>{const show=(f==='all'||it.dataset.grupo===f);it.style.display=show?'':'none';if(show)visible++;});
+        if(ef)ef.classList.toggle('hidden',visible>0);
+    }));
+</script>
+</body>
+</html>

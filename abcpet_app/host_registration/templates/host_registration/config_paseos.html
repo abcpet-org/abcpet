@@ -2,7 +2,10 @@
 
 {% block title %}Configurar Paseos - ABCPet{% endblock %}
 
-{% block content %}
+{% block page_title %}Configuración de Paseos{% endblock %}
+{% block header_title %}Configuración de Paseos{% endblock %}
+{% block header_subtitle %}Configura las tarifas y disponibilidad de este servicio.{% endblock %}
+{% block registration_content %}
 <style>
     .back-link { display: inline-flex; align-items: center; color: #007bff; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; }
     .form-title { font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem; color: #2c3e50; }
@@ -18,8 +21,7 @@
     .actions { display: flex; justify-content: space-between; gap: 1rem; }
 </style>
 
-<a href="{% url 'host_registration:configuracion_servicios' %}" class="back-link">← Volver</a>
-<h1 class="form-title">Configuración de Paseos</h1>
+<a href="{% url 'host_registration:configuracion_servicios' %}" class="back-link">← Volver a servicios</a>
 
 <form method="post">
     {% csrf_token %}

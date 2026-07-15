@@ -1,249 +1,114 @@
-{% extends 'abcpet_app/base.html' %}
 {% load static %}
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% block page_title %}Conviértete en cuidador{% endblock %} · ABCPet{% endblock %}</title>
+    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root{
+            --primary:#0d9488;--primary-dark:#0b7d72;--primary-light:#12b3a6;
+            --neutral-50:#f7f8fb;--neutral-100:#f0f1f5;--neutral-200:#e6e8ee;--neutral-300:#d7dae2;
+            --neutral-400:#b0b6c2;--neutral-500:#8A8598;--neutral-600:#4B4658;--neutral-700:#39354a;
+            --neutral-800:#24202f;--neutral-900:#181423;--header-height:64px;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+        html,body{overflow-x:hidden}
+        body{background:#f5f6f9;color:var(--neutral-900)}
+        a{text-decoration:none}
+        /* topbar */
+        .hr-top{height:var(--header-height);background:#fff;border-bottom:1px solid var(--neutral-200);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:40}
+        .hr-top .brand{display:flex;align-items:center;gap:10px}
+        .hr-top .brand img{height:28px}
+        .hr-top .badge{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#fff;background:var(--primary);padding:3px 9px;border-radius:99px}
+        .hr-back{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--neutral-600);border:1px solid var(--neutral-200);padding:8px 14px;border-radius:99px}
+        .hr-back:hover{border-color:var(--primary);color:var(--primary)}
+        /* layout */
+        .host-registration-container{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+        .host-reg-header{background:#fff;border:1px solid var(--neutral-200);border-radius:20px;padding:28px 32px;margin-bottom:24px}
+        .host-reg-title{font-size:26px;font-weight:800;color:var(--neutral-900);margin-bottom:6px}
+        .host-reg-subtitle{font-size:15px;color:var(--neutral-600)}
+        .progress-section{margin-top:22px;padding-top:22px;border-top:1px solid var(--neutral-200)}
+        .progress-label{font-size:13px;font-weight:700;color:var(--neutral-700);margin-bottom:8px;display:flex;justify-content:space-between}
+        .progress-bar-container{height:8px;background:var(--neutral-200);border-radius:99px;overflow:hidden}
+        .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary-light),var(--primary));border-radius:99px;transition:width .5s ease}
+        .host-reg-card{background:#fff;border:1px solid var(--neutral-200);border-radius:20px;padding:28px 32px;margin-bottom:22px}
+        /* section titles */
+        .section-title{font-size:20px;font-weight:800;color:var(--neutral-900);margin-bottom:6px}
+        .section-subtitle{font-size:14px;color:var(--neutral-600);margin-bottom:22px}
+        /* alerts */
+        .alert{padding:13px 16px;border-radius:12px;margin-bottom:18px;display:flex;align-items:center;gap:11px;font-size:14px;font-weight:500}
+        .alert-success{background:#dcfce7;color:#166534}
+        .alert-error,.alert-danger{background:#fee2e2;color:#991b1b}
+        .alert-warning{background:#fef9c3;color:#854d0e}
+        .alert-info{background:#e0f2fe;color:#075985}
+        /* buttons */
+        .btn{padding:12px 22px;border-radius:12px;border:none;font-weight:700;font-size:14.5px;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+        .btn-primary{background:linear-gradient(135deg,var(--primary-light),var(--primary));color:#fff}
+        .btn-primary:hover{filter:brightness(1.05);box-shadow:0 14px 30px -12px rgba(13,148,136,.55)}
+        .btn-secondary{background:var(--neutral-900);color:#fff}.btn-secondary:hover{filter:brightness(1.15)}
+        .btn-outline{background:#fff;border:1.5px solid var(--neutral-200);color:var(--neutral-700)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+        .btn-lg{padding:14px 28px;font-size:15px}
+        /* forms (genérico para los pasos) */
+        .host-registration-container input[type=text],.host-registration-container input[type=email],
+        .host-registration-container input[type=number],.host-registration-container input[type=tel],
+        .host-registration-container input[type=password],.host-registration-container input[type=date],
+        .host-registration-container input[type=time],.host-registration-container input[type=url],
+        .host-registration-container select,.host-registration-container textarea{
+            width:100%;padding:12px 14px;border:1.5px solid var(--neutral-200);border-radius:12px;font-size:14.5px;background:#fff;color:var(--neutral-900);transition:.15s}
+        .host-registration-container input:focus,.host-registration-container select:focus,.host-registration-container textarea:focus{
+            outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
+        .host-registration-container textarea{min-height:110px;resize:vertical}
+        .host-registration-container label{font-size:13.5px;font-weight:700;color:var(--neutral-800)}
+        ::selection{background:var(--primary);color:#fff}
+        @media(max-width:768px){.host-registration-container{padding:20px 14px 40px}.host-reg-header,.host-reg-card{padding:22px}.host-reg-title{font-size:22px}.hr-back span{display:none}}
+        {% block registration_css %}{% endblock %}
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+    <header class="hr-top">
+        <a href="/" class="brand"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet"><span class="badge">Cuidador</span></a>
+        <a href="{% url 'dashboard' %}" class="hr-back"><i class="fas fa-arrow-left"></i><span>Volver al inicio</span></a>
+    </header>
 
-{% block title %}{% block page_title %}Registro Host{% endblock %} - ABCPet{% endblock %}
-
-{% block extra_css %}
-<style>
-.host-registration-container {
-    min-height: 100vh;
-    padding: 40px 24px;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding-top: calc(var(--header-height) + 40px);
-}
-
-.host-reg-header {
-    background: #ffffff;
-    border-radius: 12px;
-    border: 1px solid var(--neutral-200);
-    padding: 32px;
-    margin-bottom: 32px;
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.host-reg-title {
-    font-size: 28px;
-    font-weight: 600;
-    color: var(--neutral-900);
-    margin: 0 0 8px 0;
-}
-
-.host-reg-subtitle {
-    font-size: 15px;
-    color: var(--neutral-600);
-    margin: 0;
-}
-
-.progress-section {
-    margin-top: 24px;
-    padding-top: 24px;
-    border-top: 1px solid var(--neutral-200);
-}
-
-.progress-label {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--neutral-700);
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-}
-
-.progress-bar-container {
-    height: 6px;
-    background: var(--neutral-200);
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.progress-bar-fill {
-    height: 100%;
-    background: var(--primary);
-    border-radius: 10px;
-    transition: width 0.4s ease;
-}
-
-.host-reg-card {
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 32px;
-    border: 1px solid var(--neutral-200);
-    margin-bottom: 24px;
-}
-
-.alert {
-    padding: 14px 18px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-}
-
-.alert-success {
-    background: #e8f5e9;
-    color: #2e7d32;
-    border: 1px solid #c8e6c9;
-}
-
-.alert-error, .alert-danger {
-    background: #ffebee;
-    color: #c62828;
-    border: 1px solid #ffcdd2;
-}
-
-.alert-warning {
-    background: #fff3e0;
-    color: #e65100;
-    border: 1px solid #ffe0b2;
-}
-
-.alert-info {
-    background: #e3f2fd;
-    color: #1565c0;
-    border: 1px solid #bbdefb;
-}
-
-.alert i {
-    font-size: 16px;
-}
-
-.btn {
-    padding: 12px 24px;
-    border-radius: 8px;
-    border: none;
-    font-weight: 500;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-}
-
-.btn-primary {
-    background: var(--primary);
-    color: #ffffff;
-}
-
-.btn-primary:hover {
-    background: var(--primary-dark);
-}
-
-.btn-secondary {
-    background: var(--neutral-600);
-    color: #ffffff;
-}
-
-.btn-secondary:hover {
-    background: var(--neutral-700);
-}
-
-.btn-outline {
-    background: transparent;
-    border: 1px solid var(--neutral-300);
-    color: var(--neutral-700);
-}
-
-.btn-outline:hover {
-    background: var(--neutral-50);
-    border-color: var(--neutral-400);
-}
-
-.btn-lg {
-    padding: 14px 28px;
-    font-size: 15px;
-}
-
-.section-title {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--neutral-900);
-    margin-bottom: 8px;
-}
-
-.section-subtitle {
-    font-size: 14px;
-    color: var(--neutral-600);
-    margin-bottom: 24px;
-}
-
-@media (max-width: 768px) {
-    .host-registration-container {
-        padding: 24px 16px;
-        padding-top: calc(var(--header-height) + 24px);
-    }
-    
-    .host-reg-header {
-        padding: 24px;
-    }
-    
-    .host-reg-title {
-        font-size: 24px;
-    }
-    
-    .host-reg-card {
-        padding: 24px;
-    }
-}
-
-{% block registration_css %}{% endblock %}
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="host-registration-container">
-    {% block header_section %}
-    <div class="host-reg-header">
-        <h1 class="host-reg-title">
-            {% block header_title %}Registro de Host{% endblock %}
-        </h1>
-        <p class="host-reg-subtitle">{% block header_subtitle %}Conviértete en parte de la familia ABCPet{% endblock %}</p>
-        
-        {% if progreso %}
-        <div class="progress-section">
-            <div class="progress-label">
-                <span>Progreso</span>
-                <span>{{ progreso.porcentaje_completado }}%</span>
+    {% block content %}
+    <div class="host-registration-container">
+        {% block header_section %}
+        <div class="host-reg-header">
+            <h1 class="host-reg-title">{% block header_title %}Conviértete en cuidador{% endblock %}</h1>
+            <p class="host-reg-subtitle">{% block header_subtitle %}Ofrece tus servicios y gana dinero cuidando mascotas.{% endblock %}</p>
+            {% if progreso %}
+            <div class="progress-section">
+                <div class="progress-label"><span>Progreso de tu registro</span><span>{{ progreso.porcentaje_completado }}%</span></div>
+                <div class="progress-bar-container"><div class="progress-bar-fill" style="width: {{ progreso.porcentaje_completado }}%;"></div></div>
             </div>
-            <div class="progress-bar-container">
-                <div class="progress-bar-fill" style="width: {{ progreso.porcentaje_completado }}%;"></div>
-            </div>
+            {% endif %}
         </div>
-        {% endif %}
-    </div>
-    {% endblock %}
-    
-    {% if messages %}
-        {% for message in messages %}
+        {% endblock %}
+
+        {% if messages %}
+            {% for message in messages %}
             <div class="alert alert-{{ message.tags }}">
-                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                <i class="fas fa-{% if message.tags == 'success' %}circle-check{% elif message.tags == 'error' or message.tags == 'danger' %}circle-exclamation{% elif message.tags == 'warning' %}triangle-exclamation{% else %}circle-info{% endif %}"></i>
                 <span>{{ message }}</span>
             </div>
-        {% endfor %}
-    {% endif %}
-    
-    {% block registration_content %}{% endblock %}
-</div>
-{% endblock %}
+            {% endfor %}
+        {% endif %}
 
-{% block extra_js %}
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const alerts = document.querySelectorAll('.alert');
-    alerts.forEach(alert => {
-        setTimeout(() => {
-            alert.style.transition = 'opacity 0.3s ease';
-            alert.style.opacity = '0';
-            setTimeout(() => alert.remove(), 300);
-        }, 4000);
-    });
-});
-</script>
-{% block registration_js %}{% endblock %}
-{% endblock %}
+        {% block registration_content %}{% endblock %}
+    </div>
+    {% endblock %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded',function(){
+            document.querySelectorAll('.alert').forEach(a=>{setTimeout(()=>{a.style.transition='opacity .3s';a.style.opacity='0';setTimeout(()=>a.remove(),300);},5000);});
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+    {% block registration_js %}{% endblock %}
+</body>
+</html>

@@ -1,1861 +1,232 @@
-{% extends 'abcpet_app/base.html' %}
 {% load static %}
-{% load custom_filters %}
-
-{% block title %}{{ progreso.user.get_full_name }} - SuperAmigo - ABCPet{% endblock %}
-
-{% block extra_css %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-    .main {
-        max-width: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-
-    body {
-        background: #F7F7F7;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        font-weight: 400;
-        padding-bottom: 80px;
-    }
-
-    h1, h2, h3, h4, h5, h6, .card-title, .hero-name, .navbar-name {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 600;
-    }
-
-    .profile-wrapper {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 40px 24px;
-    }
-
-    /* Header Hero */
-    .profile-hero {
-        background: white;
-        border-radius: 20px;
-        padding: 48px;
-        margin-bottom: 24px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-
-    .hero-top {
-        display: grid;
-        grid-template-columns: 160px 1fr;
-        gap: 40px;
-        align-items: start;
-    }
-
-    .hero-avatar {
-        width: 160px;
-        height: 160px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 5px solid #F7F7F7;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-    }
-
-    .hero-avatar-placeholder {
-        width: 160px;
-        height: 160px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 64px;
-        color: white;
-        font-weight: 700;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-    }
-
-    .hero-main {
-        min-width: 0;
-    }
-
-    .verified-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
-        color: #065F46;
-        padding: 8px 16px;
-        border-radius: 24px;
-        font-size: 14px;
-        font-weight: 700;
-        margin-bottom: 16px;
-        letter-spacing: -0.3px;
-    }
-
-    .hero-name {
-        font-size: 42px;
-        font-weight: 800;
-        color: #111;
-        margin: 0 0 8px 0;
-        letter-spacing: -1.5px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-
-    .star-badge {
-        background: linear-gradient(135deg, #FCD34D 0%, #F59E0B 100%);
-        color: #78350F;
-        padding: 8px 20px;
-        border-radius: 24px;
-        font-size: 15px;
-        font-weight: 800;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        letter-spacing: -0.3px;
-    }
-
-    .hero-location {
-        font-size: 17px;
-        color: #6B7280;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 32px;
-        font-weight: 500;
-    }
-
-    .hero-stats {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-        gap: 24px;
-        padding: 28px 0;
-        border-top: 2px solid #F3F4F6;
-        margin-top: 28px;
-    }
-
-    .stat-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .stat-icon {
-        font-size: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .stat-icon svg {
-        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
-    }
-
-    .stat-content {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .stat-value {
-        font-size: 22px;
-        font-weight: 800;
-        color: #111;
-        letter-spacing: -0.5px;
-    }
-
-    .stat-label {
-        font-size: 13px;
-        color: #6B7280;
-        font-weight: 500;
-        margin-top: 2px;
-    }
-
-    /* Grid de contenido */
-    .content-grid {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 24px;
-    }
-
-    .main-content, .sidebar {
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
-    }
-
-    .card {
-        background: white;
-        border-radius: 20px;
-        padding: 36px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-
-    .card-title {
-        font-size: 24px;
-        font-weight: 800;
-        color: #111;
-        margin: 0 0 24px 0;
-        letter-spacing: -0.5px;
-    }
-
-    /* Galería */
-    .photos-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-    }
-
-    .photo-item {
-        aspect-ratio: 1;
-        border-radius: 16px;
-        overflow: hidden;
-        cursor: pointer;
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .photo-item:hover {
-        transform: scale(1.03);
-    }
-
-    .photo-item img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    /* Servicios */
-    .services-list {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .service-card {
-        border: 2px solid #F3F4F6;
-        border-radius: 16px;
-        padding: 24px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .service-card:hover {
-        border-color: #111;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-        transform: translateY(-2px);
-    }
-
-    .service-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: start;
-        margin-bottom: 12px;
-    }
-
-    .service-title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 20px;
-        font-weight: 700;
-        color: #111;
-        letter-spacing: -0.3px;
-    }
-
-    .service-icon-svg {
-        width: 28px;
-        height: 28px;
-        stroke: #111;
-        fill: none;
-        stroke-width: 2;
-        flex-shrink: 0;
-    }
-
-    .service-price {
-        font-size: 24px;
-        font-weight: 800;
-        color: #111;
-        letter-spacing: -0.5px;
-    }
-
-    .service-brief {
-        color: #6B7280;
-        font-size: 15px;
-        line-height: 1.6;
-        font-weight: 500;
-        margin-bottom: 12px;
-    }
-    
-    .service-details {
-        color: #6B7280;
-        font-size: 14px;
-        line-height: 1.8;
-        margin-top: 12px;
-        padding-top: 16px;
-        border-top: 1px solid #F3F4F6;
-        max-height: 0;
-        overflow: hidden;
-        opacity: 0;
-        transition: all 0.3s ease-in-out;
-    }
-    
-    .service-details.expanded {
-        max-height: 1000px;
-        opacity: 1;
-    }
-    
-    .service-detail-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 0;
-    }
-    
-    .service-detail-item svg {
-        flex-shrink: 0;
-    }
-    
-    .btn-toggle-details {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #F3F4F6;
-        border: none;
-        padding: 8px 16px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #111;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-    
-    .btn-toggle-details:hover {
-        background: #E5E7EB;
-        transform: translateY(-1px);
-    }
-    
-    .btn-toggle-details svg {
-        width: 16px;
-        height: 16px;
-        transition: transform 0.3s;
-    }
-    
-    .btn-toggle-details.expanded svg {
-        transform: rotate(180deg);
-    }
-
-    /* Mascotas */
-    .pets-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 20px;
-    }
-
-    .pet-card {
-        text-align: center;
-        padding: 20px;
-        border: 2px solid #F3F4F6;
-        border-radius: 16px;
-        transition: all 0.3s;
-    }
-
-    .pet-card:hover {
-        border-color: #111;
-        transform: translateY(-4px);
-    }
-
-    .pet-emoji {
-        font-size: 56px;
-        margin-bottom: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .pet-emoji svg {
-        filter: drop-shadow(0 2px 8px rgba(0,0,0,0.1));
-    }
-
-    .pet-name {
-        font-size: 18px;
-        font-weight: 700;
-        color: #111;
-        margin-bottom: 6px;
-        letter-spacing: -0.3px;
-    }
-
-    .pet-breed {
-        font-size: 14px;
-        color: #6B7280;
-        font-weight: 500;
-    }
-
-    /* Sidebar */
-    .info-list {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .info-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-bottom: 20px;
-        border-bottom: 2px solid #F3F4F6;
-    }
-
-    .info-row:last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-    }
-
-    .info-label {
-        font-size: 15px;
-        color: #6B7280;
-        font-weight: 500;
-    }
-
-    .info-value {
-        font-size: 17px;
-        font-weight: 700;
-        color: #111;
-        letter-spacing: -0.3px;
-    }
-
-    /* Descripción */
-    .description-text {
-        font-size: 17px;
-        line-height: 1.8;
-        color: #374151;
-        font-weight: 400;
-    }
-
-    /* Mapa */
-    .map-container {
-        width: 100%;
-        height: 300px;
-        border-radius: 16px;
-        overflow: hidden;
-        background: #F3F4F6;
-        position: relative;
-    }
-
-    #map {
-        width: 100%;
-        height: 100%;
-        border-radius: 16px;
-    }
-
-    .map-placeholder {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #6B7280;
-        font-size: 15px;
-        font-weight: 500;
-        height: 100%;
-    }
-
-    #map {
-        width: 100%;
-        height: 100%;
-    }
-
-    .map-label {
-        position: absolute;
-        bottom: 12px;
-        left: 12px;
-        background: rgba(255, 255, 255, 0.95);
-        padding: 8px 16px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #111;
-        z-index: 1000;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-
-    /* Calendario */
-    .calendar-container {
-        padding: 0;
-    }
-
-    .calendar-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 20px 24px;
-        border-bottom: 2px solid #F3F4F6;
-    }
-
-    .calendar-month {
-        font-size: 18px;
-        font-weight: 700;
-        color: #111;
-    }
-
-    .calendar-nav {
-        display: flex;
-        gap: 8px;
-    }
-
-    .calendar-nav button {
-        background: #F3F4F6;
-        border: none;
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-        transition: all 0.2s;
-    }
-
-    .calendar-nav button:hover {
-        background: #E5E7EB;
-    }
-
-    .calendar-grid {
-        padding: 20px 24px;
-    }
-
-    .weekdays {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 8px;
-        margin-bottom: 8px;
-    }
-
-    .weekday {
-        text-align: center;
-        font-size: 12px;
-        font-weight: 600;
-        color: #6B7280;
-        padding: 8px 0;
-    }
-
-    .days-grid {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 4px;
-    }
-
-    .calendar-day {
-        aspect-ratio: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 500;
-        cursor: default;
-        transition: all 0.2s;
-    }
-
-    .calendar-day.other-month {
-        color: #D1D5DB;
-    }
-
-    .calendar-day.today {
-        background: #DBEAFE;
-        color: #1E40AF;
-        font-weight: 700;
-    }
-
-    .calendar-day.blocked {
-        background: #F3F4F6;
-        color: #9CA3AF;
-        text-decoration: line-through;
-        cursor: not-allowed;
-    }
-
-    .calendar-day.available {
-        background: white;
-        color: #111;
-        cursor: pointer;
-    }
-
-    .calendar-day.available:hover {
-        background: #FEF2F2;
-        color: #DC2626;
-    }
-    
-    .calendar-day.selected-start,
-    .calendar-day.selected-end {
-        background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
-        color: white !important;
-        font-weight: 600;
-        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
-    }
-    
-    .calendar-day.in-range {
-        background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%) !important;
-        color: #DC2626 !important;
-        font-weight: 500;
-    }
-    
-    .calendar-day.selected-start.selected-end {
-        background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
-    }
-
-    .calendar-legend {
-        padding: 16px 24px;
-        border-top: 2px solid #F3F4F6;
-        display: flex;
-        gap: 20px;
-        font-size: 13px;
-    }
-
-    .legend-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .legend-box {
-        width: 16px;
-        height: 16px;
-        border-radius: 4px;
-    }
-
-    .legend-box.available {
-        background: white;
-        border: 2px solid #E5E7EB;
-    }
-
-    .legend-box.blocked {
-        background: #F3F4F6;
-    }
-
-    /* Navbar inferior fijo */
-    .bottom-navbar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        background: white;
-        border-top: 2px solid #F3F4F6;
-        padding: 16px 24px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        z-index: 1000;
-        box-shadow: 0 -4px 24px rgba(0,0,0,0.08);
-    }
-
-    .navbar-left {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-    }
-
-    .navbar-avatar {
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #F3F4F6;
-    }
-
-    .navbar-avatar-placeholder {
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        color: white;
-        font-weight: 700;
-    }
-
-    .navbar-info {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .navbar-name {
-        font-size: 16px;
-        font-weight: 700;
-        color: #111;
-        letter-spacing: -0.3px;
-    }
-
-    .navbar-price {
-        font-size: 14px;
-        color: #6B7280;
-        font-weight: 600;
-    }
-
-    .btn-reservar {
-        background: linear-gradient(135deg, #111 0%, #000 100%);
-        color: white;
-        border: none;
-        padding: 14px 40px;
-        border-radius: 12px;
-        font-size: 16px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        text-decoration: none;
-        display: inline-block;
-        letter-spacing: -0.3px;
-    }
-
-    .btn-reservar:hover {
-        transform: scale(1.05);
-        box-shadow: 0 12px 32px rgba(0,0,0,0.2);
-        color: white;
-    }
-
-    /* Reseñas */
-    .reviews-empty {
-        text-align: center;
-        padding: 48px 20px;
-        color: #9CA3AF;
-    }
-
-    /* Ocultar footer */
-    footer {
-        display: none !important;
-    }
-
-    /* Responsive */
-    @media (max-width: 968px) {
-        .profile-wrapper {
-            padding: 20px 16px;
-            padding-bottom: 100px; /* Espacio para la navbar inferior */
-        }
-        
-        .profile-hero {
-            padding: 24px 20px;
-            border-radius: 16px;
-        }
-        
-        .content-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .hero-top {
-            grid-template-columns: 1fr;
-            text-align: center;
-            gap: 24px;
-        }
-
-        .hero-avatar, .hero-avatar-placeholder {
-            width: 120px;
-            height: 120px;
-            margin: 0 auto;
-            font-size: 48px;
-        }
-        
-        .hero-name {
-            font-size: 28px;
-            justify-content: center;
-            flex-direction: column;
-            gap: 8px;
-            letter-spacing: -0.5px;
-        }
-        
-        .star-badge {
-            font-size: 12px;
-            padding: 6px 12px;
-        }
-        
-        .verified-badge {
-            font-size: 12px;
-            padding: 6px 12px;
-        }
-        
-        .hero-location {
-            font-size: 14px;
-            justify-content: center;
-        }
-
-        .hero-stats {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
-        
-        .stat-item {
-            padding: 12px;
-        }
-        
-        .stat-icon svg {
-            width: 24px;
-            height: 24px;
-        }
-        
-        .stat-value {
-            font-size: 20px;
-        }
-        
-        .stat-label {
-            font-size: 11px;
-        }
-        
-        .section-card {
-            padding: 20px 16px;
-            border-radius: 16px;
-        }
-        
-        .section-title {
-            font-size: 18px;
-        }
-        
-        .capability-item {
-            padding: 12px;
-            font-size: 13px;
-        }
-        
-        .capability-icon {
-            width: 36px;
-            height: 36px;
-        }
-        
-        .capability-icon svg {
-            width: 18px;
-            height: 18px;
-        }
-        
-        .services-grid {
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-        
-        .service-card {
-            padding: 16px;
-        }
-        
-        .service-name {
-            font-size: 15px;
-        }
-        
-        .service-price {
-            font-size: 20px;
-        }
-        
-        .review-card {
-            padding: 16px;
-        }
-        
-        .reviewer-name {
-            font-size: 14px;
-        }
-        
-        /* Bottom Navbar Mobile Optimizado */
-        .bottom-navbar {
-            padding: 12px 16px;
-            border-top: 1px solid #E5E5E5;
-            box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
-        }
-        
-        .navbar-left {
-            gap: 12px;
-        }
-        
-        .navbar-avatar,
-        .navbar-avatar-placeholder {
-            width: 40px;
-            height: 40px;
-            font-size: 16px;
-            border-width: 1px;
-        }
-        
-        .navbar-name {
-            font-size: 14px;
-            line-height: 1.2;
-        }
-        
-        .navbar-price {
-            font-size: 12px;
-            line-height: 1.2;
-        }
-        
-        .btn-reservar {
-            padding: 10px 20px;
-            font-size: 14px;
-            border-radius: 8px;
-        }
-    }
-    
-    /* Mobile muy pequeño */
-    @media (max-width: 480px) {
-        .profile-wrapper {
-            padding: 16px 12px;
-            padding-bottom: 90px;
-        }
-        
-        .bottom-navbar {
-            padding: 10px 12px;
-            flex-wrap: nowrap;
-        }
-        
-        .navbar-left {
-            gap: 10px;
-            flex: 1;
-            min-width: 0;
-        }
-        
-        .navbar-avatar,
-        .navbar-avatar-placeholder {
-            width: 36px;
-            height: 36px;
-            font-size: 14px;
-            flex-shrink: 0;
-        }
-        
-        .navbar-info {
-            min-width: 0;
-            overflow: hidden;
-        }
-        
-        .navbar-name {
-            font-size: 13px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        
-        .navbar-price {
-            font-size: 11px;
-            white-space: nowrap;
-        }
-        
-        .btn-reservar {
-            padding: 8px 16px;
-            font-size: 13px;
-            border-radius: 6px;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        
-        .hero-name {
-            font-size: 24px;
-        }
-        
-        .section-title {
-            font-size: 16px;
-        }
-    }
-        
-        .review-text {
-            font-size: 13px;
-        }
-        
-        #map {
-            height: 300px;
-            border-radius: 12px;
-        }
-    }
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="profile-wrapper">
-    <!-- Hero Section -->
-    <div class="profile-hero">
-        <div class="hero-top">
-            <!-- Avatar -->
-            <div>
-                {% if progreso.user.userprofile.profile_picture %}
-                    <img src="{{ progreso.user.userprofile.profile_picture.url }}" alt="{{ progreso.user.get_full_name }}" class="hero-avatar">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ progreso.user.get_full_name|default:"Cuidador" }} · ABCPet</title>
+    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},amber:'#FFB400'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <style>
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
+        body{background:#fff;color:#181423}a{text-decoration:none}
+        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}.btn-grad:hover{filter:brightness(1.05);box-shadow:0 14px 34px -10px rgba(225,29,72,.6)}
+        .card{background:#fff;border:1px solid #ececf1;border-radius:20px}
+        .chip{display:inline-flex;align-items:center;gap:6px;background:#f4f5f9;border:1px solid #ececf1;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:#4B4658}
+        .sect-t{font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
+        .reveal{opacity:0;transform:translateY(16px);animation:rv .6s cubic-bezier(.2,.8,.2,1) forwards}@keyframes rv{to{opacity:1;transform:none}}
+        ::selection{background:#FF385C;color:#fff}
+        .leaflet-container{border-radius:16px}
+    </style>
+</head>
+<body>
+
+    <!-- TOPBAR -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-[#ececf1]">
+        <div class="max-w-6xl mx-auto flex items-center justify-between h-16 px-4 sm:px-6">
+            <div class="flex items-center gap-3">
+                <a href="{% url 'resultados_busqueda' %}" class="w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1] text-ink-soft hover:text-brand hover:border-brand transition"><i class="fas fa-arrow-left"></i></a>
+                <a href="/"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
+            </div>
+            <div class="flex items-center gap-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="hidden sm:inline-flex items-center gap-2 border border-[#e6e8ee] rounded-full px-4 py-2 font-bold text-sm hover:border-brand transition"><i class="fas fa-gauge-high text-brand"></i> Mi panel</a>
+                    <a href="{% url 'mi_perfil' %}" title="Mi perfil" class="w-9 h-9 rounded-full overflow-hidden bg-brand text-white grid place-items-center font-bold text-sm shrink-0">{% if user_profile.profile_picture %}<img src="{{ user_profile.profile_picture.url }}" class="w-full h-full object-cover" alt="">{% else %}{{ user.first_name|first|upper|default:'U' }}{% endif %}</a>
                 {% else %}
-                    <div class="hero-avatar-placeholder">
-                        {{ progreso.user.first_name.0 }}{{ progreso.user.last_name.0 }}
-                    </div>
+                    <a href="{% url 'login' %}" class="text-sm font-semibold text-ink-soft hover:text-brand px-2">Ingresar</a>
+                    <a href="{% url 'signup' %}" class="btn-grad text-white text-sm font-bold px-4 py-2 rounded-full">Crear cuenta</a>
                 {% endif %}
             </div>
-
-            <!-- Info principal -->
-            <div class="hero-main">
-                <div class="verified-badge">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                    Verificado con Antecedentes
-                </div>
-                
-                <h1 class="hero-name">
-                    {{ progreso.user.get_full_name }}
-                    <span class="star-badge">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                        </svg>
-                        SuperAmigo Estrella
-                    </span>
-                </h1>
-                
-                <div class="hero-location">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                        <circle cx="12" cy="10" r="3"></circle>
-                    </svg>
-                    {{ info_basica.comuna }}, {{ info_basica.region }}, Chile
-                </div>
-
-                <!-- Stats en línea -->
-                <div class="hero-stats">
-                    {% if rating_promedio %}
-                    <div class="stat-item">
-                        <div class="stat-icon">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2">
-                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ rating_promedio }}</div>
-                            <div class="stat-label">{{ total_resenas }} reseña{{ total_resenas|pluralize }}</div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    
-                    {% if anos_experiencia %}
-                    <div class="stat-item">
-                        <div class="stat-icon">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"/>
-                                <circle cx="12" cy="12" r="6"/>
-                                <circle cx="12" cy="12" r="2"/>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ anos_experiencia }}+</div>
-                            <div class="stat-label">Años experiencia</div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    
-                    {% if tasa_respuesta %}
-                    <div class="stat-item">
-                        <div class="stat-icon">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2">
-                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ tasa_respuesta }}%</div>
-                            <div class="stat-label">Tasa respuesta</div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    
-                    <div class="stat-item">
-                        <div class="stat-icon">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2">
-                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-value">Rápida</div>
-                            <div class="stat-label">Respuesta</div>
-                        </div>
-                    </div>
-                    
-                    {% for servicio in servicios %}
-                        {% if servicio.acepta_gatos %}
-                        <div class="stat-item">
-                            <div class="stat-icon">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2">
-                                    <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
-                                    <path d="M9 14.5v.5"/>
-                                    <path d="M15 14.5v.5"/>
-                                    <path d="M9.5 12a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z"/>
-                                    <path d="M15.5 12a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0Z"/>
-                                </svg>
-                            </div>
-                            <div class="stat-content">
-                                <div class="stat-value">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#10B981" stroke="none">
-                                        <circle cx="12" cy="12" r="12"/>
-                                        <polyline points="6 12 10 16 18 8" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                    </svg>
-                                </div>
-                                <div class="stat-label">Acepta gatos</div>
-                            </div>
-                        </div>
-                        {% endif %}
-                    {% endfor %}
-                    
-                    {% if servicios %}
-                    <div class="stat-item">
-                        <div class="stat-icon">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2">
-                                <path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"/>
-                                <path d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/>
-                                <path d="M8 14v.5"/>
-                                <path d="M16 14v.5"/>
-                                <path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/>
-                                <path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309m-9.243-6.082A8.801 8.801 0 0 1 12 5c.78 0 1.5.108 2.161.306"/>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-value">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="#10B981" stroke="none">
-                                    <circle cx="12" cy="12" r="12"/>
-                                    <polyline points="6 12 10 16 18 8" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
-                            </div>
-                            <div class="stat-label">Acepta perros</div>
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
         </div>
-    </div>
+    </header>
 
-    <!-- Grid de contenido -->
-    <div class="content-grid">
-        <!-- Columna principal -->
-        <div class="main-content">
-            <!-- Sobre mí -->
-            <div class="card">
-                <h2 class="card-title">Sobre mí</h2>
-                <div class="description-text">
-                    {{ info_basica.descripcion|default:"Este SuperAmigo aún no ha agregado una descripción." }}
-                </div>
-            </div>
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
 
-            <!-- Servicios -->
-            {% if servicios %}
-            <div class="card">
-                <h2 class="card-title">Servicios Disponibles</h2>
-                <div class="services-list">
-                    {% for servicio in servicios %}
-                    <div class="service-card">
-                        <div class="service-header">
-                            <div class="service-title">
-                                <!-- Ícono SVG moderno según tipo de servicio -->
-                                {% if servicio.tipo == 'hospedaje' %}
-                                <svg class="service-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                                </svg>
-                                {% elif servicio.tipo == 'cuidado_casa' %}
-                                <svg class="service-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                                </svg>
-                                {% elif servicio.tipo == 'guarderia' %}
-                                <svg class="service-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                {% elif servicio.tipo == 'paseos' %}
-                                <svg class="service-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                                {% else %}
-                                <svg class="service-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                </svg>
-                                {% endif %}
-                                <span>{{ servicio.nombre }}</span>
-                            </div>
-                            <div class="service-price">{{ servicio.precio|format_price_clp }}</div>
-                        </div>
-                        
-                        <div class="service-brief">
-                            {{ servicio.descripcion }}
-                        </div>
-                        
-                        <button class="btn-toggle-details" onclick="toggleServiceDetails(this)">
-                            Ver detalles
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        
-                        <div class="service-details">
-                            {% if servicio.tipo == 'hospedaje' %}
-                                <div class="service-detail-item">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                        <circle cx="12" cy="7" r="4"></circle>
-                                    </svg>
-                                    <span>Acepta hasta {{ servicio.max_mascotas }} mascota{{ servicio.max_mascotas|pluralize }}</span>
-                                </div>
-                                
-                                <div class="service-detail-item">
-                                    {% if servicio.acepta_cachorros %}
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"/>
-                                    </svg>
-                                    <span>Acepta cachorros</span>
-                                    {% else %}
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                                    </svg>
-                                    <span>No acepta cachorros</span>
-                                    {% endif %}
-                                </div>
-                                
-                                <div class="service-detail-item">
-                                    {% if servicio.acepta_gatos %}
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"/>
-                                    </svg>
-                                    <span>Acepta gatos</span>
-                                    {% else %}
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                                    </svg>
-                                    <span>No acepta gatos</span>
-                                    {% endif %}
-                                </div>
-                                
-                                <div class="service-detail-item">
-                                    {% if servicio.tiene_jardin %}
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                                    </svg>
-                                    <span>Tiene jardín/patio</span>
-                                    {% else %}
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                                    </svg>
-                                    <span>No tiene jardín/patio</span>
-                                    {% endif %}
-                                </div>
-                                
-                                {% if servicio.tiene_jardin %}
-                                <div class="service-detail-item">
-                                    {% if servicio.jardin_cercado %}
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                    </svg>
-                                    <span>Jardín cercado</span>
-                                    {% else %}
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                        <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
-                                    </svg>
-                                    <span>Jardín no cercado</span>
-                                    {% endif %}
-                                </div>
-                                {% endif %}
-                                
-                                <div class="service-detail-item" style="font-weight: 600; margin-top: 8px;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <circle cx="12" cy="12" r="6"></circle>
-                                        <circle cx="12" cy="12" r="2"></circle>
-                                    </svg>
-                                    <span>Tamaños aceptados:</span>
-                                </div>
-                                
-                                {% if servicio.tamanos_aceptados.pequeno %}
-                                <div class="service-detail-item" style="padding-left: 24px;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"/>
-                                    </svg>
-                                    <span>Pequeño (0-10kg)</span>
-                                </div>
-                                {% endif %}
-                                
-                                {% if servicio.tamanos_aceptados.mediano %}
-                                <div class="service-detail-item" style="padding-left: 24px;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"/>
-                                    </svg>
-                                    <span>Mediano (11-25kg)</span>
-                                </div>
-                                {% endif %}
-                                
-                                {% if servicio.tamanos_aceptados.grande %}
-                                <div class="service-detail-item" style="padding-left: 24px;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"/>
-                                    </svg>
-                                    <span>Grande (26-40kg)</span>
-                                </div>
-                                {% endif %}
-                                
-                                {% if servicio.tamanos_aceptados.gigante %}
-                                <div class="service-detail-item" style="padding-left: 24px;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="20 6 9 17 4 12"/>
-                                    </svg>
-                                    <span>Gigante (41kg+)</span>
-                                </div>
-                                {% endif %}
-                            {% endif %}
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
-
-            <!-- Galería de fotos -->
+        <!-- GALERÍA -->
+        <div class="reveal">
             {% if fotos_galeria %}
-            <div class="card">
-                <h2 class="card-title">{{ fotos_galeria.count }} Fotos</h2>
-                <div class="photos-grid">
-                    {% for foto in fotos_galeria|slice:":6" %}
-                    <div class="photo-item">
-                        <img src="{{ foto.imagen.url }}" alt="Foto {{ forloop.counter }}">
-                    </div>
-                    {% endfor %}
+            <div class="grid grid-cols-4 grid-rows-2 gap-2 h-[280px] sm:h-[420px] rounded-2xl overflow-hidden">
+                {% for foto in fotos_galeria|slice:":5" %}
+                <div class="{% if forloop.first %}col-span-2 row-span-2{% endif %} bg-[#eef0f6] relative overflow-hidden">
+                    <img src="{{ foto.imagen.url }}" onerror="this.style.opacity=0" class="w-full h-full object-cover hover:scale-105 transition duration-500" alt="">
                 </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="h-[280px] sm:h-[380px] rounded-2xl bg-gradient-to-br from-brand-50 to-[#eef0f6] grid place-items-center">
+                <i class="fas fa-house-user text-6xl text-brand/25"></i>
             </div>
             {% endif %}
+        </div>
 
-            <!-- Mascotas -->
-            {% if mascotas %}
-            <div class="card">
-                <h2 class="card-title">Mis Mascotas</h2>
-                <div class="pets-grid">
-                    {% for mascota in mascotas %}
-                    <div class="pet-card">
-                        <div class="pet-emoji">
-                            {% if mascota.tipo == 'perro' %}
-                                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2">
-                                    <circle cx="11" cy="4" r="2"/>
-                                    <circle cx="18" cy="6" r="2"/>
-                                    <circle cx="20" cy="12" r="2"/>
-                                    <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
-                                </svg>
-                            {% elif mascota.tipo == 'gato' %}
-                                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2">
-                                    <path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/>
-                                    <path d="M9 14.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Z"/>
-                                    <path d="M15 14.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Z"/>
-                                    <path d="M9 18h6"/>
-                                    <path d="M12 18v3"/>
-                                </svg>
-                            {% else %}
-                                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2">
-                                    <circle cx="11" cy="4" r="2"/>
-                                    <circle cx="18" cy="6" r="2"/>
-                                    <circle cx="20" cy="12" r="2"/>
-                                    <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>
-                                </svg>
+        <!-- 2 COLUMNAS -->
+        <div class="grid lg:grid-cols-[1fr_360px] gap-8 mt-8">
+
+            <!-- IZQUIERDA -->
+            <div class="min-w-0">
+                <!-- header perfil -->
+                <div class="reveal">
+                    <div class="flex items-start gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-brand text-white grid place-items-center text-2xl font-extrabold shrink-0 overflow-hidden">
+                            {% if foto_principal %}<img src="{{ foto_principal.imagen.url }}" onerror="this.remove()" class="w-full h-full object-cover" alt="">{% else %}{{ progreso.user.first_name|first|upper }}{% endif %}
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="text-2xl sm:text-3xl font-extrabold">{{ progreso.user.get_full_name|default:"Cuidador ABCPet" }}</h1>
+                            <p class="text-ink-soft mt-0.5">{{ info_basica.titulo_perfil }}</p>
+                            <div class="flex flex-wrap items-center gap-2 mt-3">
+                                <span class="chip !bg-brand-50 !text-brand-dark !border-brand-100"><i class="fas fa-shield-heart"></i> Verificado</span>
+                                <span class="chip"><i class="fas fa-location-dot text-brand"></i> {{ info_basica.comuna }}{% if info_basica.region %}, {{ info_basica.region }}{% endif %}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- stats -->
+                    <div class="grid grid-cols-3 gap-3 mt-6">
+                        <div class="card p-4 text-center">
+                            <div class="text-2xl font-extrabold">{% if total_resenas %}{{ rating_promedio|floatformat:1 }}<span class="text-amber text-lg">★</span>{% else %}Nuevo{% endif %}</div>
+                            <div class="text-xs text-ink-mute font-semibold mt-1">{% if total_resenas %}{{ total_resenas }} reseña{{ total_resenas|pluralize }}{% else %}Sin reseñas aún{% endif %}</div>
+                        </div>
+                        <div class="card p-4 text-center">
+                            <div class="text-2xl font-extrabold">{{ anos_experiencia }}</div>
+                            <div class="text-xs text-ink-mute font-semibold mt-1">Año{{ anos_experiencia|pluralize }} de experiencia</div>
+                        </div>
+                        <div class="card p-4 text-center">
+                            <div class="text-2xl font-extrabold">{{ tasa_respuesta }}%</div>
+                            <div class="text-xs text-ink-mute font-semibold mt-1">Tasa de respuesta</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- sobre -->
+                <div class="mt-8 reveal">
+                    <div class="sect-t"><i class="fas fa-circle-user text-brand"></i> Sobre {{ progreso.user.first_name }}</div>
+                    <p class="text-ink-soft leading-relaxed mt-3 whitespace-pre-line">{{ info_basica.descripcion|default:"Este cuidador aún no agregó una descripción." }}</p>
+                </div>
+
+                <!-- servicios -->
+                <div class="mt-8 reveal">
+                    <div class="sect-t"><i class="fas fa-hand-holding-heart text-brand"></i> Servicios y tarifas</div>
+                    <div class="grid sm:grid-cols-2 gap-4 mt-4">
+                        {% for s in servicios %}
+                        <div class="card p-5">
+                            <div class="flex items-center justify-between">
+                                <div class="font-extrabold text-lg">{{ s.nombre }}</div>
+                                <div class="text-brand font-extrabold">$<span data-price="{{ s.precio|floatformat:0 }}"></span></div>
+                            </div>
+                            <div class="text-sm text-ink-mute">{{ s.descripcion }} · {{ s.unidad }}</div>
+                            {% if s.tipo == 'hospedaje' %}
+                            <div class="flex flex-wrap gap-1.5 mt-3">
+                                {% if s.acepta_gatos %}<span class="chip"><i class="fas fa-cat"></i> Acepta gatos</span>{% endif %}
+                                {% if s.acepta_cachorros %}<span class="chip"><i class="fas fa-paw"></i> Cachorros</span>{% endif %}
+                                {% if s.tiene_jardin %}<span class="chip"><i class="fas fa-tree"></i> Jardín{% if s.jardin_cercado %} cercado{% endif %}</span>{% endif %}
+                                {% if s.max_mascotas %}<span class="chip"><i class="fas fa-layer-group"></i> Hasta {{ s.max_mascotas }}</span>{% endif %}
+                            </div>
                             {% endif %}
                         </div>
-                        <div class="pet-name">{{ mascota.nombre }}</div>
-                        <div class="pet-breed">{{ mascota.raza }}</div>
+                        {% empty %}
+                        <p class="text-ink-soft">Este cuidador aún no publicó servicios.</p>
+                        {% endfor %}
                     </div>
-                    {% endfor %}
                 </div>
-            </div>
-            {% endif %}
 
-            <!-- Reseñas -->
-            <div class="card">
-                <h2 class="card-title">Reseñas</h2>
-                {% if testimonios %}
-                    <!-- Aquí irían las reseñas -->
-                {% else %}
-                    <div class="reviews-empty">
-                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto 16px;">
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                        </svg>
-                        <p style="font-size: 16px; font-weight: 600;">Este SuperAmigo aún no tiene reseñas</p>
+                <!-- mascotas del cuidador -->
+                {% if mascotas %}
+                <div class="mt-8 reveal">
+                    <div class="sect-t"><i class="fas fa-paw text-brand"></i> Las mascotas de {{ progreso.user.first_name }}</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-4">
+                        {% for m in mascotas %}
+                        <div class="card p-4 flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand grid place-items-center"><i class="fas fa-paw"></i></div>
+                            <div class="min-w-0">
+                                <div class="font-bold truncate">{{ m.nombre }}</div>
+                                <div class="text-xs text-ink-mute truncate">{{ m.get_tipo_display }}{% if m.raza %} · {{ m.raza }}{% endif %} · {{ m.edad }} año{{ m.edad|pluralize }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
                     </div>
+                </div>
+                {% endif %}
+
+                <!-- testimonios -->
+                {% if testimonios %}
+                <div class="mt-8 reveal">
+                    <div class="sect-t"><i class="fas fa-quote-left text-brand"></i> Referencias</div>
+                    <div class="grid sm:grid-cols-2 gap-4 mt-4">
+                        {% for t in testimonios %}
+                        <div class="card p-5">
+                            <p class="text-ink-soft leading-relaxed">"{{ t.testimonio }}"</p>
+                            <div class="mt-4 flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-ink text-white grid place-items-center font-bold text-sm">{{ t.nombre_referencia|first|upper }}</div>
+                                <div>
+                                    <div class="font-bold text-sm">{{ t.nombre_referencia }}</div>
+                                    <div class="text-xs text-ink-mute">{{ t.relacion }}{% if t.verificado %} · <span class="text-brand font-semibold">Verificado</span>{% endif %}</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- ubicación -->
+                {% if info_basica.latitude and info_basica.longitude %}
+                <div class="mt-8 reveal">
+                    <div class="sect-t"><i class="fas fa-map-location-dot text-brand"></i> Ubicación aproximada</div>
+                    <p class="text-ink-soft text-sm mt-2">Por privacidad, mostramos solo la zona general en {{ info_basica.comuna }}.</p>
+                    <div id="map" class="h-72 mt-4 border border-[#ececf1]"></div>
+                </div>
                 {% endif %}
             </div>
-        </div>
 
-        <!-- Sidebar -->
-        <div class="sidebar">
-            <!-- Información adicional -->
-            <div class="card">
-                <h2 class="card-title">Información</h2>
-                <div class="info-list">
-                    {% if anos_experiencia %}
-                    <div class="info-row">
-                        <div class="info-label">Experiencia</div>
-                        <div class="info-value">{{ anos_experiencia }}+ años</div>
+            <!-- DERECHA: tarjeta reserva sticky -->
+            <div class="lg:sticky lg:top-24 h-fit reveal">
+                <div class="card p-6 shadow-xl shadow-ink/5">
+                    {% if servicios %}
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-ink-mute text-sm">Desde</span>
+                        <span class="text-3xl font-extrabold">$<span id="precio-min"></span></span>
+                        <span class="text-ink-mute text-sm">CLP</span>
                     </div>
                     {% endif %}
-                    {% if tasa_respuesta %}
-                    <div class="info-row">
-                        <div class="info-label">Tasa de respuesta</div>
-                        <div class="info-value">{{ tasa_respuesta }}%</div>
-                    </div>
-                    {% endif %}
-                    <div class="info-row">
-                        <div class="info-label">Tiempo de respuesta</div>
-                        <div class="info-value">Pocos minutos</div>
-                    </div>
-                    <div class="info-row">
-                        <div class="info-label">Ubicación</div>
-                        <div class="info-value">{{ info_basica.comuna }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Calendario de disponibilidad -->
-            <div class="card calendar-container">
-                <div class="calendar-header">
-                    <h2 class="calendar-month" id="currentMonth"></h2>
-                    <div class="calendar-nav">
-                        <button id="prevMonth">‹</button>
-                        <button id="nextMonth">›</button>
-                    </div>
-                </div>
-                <div class="calendar-grid">
-                    <div class="weekdays">
-                        <div class="weekday">Dom</div>
-                        <div class="weekday">Lun</div>
-                        <div class="weekday">Mar</div>
-                        <div class="weekday">Mié</div>
-                        <div class="weekday">Jue</div>
-                        <div class="weekday">Vie</div>
-                        <div class="weekday">Sáb</div>
-                    </div>
-                    <div class="days-grid" id="calendarDays"></div>
-                </div>
-                <div class="calendar-legend">
-                    <div class="legend-item">
-                        <div class="legend-box available"></div>
-                        <span>Disponible</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-box blocked"></div>
-                        <span>No disponible</span>
-                    </div>
-                </div>
-                
-                <div style="padding: 12px 24px; background: #F0F9FF; border-top: 2px solid #E0F2FE; text-align: center;">
-                    <p style="margin: 0; font-size: 13px; color: #0369A1; font-weight: 500;">
-                        💡 Haz clic en dos fechas para seleccionar un rango y reservar
-                    </p>
-                </div>
-            </div>
-
-            <!-- Disponibilidad -->
-            <div class="card">
-                <h2 class="card-title">Disponibilidad</h2>
-                <div class="info-list">
-                    <div class="info-row">
-                        <div class="info-label">Fines de semana</div>
-                        <div class="info-value">
-                            {% if info_basica.disponible_fines_semana %}
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            {% else %}
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="3">
-                                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                                </svg>
-                            {% endif %}
+                    <div class="mt-5 space-y-2">
+                        {% for s in servicios %}
+                        <div class="flex items-center justify-between text-sm py-2 border-b border-[#f2f3f7] last:border-0">
+                            <span class="font-semibold text-ink">{{ s.nombre }}</span>
+                            <span class="text-ink-soft">$<span data-price="{{ s.precio|floatformat:0 }}"></span> <span class="text-ink-mute text-xs">{{ s.unidad }}</span></span>
                         </div>
+                        {% endfor %}
                     </div>
-                    <div class="info-row">
-                        <div class="info-label">Festivos</div>
-                        <div class="info-value">
-                            {% if info_basica.disponible_festivos %}
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            {% else %}
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="3">
-                                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                                </svg>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Mapa de ubicación -->
-            <div class="card" style="padding: 0; overflow: hidden; position: relative;">
-                <div class="map-container">
-                    <div id="map"></div>
-                    <div class="map-label">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: middle; margin-right: 4px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                            <circle cx="12" cy="10" r="3"/>
-                        </svg>
-                        Zona de servicio: {{ info_basica.comuna }}
+                    <a href="{% url 'solicitar_reserva' progreso.user.id %}" class="btn-grad text-white font-bold w-full py-4 rounded-xl mt-6 flex items-center justify-center gap-2 transition-all"><i class="fas fa-calendar-check"></i> Solicitar reserva</a>
+                    <div class="flex items-center justify-center gap-2 text-xs text-ink-mute mt-3"><i class="fas fa-lock text-teal"></i> Pago protegido con WebPay</div>
+                    <div class="mt-4 pt-4 border-t border-[#f2f3f7] space-y-2 text-sm text-ink-soft">
+                        {% if info_basica.disponible_fines_semana %}<div><i class="fas fa-check text-teal mr-1.5"></i> Disponible fines de semana</div>{% endif %}
+                        {% if info_basica.disponible_festivos %}<div><i class="fas fa-check text-teal mr-1.5"></i> Disponible festivos</div>{% endif %}
+                        <div><i class="fas fa-shield-heart text-brand mr-1.5"></i> Cuidador verificado por ABCPet</div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
+        <div class="h-10"></div>
+    </main>
 
-<!-- Navbar inferior fijo -->
-<div class="bottom-navbar">
-    <div class="navbar-left">
-        {% if progreso.user.userprofile.profile_picture %}
-            <img src="{{ progreso.user.userprofile.profile_picture.url }}" alt="{{ progreso.user.get_full_name }}" class="navbar-avatar">
-        {% else %}
-            <div class="navbar-avatar-placeholder">
-                {{ progreso.user.first_name.0 }}{{ progreso.user.last_name.0 }}
-            </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // precios chilenos
+        document.querySelectorAll('[data-price]').forEach(el=>{const n=parseInt(el.dataset.price||'0',10);el.textContent=isNaN(n)?'':n.toLocaleString('es-CL');});
+        // desde (mínimo)
+        const prices=[...document.querySelectorAll('.card [data-price]')].map(e=>parseInt(e.dataset.price||'0',10)).filter(n=>n>0);
+        const pm=document.getElementById('precio-min'); if(pm&&prices.length) pm.textContent=Math.min(...prices).toLocaleString('es-CL');
+        // mapa ubicación aproximada (círculo, sin pin exacto)
+        {% if info_basica.latitude and info_basica.longitude %}
+        const lat={{ info_basica.latitude }}, lng={{ info_basica.longitude }};
+        const map=L.map('map',{scrollWheelZoom:false,zoomControl:true}).setView([lat,lng],14);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:19}).addTo(map);
+        L.circle([lat,lng],{radius:500,color:'#FF385C',fillColor:'#FF385C',fillOpacity:.15,weight:2}).addTo(map);
         {% endif %}
-        <div class="navbar-info">
-            <div class="navbar-name">{{ progreso.user.get_full_name }}</div>
-            {% if servicios %}
-            <div class="navbar-price">{{ servicios.0.precio|format_price_clp }}</div>
-            {% endif %}
-        </div>
-    </div>
-    <a href="{% url 'solicitar_reserva' progreso.user.id %}" class="btn-reservar">
-        Reservar Ahora
-    </a>
-</div>
-
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCTqY6mupNwC4OOQWVBpAFcAGrAvG_9bwg"></script>
-
-<script>
-// Coordenadas aproximadas de comunas de Chile (centro de la comuna)
-const comunaCoords = {
-    // Región Metropolitana
-    'Santiago': [-33.4489, -70.6693],
-    'Providencia': [-33.4372, -70.6106],
-    'Las Condes': [-33.4177, -70.5827],
-    'Vitacura': [-33.3833, -70.5667],
-    'La Reina': [-33.4450, -70.5400],
-    'Ñuñoa': [-33.4570, -70.5970],
-    'Macul': [-33.4889, -70.5989],
-    'Peñalolén': [-33.4889, -70.5389],
-    'La Florida': [-33.5236, -70.5989],
-    'San Miguel': [-33.4970, -70.6500],
-    'San Joaquín': [-33.4970, -70.6320],
-    'La Cisterna': [-33.5320, -70.6620],
-    'El Bosque': [-33.5620, -70.6770],
-    'Pedro Aguirre Cerda': [-33.4920, -70.6820],
-    'Lo Espejo': [-33.5220, -70.6920],
-    'Estación Central': [-33.4600, -70.6920],
-    'Cerrillos': [-33.5020, -70.7120],
-    'Maipú': [-33.5170, -70.7670],
-    'Quinta Normal': [-33.4370, -70.7020],
-    'Pudahuel': [-33.4420, -70.7570],
-    'Renca': [-33.4070, -70.7120],
-    'Quilicura': [-33.3620, -70.7320],
-    'Conchalí': [-33.3870, -70.6720],
-    'Huechuraba': [-33.3670, -70.6370],
-    'Recoleta': [-33.4170, -70.6370],
-    'Independencia': [-33.4270, -70.6570],
-    'La Granja': [-33.5370, -70.6220],
-    'San Ramón': [-33.5370, -70.6420],
-    'La Pintana': [-33.5920, -70.6420],
-    'Puente Alto': [-33.6120, -70.5770],
-    'Pirque': [-33.6670, -70.5920],
-    'San José de Maipo': [-33.6420, -70.3520],
-    'Colina': [-33.2070, -70.6770],
-    'Lampa': [-33.2870, -70.8820],
-    'Til Til': [-33.0920, -70.9320],
-    'San Bernardo': [-33.5920, -70.7070],
-    'Buin': [-33.7320, -70.7420],
-    'Paine': [-33.8120, -70.7420],
-    'Melipilla': [-33.6870, -71.2170],
-    'Alhué': [-34.0320, -71.0820],
-    'Curacaví': [-33.4020, -71.1370],
-    'María Pinto': [-33.5170, -71.1320],
-    'San Pedro': [-33.8920, -71.4620],
-    'Talagante': [-33.6620, -70.9270],
-    'El Monte': [-33.6820, -71.0070],
-    'Isla de Maipo': [-33.7520, -70.9070],
-    'Padre Hurtado': [-33.5620, -70.8270],
-    'Peñaflor': [-33.6070, -70.8870],
-    // Valparaíso
-    'Valparaíso': [-33.0472, -71.6127],
-    'Viña del Mar': [-33.0245, -71.5518],
-    'Concón': [-32.9253, -71.5218],
-    'Quilpué': [-33.0472, -71.4427],
-    'Villa Alemana': [-33.0472, -71.3727],
-    'Casablanca': [-33.3172, -71.4127],
-    'Quillota': [-32.8853, -71.2518],
-    'La Calera': [-32.7853, -71.2018],
-    'Hijuelas': [-32.8153, -71.1618],
-    'La Cruz': [-32.8253, -71.2318],
-    'Nogales': [-32.7253, -71.2118],
-    'Limache': [-33.0172, -71.2618],
-    'Olmué': [-33.0172, -71.2018],
-    'San Antonio': [-33.5972, -71.6127],
-    'Cartagena': [-33.5472, -71.6027],
-    'El Quisco': [-33.3972, -71.6927],
-    'El Tabo': [-33.4472, -71.6627],
-    'Algarrobo': [-33.3672, -71.6727],
-    'San Felipe': [-32.7503, -70.7253],
-    'Los Andes': [-32.8353, -70.5953],
-    'Calle Larga': [-32.8653, -70.6353],
-    'Rinconada': [-32.8353, -70.6853],
-    'Santa María': [-32.7503, -70.6553],
-    // Otras regiones principales
-    'Arica': [-18.4746, -70.2979],
-    'Iquique': [-20.2307, -70.1355],
-    'Antofagasta': [-23.6509, -70.3975],
-    'Calama': [-22.4663, -68.9241],
-    'Copiapó': [-27.3668, -70.3323],
-    'La Serena': [-29.9027, -71.2519],
-    'Coquimbo': [-29.9533, -71.3436],
-    'Rancagua': [-34.1708, -70.7407],
-    'Talca': [-35.4264, -71.6554],
-    'Curicó': [-34.9831, -71.2394],
-    'Linares': [-35.8475, -71.5978],
-    'Chillán': [-36.6067, -72.1034],
-    'Concepción': [-36.8201, -73.0444],
-    'Talcahuano': [-36.7249, -73.1167],
-    'Los Angeles': [-37.4689, -72.3527],
-    'Temuco': [-38.7359, -72.5904],
-    'Valdivia': [-39.8142, -73.2459],
-    'Osorno': [-40.5742, -73.1317],
-    'Puerto Montt': [-41.4693, -72.9424],
-    'Castro': [-42.4827, -73.7622],
-    'Coyhaique': [-45.5752, -72.0662],
-    'Punta Arenas': [-53.1638, -70.9171]
-};
-
-// Inicializar mapa
-const comuna = '{{ info_basica.comuna }}';
-const coords = comunaCoords[comuna] || [-33.4489, -70.6693]; // Default: Santiago
-
-// Crear mapa de Google Maps
-const map = new google.maps.Map(document.getElementById('map'), {
-    center: { lat: coords[0], lng: coords[1] },
-    zoom: 12,
-    disableDefaultUI: true,
-    zoomControl: false,
-    scrollwheel: false,
-    gestureHandling: 'none',
-    styles: [
-        {
-            featureType: 'all',
-            elementType: 'geometry',
-            stylers: [{ color: '#f5f5f5' }]
-        },
-        {
-            featureType: 'water',
-            elementType: 'geometry',
-            stylers: [{ color: '#e9e9e9' }]
-        },
-        {
-            featureType: 'water',
-            elementType: 'labels.text.fill',
-            stylers: [{ color: '#9e9e9e' }]
-        },
-        {
-            featureType: 'road',
-            elementType: 'geometry',
-            stylers: [{ color: '#ffffff' }]
-        },
-        {
-            featureType: 'road.arterial',
-            elementType: 'labels.text.fill',
-            stylers: [{ color: '#757575' }]
-        },
-        {
-            featureType: 'road.highway',
-            elementType: 'geometry',
-            stylers: [{ color: '#dadada' }]
-        },
-        {
-            featureType: 'poi',
-            elementType: 'geometry',
-            stylers: [{ color: '#eeeeee' }]
-        },
-        {
-            featureType: 'poi.park',
-            elementType: 'geometry',
-            stylers: [{ color: '#e5e5e5' }]
-        },
-        {
-            featureType: 'transit',
-            elementType: 'geometry',
-            stylers: [{ color: '#eeeeee' }]
-        }
-    ]
-});
-
-// Círculo de 5km (radio de servicio)
-const radiusKm = 5;
-const serviceCircle = new google.maps.Circle({
-    strokeColor: '#667eea',
-    strokeOpacity: 0.6,
-    strokeWeight: 2,
-    fillColor: '#667eea',
-    fillOpacity: 0.15,
-    map: map,
-    center: { lat: coords[0], lng: coords[1] },
-    radius: radiusKm * 1000 // en metros
-});
-
-// Círculos adicionales para efecto degradado
-new google.maps.Circle({
-    strokeOpacity: 0,
-    fillColor: '#667eea',
-    fillOpacity: 0.25,
-    map: map,
-    center: { lat: coords[0], lng: coords[1] },
-    radius: 3500
-});
-
-new google.maps.Circle({
-    strokeOpacity: 0,
-    fillColor: '#667eea',
-    fillOpacity: 0.35,
-    map: map,
-    center: { lat: coords[0], lng: coords[1] },
-    radius: 2000
-});
-
-// Marcador central personalizado
-const marker = new google.maps.Marker({
-    position: { lat: coords[0], lng: coords[1] },
-    map: map,
-    icon: {
-        path: google.maps.SymbolPath.CIRCLE,
-        scale: 10,
-        fillColor: '#667eea',
-        fillOpacity: 1,
-        strokeColor: '#ffffff',
-        strokeWeight: 3
-    }
-});
-</script>
-
-<script>
-// Calendario de disponibilidad con selección de rango
-const blockedDates = {{ dias_bloqueados_json|safe }};
-let currentDate = new Date();
-let selectedStartDate = null;
-let selectedEndDate = null;
-
-const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-];
-
-function renderCalendar(year, month) {
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const prevLastDay = new Date(year, month, 0);
-    
-    const firstDayIndex = firstDay.getDay();
-    const lastDayIndex = lastDay.getDay();
-    const nextDays = 7 - lastDayIndex - 1;
-    
-    const prevDays = firstDayIndex;
-    
-    document.getElementById('currentMonth').textContent = `${monthNames[month]} ${year}`;
-    
-    let days = '';
-    
-    // Días del mes anterior
-    for (let x = prevDays; x > 0; x--) {
-        const day = prevLastDay.getDate() - x + 1;
-        days += `<div class="calendar-day other-month">${day}</div>`;
-    }
-    
-    // Días del mes actual
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    
-    for (let i = 1; i <= lastDay.getDate(); i++) {
-        const currentDateObj = new Date(year, month, i);
-        currentDateObj.setHours(0, 0, 0, 0);
-        
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-        const isToday = today.getDate() === i && today.getMonth() === month && today.getFullYear() === year;
-        const isBlocked = blockedDates.includes(dateStr);
-        const isPast = currentDateObj < today;
-        
-        let className = 'calendar-day';
-        if (isToday) className += ' today';
-        if (isBlocked || isPast) {
-            className += ' blocked';
-        } else {
-            className += ' available';
-            
-            // Marcar fechas seleccionadas
-            if (selectedStartDate && currentDateObj.getTime() === selectedStartDate.getTime()) {
-                className += ' selected-start';
-            }
-            if (selectedEndDate && currentDateObj.getTime() === selectedEndDate.getTime()) {
-                className += ' selected-end';
-            }
-            // Marcar días en el rango
-            if (selectedStartDate && selectedEndDate && 
-                currentDateObj > selectedStartDate && currentDateObj < selectedEndDate) {
-                className += ' in-range';
-            }
-        }
-        
-        days += `<div class="${className}" data-date="${dateStr}" data-timestamp="${currentDateObj.getTime()}">${i}</div>`;
-    }
-    
-    // Días del próximo mes
-    for (let j = 1; j <= nextDays; j++) {
-        days += `<div class="calendar-day other-month">${j}</div>`;
-    }
-    
-    document.getElementById('calendarDays').innerHTML = days;
-    
-    // Agregar event listeners a los días disponibles
-    document.querySelectorAll('.calendar-day.available').forEach(day => {
-        day.addEventListener('click', handleDayClick);
-    });
-}
-
-function handleDayClick(e) {
-    const clickedDate = new Date(parseInt(e.target.dataset.timestamp));
-    
-    // Si no hay fecha de inicio o ya hay rango completo, iniciar nueva selección
-    if (!selectedStartDate || (selectedStartDate && selectedEndDate)) {
-        selectedStartDate = clickedDate;
-        selectedEndDate = null;
-    } else {
-        // Ya hay fecha de inicio, establecer fecha de fin
-        if (clickedDate < selectedStartDate) {
-            // Si la fecha clickeada es anterior, intercambiar
-            selectedEndDate = selectedStartDate;
-            selectedStartDate = clickedDate;
-        } else {
-            selectedEndDate = clickedDate;
-        }
-        
-        // Redirigir a la página de solicitud con las fechas
-        const startStr = selectedStartDate.toISOString().split('T')[0];
-        const endStr = selectedEndDate.toISOString().split('T')[0];
-        window.location.href = `/host/{{ progreso.user.id }}/solicitar/?fecha_inicio=${startStr}&fecha_fin=${endStr}`;
-    }
-    
-    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
-}
-
-document.getElementById('prevMonth').addEventListener('click', () => {
-    currentDate.setMonth(currentDate.getMonth() - 1);
-    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
-});
-
-document.getElementById('nextMonth').addEventListener('click', () => {
-    currentDate.setMonth(currentDate.getMonth() - 1);
-    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
-});
-
-document.getElementById('nextMonth').addEventListener('click', () => {
-    currentDate.setMonth(currentDate.getMonth() + 1);
-    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
-});
-
-// Renderizar calendario inicial
-renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
-
-// Toggle de detalles de servicios
-function toggleServiceDetails(button) {
-    const serviceCard = button.closest('.service-card');
-    const detailsDiv = serviceCard.querySelector('.service-details');
-    
-    // Toggle expanded class
-    detailsDiv.classList.toggle('expanded');
-    button.classList.toggle('expanded');
-    
-    // Cambiar texto del botón
-    if (detailsDiv.classList.contains('expanded')) {
-        button.childNodes[0].textContent = 'Ocultar detalles ';
-    } else {
-        button.childNodes[0].textContent = 'Ver detalles ';
-    }
-}
-</script>
-{% endblock %}
+    </script>
+</body>
+</html>
