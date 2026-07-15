@@ -95,7 +95,7 @@
                             <div class="text-xs text-ink-mute font-semibold mt-1">Año{{ anos_experiencia|pluralize }} de experiencia</div>
                         </div>
                         <div class="card p-4 text-center">
-                            <div class="text-2xl font-extrabold">{{ tasa_respuesta }}%</div>
+                            <div class="text-2xl font-extrabold">{{ tasa_respuesta|default_if_none:100 }}%</div>
                             <div class="text-xs text-ink-mute font-semibold mt-1">Tasa de respuesta</div>
                         </div>
                     </div>
@@ -140,7 +140,7 @@
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-4">
                         {% for m in mascotas %}
                         <div class="card p-4 flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand grid place-items-center"><i class="fas fa-paw"></i></div>
+                            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand grid place-items-center overflow-hidden shrink-0">{% if m.foto %}<img src="{{ m.foto.url }}" onerror="this.remove()" class="w-full h-full object-cover" alt="">{% else %}<i class="fas fa-paw"></i>{% endif %}</div>
                             <div class="min-w-0">
                                 <div class="font-bold truncate">{{ m.nombre }}</div>
                                 <div class="text-xs text-ink-mute truncate">{{ m.get_tipo_display }}{% if m.raza %} · {{ m.raza }}{% endif %} · {{ m.edad }} año{{ m.edad|pluralize }}</div>
