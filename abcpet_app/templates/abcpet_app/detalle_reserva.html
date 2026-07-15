@@ -81,6 +81,10 @@
     .message-bubble.failed .message-bubble-time{color:#b91c1c;opacity:1}
     .message-bubble.new-in{animation:bubbleIn .18s ease-out}
     @keyframes bubbleIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .chat-empty{margin:auto;text-align:center;color:var(--mute);padding:20px}
+    .chat-empty i{font-size:34px;color:#d7dae2;display:block;margin-bottom:10px}
+    .chat-empty p{font-weight:800;color:var(--soft);margin:0 0 2px}
+    .chat-empty span{font-size:13px}
 
     .typing-indicator{display:flex;align-items:flex-end;gap:9px;padding:2px 20px 8px}
     .typing-avatar{width:30px;height:30px;border-radius:50%;background:var(--grad-brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;flex-shrink:0}
@@ -333,12 +337,21 @@
         </div>
         
         <div class="chat-messages" id="chatMessages">
+            {% if solicitud.mensaje_cliente %}
             <div class="message-bubble received">
                 <strong>Solicitud de reserva:</strong><br>
                 {{ solicitud.mensaje_cliente|linebreaks }}
-                <span class="message-bubble-time">{{ solicitud.fecha_solicitud|date:"d M Y, H:i" }}</span>
+                <span class="message-bubble-time">{{ solicitud.fecha_creacion|date:"d M Y, H:i" }}</span>
             </div>
-            
+            {% endif %}
+            {% if not solicitud.mensaje_cliente and not mensajes %}
+            <div id="chatEmpty" class="chat-empty">
+                <i class="fas fa-comments"></i>
+                <p>Aún no hay mensajes</p>
+                <span>Escribe para iniciar la conversación</span>
+            </div>
+            {% endif %}
+
             {% for mensaje in mensajes %}
             <div class="message-bubble {% if mensaje.remitente == request.user %}sent{% else %}received{% endif %}" data-message-id="{{ mensaje.id }}">
                 {{ mensaje.contenido|linebreaks }}
@@ -1131,6 +1144,8 @@ window.enviarMensaje = function() {
     if (!csrfInput) { console.error('No se encontró CSRF token'); return false; }
 
     var chat = document.getElementById('chatMessages');
+    var vacio = document.getElementById('chatEmpty');
+    if (vacio) vacio.remove();
 
     // 1) Pintar la burbuja de inmediato (optimista)
     var burbuja = document.createElement('div');
@@ -1301,6 +1316,8 @@ function cargarNuevosMensajes() {
 
                 if (!mensajesCargados.has(msgKey)) {
                     mensajesCargados.add(msgKey);
+                    var vacio = document.getElementById('chatEmpty');
+                    if (vacio) vacio.remove();
                     var div = document.createElement('div');
                     div.className = 'message-bubble new-in ' + (msg.es_mio ? 'sent' : 'received');
                     div.dataset.messageId = msg.id;
