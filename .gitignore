@@ -91,3 +91,9 @@ npm-debug.log.venv/
 AWS_CREDENTIALS_PRIVATE.md
 *.pem
 *.key
+
+# Entornos virtuales locales (no versionar)
+myenv/
+nuevo_env/
+abcpetproject_env/
+abcpet_app/nuevo_env/
