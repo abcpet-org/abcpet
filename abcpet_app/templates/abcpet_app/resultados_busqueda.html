@@ -9,6 +9,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <link rel="stylesheet" href="{% static 'abcpet_app/css/abc-map.css' %}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
@@ -30,6 +33,7 @@
         .leaflet-popup-content-wrapper{border-radius:16px;padding:0;overflow:hidden}
         .leaflet-popup-content{margin:0;width:230px!important}
         ::selection{background:#FF385C;color:#fff}
+        [hidden]{display:none!important}
     </style>
 </head>
 <body class="flex flex-col bg-white">
@@ -116,9 +120,9 @@
                 <div class="grid sm:grid-cols-2 gap-5 mt-6">
                     {% for r in resultados %}
                     <a href="{% url 'perfil_superamigo' r.user_id %}" class="hcard block bg-white border border-[#ececf1] rounded-2xl overflow-hidden" data-id="{{ r.user_id }}">
-                        <div class="relative h-44 bg-gradient-to-br from-brand-50 to-[#eef0f6] grid place-items-center">
-                            <i class="fas fa-user-nurse text-4xl text-brand/25"></i>
-                            {% if r.foto_url %}<img src="{{ r.foto_url }}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" style="object-position:center 28%" alt="{{ r.nombre }}">{% endif %}
+                        <div class="relative h-44 grid place-items-center overflow-hidden bg-gradient-to-br from-brand-50 to-[#eef0f6]" data-av="{{ r.user_id }}" data-nombre="{{ r.nombre }}">
+                            <i class="fas fa-paw absolute -right-4 -bottom-6 text-white/20 text-[110px] rotate-12"></i>
+                            <span class="av-ini w-16 h-16 rounded-full bg-white/25 border border-white/50 grid place-items-center text-xl font-extrabold text-white"></span>
                             <span class="absolute top-3 left-3 bg-white/90 backdrop-blur text-ink text-xs font-bold px-2.5 py-1 rounded-full"><i class="fas fa-shield-heart text-brand"></i> Verificado</span>
                             {% if r.precio_desde %}<span class="absolute bottom-3 right-3 bg-white text-ink text-sm font-extrabold px-3 py-1.5 rounded-full shadow">Desde $<span data-price="{{ r.precio_desde|floatformat:0 }}"></span></span>{% endif %}
                         </div>
@@ -164,6 +168,10 @@
     {{ resultados|json_script:"hosts-data" }}
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+    <script src="{% static 'abcpet_app/js/abc-map.js' %}"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
     <script>
@@ -188,65 +196,52 @@
         });
 
         const HOSTS=JSON.parse(document.getElementById('hosts-data').textContent||'[]');
-        const CENTROIDS={ 'las condes':[-33.4085,-70.5676],'vitacura':[-33.3897,-70.5766],'lo barnechea':[-33.3515,-70.5175],'providencia':[-33.4314,-70.6093],'ñuñoa':[-33.4569,-70.5966],'la reina':[-33.4449,-70.5405],'maipú':[-33.5110,-70.7580],'santiago':[-33.4489,-70.6693] };
-        const DEFAULT=[-33.4489,-70.6693];
+        const BY_ID=Object.fromEntries(HOSTS.map(h=>[h.user_id,h]));
 
-        function coordsFor(h,i){
-            if(h.latitude&&h.longitude) return [h.latitude,h.longitude];
-            const c=CENTROIDS[(h.comuna||'').toLowerCase()]||DEFAULT;
-            // jitter determinístico para no encimar
-            const j=(i%7-3)*0.004, k=((i*3)%7-3)*0.004;
-            return [c[0]+j, c[1]+k];
-        }
-        function priceLabel(h){ return h.precio_desde ? '$'+Number(h.precio_desde).toLocaleString('es-CL') : 'Ver'; }
-        function popupHtml(h){
-            const img = h.foto_url ? '<div style="height:120px;background:#eef0f6"><img src="'+h.foto_url+'" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\'"></div>' : '<div style="height:80px;background:linear-gradient(135deg,#FFF1F3,#eef0f6);display:grid;place-items:center"><i class="fas fa-user-nurse" style="color:#FF385C;opacity:.4;font-size:26px"></i></div>';
-            const servs=(h.servicios||[]).slice(0,3).map(s=>'<span style="background:#f4f5f9;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:600;color:#4B4658;margin-right:4px">'+s.nombre+'</span>').join('');
-            return img+'<div style="padding:11px 13px">'+
-                '<div style="font-weight:800;font-size:15px;color:#181423">'+(h.nombre||'Cuidador ABCPet')+'</div>'+
-                '<div style="font-size:12px;color:#8A8598;margin:2px 0 8px"><i class="fas fa-location-dot" style="color:#FF385C"></i> '+(h.comuna||'')+'</div>'+
-                '<div style="margin-bottom:9px">'+servs+'</div>'+
-                (h.precio_desde?'<div style="font-weight:800;color:#181423">Desde $'+Number(h.precio_desde).toLocaleString('es-CL')+'</div>':'')+
-                '<a href="/host/'+h.user_id+'/" style="display:block;text-align:center;margin-top:9px;background:linear-gradient(135deg,#FF5A6E,#E11D48);color:#fff;font-weight:700;padding:8px;border-radius:10px;text-decoration:none">Ver perfil</a>'+
-            '</div>';
-        }
-
-        function buildMap(id){
-            if(!document.getElementById(id)) return null;
-            const map=L.map(id,{scrollWheelZoom:true,zoomControl:true}).setView(DEFAULT,12);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
-                attribution:'&copy; OpenStreetMap &copy; CARTO', maxZoom:19
-            }).addTo(map);
-            const markers={}; const bounds=[];
-            HOSTS.forEach((h,i)=>{
-                const ll=coordsFor(h,i); bounds.push(ll);
-                const icon=L.divIcon({className:'',html:'<div class="price-pin" data-mid="'+h.user_id+'">'+priceLabel(h)+'</div>',iconSize:null});
-                const m=L.marker(ll,{icon}).addTo(map).bindPopup(popupHtml(h),{closeButton:true});
-                markers[h.user_id]=m;
-            });
-            if(bounds.length) map.fitBounds(bounds,{padding:[50,50],maxZoom:14});
-            return {map,markers};
-        }
-
-        const desktop=buildMap('map');
-
-        // sync hover tarjeta <-> marcador (desktop)
-        if(desktop){
-            document.querySelectorAll('.hcard').forEach(card=>{
-                const id=card.dataset.id;
-                card.addEventListener('mouseenter',()=>{ const el=document.querySelector('.price-pin[data-mid="'+id+'"]'); if(el)el.classList.add('active'); });
-                card.addEventListener('mouseleave',()=>{ const el=document.querySelector('.price-pin[data-mid="'+id+'"]'); if(el)el.classList.remove('active'); });
-                card.addEventListener('click',e=>{ const m=desktop.markers[id]; if(m){ /* dejar navegar */ } });
+        // avatar con degradado; la foto solo aparece si carga de verdad
+        function pintarAvatares(){
+            document.querySelectorAll('[data-av]').forEach(el=>{
+                const h=BY_ID[el.dataset.av]; if(!h) return;
+                el.style.background=ABCMap.grad(h.user_id);
+                const ini=el.querySelector('.av-ini'); if(ini) ini.textContent=ABCMap.iniciales(h.nombre);
+                const f=ABCMap.fotoValida(h);
+                if(f && !el.querySelector('img.av-foto')){
+                    const im=document.createElement('img'); im.src=f; im.alt=''; im.className='av-foto absolute inset-0 w-full h-full object-cover'; im.style.objectPosition='center 28%';
+                    el.insertBefore(im, el.querySelector('span:not(.av-ini)'));
+                }
             });
         }
+        pintarAvatares();
+        ABCMap.probarTodas(HOSTS).then(pintarAvatares);
+
+        const cards=()=>document.querySelectorAll('.hcard');
+        function onHover(id,on){ const c=document.querySelector('.hcard[data-id="'+id+'"]'); if(c) c.classList.toggle('hl',on); }
+        function onSelect(id){ const c=document.querySelector('.hcard[data-id="'+id+'"]'); if(c){ c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.add('hl'); setTimeout(()=>c.classList.remove('hl'),1400);} }
+        function onArea(ids){
+            let n=0; cards().forEach(c=>{ const on=ids.includes(Number(c.dataset.id)); c.hidden=!on; if(on) n++; });
+            const h1=document.querySelector('#list-col h1'); if(h1) h1.textContent=n+' cuidador'+(n===1?'':'es')+' en esta zona';
+            let b=document.getElementById('area-reset');
+            if(!b){ b=document.createElement('button'); b.id='area-reset'; b.type='button'; b.className='mt-2 text-sm font-bold text-brand hover:underline'; b.textContent='Ver todos otra vez';
+                b.onclick=()=>{ cards().forEach(c=>c.hidden=false); if(h1) h1.textContent=HOSTS.length+' cuidador'+(HOSTS.length===1?'':'es'); b.remove(); maps.forEach(m=>m&&m.fit()); };
+                h1 && h1.insertAdjacentElement('afterend', b); }
+        }
+        const maps=[];
+        const desktop=document.getElementById('map') && innerWidth>=1024 ? ABCMap.create('map',HOSTS,{onHover,onSelect,onArea}) : null;
+        maps.push(desktop);
+        const SERVICIO='{{ servicio|escapejs }}';
+        if(desktop && SERVICIO) desktop.setServicio(SERVICIO);
+        cards().forEach(card=>{
+            card.addEventListener('mouseenter',()=>desktop&&desktop.highlight(card.dataset.id,true));
+            card.addEventListener('mouseleave',()=>desktop&&desktop.highlight(card.dataset.id,false));
+        });
 
         // mapa móvil
         let mobileMap=null;
         const mm=document.getElementById('mapMobile');
         document.getElementById('mapToggle')?.addEventListener('click',()=>{
             mm.classList.remove('hidden');
-            if(!mobileMap){ mobileMap=buildMap('map-m'); }
-            setTimeout(()=>mobileMap&&mobileMap.map.invalidateSize(),120);
+            if(!mobileMap){ mobileMap=ABCMap.create('map-m',HOSTS,{onArea}); maps.push(mobileMap); if(SERVICIO) mobileMap.setServicio(SERVICIO); }
+            mobileMap.invalidate();
         });
         document.getElementById('mapClose')?.addEventListener('click',()=>mm.classList.add('hidden'));
     </script>

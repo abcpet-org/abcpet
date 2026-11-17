@@ -268,17 +268,13 @@ def index(request):
         # Usar el template del dashboard para usuarios autenticados
         return render(request, 'abcpet_app/dashboard.html', context)
     else:
-        # Para usuarios no autenticados, mostrar página pública
-        usuarios_aprobados = ABCPetHost.objects.filter(
-            aprobado=True,
-            disponible_para_reservas=True,
-            estado_verificacion='si'
-        )
-
+        # Para usuarios no autenticados, mostrar página pública con SuperAmigos reales
+        from .home_data import construir_superamigos, estadisticas
+        superamigos = construir_superamigos()
         context = {
-            'aprobados': usuarios_aprobados,
+            'superamigos': superamigos,
+            'stats': estadisticas(superamigos),
         }
-        
         return render(request, 'abcpet_app/index_public.html', context)
 
 @never_cache
@@ -2914,18 +2910,8 @@ def resultados_busqueda(request):
     Vista de resultados de búsqueda estilo Rover.com/Airbnb
     Muestra SuperAmigos activos disponibles para reservar
     """
-    from abcpet_app.host_registration.models import (
-        ProgresoRegistroHost,
-        InformacionBasicaHost,
-        FotoGaleriaHost,
-        ConfiguracionHospedaje,
-        ConfiguracionCuidadoCasa,
-        ConfiguracionVisitas,
-        ConfiguracionGuarderia,
-        ConfiguracionPaseos,
-        ConfiguracionEntrenamiento
-    )
-    
+    from abcpet_app.home_data import construir_superamigos
+
     # Obtener parámetros de búsqueda
     servicio = request.GET.get('servicio', '')
     comuna = request.GET.get('comuna', '')
@@ -2933,168 +2919,11 @@ def resultados_busqueda(request):
     fecha_fin = request.GET.get('fecha_fin', '')
     precio_min = request.GET.get('precio_min', '')
     precio_max = request.GET.get('precio_max', '')
-    
-    # Obtener todos los SuperAmigos aprobados
-    superamigos_aprobados = ProgresoRegistroHost.objects.filter(
-        estado_actual='aprobado'
-    ).select_related('user').order_by('user_id')
 
-    # Construir lista de resultados con toda la información
-    resultados = []
-    
-    for progreso in superamigos_aprobados:
-        try:
-            info_basica = InformacionBasicaHost.objects.get(user=progreso.user)
-            
-            # Filtrar por comuna si se especifica
-            if comuna and info_basica.comuna.lower() != comuna.lower():
-                continue
-            
-            # Obtener foto principal
-            foto_principal = FotoGaleriaHost.objects.filter(
-                user=progreso.user,
-                es_foto_principal=True
-            ).first()
-            
-            if not foto_principal:
-                foto_principal = FotoGaleriaHost.objects.filter(
-                    user=progreso.user
-                ).first()
-            
-            # Obtener servicios y precios
-            servicios_disponibles = []
-            precio_desde = None
-            
-            if progreso.servicio_hospedaje:
-                try:
-                    config = ConfiguracionHospedaje.objects.get(user=progreso.user)
-                    servicios_disponibles.append({
-                        'tipo': 'hospedaje',
-                        'nombre': 'Hospedaje',
-                        'icon': '🏠',
-                        'precio': float(config.tarifa_base_noche)
-                    })
-                    if not precio_desde or float(config.tarifa_base_noche) < precio_desde:
-                        precio_desde = float(config.tarifa_base_noche)
-                except ConfiguracionHospedaje.DoesNotExist:
-                    pass
-            
-            if progreso.servicio_cuidado_casa:
-                try:
-                    config = ConfiguracionCuidadoCasa.objects.get(user=progreso.user)
-                    servicios_disponibles.append({
-                        'tipo': 'cuidado_casa',
-                        'nombre': 'Cuidado en Casa',
-                        'icon': '🏡',
-                        'precio': float(config.tarifa_base_noche)
-                    })
-                    if not precio_desde or float(config.tarifa_base_noche) < precio_desde:
-                        precio_desde = float(config.tarifa_base_noche)
-                except ConfiguracionCuidadoCasa.DoesNotExist:
-                    pass
-            
-            if progreso.servicio_visitas:
-                try:
-                    config = ConfiguracionVisitas.objects.get(user=progreso.user)
-                    servicios_disponibles.append({
-                        'tipo': 'visitas',
-                        'nombre': 'Visitas',
-                        'icon': '🚪',
-                        'precio': float(config.tarifa_por_visita)
-                    })
-                    if not precio_desde or float(config.tarifa_por_visita) < precio_desde:
-                        precio_desde = float(config.tarifa_por_visita)
-                except ConfiguracionVisitas.DoesNotExist:
-                    pass
-            
-            if progreso.servicio_guarderia:
-                try:
-                    config = ConfiguracionGuarderia.objects.get(user=progreso.user)
-                    servicios_disponibles.append({
-                        'tipo': 'guarderia',
-                        'nombre': 'Guardería',
-                        'icon': '🎒',
-                        'precio': float(config.tarifa_base_dia)
-                    })
-                    if not precio_desde or float(config.tarifa_base_dia) < precio_desde:
-                        precio_desde = float(config.tarifa_base_dia)
-                except ConfiguracionGuarderia.DoesNotExist:
-                    pass
-            
-            if progreso.servicio_paseos:
-                try:
-                    config = ConfiguracionPaseos.objects.get(user=progreso.user)
-                    servicios_disponibles.append({
-                        'tipo': 'paseos',
-                        'nombre': 'Paseos',
-                        'icon': '🐕',
-                        'precio': float(config.tarifa_base_paseo)
-                    })
-                    if not precio_desde or float(config.tarifa_base_paseo) < precio_desde:
-                        precio_desde = float(config.tarifa_base_paseo)
-                except ConfiguracionPaseos.DoesNotExist:
-                    pass
-            
-            if progreso.servicio_entrenamiento:
-                try:
-                    config = ConfiguracionEntrenamiento.objects.get(user=progreso.user)
-                    servicios_disponibles.append({
-                        'tipo': 'entrenamiento',
-                        'nombre': 'Entrenamiento',
-                        'icon': '🎓',
-                        'precio': float(config.tarifa_base_sesion)
-                    })
-                    if not precio_desde or float(config.tarifa_base_sesion) < precio_desde:
-                        precio_desde = float(config.tarifa_base_sesion)
-                except ConfiguracionEntrenamiento.DoesNotExist:
-                    pass
-            
-            # Filtrar por servicio si se especifica
-            if servicio:
-                tiene_servicio = any(s['tipo'] == servicio for s in servicios_disponibles)
-                if not tiene_servicio:
-                    continue
-            
-            # Filtrar por precio si se especifica
-            if precio_desde:
-                if precio_min and precio_desde < float(precio_min):
-                    continue
-                if precio_max and precio_desde > float(precio_max):
-                    continue
-            
-            # Obtener coordenadas aproximadas (agregar offset aleatorio para privacidad)
-            latitude_aprox = None
-            longitude_aprox = None
-            if info_basica.latitude and info_basica.longitude:
-                import random
-                # Offset aleatorio de ~200-500 metros (0.002 - 0.005 grados aprox)
-                offset_lat = random.uniform(0.002, 0.005) * random.choice([-1, 1])
-                offset_lng = random.uniform(0.002, 0.005) * random.choice([-1, 1])
-                latitude_aprox = float(info_basica.latitude) + offset_lat
-                longitude_aprox = float(info_basica.longitude) + offset_lng
-            
-            # Agregar a resultados
-            resultados.append({
-                'user_id': progreso.user.id,
-                'nombre': progreso.user.get_full_name(),
-                'titulo': info_basica.titulo_perfil,
-                'descripcion': info_basica.descripcion[:150] + '...' if len(info_basica.descripcion) > 150 else info_basica.descripcion,
-                'comuna': info_basica.comuna,
-                'region': info_basica.region,
-                'anos_experiencia': info_basica.anos_experiencia,
-                'foto_url': foto_principal.imagen.url if foto_principal else None,
-                'foto_perfil_url': foto_principal.imagen.url if foto_principal else None,  # Para el InfoWindow
-                'servicios': servicios_disponibles,
-                'precio_desde': precio_desde,
-                'latitude': latitude_aprox,
-                'longitude': longitude_aprox,
-                'tiene_jardin': False,  # TODO: Agregar al modelo
-                'acepta_cachorros': False,  # TODO: Obtener de configuración
-            })
-            
-        except InformacionBasicaHost.DoesNotExist:
-            continue
-    
+    # SuperAmigos aprobados, con servicios, precios y ubicación aproximada (privacidad)
+    resultados = construir_superamigos(comuna=comuna, servicio=servicio,
+                                       precio_min=precio_min, precio_max=precio_max)
+
     context = {
         'resultados': resultados,
         'total_resultados': len(resultados),

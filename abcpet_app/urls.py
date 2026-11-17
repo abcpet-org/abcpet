@@ -5,6 +5,7 @@ from rest_framework.authtoken.views import obtain_auth_token
 from django.contrib.auth import views as auth_views
 from . import views
 from . import admin_panel
+from .ai_search import ai_search_view
 from .views import (
     # Vistas de autenticación y perfil
     signup, login_view, logout_view, CustomLoginView,
@@ -52,7 +53,8 @@ router.register(r'userprofile', views.UserProfileViewSet)
 urlpatterns = [
     # Páginas principales
     path('', index, name='index'),
-    
+    path('api/ai-search/', ai_search_view, name='ai_search'),
+
     # Autenticación y registro
     path('signup/', signup, name='signup'),
     path('login/', login_view, name='login'),

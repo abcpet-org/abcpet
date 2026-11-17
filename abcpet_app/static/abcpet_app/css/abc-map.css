@@ -1,0 +1,80 @@
+/* ABCPet · mapa de SuperAmigos (Leaflet + MarkerCluster) */
+.abc-map { position: relative; isolation: isolate; background: #eef0f4; }
+.abc-map .leaflet-container { font-family: inherit; background: #eef0f4; }
+.abc-map .leaflet-control-attribution { font-size: 10px; background: rgba(255,255,255,.7); border-radius: 8px 0 0 0; }
+
+/* pin con avatar + precio */
+.abc-pin { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 3px; border-radius: 999px;
+  background: #fff; color: #181423; font-weight: 800; font-size: 13px; line-height: 1; white-space: nowrap;
+  box-shadow: 0 6px 18px -6px rgba(24,20,35,.45), 0 0 0 1px rgba(24,20,35,.08);
+  transform: translate(-50%, -50%); transition: transform .18s cubic-bezier(.2,.8,.2,1), background .18s, color .18s, box-shadow .18s; cursor: pointer; }
+.abc-pin img, .abc-pin .ini { width: 26px; height: 26px; border-radius: 999px; object-fit: cover; flex: none; background: #FFE0E6; }
+.abc-pin .ini { display: grid; place-items: center; font-size: 11px; color: #E11D48; }
+.abc-pin:hover, .abc-pin.is-hot { transform: translate(-50%, -50%) scale(1.1); background: #181423; color: #fff; z-index: 999; }
+.abc-pin.is-on { background: linear-gradient(135deg,#FF5A6E,#E11D48); color: #fff; transform: translate(-50%, -50%) scale(1.14);
+  box-shadow: 0 10px 26px -8px rgba(225,29,72,.75), 0 0 0 3px rgba(255,255,255,.95); }
+.abc-pin.is-fav::after { content: "♥"; position: absolute; top: -6px; right: -4px; font-size: 11px; color: #E11D48;
+  background: #fff; width: 16px; height: 16px; border-radius: 99px; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.abc-pin { position: relative; }
+.abc-pin-wrap { background: none !important; border: 0 !important; }
+
+/* clusters */
+.abc-cluster { width: 46px; height: 46px; border-radius: 999px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px;
+  background: radial-gradient(circle at 30% 30%, #FF7A8C, #E11D48 70%);
+  box-shadow: 0 0 0 6px rgba(255,56,92,.18), 0 0 0 12px rgba(255,56,92,.08), 0 10px 24px -8px rgba(225,29,72,.7);
+  transition: transform .2s; }
+.abc-cluster:hover { transform: scale(1.08); }
+.abc-cluster small { display: block; font-size: 9px; font-weight: 700; opacity: .85; margin-top: -3px; }
+
+/* usuario */
+.abc-me { width: 18px; height: 18px; border-radius: 99px; background: #2563EB; border: 3px solid #fff; box-shadow: 0 0 0 0 rgba(37,99,235,.5);
+  animation: abcPulse 2s infinite; transform: translate(-50%,-50%); }
+@keyframes abcPulse { 0% { box-shadow: 0 0 0 0 rgba(37,99,235,.45); } 70% { box-shadow: 0 0 0 18px rgba(37,99,235,0); } 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); } }
+
+/* popup tipo tarjeta */
+.abc-map .leaflet-popup-content-wrapper { border-radius: 18px; padding: 0; overflow: hidden; box-shadow: 0 24px 60px -18px rgba(24,20,35,.5); }
+.abc-map .leaflet-popup-content { margin: 0; width: 260px !important; }
+.abc-map .leaflet-popup-tip { box-shadow: none; }
+.abc-map a.leaflet-popup-close-button { top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 99px; background: rgba(255,255,255,.92);
+  color: #181423; font-size: 18px; line-height: 26px; text-align: center; z-index: 2; }
+.abc-pop .ph { position: relative; height: 140px; background: linear-gradient(135deg,#FFF1F3,#eef0f6); }
+.abc-pop .ph img { width: 100%; height: 100%; object-fit: cover; object-position: center 28%; }
+.abc-pop .ph .badge { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+  font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 99px; color: #181423; }
+.abc-pop .bd { padding: 12px 14px 14px; }
+.abc-pop .nm { font-weight: 800; font-size: 15px; color: #181423; display: flex; justify-content: space-between; gap: 8px; }
+.abc-pop .sub { font-size: 12px; color: #8A8598; margin: 2px 0 9px; }
+.abc-pop .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.abc-pop .chips span { background: #f4f5f9; border-radius: 99px; padding: 3px 8px; font-size: 11px; font-weight: 700; color: #4B4658; }
+.abc-pop .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.abc-pop .pr { font-weight: 800; color: #181423; font-size: 14px; }
+.abc-pop .pr small { color: #8A8598; font-weight: 600; }
+.abc-pop .go { background: linear-gradient(135deg,#FF5A6E,#E11D48); color: #fff !important; font-weight: 800; font-size: 13px;
+  padding: 8px 13px; border-radius: 11px; text-decoration: none; white-space: nowrap; flex: none; }
+.abc-pop .pr { min-width: 0; }
+.abc-pop .aprox { font-size: 10.5px; color: #8A8598; margin-top: 9px; display: flex; gap: 5px; align-items: center; }
+
+/* controles flotantes */
+.abc-ctrl { display: flex; flex-direction: column; gap: 8px; }
+.abc-ctrl button, .abc-area-btn { border: 0; cursor: pointer; font: inherit; }
+.abc-ctrl button { width: 42px; height: 42px; border-radius: 14px; background: #fff; color: #181423; font-size: 15px;
+  box-shadow: 0 6px 18px -6px rgba(24,20,35,.4); display: grid; place-items: center; transition: transform .15s, background .15s; }
+.abc-ctrl button:hover { transform: translateY(-1px); background: #FFF1F3; color: #E11D48; }
+.abc-ctrl button.is-busy i { animation: abcSpin 1s linear infinite; }
+@keyframes abcSpin { to { transform: rotate(360deg); } }
+.abc-area-btn { position: absolute; top: 14px; left: 50%; transform: translate(-50%, -12px); opacity: 0; pointer-events: none; z-index: 800;
+  background: #181423; color: #fff; font-weight: 800; font-size: 13px; padding: 10px 16px; border-radius: 999px;
+  box-shadow: 0 12px 28px -10px rgba(24,20,35,.7); transition: .25s cubic-bezier(.2,.8,.2,1); display: inline-flex; gap: 8px; align-items: center; }
+.abc-area-btn.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.abc-map .leaflet-control-zoom { border: 0 !important; box-shadow: 0 6px 18px -6px rgba(24,20,35,.4) !important; border-radius: 14px !important; overflow: hidden; }
+.abc-map .leaflet-control-zoom a { width: 42px !important; height: 40px !important; line-height: 40px !important; color: #181423 !important; border: 0 !important; }
+
+/* leyenda de privacidad */
+.abc-legend { position: absolute; left: 12px; bottom: 12px; z-index: 700; background: rgba(255,255,255,.9); backdrop-filter: blur(8px);
+  border-radius: 12px; padding: 7px 11px; font-size: 11.5px; font-weight: 600; color: #4B4658; box-shadow: 0 6px 18px -8px rgba(24,20,35,.35);
+  display: flex; gap: 6px; align-items: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .abc-pin, .abc-cluster, .abc-area-btn { transition: none; }
+  .abc-me { animation: none; }
+}
