@@ -2937,8 +2937,8 @@ def resultados_busqueda(request):
     # Obtener todos los SuperAmigos aprobados
     superamigos_aprobados = ProgresoRegistroHost.objects.filter(
         estado_actual='aprobado'
-    ).select_related('user')
-    
+    ).select_related('user').order_by('user_id')
+
     # Construir lista de resultados con toda la información
     resultados = []
     
