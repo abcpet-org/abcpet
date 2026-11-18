@@ -321,7 +321,11 @@ def login_view(request):
                 # Registrar el inicio de sesión (opcional)
                 # LoginHistory.objects.create(user=user, ip_address=get_client_ip(request))
                 
-                # Redirigir al destino solicitado o al dashboard por defecto
+                # Redirigir al destino solicitado (solo dentro del sitio) o al dashboard
+                from django.utils.http import url_has_allowed_host_and_scheme
+                if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()},
+                                                       require_https=request.is_secure()):
+                    next_url = 'dashboard'
                 return redirect(next_url)
             else:
                 messages.error(request, "Tu cuenta no está activa. Por favor verifica tu correo electrónico.")
@@ -593,7 +597,6 @@ def mi_perfil(request):
 
 
 @login_required
-@csrf_exempt
 def update_profile(request):
     """
     Vista para actualizar el perfil del usuario mediante AJAX
@@ -704,7 +707,6 @@ def user_wallet(request):
     return redirect('wallet_dashboard')
 
 @login_required
-@csrf_exempt
 def update_profile_picture(request):
     """
     Vista para actualizar la foto de perfil del usuario
@@ -749,7 +751,6 @@ def update_profile_picture(request):
     return JsonResponse({'success': False, 'error': 'No se recibió ninguna imagen'})
 
 @login_required
-@csrf_exempt
 def save_profile_field(request):
     """
     Vista para guardar campos individuales del perfil
@@ -5221,31 +5222,57 @@ def verify_code(request):
     if not email:
         return redirect('send_reset_code')  # Redirige si no hay email en la sesión
     if request.method == 'POST':
-        code = request.POST.get('code')
+        import time as _time
+        code = (request.POST.get('code') or '').strip()
         user = CustomUser.objects.filter(email=email).first()
         if user:
-            reset_code = PasswordResetCode.objects.filter(user=user, code=code).first()
+            reset_code = PasswordResetCode.objects.filter(user=user, code=code, is_used=False).first()
             if reset_code and reset_code.is_valid():
                 reset_code.is_used = True
                 reset_code.save()
+                request.session.pop('reset_intentos', None)
+                # Solo esta sesión, recién verificada, puede cambiar la contraseña (15 min).
+                request.session['reset_verificado'] = {'user_id': user.id, 'en': _time.time()}
                 return redirect('change_password', user_id=user.id)
-            else:
-                return render(request, 'verify_code.html', {'error': 'Código incorrecto o expirado', 'email': email})
+            # Límite de intentos: tras 5 fallos el código queda inutilizado (en la base, no solo en la sesión).
+            intentos = request.session.get('reset_intentos', 0) + 1
+            request.session['reset_intentos'] = intentos
+            if intentos >= 5:
+                PasswordResetCode.objects.filter(user=user, is_used=False).update(is_used=True)
+                request.session.pop('reset_intentos', None)
+                return render(request, 'verify_code.html', {'error': 'Demasiados intentos. Solicita un código nuevo.', 'email': email})
+        return render(request, 'verify_code.html', {'error': 'Código incorrecto o expirado', 'email': email})
     return render(request, 'verify_code.html', {'email': email})
 
 from django.contrib.auth import update_session_auth_hash
 
-def change_password(request, user_id):
+def change_password(request, user_id=None):
+    """Fija una contraseña nueva SOLO si esta sesión acaba de verificar el código enviado por correo
+    (ver verify_code). Antes cualquiera podía cambiar la contraseña de cualquier usuario por su id."""
+    import time as _time
+    verificado = request.session.get('reset_verificado') or {}
+    vigente = (user_id is not None and verificado.get('user_id') == user_id
+               and _time.time() - float(verificado.get('en', 0)) < 15 * 60)
+    if not vigente:
+        request.session.pop('reset_verificado', None)
+        messages.error(request, 'Para cambiar tu contraseña primero verifica el código que enviamos a tu correo.')
+        return redirect('send_reset_code')
     user = get_object_or_404(CustomUser, pk=user_id)
     if request.method == 'POST':
-        new_password = request.POST.get('new_password')
+        new_password = request.POST.get('new_password') or ''
+        confirm = request.POST.get('confirm_password')
+        error = None
+        if len(new_password) < 8:
+            error = 'La contraseña debe tener al menos 8 caracteres.'
+        elif confirm is not None and confirm != new_password:
+            error = 'Las contraseñas no coinciden.'
+        if error:
+            return render(request, 'change_password.html', {'user': user, 'error': error})
         user.set_password(new_password)
         user.save()
-        
-        # Hacer login del usuario con la nueva contraseña
+        request.session.pop('reset_verificado', None)
+        request.session.pop('reset_email', None)
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-        
-        # Redirigir al dashboard después de cambiar la contraseña
         return redirect('dashboard')
     return render(request, 'change_password.html', {'user': user})
 
