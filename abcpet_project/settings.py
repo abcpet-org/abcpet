@@ -365,6 +365,8 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')  # nunca en el códig
 EMAIL_TIMEOUT = 15
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'ABCPet <contacto@abcpet.cl>')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# Dominio con el que los correos enlazan el logo y las páginas (los correos no tienen request).
+EMAIL_ASSET_BASE = os.getenv('EMAIL_ASSET_BASE', 'https://abcpet.cl')
 
 
 

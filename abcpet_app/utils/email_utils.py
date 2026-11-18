@@ -15,7 +15,7 @@ def send_confirmation_email(user):
     token = EmailConfirmationToken.objects.create(user=user)
     confirmation_link = settings.SITE_DOMAIN + reverse('confirm_email', args=[token.token])
 
-    subject = 'Confirma tu cuenta ABCPet'
+    subject = 'Confirma tu correo · ABCPet'
     from_email = settings.DEFAULT_FROM_EMAIL
     to_email = [user.email]
     text_content = f'Please confirm your email address by clicking on this link: {confirmation_link}'
@@ -47,7 +47,7 @@ def send_otp_email(user):
     )
     
     # Preparar el correo con plantilla HTML
-    subject = 'Código de verificación - abcpet'
+    subject = f'{otp_code} es tu código de verificación de ABCPet'
     from_email = settings.DEFAULT_FROM_EMAIL
     to_email = [user.email]
     
@@ -73,7 +73,7 @@ def send_otp_email(user):
     
     # Preparar el contexto para la plantilla HTML
     # Usar URL pública del logo de ABCPet
-    logo_url = 'https://abcpet.co/static/abcpet_app/images/logo.png'
+    logo_url = 'https://abcpet.cl/static/abcpet_app/images/email/abcpet-logo.png'
     
     context = {
         'user': user,
@@ -116,7 +116,7 @@ def send_welcome_email(user):
     Envía un email de bienvenida al usuario después de verificar su cuenta exitosamente.
     """
     # Asunto del correo
-    subject = '¡Bienvenido a abcpet! Tu cuenta está lista'
+    subject = f'Te damos la bienvenida a ABCPet, {user.first_name}'.rstrip(', ')
     from_email = settings.DEFAULT_FROM_EMAIL
     to_email = [user.email]
     
@@ -148,7 +148,7 @@ def send_welcome_email(user):
     """
     
     # URL del logo
-    logo_url = 'https://abcpet.co/static/abcpet_app/images/logo.png'
+    logo_url = 'https://abcpet.cl/static/abcpet_app/images/email/abcpet-logo.png'
     
     # Contexto para la plantilla
     context = {

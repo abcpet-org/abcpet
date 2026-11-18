@@ -1,0 +1,29 @@
+{% comment %}Detalle de una reserva. Parámetros: persona_label, persona (nombre del otro lado), total_label.{% endcomment %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 4px;border:1px solid #ECEAF0;border-radius:16px;border-collapse:separate;">
+  <tr>
+    <td style="padding:16px 20px;border-bottom:1px solid #F0EEF3;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="font-size:13px;color:#8A8598;">Reserva</td>
+        <td align="right" style="font-size:13px;font-weight:700;color:#181423;font-family:'SF Mono',Menlo,Consolas,monospace;">#{{ reserva_id }}</td>
+      </tr></table>
+    </td>
+  </tr>
+  <tr><td style="padding:14px 20px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      {% if persona %}<tr><td style="padding:0 0 12px;font-size:13.5px;color:#8A8598;width:32%;">{{ persona_label }}</td><td style="padding:0 0 12px;font-size:14.5px;font-weight:700;color:#181423;">{{ persona }}</td></tr>{% endif %}
+      <tr><td style="padding:0 0 12px;font-size:13.5px;color:#8A8598;">Servicio</td><td style="padding:0 0 12px;font-size:14.5px;font-weight:700;color:#181423;">{{ servicio_nombre }}</td></tr>
+      <tr><td style="padding:0 0 12px;font-size:13.5px;color:#8A8598;">Desde</td><td style="padding:0 0 12px;font-size:14.5px;font-weight:700;color:#181423;">{{ fecha_inicio }}{% if hora_inicio %} · {{ hora_inicio }}{% endif %}</td></tr>
+      <tr><td style="padding:0 0 12px;font-size:13.5px;color:#8A8598;">Hasta</td><td style="padding:0 0 12px;font-size:14.5px;font-weight:700;color:#181423;">{{ fecha_fin }}{% if hora_fin %} · {{ hora_fin }}{% endif %}</td></tr>
+      {% if noches %}<tr><td style="padding:0 0 12px;font-size:13.5px;color:#8A8598;">Duración</td><td style="padding:0 0 12px;font-size:14.5px;font-weight:700;color:#181423;">{{ noches }} noche{{ noches|pluralize }}</td></tr>{% endif %}
+      <tr><td style="padding:0 0 12px;font-size:13.5px;color:#8A8598;vertical-align:top;">Mascota{{ numero_mascotas|pluralize }}</td><td style="padding:0 0 12px;font-size:14.5px;font-weight:700;color:#181423;">{% if mascotas %}{% for m in mascotas %}{{ m }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% else %}{{ numero_mascotas }}{% endif %}</td></tr>
+    </table>
+  </td></tr>
+  <tr>
+    <td style="padding:16px 20px;background:#FAF9FB;border-top:1px solid #F0EEF3;border-radius:0 0 16px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="font-size:14px;font-weight:700;color:#4B4658;">{{ total_label|default:"Total" }}</td>
+        <td align="right" style="font-size:18px;font-weight:800;color:#181423;">{{ precio_total_formateado }}</td>
+      </tr></table>
+    </td>
+  </tr>
+</table>

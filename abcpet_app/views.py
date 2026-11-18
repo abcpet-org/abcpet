@@ -11,6 +11,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST, require_http_methods
 from django.urls import reverse
 from django.contrib import messages
+from abcpet_app.utils.fechas import fecha_larga
 from django.http import Http404, JsonResponse
 from django.db.models import Q, Avg, Count
 from decimal import Decimal
@@ -3364,8 +3365,8 @@ def solicitar_reserva(request, user_id):
                         mascotas_nombres.append(nombre_mascota)
                 
                 # Formatear fechas
-                fecha_inicio_formateada = solicitud.fecha_inicio.strftime('%d de %B de %Y')
-                fecha_fin_formateada = solicitud.fecha_fin.strftime('%d de %B de %Y')
+                fecha_inicio_formateada = fecha_larga(solicitud.fecha_inicio)
+                fecha_fin_formateada = fecha_larga(solicitud.fecha_fin)
                 
                 # Las horas ya vienen como strings desde el formulario
                 hora_inicio_formateada = solicitud.hora_inicio if solicitud.hora_inicio else None
@@ -3390,7 +3391,7 @@ def solicitar_reserva(request, user_id):
                     'mensaje_cliente': solicitud.mensaje_cliente,
                     'precio_total': solicitud.precio_total,
                     'precio_total_formateado': precio_formateado,
-                    'logo_url': 'https://abcpet.co/static/abcpet_app/images/logo.png',
+                    'logo_url': 'https://abcpet.cl/static/abcpet_app/images/email/abcpet-logo.png',
                     'dashboard_url': request.build_absolute_uri(reverse('superamigo:reservas')),
                     'current_year': timezone.now().year,
                 }
@@ -3399,7 +3400,7 @@ def solicitar_reserva(request, user_id):
                 html_content = render_to_string('emails/nueva_solicitud_reserva.html', context)
                 
                 # Crear el subject del email
-                subject = f'Nueva solicitud de reservación #{solicitud.numero_reserva} de: {context["cliente_nombre"]}'
+                subject = f'{context["cliente_nombre"]} quiere reservar contigo · Solicitud #{solicitud.numero_reserva}'
                 
                 # Crear el email
                 email = EmailMultiAlternatives(
@@ -3445,7 +3446,7 @@ def solicitar_reserva(request, user_id):
                     'mascotas': mascotas_nombres,
                     'precio_total': solicitud.precio_total,
                     'precio_total_formateado': precio_formateado,
-                    'logo_url': 'https://abcpet.co/static/abcpet_app/images/logo.png',
+                    'logo_url': 'https://abcpet.cl/static/abcpet_app/images/email/abcpet-logo.png',
                     'dashboard_url': request.build_absolute_uri(reverse('reservas_usuario')),
                     'current_year': timezone.now().year,
                 }
@@ -3454,7 +3455,7 @@ def solicitar_reserva(request, user_id):
                 html_content_cliente = render_to_string('emails/confirmacion_solicitud_cliente.html', context_cliente)
                 
                 # Crear el subject del email
-                subject_cliente = f'Confirmación de solicitud #{solicitud.numero_reserva} - abcpet'
+                subject_cliente = f'Enviamos tu solicitud a {context_cliente["superamigo_nombre"]} · #{solicitud.numero_reserva}'
                 
                 # Crear el email
                 email_cliente = EmailMultiAlternatives(
@@ -4008,8 +4009,8 @@ Esta cotización expira en 48 horas. Revísala y responde cuando puedas."""
                 precio_formateado = f"${int(solicitud.precio_total):,} CLP".replace(',', '.')
                 
                 # Formatear fechas
-                fecha_inicio_formateada = solicitud.fecha_inicio.strftime('%d de %B de %Y')
-                fecha_fin_formateada = solicitud.fecha_fin.strftime('%d de %B de %Y')
+                fecha_inicio_formateada = fecha_larga(solicitud.fecha_inicio)
+                fecha_fin_formateada = fecha_larga(solicitud.fecha_fin)
                 
                 # Preparar nombres de mascotas
                 mascotas_nombres = []
@@ -4031,7 +4032,7 @@ Esta cotización expira en 48 horas. Revísala y responde cuando puedas."""
                     'numero_mascotas': solicitud.numero_mascotas,
                     'mascotas': mascotas_nombres,
                     'precio_total_formateado': precio_formateado,
-                    'logo_url': 'https://abcpet.co/static/abcpet_app/images/logo.png',
+                    'logo_url': 'https://abcpet.cl/static/abcpet_app/images/email/abcpet-logo.png',
                     'reserva_url': request.build_absolute_uri(reverse('detalle_reserva', args=[solicitud.id])),
                     'current_year': timezone.now().year,
                 }
@@ -4040,7 +4041,7 @@ Esta cotización expira en 48 horas. Revísala y responde cuando puedas."""
                 html_content = render_to_string('emails/reserva_aceptada_cliente.html', context_email)
                 
                 # Crear el subject del email
-                subject = f'¡Tu reserva #{solicitud.numero_reserva} fue aceptada! - abcpet'
+                subject = f'¡{context_email["superamigo_nombre"]} aceptó tu reserva! · #{solicitud.numero_reserva}'
                 
                 # Crear el email
                 email_cliente = EmailMultiAlternatives(
@@ -4346,8 +4347,8 @@ def confirmar_reserva_host(request, solicitud_id):
         precio_formateado = f"${int(solicitud.precio_total):,} CLP".replace(',', '.')
         
         # Formatear fechas
-        fecha_inicio_formateada = solicitud.fecha_inicio.strftime('%d de %B de %Y')
-        fecha_fin_formateada = solicitud.fecha_fin.strftime('%d de %B de %Y')
+        fecha_inicio_formateada = fecha_larga(solicitud.fecha_inicio)
+        fecha_fin_formateada = fecha_larga(solicitud.fecha_fin)
         
         # Preparar nombres de mascotas
         mascotas_nombres = []
@@ -4369,7 +4370,7 @@ def confirmar_reserva_host(request, solicitud_id):
             'numero_mascotas': solicitud.numero_mascotas,
             'mascotas': mascotas_nombres,
             'precio_total_formateado': precio_formateado,
-            'logo_url': 'https://abcpet.co/static/abcpet_app/images/logo.png',
+            'logo_url': 'https://abcpet.cl/static/abcpet_app/images/email/abcpet-logo.png',
             'reserva_url': request.build_absolute_uri(reverse('detalle_reserva', args=[solicitud.id])),
             'current_year': timezone.now().year,
         }
@@ -4378,7 +4379,7 @@ def confirmar_reserva_host(request, solicitud_id):
         html_content = render_to_string('emails/reserva_aceptada_cliente.html', context_email)
         
         # Crear el subject del email
-        subject = f'¡Tu reserva #{solicitud.numero_reserva} fue aceptada! - abcpet'
+        subject = f'¡{context_email["superamigo_nombre"]} aceptó tu reserva! · #{solicitud.numero_reserva}'
         
         # Crear el email
         email_cliente = EmailMultiAlternatives(
@@ -5150,7 +5151,7 @@ def send_reset_code(request):
             # Obtener la URL base completa
             site_url = request.build_absolute_uri('/').rstrip('/')
             # Usar URL absoluta de producción para el logo (funciona mejor en emails)
-            logo_url = "https://abcpet.co/static/abcpet_app/images/logo.png"
+            logo_url = "https://abcpet.cl/static/abcpet_app/images/email/abcpet-logo.png"
             
             # Contexto para la plantilla HTML
             context = {
@@ -5168,7 +5169,7 @@ def send_reset_code(request):
             text_content = f'Hola, solicitaste cambio de contraseña en nuestra plataforma, para continuar ingresa el siguiente codigo para actualizar tu contraseña: {code}. Considera que este codigo es válido por 15 minutos.'
             
             # Crear y enviar el correo
-            subject = 'Código de restablecimiento de contraseña en abcpet.org'
+            subject = f'{code} es tu código para restablecer la contraseña · ABCPet'
             from_email = settings.DEFAULT_FROM_EMAIL
             to_email = [email]
             
