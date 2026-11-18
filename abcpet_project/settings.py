@@ -356,13 +356,15 @@ AUTH_USER_MODEL = 'abcpet_app.CustomUser'
 
 # Para PRODUCCIÓN: Usar SMTP de Gmail (comentar para desarrollo)
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
+# Producción: Google Workspace (contacto@abcpet.cl) por SMTP con contraseña de aplicación en EMAIL_HOST_PASSWORD.
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'contacto@abcpet.cl')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', 'wvuoczoldhjcbvdg')  # App Password - usar variable de entorno en producción
-DEFAULT_FROM_EMAIL = f'"abcpet.cl" <{EMAIL_HOST_USER}>'
-SERVER_EMAIL = f'"abcpet.cl" <{EMAIL_HOST_USER}>'
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')  # nunca en el código
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'ABCPet <contacto@abcpet.cl>')
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 
 

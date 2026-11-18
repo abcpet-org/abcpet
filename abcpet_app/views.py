@@ -2779,7 +2779,7 @@ def resend_confirmation_email(request):
         send_mail(
             'Confirmación de Cuenta',
             f'Por favor, confirma tu cuenta haciendo clic en el siguiente enlace: {confirmation_link}',
-            'noreply@tudominio.com',
+            settings.DEFAULT_FROM_EMAIL,
             [user.email],
             fail_silently=False,
         )
