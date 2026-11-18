@@ -9,6 +9,7 @@ from .ai_search import ai_search_view
 from . import auth_views as auth_views_abc
 from . import app_views as app_views_abc
 from . import reserva_views
+from . import administrador_views
 from .views import (
     # Vistas de autenticación y perfil
     signup, login_view, logout_view, CustomLoginView,
@@ -206,8 +207,16 @@ urlpatterns = [
     path('administrador/logout/', admin_logout, name='admin_logout'),
 
     # Panel de administración moderno (gestiona todos los modelos en tiempo real)
-    path('administrador/', admin_panel.panel_home, name='panel_home'),
-    path('administrador/dashboard/', admin_panel.panel_home, name='admin_dashboard'),
+    path('administrador/', administrador_views.inicio, name='panel_home'),
+    path('administrador/dashboard/', administrador_views.inicio, name='admin_dashboard'),
+    path('administrador/ingresos/', administrador_views.ingresos, name='adm_ingresos'),
+    path('administrador/reservas/', administrador_views.reservas, name='adm_reservas'),
+    path('administrador/superamigos/', administrador_views.superamigos, name='adm_superamigos'),
+    path('administrador/superamigos/<int:user_id>/estado/', administrador_views.superamigo_estado, name='adm_superamigo_estado'),
+    path('administrador/tickets/', administrador_views.tickets, name='adm_tickets'),
+    path('administrador/tickets/<str:ticket_id>/', administrador_views.ticket_detalle, name='adm_ticket'),
+    path('administrador/usuarios/', administrador_views.usuarios, name='adm_usuarios'),
+    path('administrador/usuarios/<int:user_id>/activo/', administrador_views.usuario_activo, name='adm_usuario_activo'),
     path('administrador/modelos/', admin_panel.panel_index, name='panel_index'),
     path('administrador/m/<str:app_label>/<str:model_name>/', admin_panel.panel_list, name='panel_list'),
     path('administrador/m/<str:app_label>/<str:model_name>/nuevo/', admin_panel.panel_create, name='panel_create'),

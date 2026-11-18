@@ -1,0 +1,60 @@
+{% extends 'administrador/negocio/base.html' %}
+{% load iconos fechas_es %}
+{% block title %}Reservas{% endblock %}
+{% block titulo %}Reservas{% endblock %}
+{% block contenido %}
+
+<form method="get" class="flex flex-wrap items-center gap-2">
+    <div class="relative flex-1 min-w-[220px] max-w-sm">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute">{% ic 'search' %}</span>
+        <input name="q" value="{{ q }}" placeholder="N° de reserva, cliente o SuperAmigo…" class="campo !pl-11" autocomplete="off">
+    </div>
+    {% if estado %}<input type="hidden" name="estado" value="{{ estado }}">{% endif %}
+    <button class="h-[46px] px-5 rounded-full bg-ink text-white text-[13.5px] font-bold">Buscar</button>
+</form>
+<div class="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+    {% for val, txt, n in filtros %}
+    <a href="?estado={{ val }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="filtro {% if estado == val %}on{% endif %}">{{ txt }} <span class="n">{{ n }}</span></a>
+    {% endfor %}
+</div>
+
+<div class="mt-4 tarjeta overflow-hidden">
+    <div class="overflow-x-auto">
+    <table class="tabla min-w-[760px]">
+        <thead><tr><th>Reserva</th><th>Cliente → SuperAmigo</th><th>Fechas</th><th class="num">Total</th><th class="num">Estado</th><th></th></tr></thead>
+        <tbody>
+        {% for r in pagina %}
+        <tr>
+            <td colspan="6" class="!p-0 !border-b-0">
+            <details class="fila border-b border-black/[.05]">
+                <summary class="grid grid-cols-[1.2fr_1.6fr_1fr_auto_auto_28px] gap-3 items-center px-4 py-3.5 hover:bg-[#FBFAFC]">
+                    <span><span class="block font-extrabold text-[13.5px]">{{ r.get_servicio_tipo_display }}</span><span class="block text-[12px] text-ink-mute font-semibold">#{{ r.numero_reserva }}</span></span>
+                    <span class="min-w-0"><span class="block text-[13.5px] font-bold truncate">{{ r.cliente.get_full_name|default:r.cliente.email }}</span><span class="block text-[12.5px] text-ink-mute truncate">→ {{ r.superamigo.get_full_name|default:r.superamigo.email }}</span></span>
+                    <span class="text-[13px] font-semibold">{{ r.fecha_inicio|dia_mes }}{% if r.fecha_fin != r.fecha_inicio %} → {{ r.fecha_fin|dia_mes }}{% endif %} <span class="text-ink-mute">{{ r.fecha_fin.year }}</span></span>
+                    <span class="num font-extrabold text-[14px]" data-clp="{{ r.cobrado }}"></span>
+                    <span class="num"><span class="chip {{ r.ui.1 }}">{{ r.ui.0 }}</span></span>
+                    <span class="text-ink-mute">{% ic 'chevron-down' %}</span>
+                </summary>
+                <div class="px-5 pb-4 pt-1 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-2.5 text-[13px] bg-[#FBFAFC]">
+                    <div><span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-ink-mute">Creada</span>{{ r.fecha_creacion|fecha_es }} · {{ r.fecha_creacion|hora_cl }}</div>
+                    <div><span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-ink-mute">Mascotas</span>{% for m in r.mascotas.all %}{{ m.nombre_mascota }}{% if not forloop.last %}, {% endif %}{% empty %}{{ r.numero_mascotas }}{% endfor %}</div>
+                    <div><span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-ink-mute">Horario</span>{% if r.hora_inicio %}{{ r.hora_inicio|time:"H:i" }}{% else %}—{% endif %} → {% if r.hora_fin %}{{ r.hora_fin|time:"H:i" }}{% else %}—{% endif %}</div>
+                    <div><span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-ink-mute">Teléfono cliente</span>{{ r.telefono_cliente|default:"—" }}</div>
+                    <div><span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-ink-mute">Desglose</span><span data-clp="{{ r.precio_base|floatformat:0 }}"></span> + tarifa <span data-clp="{{ r.tarifa_servicio|floatformat:0 }}"></span>{% if r.codigo_promocional %} · código {{ r.codigo_promocional }}{% endif %}</div>
+                    <div><span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-ink-mute">Ingreso ABCPet</span>{% if r.abcpet %}<span class="font-bold text-[#00786E]" data-clp="{{ r.abcpet }}"></span>{% else %}—{% endif %}</div>
+                    <div><span class="block text-[10.5px] font-extrabold uppercase tracking-wider text-ink-mute">Transbank</span><span class="break-all">{{ r.transbank_transaction_id|default:"sin pago" }}</span></div>
+                    <div class="flex items-end gap-3">
+                        <a href="{% url 'perfil_superamigo' r.superamigo_id %}" target="_blank" rel="noopener" class="text-[12.5px] font-bold text-brand hover:underline">Perfil del SuperAmigo</a>
+                        {% if r.mensaje_cliente %}<span class="text-[12.5px] text-ink-mute truncate" title="{{ r.mensaje_cliente }}">“{{ r.mensaje_cliente|truncatechars:34 }}”</span>{% endif %}
+                    </div>
+                </div>
+            </details>
+            </td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="text-center text-ink-mute py-10">No hay reservas con ese filtro.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% include 'administrador/negocio/_paginacion.html' %}
+</div>
+{% endblock %}

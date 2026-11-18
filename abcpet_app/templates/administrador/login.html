@@ -1,70 +1,48 @@
-{% load static %}
-<!DOCTYPE html>
+{% load static iconos %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ABCPet · Acceso Administrador</title>
+    <title>Acceso administración · ABCPet</title>
+    <meta name="robots" content="noindex,nofollow">
     <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},noche:'#14101E'},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <script src="{% static 'abcpet_app/js/iconos.js' %}"></script>
     <style>
-        *{box-sizing:border-box;margin:0;padding:0}
-        body{font-family:'Inter',system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;
-             background:linear-gradient(135deg,#0f1117 0%,#1e2235 60%,#312e81 100%);padding:20px}
-        .card{width:100%;max-width:400px;background:#fff;border-radius:18px;padding:38px 34px;box-shadow:0 30px 70px -20px rgba(0,0,0,.5)}
-        .logo{display:block;height:42px;margin:0 auto 22px}
-        h1{font-size:21px;font-weight:800;text-align:center;color:#1f2430}
-        .sub{text-align:center;color:#6b7280;font-size:13.5px;margin:6px 0 26px}
-        .fg{margin-bottom:16px;position:relative}
-        .fg label{display:block;font-size:12.5px;font-weight:600;color:#374151;margin-bottom:6px}
-        .fg input{width:100%;padding:13px 14px;border:1px solid #e5e7eb;border-radius:11px;font-size:14.5px;font-family:inherit;background:#f9fafb}
-        .fg input:focus{outline:none;border-color:#6366f1;background:#fff;box-shadow:0 0 0 3px rgba(99,102,241,.12)}
-        .toggle{position:absolute;right:13px;top:35px;color:#9ca3af;cursor:pointer}
-        .btn{width:100%;padding:14px;border:none;border-radius:11px;background:#6366f1;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.18s;margin-top:6px}
-        .btn:hover{background:#4f46e5}
-        .btn:disabled{background:#c7d2fe;cursor:not-allowed}
-        .err{background:#fee2e2;color:#991b1b;padding:11px 14px;border-radius:10px;font-size:13px;font-weight:500;margin-bottom:16px;display:flex;gap:9px;align-items:center}
-        .link{display:block;text-align:right;margin-top:9px;font-size:13px;color:#6366f1;font-weight:500}
-        .link:hover{text-decoration:underline}
-        .foot{margin-top:24px;text-align:center;font-size:11.5px;color:#9ca3af;display:flex;align-items:center;justify-content:center;gap:7px}
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+        body{background:radial-gradient(90% 90% at 100% 0%,#2a1e3f 0%,rgba(42,30,63,0) 55%),radial-gradient(80% 80% at 0% 100%,#3d1225 0%,rgba(61,18,37,0) 55%),#14101E;-webkit-font-smoothing:antialiased}
+        .ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none;stroke-width:1.9}
+        .campo{display:block;width:100%;min-height:52px;border:1.5px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 16px;font-size:16px;font-weight:500;color:#fff;background:rgba(255,255,255,.06)}
+        .campo::placeholder{color:rgba(255,255,255,.35)}
+        .campo:focus{outline:none;border-color:#FF385C;box-shadow:0 0 0 4px rgba(255,56,92,.2)}
+        :focus-visible{outline:3px solid rgba(255,56,92,.5);outline-offset:2px;border-radius:10px}
     </style>
 </head>
-<body>
-    <div class="card">
-        <img class="logo" src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet">
-        <h1>Panel de Administración</h1>
-        <p class="sub">Acceso exclusivo para administradores</p>
-
-        {% if error_message %}
-        <div class="err"><i class="fas fa-circle-exclamation"></i> {{ error_message }}</div>
-        {% endif %}
-
-        <form method="post" action="{% url 'admin_login' %}" id="loginForm">
-            {% csrf_token %}
-            <div class="fg">
-                <label for="email">Correo electrónico</label>
-                <input type="email" name="email" id="email" placeholder="tu@email.com" required autofocus>
-            </div>
-            <div class="fg">
-                <label for="password">Contraseña</label>
-                <input type="password" name="password" id="password" placeholder="••••••••" required>
-                <span class="toggle" onclick="togglePassword()"><i class="fas fa-eye"></i></span>
-                <a href="{% url 'reset_password' %}" class="link">¿Olvidaste tu contraseña?</a>
-            </div>
-            <button type="submit" id="signInButton" class="btn" disabled>Acceder al panel</button>
-        </form>
-
-        <div class="foot"><i class="fas fa-shield-halved"></i> Conexión segura · ABCPet</div>
+<body class="min-h-screen grid place-items-center p-4">
+<main class="w-full max-w-sm">
+    <div class="text-center">
+        <img src="{% static 'abcpet_app/images/iso-logo.png' %}" alt="ABCPet" class="h-12 w-12 mx-auto object-contain brightness-0 invert">
+        <h1 class="mt-4 text-white text-[24px] font-extrabold tracking-tight">Administración</h1>
+        <p class="mt-1 text-white/50 text-[14px] font-semibold">Solo personal autorizado de ABCPet</p>
     </div>
-
-    <script>
-        const email=document.getElementById('email'),pass=document.getElementById('password'),btn=document.getElementById('signInButton');
-        function validate(){btn.disabled=!(email.value.trim()&&pass.value.trim());}
-        email.addEventListener('input',validate);pass.addEventListener('input',validate);
-        function togglePassword(){const t=pass.getAttribute('type')==='password'?'text':'password';pass.setAttribute('type',t);
-            document.querySelector('.toggle i').classList.toggle('fa-eye');document.querySelector('.toggle i').classList.toggle('fa-eye-slash');}
-        window.onload=function(){const m=document.cookie.match(/saved_email=([^;]+)/);if(m){email.value=decodeURIComponent(m[1]).replace(/"/g,'');validate();}}
-    </script>
+    {% if error_message %}<div class="mt-5 rounded-2xl bg-brand/15 border border-brand/30 text-[#FFB3C1] px-4 py-3 text-[13.5px] font-semibold flex items-start gap-2" role="alert">{% ic 'circle-alert' 'mt-0.5' %} {{ error_message }}</div>{% endif %}
+    <form method="post" class="mt-6 space-y-4">
+        {% csrf_token %}
+        <div>
+            <label for="email" class="block text-[12.5px] font-extrabold uppercase tracking-wider text-white/40 mb-1.5">Correo</label>
+            <input id="email" name="email" type="email" required autocomplete="username" autofocus class="campo" placeholder="tu@abcpet.cl">
+        </div>
+        <div>
+            <label for="password" class="block text-[12.5px] font-extrabold uppercase tracking-wider text-white/40 mb-1.5">Contraseña</label>
+            <input id="password" name="password" type="password" required autocomplete="current-password" class="campo" placeholder="••••••••">
+        </div>
+        <button class="w-full h-13 h-[52px] rounded-2xl text-white font-extrabold text-[15.5px] flex items-center justify-center gap-2" style="background:linear-gradient(135deg,#FF5A6E,#E11D48)">{% ic 'lock' %} Entrar</button>
+    </form>
+    <p class="mt-6 text-center text-[12.5px] text-white/35 font-semibold">Los intentos quedan registrados.</p>
+    <p class="mt-2 text-center"><a href="/" class="text-[13px] font-bold text-white/55 hover:text-white">← Volver a abcpet.cl</a></p>
+</main>
 </body>
 </html>

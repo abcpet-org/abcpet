@@ -1,0 +1,40 @@
+{% extends 'administrador/negocio/base.html' %}
+{% load iconos fechas_es %}
+{% block title %}Soporte{% endblock %}
+{% block titulo %}Tickets de soporte{% endblock %}
+{% block contenido %}
+
+<form method="get" class="flex flex-wrap items-center gap-2">
+    <div class="relative flex-1 min-w-[220px] max-w-sm">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute">{% ic 'search' %}</span>
+        <input name="q" value="{{ q }}" placeholder="N° de ticket, asunto o correo…" class="campo !pl-11" autocomplete="off">
+    </div>
+    {% if estado %}<input type="hidden" name="estado" value="{{ estado }}">{% endif %}
+    <button class="h-[46px] px-5 rounded-full bg-ink text-white text-[13.5px] font-bold">Buscar</button>
+</form>
+<div class="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+    {% for val, txt, n in filtros %}<a href="?estado={{ val }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="filtro {% if estado == val %}on{% endif %}">{{ txt }} <span class="n">{{ n }}</span></a>{% endfor %}
+</div>
+
+<div class="mt-4 tarjeta overflow-hidden">
+    <div class="overflow-x-auto">
+    <table class="tabla min-w-[720px]">
+        <thead><tr><th>Ticket</th><th>Usuario</th><th>Prioridad</th><th>Asignado</th><th>Creado</th><th class="num">Estado</th></tr></thead>
+        <tbody>
+        {% for t in pagina %}
+        <tr class="cursor-pointer" onclick="location.href='{% url 'adm_ticket' t.pk %}'">
+            <td><a href="{% url 'adm_ticket' t.pk %}" class="font-bold hover:text-brand">{{ t.asunto|truncatechars:48 }}</a>
+                <div class="text-[12px] text-ink-mute">{{ t.numero_ticket }}{% if t.categoria %} · {{ t.categoria.nombre }}{% endif %}</div></td>
+            <td class="max-w-[180px]"><span class="block truncate text-[13px]">{{ t.usuario.get_full_name|default:t.usuario.email }}</span></td>
+            <td><span class="chip {% if t.prioridad.nombre == 'alta' or t.prioridad.nombre == 'urgente' %}brand{% else %}mute{% endif %}">{{ t.prioridad.nombre|capfirst }}</span></td>
+            <td class="text-[13px]">{{ t.asignado_a.first_name|default:"—" }}</td>
+            <td class="text-[13px] whitespace-nowrap">{{ t.fecha_creacion|dia_mes }} · {{ t.fecha_creacion|hora_cl }}</td>
+            <td class="num"><span class="chip {{ t.tono }}">{{ t.estado.get_nombre_display }}</span></td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="text-center text-ink-mute py-10">No hay tickets con ese filtro.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% include 'administrador/negocio/_paginacion.html' %}
+</div>
+{% endblock %}

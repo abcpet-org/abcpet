@@ -1,0 +1,109 @@
+{% extends 'administrador/negocio/base.html' %}
+{% load iconos fechas_es %}
+{% block title %}Resumen{% endblock %}
+{% block titulo %}Resumen{% endblock %}
+{% block contenido %}
+
+<!-- ingresos destacados -->
+<section class="grid lg:grid-cols-[1.15fr_1fr] gap-4">
+    <div class="rounded-[24px] p-6 sm:p-7 text-white relative overflow-hidden" style="background:radial-gradient(120% 150% at 100% 0%,#FF5A6E 0%,rgba(255,90,110,0) 48%),radial-gradient(90% 120% at 0% 100%,#7C3AED 0%,rgba(124,58,237,0) 52%),#14101E">
+        <div class="relative z-10 flex flex-wrap gap-x-10 gap-y-5">
+            <div>
+                <div class="text-white/55 text-[12px] font-extrabold uppercase tracking-widest">Cobrado este mes ({{ mes_txt }})</div>
+                <div class="mt-1.5 text-[38px] font-extrabold tracking-[-0.03em] leading-none" data-clp="{{ kpi.cobrado_mes }}"></div>
+                <div class="mt-1.5 text-[13px] text-white/60 font-semibold">{{ kpi.pagos_mes }} pago{{ kpi.pagos_mes|pluralize }} · histórico <span data-clp="{{ kpi.cobrado_total }}"></span></div>
+            </div>
+            <div>
+                <div class="text-white/55 text-[12px] font-extrabold uppercase tracking-widest">Ingreso ABCPet del mes</div>
+                <div class="mt-1.5 text-[38px] font-extrabold tracking-[-0.03em] leading-none text-[#5EEAD4]" data-clp="{{ kpi.abcpet_mes }}"></div>
+                <div class="mt-1.5 text-[13px] text-white/60 font-semibold">comisión 25 % + tarifas de servicio</div>
+            </div>
+        </div>
+        <a href="{% url 'adm_ingresos' %}" class="relative z-10 mt-5 inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white text-ink text-[13.5px] font-extrabold">{% ic 'banknote' 'text-brand' %} Ver ingresos</a>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+        <a href="{% url 'adm_reservas' %}?estado=pendiente" class="tarjeta p-4 hover:border-ink/20 transition">
+            <span class="w-9 h-9 rounded-xl grid place-items-center bg-amber/15 text-[#946200]">{% ic 'clock' %}</span>
+            <div class="mt-2.5 text-[24px] font-extrabold leading-none">{{ kpi.pendientes }}</div>
+            <div class="text-[12px] font-bold text-ink-mute mt-1">Reservas por responder</div>
+        </a>
+        <a href="{% url 'adm_reservas' %}?estado=confirmada_host" class="tarjeta p-4 hover:border-ink/20 transition">
+            <span class="w-9 h-9 rounded-xl grid place-items-center bg-brand-50 text-brand">{% ic 'credit-card' %}</span>
+            <div class="mt-2.5 text-[24px] font-extrabold leading-none">{{ kpi.por_pagar }}</div>
+            <div class="text-[12px] font-bold text-ink-mute mt-1">Esperando pago</div>
+        </a>
+        <a href="{% url 'adm_superamigos' %}?estado=pendiente_revision" class="tarjeta p-4 hover:border-ink/20 transition">
+            <span class="w-9 h-9 rounded-xl grid place-items-center bg-violet/10 text-violet">{% ic 'user-check' %}</span>
+            <div class="mt-2.5 text-[24px] font-extrabold leading-none">{{ kpi.hosts_revision }}</div>
+            <div class="text-[12px] font-bold text-ink-mute mt-1">SuperAmigos por revisar</div>
+        </a>
+        <a href="{% url 'adm_tickets' %}?estado=abiertos" class="tarjeta p-4 hover:border-ink/20 transition">
+            <span class="w-9 h-9 rounded-xl grid place-items-center bg-sky-50 text-sky-700">{% ic 'life-buoy' %}</span>
+            <div class="mt-2.5 text-[24px] font-extrabold leading-none">{{ kpi.tickets_abiertos }}</div>
+            <div class="text-[12px] font-bold text-ink-mute mt-1">Tickets abiertos</div>
+        </a>
+    </div>
+</section>
+
+<!-- indicadores -->
+<section class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="tarjeta p-4 flex items-center gap-3"><span class="w-10 h-10 rounded-xl grid place-items-center bg-fondo text-ink-soft">{% ic 'users' %}</span><div><div class="text-[20px] font-extrabold leading-none">{{ kpi.usuarios }}</div><div class="text-[11.5px] font-bold text-ink-mute mt-0.5">Usuarios (+{{ kpi.usuarios_30d }} en 30 d)</div></div></div>
+    <div class="tarjeta p-4 flex items-center gap-3"><span class="w-10 h-10 rounded-xl grid place-items-center bg-fondo text-ink-soft">{% ic 'calendar-check' %}</span><div><div class="text-[20px] font-extrabold leading-none">{{ kpi.reservas_total }}</div><div class="text-[11.5px] font-bold text-ink-mute mt-0.5">Reservas totales</div></div></div>
+    <div class="tarjeta p-4 flex items-center gap-3"><span class="w-10 h-10 rounded-xl grid place-items-center bg-fondo text-ink-soft">{% ic 'hand-heart' %}</span><div><div class="text-[20px] font-extrabold leading-none">{{ kpi.hosts_aprobados }}</div><div class="text-[11.5px] font-bold text-ink-mute mt-0.5">SuperAmigos activos</div></div></div>
+    <div class="tarjeta p-4 flex items-center gap-3"><span class="w-10 h-10 rounded-xl grid place-items-center bg-fondo text-ink-soft">{% ic 'shield' %}</span><div><div class="text-[20px] font-extrabold leading-none">WebPay</div><div class="text-[11.5px] font-bold text-ink-mute mt-0.5">Pagos por Transbank</div></div></div>
+</section>
+
+<!-- gráfico 30 días -->
+<section class="mt-4 tarjeta p-5 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-extrabold text-[16px]">Últimos 30 días</h2>
+        <div class="flex items-center gap-4 text-[12px] font-bold text-ink-mute">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-gradient-to-t from-brand to-[#FF8FA3]"></span> Cobros (CLP)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-violet"></span> Reservas creadas</span>
+        </div>
+    </div>
+    <div class="mt-4 flex items-end gap-[3px] h-[150px]">
+        {% for p in serie %}
+        <div class="group relative flex-1 h-full flex flex-col justify-end">
+            <div class="absolute inset-x-0 bottom-0 pointer-events-none" style="height:{{ p.alto_r }}%"><div class="w-full h-[3px] rounded bg-violet/55 absolute top-0"></div></div>
+            <div class="w-full rounded-t-[5px] bg-gradient-to-t from-brand to-[#FF8FA3] opacity-80 group-hover:opacity-100 transition" style="height:{{ p.alto }}%{% if not p.monto %};min-height:2px;background:#ECEAF0{% endif %}"></div>
+            <div class="hidden group-hover:block absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full z-10 bg-ink text-white text-[11px] font-bold rounded-lg px-2.5 py-1.5 whitespace-nowrap">{{ p.txt }} · <span data-clp="{{ p.monto }}"></span> · {{ p.reservas }} reserva{{ p.reservas|pluralize }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="mt-2 flex justify-between text-[11px] font-bold text-ink-mute"><span>{{ serie.0.txt }}</span><span>hoy</span></div>
+</section>
+
+<!-- recientes -->
+<section class="mt-4 grid lg:grid-cols-[1.3fr_1fr] gap-4 items-start">
+    <div class="tarjeta overflow-hidden">
+        <div class="flex items-center justify-between px-5 pt-4 pb-1"><h2 class="font-extrabold text-[16px]">Últimas reservas</h2><a href="{% url 'adm_reservas' %}" class="text-[13px] font-bold text-brand hover:underline">Ver todas</a></div>
+        <table class="tabla">
+            <tbody>
+            {% for r in ult_reservas %}
+            <tr>
+                <td><div class="font-bold text-[13.5px]">{{ r.get_servicio_tipo_display }} <span class="text-ink-mute font-semibold">#{{ r.numero_reserva }}</span></div>
+                    <div class="text-[12.5px] text-ink-mute">{{ r.cliente.first_name|default:r.cliente.email }} → {{ r.superamigo.first_name|default:"?" }} · {{ r.fecha_inicio|dia_mes }}</div></td>
+                <td class="num font-extrabold" data-clp="{{ r.precio_total|floatformat:0 }}"></td>
+                <td class="num"><span class="chip {{ r.ui.1 }}">{{ r.ui.0 }}</span></td>
+            </tr>
+            {% empty %}<tr><td class="text-ink-mute">Aún no hay reservas.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="tarjeta overflow-hidden">
+        <div class="flex items-center justify-between px-5 pt-4 pb-1"><h2 class="font-extrabold text-[16px]">Últimos tickets</h2><a href="{% url 'adm_tickets' %}" class="text-[13px] font-bold text-brand hover:underline">Ver todos</a></div>
+        <table class="tabla">
+            <tbody>
+            {% for t in ult_tickets %}
+            <tr>
+                <td><a href="{% url 'adm_ticket' t.pk %}" class="font-bold text-[13.5px] hover:text-brand">{{ t.asunto|truncatechars:42 }}</a>
+                    <div class="text-[12.5px] text-ink-mute">{{ t.numero_ticket }} · {{ t.usuario.first_name|default:t.usuario.email }}</div></td>
+                <td class="num"><span class="chip {{ t.tono }}">{{ t.estado.get_nombre_display }}</span></td>
+            </tr>
+            {% empty %}<tr><td class="text-ink-mute">Sin tickets por ahora.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

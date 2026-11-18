@@ -83,7 +83,7 @@
                             </div>
                         </div>
 
-                        {% for respuesta in ticket.respuestas.all %}
+                        {% for respuesta in respuestas %}
                         <div class="timeline-item {% if respuesta.tipo == 'agente' %}agent{% else %}user{% endif %}">
                             <div class="timeline-avatar">
                                 {% if respuesta.tipo == 'agente' %}

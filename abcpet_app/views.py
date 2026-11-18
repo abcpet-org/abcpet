@@ -4110,21 +4110,23 @@ def admin_login(request):
 
     context = {}
     if request.method == 'POST':
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        ip = get_client_ip(request)  # Obtener la IP del cliente
-        try:
-            user = CustomUser.objects.get(email=email)
-            user = authenticate(request, username=user.username, password=password)
+        from .auth_views import _excede, _ip, _registrar
+        email = (request.POST.get('email') or '').strip().lower()
+        password = request.POST.get('password') or ''
+        clave = f'admin:{_ip(request)}'
+        if _excede(clave, 8, 900):
+            context['error_message'] = 'Demasiados intentos. Espera 15 minutos.'
+        else:
+            user = None
+            cuenta = CustomUser.objects.filter(email__iexact=email).first()
+            if cuenta:
+                user = authenticate(request, username=cuenta.username, password=password)
             if user is not None and user.is_staff:
                 login(request, user)
-                response = redirect('/administrador/dashboard')
-                response.set_cookie('saved_email', email)  # Guardar el email en una cookie
-                return response
-            else:
-                context['error_message'] = f'Acceso no autorizado desde la IP {ip}. Abandonde el administrador.'
-        except CustomUser.DoesNotExist:
-            context['error_message'] = f'Acceso no autorizado desde la IP {ip}. Abandonde el administrador.'
+                return redirect('/administrador/dashboard')
+            _registrar(clave)
+            logger.warning('Intento fallido de login admin para %s desde %s', email, _ip(request))
+            context['error_message'] = 'Credenciales incorrectas o sin acceso.'
 
     return render(request, 'administrador/login.html', context)
 

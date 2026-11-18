@@ -1,0 +1,9 @@
+{% if pagina.paginator.num_pages > 1 %}
+<div class="flex items-center justify-between gap-3 px-5 py-3 border-t border-black/[.05] text-[13px] font-bold">
+    <span class="text-ink-mute">{{ pagina.paginator.count }} en total · página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    <span class="flex gap-2">
+        {% if pagina.has_previous %}<a href="?{{ qs_base }}p={{ pagina.previous_page_number }}" class="h-9 px-3.5 rounded-full border border-black/10 bg-white inline-flex items-center hover:border-ink transition">Anterior</a>{% endif %}
+        {% if pagina.has_next %}<a href="?{{ qs_base }}p={{ pagina.next_page_number }}" class="h-9 px-3.5 rounded-full border border-black/10 bg-white inline-flex items-center hover:border-ink transition">Siguiente</a>{% endif %}
+    </span>
+</div>
+{% endif %}
