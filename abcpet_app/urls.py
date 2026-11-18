@@ -8,6 +8,7 @@ from . import admin_panel
 from .ai_search import ai_search_view
 from . import auth_views as auth_views_abc
 from . import app_views as app_views_abc
+from . import reserva_views
 from .views import (
     # Vistas de autenticación y perfil
     signup, login_view, logout_view, CustomLoginView,
@@ -132,13 +133,14 @@ urlpatterns = [
     path('provider_profile', views.provider_profile, name='provider_profile'),
     path('host/', views.host_view, name='host'),
     path('host/<int:user_id>/', views.perfil_superamigo, name='perfil_superamigo'),
-    path('host/<int:user_id>/solicitar/', views.solicitar_reserva, name='solicitar_reserva'),
+    path('host/<int:user_id>/solicitar/', reserva_views.solicitar_reserva, name='solicitar_reserva'),
     
     # Reservas
     path('dashboard/reservas/', app_views_abc.mis_reservas, name='reservas_usuario'),
     path('superamigo/reservas/', views.reservas_superamigo, name='reservas_superamigo'),
     path('superamigo/finanzas/', views.finanzas_superamigo, name='finanzas_superamigo'),
-    path('reserva/<int:solicitud_id>/', views.detalle_reserva, name='detalle_reserva'),
+    path('reserva/<int:solicitud_id>/', reserva_views.detalle_reserva, name='detalle_reserva'),
+    path('api/reserva/<int:solicitud_id>/mensajes/', reserva_views.reserva_mensajes, name='reserva_mensajes'),
     path('reserva/<int:solicitud_id>/rechazar/', views.rechazar_solicitud, name='rechazar_solicitud'),
     path('reserva/<int:solicitud_id>/confirmar-host/', views.confirmar_reserva_host, name='confirmar_reserva_host'),
     path('reserva/<int:solicitud_id>/confirmar-cliente/', views.confirmar_reserva_cliente, name='confirmar_reserva_cliente'),

@@ -214,53 +214,13 @@ def payment_return(request):
                     card_number = transbank_data.get('card_detail', {}).get('card_number', 'N/A')
                     payment_type = transbank_data.get('payment_type_code', '')
                     
-                    # Determinar tipo de tarjeta
-                    if payment_type == 'VD':
-                        card_type = '💳 Visa Débito'
-                    elif payment_type == 'VN':
-                        card_type = '💳 Visa Crédito'
-                    elif payment_type == 'MC':
-                        card_type = '💳 Mastercard Crédito'
-                    elif payment_type == 'MD':
-                        card_type = '💳 Mastercard Débito'
-                    else:
-                        card_type = '💳 Tarjeta'
-                    
-                    # Determinar si usó créditos (si el monto en CLP es menor al precio total)
-                    precio_total = solicitud.precio_total or transaction.amount_clp
-                    uso_creditos = transaction.metadata.get('credits_used', 0) > 0
-                    creditos_texto = f"\n💰 **Créditos utilizados:** {int(transaction.metadata.get('credits_used', 0)):,} CLP" if uso_creditos else ""
-                    
-                    # Crear mensaje automático mejorado
-                    mensaje_pago = f"""🎉 **¡PAGO CONFIRMADO EXITOSAMENTE!** 🎉
-
-Tu reserva ha sido procesada y confirmada completamente.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📋 **DETALLES DE LA RESERVA**
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-🔢 **Número de Reserva:** `{solicitud.numero_reserva}`
-💵 **Monto Total Pagado:** ${int(transaction.amount_clp):,} CLP{creditos_texto}
-📅 **Fecha de Pago:** {timezone.now().strftime('%d/%m/%Y a las %H:%M')}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-💳 **INFORMACIÓN DE PAGO**
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-{card_type}
-🔒 **Tarjeta terminada en:** {card_number}
-🏦 **Método:** Webpay Plus (Transbank)
-✅ **Estado:** Aprobado
-🆔 **ID Transacción:** `{transaction.transaction_id}`
-📝 **Orden de Compra:** `{transaction.transbank_buy_order or 'N/A'}`
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-✨ **Tu reserva está 100% confirmada**
-¡Nos vemos pronto para cuidar a tu mascota! 🐕🐈💙
-
-¿Necesitas coordinar algo? ¡Escríbeme por aquí! 💬"""
+                    # Aviso de pago en el chat: el detalle de reserva lo muestra como tarjeta de sistema
+                    tipo_tarjeta = {'VD': 'Tarjeta de débito', 'VP': 'Tarjeta de prepago'}.get(payment_type, 'Tarjeta de crédito')
+                    if card_number and card_number != 'N/A':
+                        tipo_tarjeta += f' terminada en {str(card_number)[-4:]}'
+                    monto_txt = f'{int(transaction.amount_clp):,}'.replace(',', '.')
+                    mensaje_pago = (f'Pago confirmado\n${monto_txt} CLP · Webpay Plus · {tipo_tarjeta}\n'
+                                    f'Reserva #{solicitud.numero_reserva}')
                     
                     MensajeSolicitud.objects.create(
                         solicitud=solicitud,

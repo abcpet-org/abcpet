@@ -1,226 +1,317 @@
-{% load static %}
-<!DOCTYPE html>
+{% load static iconos %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solicitar reserva · ABCPet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Solicitar reserva con {{ superamigo.first_name|default:"tu SuperAmigo" }} · ABCPet</title>
+    <meta name="theme-color" content="#FF385C">
+    <meta name="robots" content="noindex">
     <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',light:'#FF6B82',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699',amber:'#FFB400',violet:'#7C3AED',fondo:'#F7F6F9'},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <script src="{% static 'abcpet_app/js/iconos.js' %}"></script>
     <style>
-        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
-        body{background:#f5f6f9;color:#181423}a{text-decoration:none}
-        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}.btn-grad:hover{filter:brightness(1.05);box-shadow:0 14px 34px -10px rgba(225,29,72,.6)}
-        .btn-grad:disabled{opacity:.55;filter:none;box-shadow:none;cursor:not-allowed}
-        .card{background:#fff;border:1px solid #ececf1;border-radius:20px}
-        .in{width:100%;padding:12px 14px;border:1.5px solid #e6e8ee;border-radius:12px;font-size:15px;background:#fff;color:#181423}
-        .in:focus{outline:none;border-color:#FF385C;box-shadow:0 0 0 4px rgba(255,56,92,.12)}
-        textarea.in{min-height:90px;resize:vertical}
-        .lbl{display:block;font-size:13.5px;font-weight:700;margin-bottom:7px}
-        .optcard{cursor:pointer;border:2px solid #e6e8ee;border-radius:16px;padding:16px;transition:.15s;background:#fff}
-        .optcard:hover{border-color:#FFB9C4}
-        input:checked+.optcard{border-color:#FF385C;background:#FFF1F3;box-shadow:0 0 0 3px rgba(255,56,92,.10)}
-        .petcard{cursor:pointer;border:2px solid #e6e8ee;border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px;transition:.15s;background:#fff}
-        input:checked+.petcard{border-color:#FF385C;background:#FFF1F3}
-        .sect-t{font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:14px}
-        .sect-n{width:28px;height:28px;border-radius:50%;background:#FF385C;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+        .font-serif{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400}
+        body{color:#181423;-webkit-font-smoothing:antialiased;background:#F7F6F9;overflow-x:clip}
+        [hidden]{display:none!important}
         ::selection{background:#FF385C;color:#fff}
+        :focus-visible{outline:3px solid rgba(255,56,92,.45);outline-offset:2px;border-radius:10px}
+        .ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none;stroke-width:1.9}
+        .ic.fino{stroke-width:1.35}
+        .place-items-center>.ic:only-child{width:1.4em;height:1.4em}
+        .tarjeta{background:#fff;border:1px solid rgba(24,20,35,.06);border-radius:24px}
+        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}
+        .btn-grad:hover{filter:brightness(1.06);box-shadow:0 14px 34px -12px rgba(225,29,72,.6)}
+        .btn-grad:disabled{opacity:.6;filter:none;box-shadow:none;cursor:not-allowed}
+        .campo{display:block;width:100%;min-height:52px;border:1.5px solid #E6E3EA;border-radius:16px;padding:12px 16px;font-size:16px;font-weight:500;color:#181423;background:#fff;transition:border-color .15s,box-shadow .15s}
+        .campo:focus{outline:none;border-color:#FF385C;box-shadow:0 0 0 4px rgba(255,56,92,.12)}
+        .campo.error{border-color:#E11D48;background:#FFF8F9}
+        textarea.campo{resize:vertical;min-height:110px}
+        .etiqueta{display:block;font-size:13.5px;font-weight:700;margin-bottom:7px}
+        .err{color:#E11D48;font-size:13px;font-weight:600;margin-top:8px}
+        .paso-n{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;background:#181423;color:#fff;font-size:13px;font-weight:800;flex:none}
+        .opcion{cursor:pointer;border:1.5px solid #E6E3EA;border-radius:20px;background:#fff;transition:border-color .15s,box-shadow .15s,transform .15s}
+        .opcion:hover{border-color:#cfcad6}
+        input:checked + .opcion{border-color:#181423;box-shadow:0 0 0 1.5px #181423}
+        input:focus-visible + .opcion{box-shadow:0 0 0 4px rgba(255,56,92,.25)}
+        input:checked + .opcion .chk{background:#181423;border-color:#181423;color:#fff}
+        input:checked + .opcion .chk .ic{opacity:1}
+        .chk .ic{opacity:0}
+        /* calendario */
+        .flatpickr-calendar.inline{width:100%!important;max-width:none;box-shadow:none;border:0;background:transparent;top:0}
+        .flatpickr-calendar.inline .flatpickr-rContainer,.flatpickr-calendar.inline .flatpickr-days{width:100%!important}
+        .flatpickr-calendar.inline .dayContainer{flex:1;width:auto;min-width:0;max-width:none;padding:0 6px}
+        .flatpickr-calendar.inline .flatpickr-weekdaycontainer{flex:1;padding:0 6px}
+        .flatpickr-calendar .flatpickr-day{max-width:none;flex-basis:14.2857%;height:46px;line-height:46px;border-radius:999px;font-weight:600;color:#181423}
+        .flatpickr-calendar .flatpickr-day.hidden{display:inline-block!important;visibility:hidden}
+        .flatpickr-calendar .flatpickr-day:hover{background:#F4F3F7;border-color:#F4F3F7}
+        .flatpickr-calendar .flatpickr-day.today{border-color:#FF385C}
+        .flatpickr-calendar .flatpickr-day.inRange{background:#FFF1F3;border-color:#FFF1F3;box-shadow:-6px 0 0 #FFF1F3,6px 0 0 #FFF1F3;border-radius:0}
+        .flatpickr-calendar .flatpickr-day.selected,.flatpickr-calendar .flatpickr-day.startRange,.flatpickr-calendar .flatpickr-day.endRange{background:#181423;border-color:#181423;color:#fff;box-shadow:none}
+        .flatpickr-calendar .flatpickr-day.flatpickr-disabled,.flatpickr-calendar .flatpickr-day.flatpickr-disabled:hover{color:#CFCAD6;background:transparent;border-color:transparent;text-decoration:line-through;cursor:not-allowed}
+        .flatpickr-calendar .flatpickr-day.prevMonthDay,.flatpickr-calendar .flatpickr-day.nextMonthDay{color:#CFCAD6}
+        .flatpickr-months .flatpickr-month{height:44px;color:#181423}
+        .flatpickr-current-month{font-size:16px;font-weight:800;padding-top:10px}
+        .flatpickr-current-month .flatpickr-monthDropdown-months{font-weight:800}
+        .flatpickr-months .flatpickr-prev-month,.flatpickr-months .flatpickr-next-month{top:6px;border-radius:999px;padding:8px}
+        .flatpickr-months .flatpickr-prev-month:hover svg,.flatpickr-months .flatpickr-next-month:hover svg{fill:#FF385C}
+        span.flatpickr-weekday{color:#8A8598;font-weight:700;font-size:12.5px}
+        @media (max-width:1023px){ body{padding-bottom:96px} }
+        @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
     </style>
 </head>
 <body>
-
-    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-[#ececf1]">
-        <div class="max-w-5xl mx-auto flex items-center justify-between h-16 px-4 sm:px-6">
-            <div class="flex items-center gap-3">
-                <a href="{% url 'perfil_superamigo' superamigo.id %}" class="w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1] text-ink-soft hover:text-brand hover:border-brand transition"><i class="fas fa-arrow-left"></i></a>
-                <a href="/"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
-            </div>
-            <div class="font-extrabold hidden sm:block">Solicitar reserva</div>
-            <a href="{% url 'dashboard' %}" title="Mi panel" class="w-9 h-9 rounded-full overflow-hidden bg-brand text-white grid place-items-center font-bold text-sm shrink-0">{% if user_profile.profile_picture %}<img src="{{ user_profile.profile_picture.url }}" class="w-full h-full object-cover" alt="">{% else %}{{ user.first_name|first|upper|default:'U' }}{% endif %}</a>
+<header class="sticky top-0 z-40 bg-fondo/85 backdrop-blur-xl border-b border-black/[.05]">
+    <div class="max-w-[1180px] mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'perfil_superamigo' superamigo.id %}" class="w-10 h-10 grid place-items-center rounded-full bg-white border border-black/[.07] hover:border-ink transition" aria-label="Volver al perfil">{% ic 'arrow-left' %}</a>
+            <a href="/" aria-label="ABCPet inicio"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
         </div>
-    </header>
+        <div class="hidden sm:flex items-center gap-2 text-[13.5px] font-bold text-ink-mute">{% ic 'lock' 'text-teal' %} Solicitud segura</div>
+        <a href="{% url 'dashboard' %}" class="h-10 px-4 rounded-full bg-white border border-black/[.07] text-[13.5px] font-bold hover:border-ink transition inline-flex items-center gap-2">{% ic 'house' %} <span class="hidden sm:inline">Mi panel</span></a>
+    </div>
+</header>
 
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
-        <div class="mb-6">
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Reserva con {{ superamigo.get_full_name|default:"tu cuidador" }}</h1>
-            <p class="text-ink-soft mt-1"><i class="fas fa-location-dot text-brand"></i> {{ info_basica.comuna }} · {{ info_basica.titulo_perfil }}</p>
-        </div>
+<main class="max-w-[1180px] mx-auto px-4 sm:px-6 pt-6 lg:pt-10 pb-16">
+    <h1 class="text-[1.9rem] sm:text-[2.5rem] font-extrabold tracking-[-0.03em] leading-[1.1]">Solicita tu reserva <span class="font-serif italic font-normal text-brand">con {{ superamigo.first_name|default:"tu SuperAmigo" }}</span></h1>
+    <p class="mt-2 text-ink-soft text-[15.5px]">No se cobra nada ahora. Pagas con WebPay solo cuando {{ superamigo.first_name|default:"el SuperAmigo" }} acepte.</p>
 
-        {% if messages %}<div class="mb-5 space-y-2">{% for m in messages %}
-            <div class="text-sm font-medium px-4 py-3 rounded-xl {% if m.tags == 'error' %}bg-brand-50 text-brand-dark{% else %}bg-amber-50 text-amber-700{% endif %}">{{ m }}</div>
-        {% endfor %}</div>{% endif %}
+    {% if messages %}<div class="mt-5 space-y-2">{% for m in messages %}<div class="rounded-2xl bg-white border border-black/[.06] px-4 py-3 text-[14.5px] font-semibold">{{ m }}</div>{% endfor %}</div>{% endif %}
+    {% if errores %}<div class="mt-5 rounded-2xl bg-brand-50 text-brand-dark px-4 py-3 font-semibold text-[14.5px] flex items-start gap-2" role="alert">{% ic 'circle-alert' 'mt-0.5' %} Revisa los campos marcados para enviar tu solicitud.</div>{% endif %}
 
-        <form method="post" action="{% url 'solicitar_reserva' superamigo.id %}" id="resForm">
-            {% csrf_token %}
-            <input type="hidden" name="fecha_inicio" id="fecha_inicio">
-            <input type="hidden" name="fecha_fin" id="fecha_fin">
+    {% if not servicios %}
+    <div class="mt-8 tarjeta p-10 text-center">
+        <span class="w-14 h-14 mx-auto rounded-2xl bg-fondo text-ink-mute grid place-items-center text-xl">{% ic 'calendar' %}</span>
+        <h2 class="mt-4 font-extrabold text-lg">Este SuperAmigo no tiene servicios disponibles por ahora</h2>
+        <a href="{% url 'buscar_servicios' %}" class="mt-5 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-ink text-white font-bold">{% ic 'search' %} Buscar otros SuperAmigos</a>
+    </div>
+    {% else %}
+    <form method="post" action="{% url 'solicitar_reserva' superamigo.id %}" id="reserva" novalidate class="mt-7 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_380px] gap-6 lg:gap-8 items-start">
+        {% csrf_token %}
+        <input type="hidden" name="fecha_inicio" id="fecha_inicio" value="{{ datos.fecha_inicio|default:'' }}">
+        <input type="hidden" name="fecha_fin" id="fecha_fin" value="{{ datos.fecha_fin|default:'' }}">
 
-            <div class="grid lg:grid-cols-[1fr_350px] gap-8 items-start">
-                <!-- IZQUIERDA: pasos -->
-                <div class="space-y-6">
+        <div class="space-y-5 min-w-0">
+            <!-- 1 · servicio -->
+            <section class="tarjeta p-5 sm:p-7">
+                <div class="flex items-center gap-3"><span class="paso-n">1</span><h2 class="text-[18px] font-extrabold">¿Qué servicio necesitas?</h2></div>
+                <div class="mt-5 grid sm:grid-cols-2 gap-3" id="servicios">
+                    {% for s in servicios %}
+                    <label class="block">
+                        <input type="radio" name="servicio_tipo" value="{{ s.tipo }}" class="sr-only" data-precio="{{ s.precio|floatformat:0 }}" {% if s.tipo == servicio_inicial %}checked{% endif %}>
+                        <span class="opcion flex items-start gap-3.5 p-4 h-full">
+                            <span class="w-11 h-11 rounded-2xl bg-brand-50 text-brand grid place-items-center shrink-0">{% ic s.icono %}</span>
+                            <span class="flex-1 min-w-0">
+                                <span class="flex items-start justify-between gap-2"><span class="font-extrabold">{{ s.nombre }}</span><span class="chk w-5 h-5 rounded-full border-2 border-black/15 grid place-items-center text-[11px] shrink-0 mt-0.5">{% ic 'check' %}</span></span>
+                                <span class="block text-[13px] text-ink-mute mt-0.5">{{ s.descripcion }}</span>
+                                <span class="block mt-2 text-[14.5px]"><span class="font-extrabold" data-clp="{{ s.precio|floatformat:0 }}"></span> <span class="text-ink-mute font-semibold">/ {{ s.unidad }}</span></span>
+                            </span>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if errores.servicio %}<p class="err">{{ errores.servicio }}</p>{% endif %}
+            </section>
 
-                    <!-- servicio -->
-                    <div class="card p-6">
-                        <div class="sect-t"><span class="sect-n">1</span> Elige el servicio</div>
-                        {% if servicios %}
-                        <div class="grid sm:grid-cols-2 gap-3">
-                            {% for s in servicios %}
-                            <label>
-                                <input type="radio" name="servicio_tipo" value="{{ s.tipo }}" class="hidden peer svc" data-precio="{{ s.precio|floatformat:0 }}" data-unidad="{{ s.unidad }}" {% if forloop.first %}checked{% endif %} required>
-                                <div class="optcard">
-                                    <div class="flex items-center justify-between">
-                                        <span class="font-bold">{{ s.nombre }}</span>
-                                        <span class="font-extrabold text-brand">$<span data-price="{{ s.precio|floatformat:0 }}"></span></span>
-                                    </div>
-                                    <div class="text-xs text-ink-mute mt-0.5">{{ s.descripcion }} · {{ s.unidad }}</div>
-                                </div>
-                            </label>
-                            {% endfor %}
-                        </div>
-                        {% else %}
-                        <p class="text-ink-soft">Este cuidador no tiene servicios disponibles.</p>
-                        {% endif %}
+            <!-- 2 · fechas -->
+            <section class="tarjeta p-5 sm:p-7" id="sec-fechas">
+                <div class="flex items-center gap-3"><span class="paso-n">2</span><h2 class="text-[18px] font-extrabold">¿Qué días?</h2></div>
+                <p id="fechas-ayuda" class="mt-1.5 ml-[42px] text-[13.5px] text-ink-mute"></p>
+                <div class="mt-4 -mx-1"><input id="calendario" type="text" class="sr-only" aria-label="Fechas de la reserva" tabindex="-1"></div>
+                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] font-semibold text-ink-mute">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-ink"></span> Tus fechas</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="line-through text-[#CFCAD6] font-bold">12</span> No disponible</span>
+                </div>
+                <div id="rango" class="mt-4 rounded-2xl bg-fondo px-4 py-3 text-[14.5px] font-bold flex items-center gap-2.5" hidden>{% ic 'calendar-check' 'text-teal' %} <span id="rango-txt"></span></div>
+                <p class="err" id="err-fechas" {% if not errores.fechas %}hidden{% endif %}>{{ errores.fechas }}</p>
+                <div class="mt-5 grid grid-cols-2 gap-3">
+                    <div><label for="hora_inicio" class="etiqueta" id="lbl-hi">Hora de entrega</label><input type="time" name="hora_inicio" id="hora_inicio" value="{{ datos.hora_inicio|default:'' }}" class="campo" step="900"></div>
+                    <div><label for="hora_fin" class="etiqueta" id="lbl-hf">Hora de retiro</label><input type="time" name="hora_fin" id="hora_fin" value="{{ datos.hora_fin|default:'' }}" class="campo" step="900"></div>
+                </div>
+                <p id="horas-nota" class="mt-2 text-[12.5px] text-ink-mute flex items-start gap-1.5">{% ic 'clock' 'mt-0.5' %} <span>Opcional. Si retiras más tarde que la hora de entrega, las horas extra se cobran aparte.</span></p>
+            </section>
+
+            <!-- 3 · mascotas -->
+            <section class="tarjeta p-5 sm:p-7" id="sec-mascotas">
+                <div class="flex items-center gap-3"><span class="paso-n">3</span><h2 class="text-[18px] font-extrabold">¿Para quién es?</h2></div>
+                {% if mascotas %}
+                <div class="mt-5 grid sm:grid-cols-2 gap-3">
+                    {% for m in mascotas %}
+                    <label class="block">
+                        <input type="checkbox" name="mascotas_seleccionadas" value="{{ m.id }}" class="sr-only mascota" {% if m.elegida %}checked{% endif %}>
+                        <span class="opcion flex items-center gap-3 p-3 pr-4">
+                            <span class="w-12 h-12 rounded-2xl overflow-hidden grid place-items-center shrink-0 text-[20px] {% if m.tipo == 'Gato' %}bg-violet/10 text-violet{% else %}bg-brand-50 text-brand{% endif %}">{% if m.foto %}<img src="{{ m.foto }}" alt="" class="w-full h-full object-cover" onerror="this.remove()">{% else %}{% if m.tipo == 'Gato' %}{% ic 'cat' %}{% else %}{% ic 'dog' %}{% endif %}{% endif %}</span>
+                            <span class="flex-1 min-w-0"><span class="block font-extrabold truncate">{{ m.nombre }}</span><span class="block text-[13px] text-ink-mute truncate">{{ m.tipo }}{% if m.raza %} · {{ m.raza }}{% endif %}</span></span>
+                            <span class="chk w-6 h-6 rounded-full border-2 border-black/15 grid place-items-center text-[12px] shrink-0">{% ic 'check' %}</span>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'mascota_crear' %}?next={{ request.get_full_path|urlencode }}" class="mt-3 inline-flex items-center gap-1.5 text-[14px] font-bold text-ink-soft hover:text-brand">{% ic 'plus' %} Agregar otra mascota</a>
+                {% else %}
+                <div class="mt-5 rounded-2xl border-2 border-dashed border-black/10 p-6 text-center">
+                    <div class="flex justify-center gap-2" aria-hidden="true"><span class="w-12 h-12 rounded-2xl bg-brand-50 text-brand grid place-items-center text-[22px]">{% ic 'dog' 'fino' %}</span><span class="w-12 h-12 rounded-2xl bg-violet/10 text-violet grid place-items-center text-[22px]">{% ic 'cat' 'fino' %}</span></div>
+                    <p class="mt-3 font-bold">Agrega a tu mascota para continuar</p>
+                    <p class="text-[13.5px] text-ink-mute mt-0.5">Toma un minuto y vuelves aquí con todo guardado.</p>
+                    <a href="{% url 'mascota_crear' %}?next={{ request.get_full_path|urlencode }}" class="mt-4 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-ink text-white font-bold">{% ic 'plus' %} Agregar mascota</a>
+                </div>
+                {% endif %}
+                <p class="err" id="err-mascotas" {% if not errores.mascotas %}hidden{% endif %}>{{ errores.mascotas }}</p>
+            </section>
+
+            <!-- 4 · mensaje -->
+            <section class="tarjeta p-5 sm:p-7">
+                <div class="flex items-center gap-3"><span class="paso-n">4</span><h2 class="text-[18px] font-extrabold">Preséntate a {{ superamigo.first_name|default:"tu SuperAmigo" }}</h2></div>
+                <div class="mt-5">
+                    <label for="mensaje" class="etiqueta">Mensaje</label>
+                    <textarea id="mensaje" name="mensaje_cliente" maxlength="2000" class="campo {% if errores.mensaje %}error{% endif %}" placeholder="Hola {{ superamigo.first_name }}, te cuento sobre mi mascota y lo que necesito…">{{ datos.mensaje_cliente|default:'' }}</textarea>
+                    <p class="err" id="err-mensaje" {% if not errores.mensaje %}hidden{% endif %}>{{ errores.mensaje }}</p>
+                </div>
+                <div class="mt-5 grid sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="telefono" class="etiqueta">Tu celular</label>
+                        <div class="relative"><span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-ink-mute pointer-events-none">+56</span>
+                            <input id="telefono" name="telefono_cliente" type="tel" inputmode="tel" autocomplete="tel-national" value="{{ datos.telefono_cliente|default:'' }}" class="campo !pl-[3.4rem] {% if errores.telefono %}error{% endif %}" placeholder="9 1234 5678"></div>
+                        <p class="err" id="err-telefono" {% if not errores.telefono %}hidden{% endif %}>{{ errores.telefono }}</p>
+                        <p class="text-[12px] text-ink-mute mt-1.5">Solo lo verá {{ superamigo.first_name|default:"el SuperAmigo" }} si acepta.</p>
                     </div>
-
-                    <!-- fechas -->
-                    <div class="card p-6">
-                        <div class="sect-t"><span class="sect-n">2</span> Fechas y horario</div>
-                        <div>
-                            <label class="lbl">¿Qué días?</label>
-                            <input id="daterange" class="in cursor-pointer" placeholder="Selecciona el rango de fechas" readonly>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4 mt-4">
-                            <div><label class="lbl">Hora inicio <span class="text-ink-mute font-normal">(opcional)</span></label><input type="time" name="hora_inicio" id="hora_inicio" class="in"></div>
-                            <div><label class="lbl">Hora término <span class="text-ink-mute font-normal">(opcional)</span></label><input type="time" name="hora_fin" id="hora_fin" class="in"></div>
-                        </div>
-                    </div>
-
-                    <!-- mascotas -->
-                    <div class="card p-6">
-                        <div class="sect-t"><span class="sect-n">3</span> ¿Para quién?</div>
-                        {% if tiene_mascotas %}
-                        <div class="grid sm:grid-cols-2 gap-3">
-                            {% for m in mascotas_usuario %}
-                            <label>
-                                <input type="checkbox" name="mascotas_seleccionadas" value="{{ m.id }}" class="hidden peer pet">
-                                <div class="petcard">
-                                    <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand grid place-items-center overflow-hidden shrink-0">
-                                        {% if m.foto_url %}<img src="{{ m.foto_url }}" onerror="this.remove()" class="w-full h-full object-cover">{% else %}<i class="fas {% if m.tipo == 'Gato' %}fa-cat{% else %}fa-dog{% endif %}"></i>{% endif %}
-                                    </div>
-                                    <div class="min-w-0"><div class="font-bold truncate">{{ m.nombre }}</div><div class="text-xs text-ink-mute truncate">{{ m.tipo }}{% if m.raza %} · {{ m.raza }}{% endif %}</div></div>
-                                </div>
-                            </label>
-                            {% endfor %}
-                        </div>
-                        {% else %}
-                        <div class="text-center py-6 border border-dashed border-[#d7dae2] rounded-xl">
-                            <p class="text-ink-soft">Aún no tienes mascotas registradas.</p>
-                            <a href="{% url 'mascota_crear' %}?next={{ request.get_full_path|urlencode }}" class="mt-3 inline-flex items-center gap-2 bg-ink text-white font-bold px-5 py-2.5 rounded-xl text-sm"><i class="fas fa-plus"></i> Agregar mascota</a>
-                        </div>
-                        {% endif %}
-                    </div>
-
-                    <!-- contacto -->
-                    <div class="card p-6">
-                        <div class="sect-t"><span class="sect-n">4</span> Detalles y contacto</div>
-                        <div class="space-y-4">
-                            <div><label class="lbl">Teléfono de contacto</label><input name="telefono_cliente" class="in" placeholder="+56 9 ...."></div>
-                            <div><label class="lbl">Mensaje para el cuidador</label><textarea name="mensaje_cliente" class="in" placeholder="Cuéntale sobre tu mascota, horarios, indicaciones especiales..."></textarea></div>
-                            <div><label class="lbl">Detalles adicionales <span class="text-ink-mute font-normal">(opcional)</span></label><textarea name="detalles_mascotas" class="in" placeholder="Alergias, medicación, rutinas..."></textarea></div>
-                        </div>
+                    <div>
+                        <label for="notas" class="etiqueta">Cuidados especiales <span class="text-ink-mute font-semibold">(opcional)</span></label>
+                        <input id="notas" name="detalles_mascotas" maxlength="2000" value="{{ datos.detalles_mascotas|default:'' }}" class="campo" placeholder="Alergias, medicación, rutinas…">
                     </div>
                 </div>
+            </section>
+        </div>
 
-                <!-- DERECHA: resumen sticky -->
-                <div class="lg:sticky lg:top-24 h-fit">
-                    <div class="card p-6 shadow-xl shadow-ink/5">
-                        <div class="font-extrabold text-lg mb-4">Resumen</div>
-                        <div class="space-y-2.5 text-sm" id="summary">
-                            <div class="flex justify-between"><span class="text-ink-soft" id="l-servicio">Servicio</span><span class="font-semibold" id="v-precio">—</span></div>
-                            <div class="flex justify-between"><span class="text-ink-soft" id="l-noches">Noches</span><span class="font-semibold" id="v-noches">—</span></div>
-                            <div class="flex justify-between"><span class="text-ink-soft">Mascotas</span><span class="font-semibold" id="v-masc">1</span></div>
-                            <div class="flex justify-between" id="row-horas" style="display:none"><span class="text-ink-soft">Horas adicionales</span><span class="font-semibold" id="v-horas">—</span></div>
-                            <div class="flex justify-between"><span class="text-ink-soft">Tarifa de servicio</span><span class="font-semibold">$4.990</span></div>
-                        </div>
-                        <div class="border-t border-[#f0f1f5] mt-4 pt-4 flex justify-between items-baseline">
-                            <span class="font-extrabold">Total</span>
-                            <span class="text-2xl font-extrabold">$<span id="v-total">—</span></span>
-                        </div>
-                        <button type="submit" id="submitBtn" class="btn-grad text-white font-bold w-full py-4 rounded-xl mt-5 flex items-center justify-center gap-2"><i class="fas fa-paper-plane"></i> Enviar solicitud</button>
-                        <p class="text-xs text-ink-mute text-center mt-3" id="hint">Selecciona servicio y fechas para ver el total.</p>
-                        <div class="flex items-center justify-center gap-2 text-xs text-ink-mute mt-3"><i class="fas fa-lock text-teal"></i> No se cobra hasta que el cuidador acepte</div>
+        <!-- ============ RESUMEN ============ -->
+        <aside class="lg:sticky lg:top-24">
+            <div class="tarjeta p-5 sm:p-6 shadow-[0_30px_70px_-40px_rgba(24,20,35,.45)]">
+                <div class="flex items-center gap-3.5">
+                    <span class="w-14 h-14 rounded-2xl overflow-hidden grid place-items-center text-white font-extrabold text-lg shrink-0" data-uid="{{ superamigo.id }}" data-foto="{{ foto_host }}">{{ superamigo.first_name|first|upper }}{{ superamigo.last_name|first|upper }}</span>
+                    <div class="min-w-0">
+                        <div class="font-extrabold truncate">{{ superamigo.get_full_name|default:"SuperAmigo ABCPet" }}</div>
+                        <div class="text-[13px] text-ink-mute truncate">{% if info_basica.comuna %}{% ic 'map-pin' %} {{ info_basica.comuna }} · {% endif %}<span class="text-teal font-bold">{% ic 'shield-check' %} Verificado</span></div>
                     </div>
                 </div>
+                <div class="h-px bg-black/[.06] my-5"></div>
+                <div class="space-y-3 text-[14.5px]">
+                    <div class="flex justify-between gap-3"><span class="text-ink-soft" id="r-linea">Elige servicio y fechas</span><span class="font-bold text-right" id="r-sub">—</span></div>
+                    <div class="flex justify-between gap-3" id="r-horas-fila" hidden><span class="text-ink-soft" id="r-horas-txt">Horas extra</span><span class="font-bold" id="r-horas">—</span></div>
+                    <div class="flex justify-between gap-3"><span class="text-ink-soft">Tarifa de servicio</span><span class="font-bold" data-clp="{{ tarifa }}"></span></div>
+                </div>
+                <div class="h-px bg-black/[.06] my-5"></div>
+                <div class="flex items-baseline justify-between"><span class="font-extrabold">Total</span><span class="text-[28px] font-extrabold tracking-tight" id="r-total">—</span></div>
+                <button type="submit" id="enviar" class="hidden lg:flex mt-5 w-full h-14 rounded-2xl btn-grad text-white font-extrabold items-center justify-center gap-2 text-[16px]">{% ic 'send' %} Enviar solicitud</button>
+                <ul class="mt-5 space-y-2.5 text-[13px] text-ink-soft">
+                    <li class="flex gap-2.5">{% ic 'lock' 'text-teal mt-0.5' %} <span>No se cobra nada hasta que {{ superamigo.first_name|default:"el SuperAmigo" }} acepte.</span></li>
+                    <li class="flex gap-2.5">{% ic 'message-circle' 'text-teal mt-0.5' %} <span>Podrán conversar por chat antes de pagar.</span></li>
+                    <li class="flex gap-2.5">{% ic 'credit-card' 'text-teal mt-0.5' %} <span>Pago seguro con WebPay Plus de Transbank.</span></li>
+                </ul>
             </div>
-        </form>
-        <div class="h-10"></div>
-    </main>
+        </aside>
 
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
-    <script>
-        const TARIFA=4990;
-        const fmt=n=>Math.round(n).toLocaleString('es-CL');
-        document.querySelectorAll('[data-price]').forEach(el=>{const n=parseInt(el.dataset.price||'0',10);el.textContent=isNaN(n)?'':fmt(n);});
+        <!-- barra fija (móvil) -->
+        <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-black/[.06] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] flex items-center gap-3">
+            <div class="flex-1 min-w-0"><div class="text-[12px] font-bold text-ink-mute" id="m-linea">Total</div><div class="text-[20px] font-extrabold leading-tight" id="m-total">—</div></div>
+            <button type="submit" id="enviar-m" class="h-12 px-5 rounded-2xl btn-grad text-white font-extrabold inline-flex items-center gap-2">{% ic 'send' %} Enviar solicitud</button>
+        </div>
+    </form>
+    {% endif %}
+</main>
 
-        let inicio=null, fin=null;
-        flatpickr("#daterange",{mode:"range",minDate:"today",dateFormat:"Y-m-d",
-            locale:(window.flatpickr&&flatpickr.l10ns&&flatpickr.l10ns.es)?"es":"default",
-            onChange:(d)=>{
-                if(d.length===2){inicio=d[0];fin=d[1];
-                    document.getElementById('fecha_inicio').value=iso(d[0]);
-                    document.getElementById('fecha_fin').value=iso(d[1]);
-                    const f=x=>x.toLocaleDateString('es-CL',{day:'numeric',month:'short'});
-                    document.getElementById('daterange').value=f(d[0])+' – '+f(d[1]);
-                } else {inicio=fin=null;document.getElementById('fecha_inicio').value='';document.getElementById('fecha_fin').value='';}
-                calc();
-            }});
-        function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+{{ bloqueados|json_script:"bloqueados" }}
+{{ unidades|json_script:"unidades" }}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/es.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const clp=n=>'$'+Math.round(n).toLocaleString('es-CL');
+  $$('[data-clp]').forEach(el=>el.textContent=clp(Number(el.dataset.clp)));
+  // avatar del SuperAmigo: degradado, y la foto solo si carga
+  const PAL=[['#FF8FA3','#FF385C'],['#FFB86B','#FF6A3D'],['#B79CFF','#7C3AED'],['#5EEAD4','#0E9F94'],['#93C5FD','#3B6FF6'],['#FCD34D','#F59E0B'],['#F9A8D4','#DB2777'],['#86EFAC','#16A34A']];
+  $$('[data-uid]').forEach(el=>{const p=PAL[Math.abs(Number(el.dataset.uid)||0)%PAL.length];el.style.background='linear-gradient(135deg,'+p[0]+','+p[1]+')';
+    const f=el.dataset.foto;if(f){const im=new Image();im.onload=()=>{el.innerHTML='';el.style.background='center/cover no-repeat url("'+f.replace(/"/g,'')+'")';};im.src=f;}});
+  const form=$('#reserva'); if(!form) return;
 
-        function selectedSvc(){return document.querySelector('.svc:checked');}
-        function nPets(){const n=document.querySelectorAll('.pet:checked').length;return n||1;}
-        function horas(){
-            const hi=document.getElementById('hora_inicio').value, hf=document.getElementById('hora_fin').value;
-            if(!hi||!hf) return 0;
-            const [a,b]=hi.split(':').map(Number),[c,e]=hf.split(':').map(Number);
-            let mi=a*60+b, mf=c*60+e, diff=mf<mi?(1440-mi)+mf:mf-mi;
-            return Math.round(diff/60*100)/100;
-        }
-        function calc(){
-            const svc=selectedSvc();
-            const total=document.getElementById('v-total'), btn=document.getElementById('submitBtn'), hint=document.getElementById('hint');
-            if(!svc){ total.textContent='—'; return; }
-            const precio=parseInt(svc.dataset.precio||'0',10);
-            document.getElementById('l-servicio').textContent=svc.closest('label').querySelector('.font-bold').textContent;
-            document.getElementById('v-precio').textContent='$'+fmt(precio)+' '+svc.dataset.unidad;
-            let noches=0;
-            if(inicio&&fin){ noches=Math.round((fin-inicio)/86400000); }
-            document.getElementById('v-noches').textContent=noches;
-            const np=nPets(); document.getElementById('v-masc').textContent=np;
-            const h=horas(), precioHora=precio/24, precioHoras=Math.round(h*precioHora);
-            const rowH=document.getElementById('row-horas');
-            if(h>0){rowH.style.display='flex';document.getElementById('v-horas').textContent='$'+fmt(precioHoras)+' ('+h+' h)';}else{rowH.style.display='none';}
-            const subtotal=precio*noches*np + precioHoras;
-            const t=subtotal+TARIFA;
-            total.textContent=fmt(t);
-            const ok=!!(svc && inicio && fin);
-            hint.style.display=ok?'none':'block';
-        }
-        document.querySelectorAll('.svc,.pet').forEach(el=>el.addEventListener('change',calc));
-        document.getElementById('hora_inicio').addEventListener('change',calc);
-        document.getElementById('hora_fin').addEventListener('change',calc);
+  /* ---------- reglas de precio: espejo de reservas_precio.calcular ---------- */
+  const TARIFA={{ tarifa }}, POR_NOCHE=['hospedaje','cuidado_casa'], MAX_DIAS={{ max_dias }};
+  const UNI=JSON.parse($('#unidades').textContent), BLOQ=new Set(JSON.parse($('#bloqueados').textContent));
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const desdeIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12);};
+  const svc=()=>$$('[name=servicio_tipo]').find(e=>e.checked);
+  const nMascotas=()=>Math.max(1,$$('.mascota:checked').length);
+  const minutos=v=>{if(!v)return null;const [h,m]=v.split(':').map(Number);return h*60+m;};
+  const uTxt=(t,n)=>n+' '+((UNI[t]||['día','días'])[n===1?0:1]);
+  const corto=d=>d.toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'}).replace('.','');
 
-        document.getElementById('resForm').addEventListener('submit',e=>{
-            if(!selectedSvc()||!document.getElementById('fecha_inicio').value||!document.getElementById('fecha_fin').value){
-                e.preventDefault(); alert('Elige un servicio y las fechas de la reserva.'); return;
-            }
-            const b=document.getElementById('submitBtn'); b.disabled=true; b.innerHTML='<i class="fas fa-spinner fa-spin"></i> Enviando...';
-        });
-        calc();
-    </script>
+  function calcular(){
+    const s=svc(), fi=$('#fecha_inicio').value, ff=$('#fecha_fin').value;
+    if(!s||!fi||!ff) return null;
+    const t=s.value, precio=Number(s.dataset.precio), dias=Math.round((desdeIso(ff)-desdeIso(fi))/864e5)+1;
+    let unidades=dias, horas=0;
+    if(POR_NOCHE.includes(t)){ unidades=Math.max(1,dias-1); const mi=minutos($('#hora_inicio').value), mf=minutos($('#hora_fin').value); if(mi!=null&&mf!=null&&mf>mi) horas=Math.round((mf-mi)/60*100)/100; }
+    const n=nMascotas(), precioHoras=Math.round(horas*precio/24), subtotal=Math.round(precio*unidades*n+precioHoras);
+    return {t,precio,unidades,n,horas,precioHoras,subtotal,total:subtotal+TARIFA};
+  }
+  function pintar(){
+    const s=svc(), noche=s&&POR_NOCHE.includes(s.value);
+    $('#lbl-hi').textContent=noche?'Hora de entrega':'Hora de inicio';
+    $('#lbl-hf').textContent=noche?'Hora de retiro':'Hora de término';
+    $('#horas-nota').hidden=!noche;
+    $('#fechas-ayuda').textContent=noche?'Marca el día de llegada y el de salida.':'Marca el primer y el último día (o el mismo día dos veces).';
+    const c=calcular();
+    if(!c){ $('#r-linea').textContent=s?'Elige las fechas para ver el total':'Elige servicio y fechas'; $('#r-sub').textContent='—'; $('#r-horas-fila').hidden=true; $('#r-total').textContent='—'; $('#m-total').textContent='—'; $('#m-linea').textContent='Elige las fechas'; return; }
+    $('#r-linea').textContent=clp(c.precio)+' × '+uTxt(c.t,c.unidades)+(c.n>1?' × '+c.n+' mascotas':'');
+    $('#r-sub').textContent=clp(c.precio*c.unidades*c.n);
+    $('#r-horas-fila').hidden=!c.horas; $('#r-horas-txt').textContent='Horas extra ('+String(c.horas).replace('.',',')+' h)'; $('#r-horas').textContent=clp(c.precioHoras);
+    $('#r-total').textContent=clp(c.total); $('#m-total').textContent=clp(c.total); $('#m-linea').textContent='Total · '+uTxt(c.t,c.unidades);
+  }
+
+  /* ---------- calendario ---------- */
+  function errorFechas(msg){ const p=$('#err-fechas'); p.textContent=msg||''; p.hidden=!msg; }
+  function rangoTxt(){ const fi=$('#fecha_inicio').value, ff=$('#fecha_fin').value, r=$('#rango'); if(!fi||!ff){r.hidden=true;return;}
+    const s=svc(), a=desdeIso(fi), b=desdeIso(ff), dias=Math.round((b-a)/864e5)+1, noche=s&&POR_NOCHE.includes(s.value);
+    $('#rango-txt').textContent=(fi===ff?corto(a):corto(a)+' → '+corto(b))+' · '+uTxt(s?s.value:'',noche?Math.max(1,dias-1):dias); r.hidden=false; }
+  function validarRango(){
+    const fi=$('#fecha_inicio').value, ff=$('#fecha_fin').value, s=svc(); if(!fi||!ff) return 'Elige las fechas en el calendario.';
+    if(s&&POR_NOCHE.includes(s.value)&&fi===ff) return 'El hospedaje es por noche: marca también el día de salida.';
+    const a=desdeIso(fi), b=desdeIso(ff); if(Math.round((b-a)/864e5)+1>MAX_DIAS) return 'Puedes solicitar hasta '+MAX_DIAS+' días por reserva.';
+    for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){ if(BLOQ.has(iso(d))) return 'Hay días no disponibles dentro de tu rango. Elige otras fechas.'; }
+    return '';
+  }
+  const fp=flatpickr('#calendario',{inline:true,mode:'range',minDate:'today',dateFormat:'Y-m-d',disable:[...BLOQ],
+    showMonths:innerWidth>=900?2:1,locale:(flatpickr.l10ns&&flatpickr.l10ns.es)?Object.assign({},flatpickr.l10ns.es,{firstDayOfWeek:1}):'default',
+    defaultDate:($('#fecha_inicio').value&&$('#fecha_fin').value)?[$('#fecha_inicio').value,$('#fecha_fin').value]:null,
+    onChange:d=>{ if(d.length===2){ $('#fecha_inicio').value=iso(d[0]); $('#fecha_fin').value=iso(d[1]); errorFechas(validarRango()); }
+      else { $('#fecha_inicio').value=''; $('#fecha_fin').value=''; errorFechas(''); } rangoTxt(); pintar(); }});
+  rangoTxt();
+
+  /* ---------- eventos ---------- */
+  $$('[name=servicio_tipo],.mascota').forEach(e=>e.addEventListener('change',()=>{ $('#err-mascotas').hidden=true; if($('#fecha_inicio').value) errorFechas(validarRango()); rangoTxt(); pintar(); }));
+  ['#hora_inicio','#hora_fin'].forEach(s=>$(s).addEventListener('input',pintar));
+  const tel=$('#telefono');
+  const fmtTel=v=>{let d=v.replace(/\D/g,'');if(d.startsWith('56')&&d.length>9)d=d.slice(2);d=d.slice(0,9);return d.length>5?d.replace(/^(\d)(\d{4})(\d{0,4}).*/,'$1 $2 $3').trim():d.length>1?d.replace(/^(\d)(\d*)/,'$1 $2'):d;};
+  tel.value=fmtTel(tel.value); tel.addEventListener('input',()=>{tel.value=fmtTel(tel.value);tel.classList.remove('error');$('#err-telefono').hidden=true;});
+  $('#mensaje').addEventListener('input',()=>{$('#mensaje').classList.remove('error');$('#err-mensaje').hidden=true;});
+
+  function marcar(id,msg,campo){ const p=$('#err-'+id); p.textContent=msg; p.hidden=false; if(campo) campo.classList.add('error'); return p; }
+  form.addEventListener('submit',e=>{
+    const errs=[];
+    const rf=validarRango(); if(rf){ errorFechas(rf); errs.push($('#sec-fechas')); }
+    if(!$$('.mascota:checked').length) errs.push(marcar('mascotas',$$('.mascota').length?'Elige para qué mascota es la reserva.':'Agrega a tu mascota para continuar.'));
+    if(tel.value.replace(/\D/g,'').length!==9) errs.push(marcar('telefono','Escribe un celular de 9 dígitos, por ejemplo 9 1234 5678.',tel));
+    if($('#mensaje').value.trim().length<10) errs.push(marcar('mensaje','Escribe un mensaje corto para presentarte (mínimo 10 caracteres).',$('#mensaje')));
+    if(errs.length){ e.preventDefault(); errs[0].scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    ['#enviar','#enviar-m'].forEach(s=>{const b=$(s); b.disabled=true; b.innerHTML=IC('loader-circle','animate-spin')+' Enviando…';});
+  });
+  pintar();
+  const primerError=$('.err:not([hidden])'); if(primerError) setTimeout(()=>primerError.scrollIntoView({block:'center'}),100);
+})();
+</script>
 </body>
 </html>
