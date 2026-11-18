@@ -114,7 +114,7 @@ def wallet_dashboard(request):
         'page_title': 'Historial Financiero',
     }
 
-    return render(request, 'wallet/dashboard.html', context)
+    return render(request, 'abcpet_app/app/monedero.html', context)
 
 
 @login_required
@@ -156,7 +156,7 @@ def purchase_credits(request):
         'page_title': 'Comprar Créditos',
     }
     
-    return render(request, 'wallet/purchase_credits.html', context)
+    return render(request, 'abcpet_app/app/recargar.html', context)
 
 
 @csrf_exempt

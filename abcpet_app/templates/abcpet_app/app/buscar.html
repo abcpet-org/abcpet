@@ -1,0 +1,410 @@
+{% extends 'abcpet_app/app/base_app.html' %}
+{% load iconos %}
+{% load static %}
+{% block title %}Buscar servicios{% endblock %}
+{% block titulo_pagina %}Buscar servicios{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="{% static 'abcpet_app/css/abc-map.css' %}">
+<style>
+  @property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+  .ai-shell{position:relative;border-radius:26px;padding:2px;background:conic-gradient(from var(--ang),#FF385C,#FF7A45,#FFB400,#7C3AED,#FF385C);animation:giroBorde 7s linear infinite;box-shadow:0 26px 60px -32px rgba(124,58,237,.45),0 18px 44px -26px rgba(255,56,92,.5)}
+  .ai-shell.is-busy{animation-duration:1.5s}
+  @keyframes giroBorde{to{--ang:360deg}}
+  .ai-inner{background:#fff;border-radius:24px}
+  #ai-q{resize:none;max-height:120px}#ai-q:focus{outline:none}
+  .ph-caret::after{content:"";display:inline-block;width:2px;height:1.05em;background:#FF385C;margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .mic-live{background:#FF385C!important;color:#fff!important;animation:micPulse 1.4s infinite}
+  @keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(255,56,92,.45)}70%{box-shadow:0 0 0 14px rgba(255,56,92,0)}100%{box-shadow:0 0 0 0 rgba(255,56,92,0)}}
+  .sugg{transition:.18s}.sugg:hover{border-color:#FF385C;color:#E11D48;transform:translateY(-1px)}
+  #ia-thinking li{opacity:.35;transition:opacity .3s}#ia-thinking li.on{opacity:1}#ia-thinking li.ok{color:#00A699}
+  .serv{border:1.5px solid rgba(24,20,35,.07);background:#fff;transition:border-color .15s,box-shadow .15s,transform .15s}
+  .serv:hover{border-color:rgba(24,20,35,.2);transform:translateY(-2px)}
+  .serv.on{border-color:#181423;box-shadow:0 0 0 1.5px #181423}
+  .serv.on .serv-ic{background:#181423;color:#fff}
+  .pill-select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23181423' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:36px}
+  .sa-card{position:relative}
+  .sa-card .ph{position:relative;aspect-ratio:4/3.2;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#FFF1F3,#EEF0F6)}
+  .sa-card .ph img{width:100%;height:100%;object-fit:cover;object-position:center 28%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  .sa-card:hover .ph img{transform:scale(1.05)}
+  .sa-card.is-hot .ph,.sa-card:hover .ph{box-shadow:0 22px 40px -22px rgba(24,20,35,.55)}
+  .sa-card.flash .ph{animation:flash 1.2s ease}
+  @keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(255,56,92,0)}30%{box-shadow:0 0 0 5px rgba(255,56,92,.55)}}
+  .fav-btn{transition:transform .2s}.fav-btn:active{transform:scale(.85)}
+  .fav-btn.on .ic{color:#FF385C;fill:#FF385C}.fav-on .ic{fill:currentColor}
+  .skel{background:linear-gradient(90deg,#f2f0f5 0%,#faf9fb 40%,#f2f0f5 80%);background-size:200% 100%;animation:sk 1.3s linear infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+</style>
+{% endblock %}
+
+{% block contenido %}
+<div class="reveal">
+    <h1 class="text-[1.85rem] sm:text-[2.4rem] font-extrabold tracking-[-0.03em] leading-[1.1]">¿Qué necesita <span class="font-serif italic font-normal text-brand">{% if mis_mascotas_ia %}{{ mis_mascotas_ia.0.nombre }}{% else %}tu mascota{% endif %}</span>?</h1>
+    <p class="mt-2 text-ink-soft text-[15.5px]">Cuéntaselo a la IA o explora por servicio, comuna y mapa.</p>
+</div>
+
+<!-- ============ BUSCADOR IA ============ -->
+<form id="ai-form" class="mt-6 reveal" autocomplete="off">
+    {% csrf_token %}
+    <div id="ai-shell" class="ai-shell">
+        <div class="ai-inner flex items-end gap-2 p-2 pl-5">
+            {% ic 'sparkles' 'text-brand text-[17px] mb-[15px]' %}
+            <div class="relative flex-1 min-w-0 py-3">
+                <textarea id="ai-q" rows="1" maxlength="300" class="block w-full bg-transparent text-[16px] font-semibold leading-6" aria-label="Describe lo que necesitas"></textarea>
+                <span id="ai-ph" class="ph-caret pointer-events-none absolute left-0 right-0 top-3 text-[16px] font-semibold text-ink-mute truncate" aria-hidden="true"></span>
+            </div>
+            <button type="button" id="ai-mic" hidden class="w-11 h-11 shrink-0 rounded-full grid place-items-center text-ink-soft hover:bg-black/5 transition" aria-label="Buscar por voz">{% ic 'mic' %}</button>
+            <button type="submit" id="ai-go" class="h-11 shrink-0 px-4 sm:px-5 rounded-full btn-grad text-white font-extrabold inline-flex items-center gap-2 disabled:opacity-60"><span class="hidden sm:inline">Buscar</span>{% ic 'arrow-up' 'sm:hidden' %}</button>
+        </div>
+    </div>
+    <div id="sugs" class="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0"></div>
+</form>
+
+<!-- resultados IA -->
+<section id="ia-res" hidden class="mt-6 tarjeta p-5 sm:p-7 scroll-mt-28" aria-live="polite">
+    <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start gap-3.5 min-w-0">
+            <span class="w-10 h-10 shrink-0 rounded-2xl ai-grad text-white grid place-items-center">{% ic 'sparkles' %}</span>
+            <div class="min-w-0">
+                <div id="ia-echo" class="text-[13px] font-bold text-ink-mute truncate"></div>
+                <p id="ia-reply" class="mt-1 text-[15.5px] sm:text-[16.5px] font-semibold leading-relaxed"></p>
+                <ul id="ia-thinking" class="mt-2 space-y-1.5 text-[14px] font-bold" hidden>
+                    <li data-s="0">{% ic 'loader-circle' 'animate-spin text-brand w-5' %} Entendiendo lo que necesitas</li>
+                    <li data-s="1">{% ic 'loader-circle' 'animate-spin text-brand w-5' %} Revisando {{ stats.total }} SuperAmigo{{ stats.total|pluralize }}</li>
+                    <li data-s="2">{% ic 'loader-circle' 'animate-spin text-brand w-5' %} Eligiendo los mejores para ti</li>
+                </ul>
+            </div>
+        </div>
+        <button type="button" id="ia-close" class="w-9 h-9 shrink-0 rounded-full hover:bg-black/5 grid place-items-center" aria-label="Cerrar resultados">{% ic 'x' %}</button>
+    </div>
+    <div id="ia-chips" class="mt-4 flex flex-wrap gap-2"></div>
+    <div id="ia-cards" class="mt-5 grid sm:grid-cols-2 xl:grid-cols-4 gap-x-5 gap-y-7"></div>
+    <div id="ia-actions" hidden class="mt-6 flex flex-wrap gap-2">
+        <button type="button" id="ia-map" class="h-11 px-5 rounded-full bg-ink text-white font-bold inline-flex items-center gap-2 hover:bg-black transition">{% ic 'map' %} Ver en el mapa</button>
+        <button type="button" id="ia-again" class="h-11 px-5 rounded-full border border-black/10 bg-white font-bold hover:border-ink transition">Nueva búsqueda</button>
+    </div>
+</section>
+
+<!-- ============ SERVICIOS ============ -->
+<div class="mt-9 flex items-end justify-between gap-3">
+    <h2 class="text-[19px] font-extrabold">Explora por servicio</h2>
+    <span class="hidden sm:inline text-[13px] font-bold text-ink-mute">{{ stats.total }} SuperAmigo{{ stats.total|pluralize }} en {{ stats.total_comunas }} comuna{{ stats.total_comunas|pluralize }}</span>
+</div>
+<div id="servs" class="mt-3 flex gap-3 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4 sm:mx-0 sm:px-0"></div>
+
+<!-- ============ FILTROS ============ -->
+<div id="filtros" class="sticky top-16 lg:top-20 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10 py-3 mt-3 bg-fondo/85 backdrop-blur-xl">
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <select id="f-comuna" class="pill-select shrink-0 h-10 border border-black/10 rounded-full pl-4 text-[13.5px] font-bold focus:outline-none focus:border-ink" aria-label="Comuna"><option value="">Todas las comunas</option></select>
+        <select id="f-sort" class="pill-select shrink-0 h-10 border border-black/10 rounded-full pl-4 text-[13.5px] font-bold focus:outline-none focus:border-ink" aria-label="Ordenar">
+            <option value="reco">Recomendados</option><option value="precio">Menor precio</option><option value="exp">Más experiencia</option><option value="dist" disabled>Más cercanos</option>
+        </select>
+        <button type="button" id="f-fav" class="shrink-0 h-10 inline-flex items-center gap-2 border border-black/10 bg-white rounded-full px-4 text-[13.5px] font-bold hover:border-ink transition" aria-pressed="false">{% ic 'heart' %} Favoritos</button>
+        <button type="button" id="btn-near" class="shrink-0 h-10 inline-flex items-center gap-2 border border-black/10 bg-white rounded-full px-4 text-[13.5px] font-bold hover:border-ink transition">{% ic 'locate-fixed' 'text-brand' %} Cerca de mí</button>
+        <button type="button" id="f-reset" hidden class="shrink-0 h-10 px-3 text-[13.5px] font-bold text-brand hover:underline">Limpiar</button>
+    </div>
+</div>
+
+<!-- ============ RESULTADOS + MAPA ============ -->
+<div class="mt-2 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_40%] gap-8">
+    <div>
+        <p id="count" class="font-bold text-ink-soft mb-4 text-[14.5px]" aria-live="polite"></p>
+        <div id="cards" class="grid sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-x-5 gap-y-8"></div>
+        <div id="empty" hidden class="text-center py-14 border-2 border-dashed border-black/10 rounded-[28px]">
+            <div class="w-14 h-14 mx-auto grid place-items-center rounded-2xl bg-brand-50 text-brand text-xl">{% ic 'paw-print' %}</div>
+            <h3 class="mt-4 font-extrabold text-lg">Nada por aquí… todavía</h3>
+            <p class="text-ink-soft mt-1 text-[14.5px]">Prueba otra comuna, quita filtros o pregúntale a la IA.</p>
+            <button type="button" data-reset class="mt-5 inline-flex items-center gap-2 bg-ink text-white font-bold px-5 py-2.5 rounded-full">Ver todos</button>
+        </div>
+    </div>
+    <div class="hidden lg:block">
+        <div class="sticky top-[148px] h-[calc(100vh-172px)] min-h-[460px] rounded-[28px] overflow-hidden border border-black/[.06] shadow-[0_30px_70px_-40px_rgba(24,20,35,.5)] bg-white">
+            <div id="map-d" class="absolute inset-0"></div>
+        </div>
+    </div>
+</div>
+
+<button type="button" id="open-map" class="lg:hidden fixed left-1/2 -translate-x-1/2 bottom-[92px] z-30 h-12 px-5 rounded-full bg-ink text-white font-bold shadow-[0_18px_40px_-12px_rgba(24,20,35,.6)] inline-flex items-center gap-2">{% ic 'map' %} Ver mapa</button>
+
+<div id="map-sheet" class="lg:hidden fixed inset-0 z-[80] bg-white hidden" role="dialog" aria-modal="true" aria-label="Mapa de SuperAmigos">
+    <div id="map-m" class="absolute inset-0"></div>
+    <button type="button" id="map-close" class="absolute top-4 left-4 z-[900] w-11 h-11 rounded-full bg-white shadow-lg grid place-items-center" aria-label="Cerrar mapa">{% ic 'arrow-left' %}</button>
+    <div id="m-carousel" class="absolute left-0 right-0 bottom-5 z-[900] flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory px-4 pb-[env(safe-area-inset-bottom)]"></div>
+</div>
+
+{{ superamigos|json_script:"sa-data" }}
+{{ stats|json_script:"stats-data" }}
+{{ mis_mascotas_ia|json_script:"mis-mascotas" }}
+{{ mi_comuna|json_script:"mi-comuna" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script src="{% static 'abcpet_app/js/abc-map.js' %}"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const J=id=>{try{return JSON.parse(document.getElementById(id).textContent);}catch(e){return null;}};
+const SA=J('sa-data')||[], STATS=J('stats-data')||{}, MIS=J('mis-mascotas')||[], MI_COMUNA=J('mi-comuna')||'';
+const esc=ABCMap.esc, clp=ABCMap.clp;
+const BY_ID=Object.fromEntries(SA.map(h=>[h.user_id,h]));
+const AI_URL="{% url 'ai_search' %}";
+const CSRF=($('[name=csrfmiddlewaretoken]')||{}).value||'';
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SERV=[
+  {t:'hospedaje',n:'Hospedaje',i:'bed-double'},{t:'paseos',n:'Paseos',i:'footprints'},
+  {t:'guarderia',n:'Guardería',i:'sun'},{t:'visitas',n:'Visitas',i:'door-open'},
+  {t:'cuidado_casa',n:'Cuidado en casa',i:'house-heart'},{t:'entrenamiento',n:'Entrenamiento',i:'graduation-cap'}];
+const SICON=Object.fromEntries(SERV.map(s=>[s.t,s.i]));
+const SNAME=Object.fromEntries(SERV.map(s=>[s.t,s.n]));
+
+/* ---------- favoritos (compartidos con el home) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let favs=new Set(store.get('abc_favs',[]));
+const isFav=id=>favs.has(Number(id));
+function toggleFav(id){id=Number(id);favs.has(id)?favs.delete(id):favs.add(id);store.set('abc_favs',[...favs]);
+  $$('[data-fav="'+id+'"]').forEach(b=>{b.classList.toggle('on',favs.has(id));b.setAttribute('aria-pressed',favs.has(id));});
+  maps.forEach(m=>m&&m.refreshFavs());toast(favs.has(id)?'Guardado en favoritos':'Quitado de favoritos');if(state.fav)render();}
+
+/* ---------- estado ---------- */
+const params=new URLSearchParams(location.search);
+const state={serv:SNAME[params.get('servicio')]?params.get('servicio'):'',comuna:'',sort:'reco',fav:false,area:null,me:null,ai:null};
+const maps=[];
+const precio=h=>ABCMap.precioDe(h,state.serv);
+function lista(){
+  let l=SA.filter(h=>(!state.serv||h.servicios.some(s=>s.tipo===state.serv))&&(!state.comuna||h.comuna===state.comuna)&&(!state.fav||isFav(h.user_id))&&(!state.area||state.area.includes(h.user_id)));
+  if(state.me) l.forEach(h=>h._km=ABCMap.distanciaKm(state.me,[h.latitude,h.longitude]));
+  const s=state.sort;
+  if(s==='precio') l.sort((a,b)=>((precio(a)||{}).precio||9e9)-((precio(b)||{}).precio||9e9));
+  else if(s==='exp') l.sort((a,b)=>(b.anos_experiencia||0)-(a.anos_experiencia||0));
+  else if(s==='dist'&&state.me) l.sort((a,b)=>a._km-b._km);
+  else if(state.ai){const o=state.ai,ix=id=>{const i=o.indexOf(id);return i<0?99:i;};l.sort((a,b)=>ix(a.user_id)-ix(b.user_id));}
+  else if(MI_COMUNA) l.sort((a,b)=>(a.comuna!==MI_COMUNA)-(b.comuna!==MI_COMUNA));
+  return l;
+}
+
+function cardHtml(h,opt){
+  opt=opt||{};
+  const p=precio(h);
+  const km=state.me&&h._km!=null?` · a ${h._km<1?Math.round(h._km*1000)+' m':h._km.toFixed(1).replace('.',',')+' km'}`:'';
+  const fv=ABCMap.fotoValida(h);
+  const top=SICON[(h.servicios[0]||{}).tipo]||'paw-print';
+  const fondo=h.portada_url
+    ?`<div class="absolute inset-0"><img src="${esc(h.portada_url)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 bg-black/15"></div><div class="absolute inset-0 grid place-items-center"><div class="w-20 h-20 rounded-full border-4 border-white grid place-items-center text-[26px] font-extrabold text-white shadow-xl" style="background:${ABCMap.grad(h.user_id)}">${esc(ABCMap.iniciales(h.nombre))}</div></div></div>`
+    :`<div class="absolute inset-0" style="background:${ABCMap.grad(h.user_id)}">{% ic 'paw-print' 'fino absolute -right-6 -bottom-8 text-white/15 text-[140px] rotate-12' %}${IC(top,'absolute left-5 bottom-5 text-white/40 text-2xl')}<div class="absolute inset-0 grid place-items-center"><div class="w-20 h-20 rounded-full bg-white/25 backdrop-blur-sm border border-white/50 grid place-items-center text-[26px] font-extrabold text-white">${esc(ABCMap.iniciales(h.nombre))}</div></div></div>`;
+  const ic=h.servicios.map(s=>`<span title="${esc(s.nombre)}" class="w-8 h-8 rounded-full ring-2 ring-white grid place-items-center text-[12.5px] ${state.serv===s.tipo?'bg-brand-50 text-brand':'bg-[#F3F2F6] text-ink-soft'}">${IC(SICON[s.tipo]||'paw-print','text-[14px]')}</span>`).join('');
+  const sello=h.es_ejemplo
+    ?`<span class="absolute left-3 top-3 bg-ink/80 text-white backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full" title="Perfil de demostración: aún no recibe reservas">{% ic 'flask-conical' %} Perfil de ejemplo</span>`
+    :`<span class="absolute left-3 top-3 bg-white/90 backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full">{% ic 'shield-check' 'text-brand' %} Verificado</span>`;
+  const reason=opt.reason?`<div class="mt-3 text-[13px] leading-snug bg-gradient-to-r from-brand-50 to-[#F3EEFF] rounded-2xl px-3.5 py-2.5">{% ic 'sparkles' 'text-violet mr-1' %} ${esc(opt.reason)}</div>`:'';
+  return `<article class="sa-card" data-id="${h.user_id}">
+    <a href="/host/${h.user_id}/" class="block"><div class="ph">${fondo}${fv?`<img src="${esc(fv)}" alt="" loading="lazy" class="absolute inset-0">`:''}${sello}
+      ${opt.rank?`<span class="absolute left-3 bottom-3 ai-grad text-white text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow">#${opt.rank} para ti</span>`:''}</div></a>
+    <button type="button" class="fav-btn ${isFav(h.user_id)?'on':''} absolute right-3 top-3 w-10 h-10 rounded-full bg-white/90 backdrop-blur grid place-items-center shadow-sm" data-fav="${h.user_id}" aria-pressed="${isFav(h.user_id)}" aria-label="Guardar a ${esc(h.nombre)} en favoritos">{% ic 'heart' %}</button>
+    <a href="/host/${h.user_id}/" class="block pt-3">
+      <div class="flex items-start justify-between gap-3"><h3 class="font-extrabold text-[16px] leading-tight truncate">${esc(h.nombre)}</h3>
+        ${h.anos_experiencia?`<span class="shrink-0 text-[12.5px] font-bold text-ink-soft">{% ic 'award' 'text-amber' %} ${esc(h.anos_experiencia)} años</span>`:''}</div>
+      <p class="text-[13.5px] text-ink-mute mt-0.5 truncate">{% ic 'map-pin' 'text-brand/70' %} ${esc(h.comuna)}${km}</p>
+      <div class="mt-2.5 flex items-center justify-between gap-3"><div class="flex -space-x-1.5">${ic}</div>
+        ${p?`<div class="text-right leading-tight"><span class="font-extrabold text-[15.5px]">${clp(p.precio)}</span> <span class="text-[12px] text-ink-mute">/ ${esc(p.unidad)}</span></div>`:''}</div>
+    </a>${reason}
+  </article>`;
+}
+
+function render(fit){
+  const l=lista();
+  $('#cards').innerHTML=l.map(h=>cardHtml(h)).join('');
+  $('#empty').hidden=l.length>0;
+  const f=[state.serv&&SNAME[state.serv],state.comuna,state.fav&&'favoritos',state.area&&'esta zona',state.ai&&'orden IA'].filter(Boolean);
+  $('#count').innerHTML=`${l.length} SuperAmigo${l.length===1?'':'s'}${f.length?' · <span class="text-ink">'+esc(f.join(' · '))+'</span>':''}`;
+  $('#f-reset').hidden=!(state.serv||state.comuna||state.fav||state.area||state.ai);
+  maps.forEach(m=>{if(!m)return;m.setServicio(state.serv);if(!state.area)m.setHosts(l,{fit:fit!==false});});
+  renderCarousel(l);
+}
+
+/* ---------- servicios ---------- */
+const cnt=STATS.servicios||{}, minPor={};
+SA.forEach(h=>h.servicios.forEach(s=>{if(minPor[s.tipo]==null||s.precio<minPor[s.tipo].p)minPor[s.tipo]={p:s.precio,u:s.unidad};}));
+function buildServs(){
+  const items=[{t:'',n:'Todos',i:'paw-print'}].concat(SERV);
+  $('#servs').innerHTML=items.map(s=>{const n=s.t?(cnt[s.t]||0):SA.length;const m=minPor[s.t];
+    return `<button type="button" data-serv="${s.t}" aria-pressed="${state.serv===s.t}" class="serv ${state.serv===s.t?'on':''} shrink-0 w-[150px] sm:w-[164px] text-left rounded-[20px] p-4">
+      <span class="serv-ic w-10 h-10 rounded-2xl bg-brand-50 text-brand grid place-items-center transition">${IC(s.i,'text-[19px]')}</span>
+      <span class="block mt-3 font-extrabold text-[15px] leading-tight">${s.n}</span>
+      <span class="block text-[12.5px] text-ink-mute font-semibold mt-0.5">${n} disponible${n===1?'':'s'}</span>
+      ${s.t&&m?`<span class="block text-[12.5px] font-bold text-ink-soft mt-1.5">desde ${clp(m.p)}</span>`:(s.t?'':'<span class="block text-[12.5px] font-bold text-ink-soft mt-1.5">Ver todo</span>')}
+    </button>`;}).join('');
+}
+function setServ(t){state.serv=t;state.area=null;buildServs();render();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-serv]');if(b){setServ(b.dataset.serv);}});
+
+/* ---------- filtros ---------- */
+(STATS.comunas||[]).forEach(([c,n])=>{const o=document.createElement('option');o.value=c;o.textContent=c+' ('+n+')';$('#f-comuna').appendChild(o);});
+function setComuna(c,fly){state.comuna=c;state.area=null;$('#f-comuna').value=c;render(!fly);if(fly&&c)maps.forEach(m=>m&&m.flyToComuna(c));}
+$('#f-comuna').addEventListener('change',e=>setComuna(e.target.value,true));
+$('#f-sort').addEventListener('change',e=>{state.sort=e.target.value;if(state.sort!=='reco')state.ai=null;render(false);});
+function setFav(v){state.fav=v;const b=$('#f-fav');b.setAttribute('aria-pressed',v);b.classList.toggle('bg-ink',v);b.classList.toggle('text-white',v);b.classList.toggle('bg-white',!v);b.classList.toggle('fav-on',v);render();}
+$('#f-fav').addEventListener('click',()=>{if(!state.fav&&!favs.size){toast('Toca el corazón de un SuperAmigo para guardarlo');return;}setFav(!state.fav);});
+function resetAll(){state.serv='';state.comuna='';state.area=null;state.ai=null;state.sort='reco';$('#f-sort').value='reco';$('#f-comuna').value='';buildServs();setFav(false);}
+$('#f-reset').addEventListener('click',resetAll);
+document.addEventListener('click',e=>{if(e.target.closest('[data-reset]'))resetAll();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(b){e.preventDefault();e.stopPropagation();toggleFav(b.dataset.fav);}});
+
+/* ---------- mapas ---------- */
+function onSelect(id){
+  const c=document.querySelector('#cards [data-id="'+id+'"]');
+  if(c&&innerWidth>=1024){c.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');}
+  const mc=document.querySelector('#m-carousel [data-id="'+id+'"]');if(mc)mc.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+}
+function onHover(id,on){const c=document.querySelector('#cards [data-id="'+id+'"]');if(c)c.classList.toggle('is-hot',on);}
+function onArea(ids){state.area=ids;const l=lista();$('#cards').innerHTML=l.map(h=>cardHtml(h)).join('');$('#empty').hidden=l.length>0;
+  $('#count').innerHTML=`${l.length} SuperAmigo${l.length===1?'':'s'} · <span class="text-ink">en esta zona</span>`;$('#f-reset').hidden=false;renderCarousel(l);}
+function onLocate(ll){state.me=ll;const o=$('#f-sort [value=dist]');o.disabled=false;$('#f-sort').value='dist';state.sort='dist';state.ai=null;render(false);toast('Ordenado por cercanía');}
+let mapD=null,mapM=null;
+function initDesktopMap(){if(mapD||innerWidth<1024||!window.L)return;mapD=ABCMap.create('map-d',lista(),{onSelect,onHover,onArea,onLocate,favoritos:isFav});maps.push(mapD);}
+$('#cards').addEventListener('mouseover',e=>{const c=e.target.closest('.sa-card');if(c&&mapD)mapD.highlight(c.dataset.id,true);});
+$('#cards').addEventListener('mouseout',e=>{const c=e.target.closest('.sa-card');if(c&&mapD)mapD.highlight(c.dataset.id,false);});
+function openMobileMap(){
+  if(innerWidth>=1024){initDesktopMap();$('#cards').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});return;}
+  $('#map-sheet').classList.remove('hidden');document.body.style.overflow='hidden';
+  if(!mapM&&window.L){mapM=ABCMap.create('map-m',lista(),{onSelect,onArea,onLocate,favoritos:isFav,scrollWheelZoom:true});maps.push(mapM);}
+  if(mapM)mapM.invalidate();renderCarousel(lista());
+}
+function closeMobileMap(){$('#map-sheet').classList.add('hidden');document.body.style.overflow='';}
+function renderCarousel(l){
+  const el=$('#m-carousel');if(!el||$('#map-sheet').classList.contains('hidden'))return;
+  el.innerHTML=l.map(h=>{const p=precio(h),f=ABCMap.fotoValida(h);return `<a href="/host/${h.user_id}/" data-id="${h.user_id}" class="snap-center shrink-0 w-[82%] max-w-[340px] bg-white rounded-3xl shadow-2xl flex gap-3 p-2.5 pr-4">
+    <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0 relative grid place-items-center text-white text-2xl font-extrabold" style="background:${ABCMap.grad(h.user_id)}">${f?`<img src="${esc(f)}" class="absolute inset-0 w-full h-full object-cover" style="object-position:center 28%" alt="">`:esc(ABCMap.iniciales(h.nombre))}</div>
+    <div class="min-w-0 py-1"><div class="font-extrabold truncate">${esc(h.nombre)}</div><div class="text-[13px] text-ink-mute truncate">${esc(h.comuna)}${h.anos_experiencia?' · '+esc(h.anos_experiencia)+' años':''}</div>
+    ${p?`<div class="mt-2 font-extrabold">${clp(p.precio)} <span class="text-[12px] text-ink-mute font-semibold">/ ${esc(p.unidad)}</span></div>`:''}</div></a>`;}).join('');
+}
+let carT=null;
+$('#m-carousel').addEventListener('scroll',()=>{clearTimeout(carT);carT=setTimeout(()=>{const el=$('#m-carousel');const mid=el.scrollLeft+el.clientWidth/2;let best=null,bd=1e9;
+  el.querySelectorAll('[data-id]').forEach(c=>{const d=Math.abs(c.offsetLeft+c.clientWidth/2-mid);if(d<bd){bd=d;best=c;}});if(best&&mapM)mapM.focus(best.dataset.id);},180);});
+$('#open-map').addEventListener('click',openMobileMap);
+$('#map-close').addEventListener('click',closeMobileMap);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#map-sheet').classList.contains('hidden'))closeMobileMap();});
+$('#btn-near').addEventListener('click',()=>{
+  if(innerWidth<1024)openMobileMap();else initDesktopMap();
+  const m=innerWidth<1024?mapM:mapD;
+  if(!m){toast('El mapa aún está cargando, intenta de nuevo');return;}
+  m.locate().catch(err=>toast(err.message));
+});
+
+/* ---------- sugerencias personalizadas ---------- */
+const m0=MIS[0];
+const dondeTxt=MI_COMUNA?' en '+MI_COMUNA:'';
+const mascotaTxt=m=>'mi '+(m.tipo||'mascota').toLowerCase()+' '+m.nombre+(m.raza?' ('+m.raza+(m.peso?', '+m.peso+' kg':'')+')':'');
+const SUGS=m0?[
+  {l:'Hospedaje para '+m0.nombre,q:'Hospedaje para '+mascotaTxt(m0)+' este fin de semana'+dondeTxt,i:'bed-double'},
+  m0.tipo==='Gato'
+    ?{l:'Visitas para '+m0.nombre,q:'Alguien que visite y alimente a '+mascotaTxt(m0)+' mientras viajo'+dondeTxt,i:'door-open'}
+    :{l:'Paseos para '+m0.nombre,q:'Paseos diarios para '+mascotaTxt(m0)+dondeTxt,i:'footprints'},
+  {l:'Guardería de día',q:'Guardería de día para '+mascotaTxt(m0)+dondeTxt+', máximo 25 mil',i:'sun'},
+  {l:'Entrenamiento',q:'Entrenador para '+mascotaTxt(m0)+dondeTxt,i:'graduation-cap'}]
+ :[{l:'Hospedaje este finde',q:'Hospedaje para mi perro este fin de semana'+dondeTxt,i:'bed-double'},
+   {l:'Paseos para cachorro',q:'Paseador para mi cachorro'+dondeTxt,i:'footprints'},
+   {l:'Visitas para mi gato',q:'Alguien que visite a mi gato mientras viajo'+dondeTxt,i:'door-open'},
+   {l:'Entrenamiento',q:'Entrenador para que mi perro deje de tirar la correa',i:'graduation-cap'}];
+$('#sugs').innerHTML=SUGS.map(s=>`<button type="button" class="sugg shrink-0 inline-flex items-center gap-2 h-10 px-4 rounded-full bg-white border border-black/[.08] text-[13.5px] font-bold" data-q="${esc(s.q)}">${IC(s.i,'text-brand text-[15px]')}${esc(s.l)}</button>`).join('');
+
+/* ---------- buscador IA ---------- */
+const q=$('#ai-q'),ph=$('#ai-ph');
+const EJ=SUGS.map(s=>s.q+'…');
+let ej=0,ci=0,borrando=false,phT=null;
+function tick(){
+  if(q.value||document.activeElement===q){ph.textContent='';return;}
+  const t=EJ[ej];
+  if(!borrando){ci++;ph.textContent=t.slice(0,ci);if(ci>=t.length){borrando=true;phT=setTimeout(tick,1900);return;}}
+  else{ci-=2;ph.textContent=t.slice(0,Math.max(ci,0));if(ci<=0){borrando=false;ej=(ej+1)%EJ.length;}}
+  phT=setTimeout(tick,borrando?16:40);
+}
+if(REDUCED){ph.textContent=EJ[0];}else{tick();}
+q.addEventListener('input',()=>{q.style.height='auto';q.style.height=Math.min(q.scrollHeight,120)+'px';ph.textContent='';});
+q.addEventListener('focus',()=>{ph.textContent='';clearTimeout(phT);});
+q.addEventListener('blur',()=>{if(!q.value&&!REDUCED){ci=0;borrando=false;clearTimeout(phT);tick();}});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#ai-form').requestSubmit();}});
+$$('.sugg').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.q;ph.textContent='';q.dispatchEvent(new Event('input'));$('#ai-form').requestSubmit();}));
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const mic=$('#ai-mic');mic.hidden=false;let rec=null,on=false;
+  mic.addEventListener('click',()=>{
+    if(on&&rec){rec.stop();return;}
+    rec=new SR();rec.lang='es-CL';rec.interimResults=true;rec.maxAlternatives=1;
+    rec.onstart=()=>{on=true;mic.classList.add('mic-live');ph.textContent='';};
+    rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;q.value=t;q.dispatchEvent(new Event('input'));if(e.results[e.results.length-1].isFinal){rec.stop();setTimeout(()=>$('#ai-form').requestSubmit(),250);}};
+    rec.onerror=e=>{if(e.error==='not-allowed')toast('Permite el micrófono para buscar por voz');};
+    rec.onend=()=>{on=false;mic.classList.remove('mic-live');};
+    try{rec.start();}catch(err){}
+  });}
+
+const FL={servicio:['concierge-bell',v=>SNAME[v]||v],comuna:['map-pin',v=>v],mascota:['paw-print',v=>v==='gato'?'Gato':'Perro'],
+  tamano:['ruler',v=>({pequeno:'Pequeño',mediano:'Mediano',grande:'Grande',gigante:'Gigante'})[v]||v],precio_max:['wallet',v=>'Hasta '+clp(v)]};
+function fechaTxt(f){const o={day:'numeric',month:'short'};const a=f.fecha_inicio?new Date(f.fecha_inicio+'T12:00'):null,b=f.fecha_fin?new Date(f.fecha_fin+'T12:00'):null;
+  if(a&&b)return a.toLocaleDateString('es-CL',o)+' – '+b.toLocaleDateString('es-CL',o);return a?a.toLocaleDateString('es-CL',o):'';}
+function typewrite(el,text){el.textContent='';if(REDUCED){el.textContent=text;return;}let i=0;const t=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(t);},13);}
+let thinkT=[];
+function thinking(on){
+  const ul=$('#ia-thinking');ul.hidden=!on;thinkT.forEach(clearTimeout);thinkT=[];
+  $$('#ia-thinking li').forEach(li=>{li.classList.remove('on','ok');li.querySelector('.ic').outerHTML=IC('loader-circle','animate-spin text-brand w-5');});
+  if(!on)return;
+  [0,1200,2500].forEach((ms,i)=>thinkT.push(setTimeout(()=>{const li=$('#ia-thinking li[data-s="'+i+'"]');li.classList.add('on');
+    if(i>0){const p=$('#ia-thinking li[data-s="'+(i-1)+'"]');p.classList.add('ok');p.querySelector('.ic').outerHTML=IC('circle-check','w-5');}},ms)));
+}
+let lastAI=null;
+$('#ai-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const text=q.value.trim();
+  if(text.length<3){q.focus();toast('Cuéntanos un poco más');return;}
+  const sec=$('#ia-res');sec.hidden=false;
+  $('#ia-echo').textContent='“'+text+'”';$('#ia-reply').textContent='';$('#ia-chips').innerHTML='';$('#ia-actions').hidden=true;
+  $('#ia-cards').innerHTML=Array.from({length:4}).map(()=>'<div><div class="skel rounded-[22px] aspect-[4/3.2]"></div><div class="skel h-4 rounded-full mt-4 w-2/3"></div><div class="skel h-3 rounded-full mt-2 w-1/2"></div></div>').join('');
+  thinking(true);$('#ai-shell').classList.add('is-busy');$('#ai-go').disabled=true;
+  sec.scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'start'});
+  try{
+    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},body:JSON.stringify({q:text}),credentials:'same-origin'});
+    const d=await r.json().catch(()=>({ok:false}));
+    if(!r.ok||!d.ok)throw new Error(d.error||'No pudimos completar la búsqueda. Intenta de nuevo.');
+    lastAI=d;thinking(false);
+    typewrite($('#ia-reply'),d.reply||'');
+    const f=d.filters||{},chips=[];
+    Object.keys(FL).forEach(k=>{if(f[k])chips.push(`<span class="bg-fondo rounded-full px-3 py-1.5 text-[13px] font-bold">${IC(FL[k][0],'text-brand')} ${esc(FL[k][1](f[k]))}</span>`);});
+    const ft=fechaTxt(f);if(ft)chips.push(`<span class="bg-fondo rounded-full px-3 py-1.5 text-[13px] font-bold">{% ic 'calendar' 'text-brand' %} ${esc(ft)}</span>`);
+    $('#ia-chips').innerHTML=chips.join('');
+    const prev=state.serv;state.serv=f.servicio||'';
+    $('#ia-cards').innerHTML=(d.matches||[]).map((m,i)=>BY_ID[m.id]?cardHtml(BY_ID[m.id],{reason:m.reason,rank:i+1}):'').join('')||'<p class="text-ink-soft">No hay SuperAmigos con esos criterios todavía. Prueba ampliar la comuna o el presupuesto.</p>';
+    state.serv=prev;
+    $('#ia-actions').hidden=!(d.matches||[]).length;
+  }catch(err){
+    thinking(false);$('#ia-cards').innerHTML='';$('#ia-reply').textContent=err.message;
+  }finally{$('#ai-shell').classList.remove('is-busy');$('#ai-go').disabled=false;}
+});
+$('#ia-map').addEventListener('click',()=>{
+  if(!lastAI)return;const f=lastAI.filters||{};
+  state.ai=lastAI.matches.map(m=>m.id);state.serv=SNAME[f.servicio]?f.servicio:'';state.comuna='';state.area=null;state.sort='reco';
+  $('#f-sort').value='reco';$('#f-comuna').value='';buildServs();
+  if(state.fav)setFav(false);else render(true);
+  openMobileMap();
+  setTimeout(()=>{const m=innerWidth<1024?mapM:mapD;if(m&&state.ai[0])m.focus(state.ai[0]);},REDUCED?50:900);
+});
+$('#ia-again').addEventListener('click',()=>{q.value='';q.dispatchEvent(new Event('input'));$('#ia-res').hidden=true;window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});setTimeout(()=>q.focus(),350);});
+$('#ia-close').addEventListener('click',()=>{$('#ia-res').hidden=true;});
+
+/* ---------- arranque ---------- */
+buildServs();render();initDesktopMap();
+addEventListener('resize',()=>{if(innerWidth>=1024){initDesktopMap();if(!$('#map-sheet').classList.contains('hidden'))closeMobileMap();}},{passive:true});
+const qq=(params.get('q')||'').trim();
+if(qq){q.value=qq.slice(0,300);ph.textContent='';q.dispatchEvent(new Event('input'));setTimeout(()=>$('#ai-form').requestSubmit(),300);}
+else if(params.get('ia')){setTimeout(()=>q.focus(),250);}
+if(qq||params.get('ia'))history.replaceState(null,'',location.pathname+(state.serv?'?servicio='+state.serv:''));
+ABCMap.probarTodas(SA).then(()=>{if(SA.some(h=>ABCMap.fotoValida(h)))render(false);});
+})();
+</script>
+{% endblock %}

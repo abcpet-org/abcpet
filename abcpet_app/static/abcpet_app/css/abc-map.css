@@ -60,7 +60,7 @@
 .abc-ctrl button { width: 42px; height: 42px; border-radius: 14px; background: #fff; color: #181423; font-size: 15px;
   box-shadow: 0 6px 18px -6px rgba(24,20,35,.4); display: grid; place-items: center; transition: transform .15s, background .15s; }
 .abc-ctrl button:hover { transform: translateY(-1px); background: #FFF1F3; color: #E11D48; }
-.abc-ctrl button.is-busy i { animation: abcSpin 1s linear infinite; }
+.abc-ctrl button.is-busy i, .abc-ctrl button.is-busy .abc-ic { animation: abcSpin 1s linear infinite; }
 @keyframes abcSpin { to { transform: rotate(360deg); } }
 .abc-area-btn { position: absolute; top: 14px; left: 50%; transform: translate(-50%, -12px); opacity: 0; pointer-events: none; z-index: 800;
   background: #181423; color: #fff; font-weight: 800; font-size: 13px; padding: 10px 16px; border-radius: 999px;
@@ -78,3 +78,5 @@
   .abc-pin, .abc-cluster, .abc-area-btn { transition: none; }
   .abc-me { animation: none; }
 }
+
+.abc-ic { width: 1.1em; height: 1.1em; display: inline-block; vertical-align: -.18em; flex: none; }

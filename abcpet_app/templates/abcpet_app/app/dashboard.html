@@ -1,4 +1,5 @@
 {% extends 'abcpet_app/app/base_app.html' %}
+{% load iconos fechas_es %}
 {% load static %}
 {% block title %}Mi panel{% endblock %}
 {% block barra_titulo %}
@@ -13,18 +14,18 @@
     <div class="absolute right-40 -bottom-32 w-80 h-80 rounded-full bg-violet/35 blur-3xl" aria-hidden="true"></div>
     <div class="relative grid lg:grid-cols-[1fr_auto] gap-6 items-end">
         <div>
-            <h1 class="text-[1.9rem] sm:text-[2.6rem] font-extrabold tracking-[-0.03em] leading-[1.05]">Hola, {{ user.first_name|default:"bienvenido" }} <span class="font-serif italic font-normal text-brand-light">{% if mascotas %}y {% if mascotas|length == 1 %}{{ mascotas.0.nombre_mascota }}{% else %}compañía{% endif %}{% else %}👋{% endif %}</span></h1>
+            <h1 class="text-[1.9rem] sm:text-[2.6rem] font-extrabold tracking-[-0.03em] leading-[1.05]">Hola, {{ user.first_name|default:"bienvenido" }} <span class="font-serif italic font-normal text-brand-light">{% if mascotas %}y {% if mascotas|length == 1 %}{{ mascotas.0.nombre_mascota }}{% else %}compañía{% endif %}{% else %}{% ic 'paw-print' 'fino' %}{% endif %}</span></h1>
             <p class="mt-2 text-white/70 text-[15.5px] max-w-xl">{% if proximas %}Tienes {{ proximas|length }} reserva{{ proximas|length|pluralize }} en camino.{% elif mascotas %}¿Qué necesita{% if mascotas|length == 1 %} {{ mascotas.0.nombre_mascota }}{% else %}n tus mascotas{% endif %} esta semana?{% else %}Empieza agregando a tu mascota y encuentra a su SuperAmigo ideal.{% endif %}</p>
-            <form action="/" method="get" class="mt-6 flex items-center gap-2 bg-white rounded-[20px] p-1.5 pl-4 max-w-2xl" role="search">
-                <i class="fas fa-wand-magic-sparkles text-brand"></i>
+            <form action="{% url 'buscar_servicios' %}" method="get" class="mt-6 flex items-center gap-2 bg-white rounded-[20px] p-1.5 pl-4 max-w-2xl" role="search">
+                {% ic 'sparkles' 'text-brand' %}
                 <label for="q-ia" class="sr-only">Describe lo que necesitas</label>
                 <input id="q-ia" name="q" maxlength="300" required class="flex-1 min-w-0 bg-transparent text-ink text-[15.5px] font-medium py-2.5 focus:outline-none placeholder:text-ink-mute" placeholder="{% if mascotas %}Paseos para {{ mascotas.0.nombre_mascota }} en {{ user_profile.comuna|default:'mi comuna' }}…{% else %}Hospedaje para mi perro este finde…{% endif %}">
-                <button class="btn-grad text-white font-extrabold rounded-2xl h-11 px-4 sm:px-5 flex items-center gap-2 shrink-0"><span class="hidden sm:inline">Buscar</span><i class="fas fa-arrow-right"></i></button>
+                <button class="btn-grad text-white font-extrabold rounded-2xl h-11 px-4 sm:px-5 flex items-center gap-2 shrink-0"><span class="hidden sm:inline">Buscar</span>{% ic 'arrow-right' %}</button>
             </form>
         </div>
         <div class="flex lg:flex-col gap-2">
-            <a href="{% url 'mascota_crear' %}" class="flex-1 lg:flex-none inline-flex items-center justify-center gap-2 h-12 px-5 rounded-2xl bg-white/10 border border-white/15 hover:bg-white/15 font-bold text-[14.5px] transition"><i class="fas fa-plus"></i> Agregar mascota</a>
-            <a href="/#explorar" class="flex-1 lg:flex-none inline-flex items-center justify-center gap-2 h-12 px-5 rounded-2xl bg-white text-ink font-extrabold text-[14.5px] hover:bg-white/90 transition"><i class="fas fa-map-location-dot text-brand"></i> Ver mapa</a>
+            <a href="{% url 'mascota_crear' %}" class="flex-1 lg:flex-none inline-flex items-center justify-center gap-2 h-12 px-5 rounded-2xl bg-white/10 border border-white/15 hover:bg-white/15 font-bold text-[14.5px] transition">{% ic 'plus' %} Agregar mascota</a>
+            <a href="{% url 'buscar_servicios' %}" class="flex-1 lg:flex-none inline-flex items-center justify-center gap-2 h-12 px-5 rounded-2xl bg-white text-ink font-extrabold text-[14.5px] hover:bg-white/90 transition">{% ic 'map' 'text-brand' %} Ver mapa</a>
         </div>
     </div>
 </section>
@@ -45,7 +46,7 @@
     <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
         {% for p in pasos %}
         <div class="flex items-center gap-3 rounded-2xl px-4 py-3 {% if p.ok %}bg-[#F2FBF9]{% else %}bg-fondo{% endif %}">
-            <span class="w-7 h-7 rounded-full grid place-items-center shrink-0 text-[12px] {% if p.ok %}bg-teal text-white{% else %}border-2 border-black/15 text-ink-mute{% endif %}">{% if p.ok %}<i class="fas fa-check"></i>{% else %}{{ forloop.counter }}{% endif %}</span>
+            <span class="w-7 h-7 rounded-full grid place-items-center shrink-0 text-[12px] {% if p.ok %}bg-teal text-white{% else %}border-2 border-black/15 text-ink-mute{% endif %}">{% if p.ok %}{% ic 'check' %}{% else %}{{ forloop.counter }}{% endif %}</span>
             <span class="flex-1 text-[14px] font-bold {% if p.ok %}text-ink-mute line-through decoration-1{% endif %}">{{ p.txt }}</span>
             {% if not p.ok and p.url %}<a href="{{ p.url }}" class="text-[13px] font-extrabold text-brand hover:underline shrink-0">{{ p.cta }}</a>{% endif %}
         </div>
@@ -56,10 +57,10 @@
 
 <!-- ============ CIFRAS ============ -->
 <section class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-    <a href="{% url 'mis_mascotas' %}" class="tarjeta p-5 hover:shadow-[0_18px_40px_-26px_rgba(24,20,35,.45)] hover:-translate-y-0.5 transition reveal"><div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand grid place-items-center"><i class="fas fa-paw"></i></div><div class="mt-4 text-3xl font-extrabold">{{ mascotas|length }}</div><div class="text-[13.5px] text-ink-mute font-semibold">Mascota{{ mascotas|length|pluralize }}</div></a>
-    <a href="{% url 'reservas_usuario' %}" class="tarjeta p-5 hover:shadow-[0_18px_40px_-26px_rgba(24,20,35,.45)] hover:-translate-y-0.5 transition reveal"><div class="w-11 h-11 rounded-2xl bg-[#E8F7F5] text-teal grid place-items-center"><i class="fas fa-calendar-check"></i></div><div class="mt-4 text-3xl font-extrabold">{{ reservas_activas }}</div><div class="text-[13.5px] text-ink-mute font-semibold">Reserva{{ reservas_activas|pluralize }} activa{{ reservas_activas|pluralize }}</div></a>
-    <a href="{% url 'wallet_dashboard' %}" class="tarjeta p-5 hover:shadow-[0_18px_40px_-26px_rgba(24,20,35,.45)] hover:-translate-y-0.5 transition reveal"><div class="w-11 h-11 rounded-2xl bg-[#F3EEFF] text-violet grid place-items-center"><i class="fas fa-wallet"></i></div><div class="mt-4 text-3xl font-extrabold" data-clp="{{ saldo|floatformat:0 }}">${{ saldo|floatformat:0 }}</div><div class="text-[13.5px] text-ink-mute font-semibold">Saldo en monedero</div></a>
-    <a href="{% url 'reservas_usuario' %}" class="tarjeta p-5 hover:shadow-[0_18px_40px_-26px_rgba(24,20,35,.45)] hover:-translate-y-0.5 transition reveal"><div class="w-11 h-11 rounded-2xl bg-[#FFF6E0] text-amber grid place-items-center"><i class="fas fa-comments"></i></div><div class="mt-4 text-3xl font-extrabold">{{ mensajes_no_leidos_total|default:0 }}</div><div class="text-[13.5px] text-ink-mute font-semibold">Mensaje{{ mensajes_no_leidos_total|pluralize }} sin leer</div></a>
+    <a href="{% url 'mis_mascotas' %}" class="tarjeta p-5 hover:shadow-[0_18px_40px_-26px_rgba(24,20,35,.45)] hover:-translate-y-0.5 transition reveal"><div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand grid place-items-center">{% ic 'paw-print' %}</div><div class="mt-4 text-3xl font-extrabold">{{ mascotas|length }}</div><div class="text-[13.5px] text-ink-mute font-semibold">Mascota{{ mascotas|length|pluralize }}</div></a>
+    <a href="{% url 'reservas_usuario' %}" class="tarjeta p-5 hover:shadow-[0_18px_40px_-26px_rgba(24,20,35,.45)] hover:-translate-y-0.5 transition reveal"><div class="w-11 h-11 rounded-2xl bg-[#E8F7F5] text-teal grid place-items-center">{% ic 'calendar-check' %}</div><div class="mt-4 text-3xl font-extrabold">{{ reservas_activas }}</div><div class="text-[13.5px] text-ink-mute font-semibold">Reserva{{ reservas_activas|pluralize }} activa{{ reservas_activas|pluralize }}</div></a>
+    <a href="{% url 'wallet_dashboard' %}" class="tarjeta p-5 hover:shadow-[0_18px_40px_-26px_rgba(24,20,35,.45)] hover:-translate-y-0.5 transition reveal"><div class="w-11 h-11 rounded-2xl bg-[#F3EEFF] text-violet grid place-items-center">{% ic 'wallet' %}</div><div class="mt-4 text-3xl font-extrabold" data-clp="{{ saldo|floatformat:0 }}">${{ saldo|floatformat:0 }}</div><div class="text-[13.5px] text-ink-mute font-semibold">Saldo en monedero</div></a>
+    <a href="{% url 'reservas_usuario' %}" class="tarjeta p-5 hover:shadow-[0_18px_40px_-26px_rgba(24,20,35,.45)] hover:-translate-y-0.5 transition reveal"><div class="w-11 h-11 rounded-2xl bg-[#FFF6E0] text-amber grid place-items-center">{% ic 'messages-square' %}</div><div class="mt-4 text-3xl font-extrabold">{{ mensajes_no_leidos_total|default:0 }}</div><div class="text-[13.5px] text-ink-mute font-semibold">Mensaje{{ mensajes_no_leidos_total|pluralize }} sin leer</div></a>
 </section>
 
 <div class="mt-8 grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-6">
@@ -70,10 +71,10 @@
         <div class="space-y-3">
             {% for r in proximas %}
             <a href="{% url 'reservas_usuario' %}" class="tarjeta p-4 sm:p-5 flex items-center gap-4 hover:border-ink/15 transition">
-                <div class="w-16 shrink-0 text-center rounded-2xl bg-fondo py-2"><div class="text-[11px] font-extrabold uppercase text-brand">{{ r.fecha_inicio|date:"M" }}</div><div class="text-2xl font-extrabold leading-none mt-0.5">{{ r.fecha_inicio|date:"j" }}</div></div>
+                <div class="w-16 shrink-0 text-center rounded-2xl bg-fondo py-2"><div class="text-[11px] font-extrabold uppercase text-brand">{{ r.fecha_inicio|mes_corto }}</div><div class="text-2xl font-extrabold leading-none mt-0.5">{{ r.fecha_inicio|date:"j" }}</div></div>
                 <div class="min-w-0 flex-1">
                     <div class="font-extrabold truncate">{{ r.servicio_nombre }} con {{ r.superamigo.first_name|default:"tu SuperAmigo" }}</div>
-                    <div class="text-[13.5px] text-ink-mute">{{ r.fecha_inicio|date:"j M" }}{% if r.fecha_fin != r.fecha_inicio %} – {{ r.fecha_fin|date:"j M" }}{% endif %} · {% if r.dias_para > 1 %}en {{ r.dias_para }} días{% elif r.dias_para == 1 %}mañana{% elif r.dias_para == 0 %}hoy{% else %}en curso{% endif %}</div>
+                    <div class="text-[13.5px] text-ink-mute">{{ r.fecha_inicio|dia_mes }}{% if r.fecha_fin != r.fecha_inicio %} – {{ r.fecha_fin|dia_mes }}{% endif %} · {% if r.dias_para > 1 %}en {{ r.dias_para }} días{% elif r.dias_para == 1 %}mañana{% elif r.dias_para == 0 %}hoy{% else %}en curso{% endif %}</div>
                 </div>
                 <span class="hidden sm:inline-flex text-[12px] font-extrabold px-3 py-1.5 rounded-full {% if r.estado_color == 'teal' %}bg-[#E8F7F5] text-[#00786E]{% else %}bg-[#FFF6E0] text-[#A86B00]{% endif %}">{{ r.estado_txt }}</span>
             </a>
@@ -81,10 +82,10 @@
         </div>
         {% else %}
         <div class="tarjeta p-8 text-center">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#E8F7F5] text-teal grid place-items-center text-xl"><i class="fas fa-calendar-plus"></i></div>
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#E8F7F5] text-teal grid place-items-center text-xl">{% ic 'calendar-plus' %}</div>
             <h3 class="mt-4 font-extrabold text-lg">Aún no tienes reservas</h3>
             <p class="text-ink-soft text-[14.5px] mt-1 max-w-sm mx-auto">Encuentra un SuperAmigo cerca de ti y reserva en minutos, con pago protegido.</p>
-            <a href="/#explorar" class="mt-5 inline-flex items-center gap-2 btn-grad text-white font-extrabold px-6 h-12 rounded-2xl"><i class="fas fa-magnifying-glass"></i> Buscar SuperAmigos</a>
+            <a href="{% url 'buscar_servicios' %}" class="mt-5 inline-flex items-center gap-2 btn-grad text-white font-extrabold px-6 h-12 rounded-2xl">{% ic 'search' %} Buscar servicios</a>
         </div>
         {% endif %}
     </section>
@@ -95,15 +96,15 @@
         <div class="grid grid-cols-2 gap-3">
             {% for m in mascotas|slice:":3" %}
             <a href="{% url 'mascota_detalle' m.id %}" class="tarjeta overflow-hidden group">
-                <div class="relative aspect-[4/3] grid place-items-center text-4xl {% if m.tipo_mascota == 'Gato' %}bg-[#F3EEFF]{% else %}bg-brand-50{% endif %}">
+                <div class="relative aspect-[4/3] grid place-items-center text-5xl {% if m.tipo_mascota == 'Gato' %}bg-[#F3EEFF]{% else %}bg-brand-50{% endif %}">
                     {% if m.foto_url %}<img src="{{ m.foto_url }}" alt="{{ m.nombre_mascota }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.remove()">{% endif %}
-                    <span>{% if m.tipo_mascota == 'Gato' %}🐱{% else %}🐶{% endif %}</span>
+                    <span aria-hidden="true" class="{% if m.tipo_mascota == 'Gato' %}text-violet{% else %}text-brand{% endif %}">{% if m.tipo_mascota == 'Gato' %}{% ic 'cat' 'fino' %}{% else %}{% ic 'dog' 'fino' %}{% endif %}</span>
                 </div>
                 <div class="p-3.5"><div class="font-extrabold truncate">{{ m.nombre_mascota }}</div><div class="text-[12.5px] text-ink-mute truncate">{{ m.raza }} · {{ m.edad }} año{{ m.edad|pluralize }}</div></div>
             </a>
             {% endfor %}
             <a href="{% url 'mascota_crear' %}" class="rounded-[24px] border-2 border-dashed border-black/10 hover:border-brand hover:bg-brand-50/50 transition grid place-items-center text-center p-6 {% if not mascotas %}col-span-2 py-10{% endif %}">
-                <div><div class="w-12 h-12 mx-auto rounded-2xl btn-grad text-white grid place-items-center"><i class="fas fa-plus"></i></div>
+                <div><div class="w-12 h-12 mx-auto rounded-2xl btn-grad text-white grid place-items-center">{% ic 'plus' %}</div>
                 <div class="mt-3 font-extrabold">{% if mascotas %}Agregar otra{% else %}Agrega a tu mascota{% endif %}</div>
                 <div class="text-[13px] text-ink-mute mt-0.5">{% if mascotas %}Perro o gato{% else %}La necesitas para reservar. Toma 2 minutos.{% endif %}</div></div>
             </a>
@@ -117,14 +118,14 @@
     <div class="flex items-end justify-between mb-4">
         <div><h2 class="text-xl font-extrabold tracking-tight">SuperAmigos {% if user_profile.comuna %}en {{ user_profile.comuna }} y cerca{% else %}para ti{% endif %}</h2>
         {% if not user_profile.comuna %}<p class="text-[13.5px] text-ink-mute"><a href="{% url 'mi_perfil' %}" class="font-bold text-brand hover:underline">Agrega tu comuna</a> para ver los más cercanos.</p>{% endif %}</div>
-        <a href="/#explorar" class="text-[14px] font-bold text-brand hover:underline shrink-0">Ver mapa</a>
+        <a href="{% url 'buscar_servicios' %}" class="text-[14px] font-bold text-brand hover:underline shrink-0">Ver mapa</a>
     </div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {% for h in recomendados %}
         <a href="{% url 'perfil_superamigo' h.user_id %}" class="group">
             <div class="relative aspect-[4/3.4] rounded-[22px] overflow-hidden bg-black/5" data-sa-foto="{{ h.foto_url|default:'' }}" data-sa-portada="{{ h.portada_url|default:'' }}" data-uid="{{ h.user_id }}">
                 <span class="absolute inset-0 grid place-items-center text-white text-3xl font-extrabold sa-ini">{{ h.nombre|slice:":1"|upper }}</span>
-                {% if h.es_ejemplo %}<span class="absolute left-3 top-3 z-10 bg-ink/80 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full">Perfil de ejemplo</span>{% else %}<span class="absolute left-3 top-3 z-10 bg-white/90 text-[11px] font-extrabold px-2.5 py-1 rounded-full"><i class="fas fa-shield-heart text-brand"></i> Verificado</span>{% endif %}
+                {% if h.es_ejemplo %}<span class="absolute left-3 top-3 z-10 bg-ink/80 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full">Perfil de ejemplo</span>{% else %}<span class="absolute left-3 top-3 z-10 bg-white/90 text-[11px] font-extrabold px-2.5 py-1 rounded-full">{% ic 'shield-check' 'text-brand' %} Verificado</span>{% endif %}
             </div>
             <div class="mt-2.5 font-extrabold truncate group-hover:text-brand transition">{{ h.nombre }}</div>
             <div class="text-[13px] text-ink-mute truncate">{{ h.comuna }}{% if h.anos_experiencia %} · {{ h.anos_experiencia }} años{% endif %}</div>
@@ -140,15 +141,15 @@
 <div id="bienvenida" class="fixed inset-0 z-[80] bg-ink/60 backdrop-blur-sm grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="bv-t">
     <div class="bg-white rounded-[28px] max-w-md w-full p-7 sm:p-8 shadow-2xl text-center relative overflow-hidden">
         <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-brand/15 blur-2xl" aria-hidden="true"></div>
-        <div class="relative w-16 h-16 mx-auto rounded-3xl ai-grad text-white grid place-items-center text-2xl shadow-lg shadow-brand/30">🎉</div>
+        <div class="relative w-16 h-16 mx-auto rounded-3xl ai-grad text-white grid place-items-center text-2xl shadow-lg shadow-brand/30">{% ic 'party-popper' %}</div>
         <h2 id="bv-t" class="relative mt-5 text-2xl font-extrabold tracking-tight">¡Bienvenid{% if user_profile.genero == 'M' or user_profile.genero == 'Masculino' %}o{% elif user_profile.genero == 'F' or user_profile.genero == 'Femenino' %}a{% else %}o/a{% endif %} a ABCPet, {{ user.first_name }}!</h2>
         <p class="relative mt-2 text-ink-soft">Tu cuenta está lista. Así encuentras al SuperAmigo ideal:</p>
         <ol class="relative mt-5 space-y-3 text-left text-[14.5px] font-semibold">
-            <li class="flex gap-3 items-center"><span class="w-8 h-8 rounded-xl bg-brand-50 text-brand grid place-items-center shrink-0"><i class="fas fa-paw"></i></span> Agrega a tu mascota</li>
-            <li class="flex gap-3 items-center"><span class="w-8 h-8 rounded-xl bg-[#F3EEFF] text-violet grid place-items-center shrink-0"><i class="fas fa-wand-magic-sparkles"></i></span> Cuéntale a la IA lo que necesitas</li>
-            <li class="flex gap-3 items-center"><span class="w-8 h-8 rounded-xl bg-[#E8F7F5] text-teal grid place-items-center shrink-0"><i class="fas fa-lock"></i></span> Reserva y paga seguro con WebPay</li>
+            <li class="flex gap-3 items-center"><span class="w-8 h-8 rounded-xl bg-brand-50 text-brand grid place-items-center shrink-0">{% ic 'paw-print' %}</span> Agrega a tu mascota</li>
+            <li class="flex gap-3 items-center"><span class="w-8 h-8 rounded-xl bg-[#F3EEFF] text-violet grid place-items-center shrink-0">{% ic 'sparkles' %}</span> Cuéntale a la IA lo que necesitas</li>
+            <li class="flex gap-3 items-center"><span class="w-8 h-8 rounded-xl bg-[#E8F7F5] text-teal grid place-items-center shrink-0">{% ic 'lock' %}</span> Reserva y paga seguro con WebPay</li>
         </ol>
-        <a href="{% url 'mascota_crear' %}" class="relative mt-7 btn-grad text-white font-extrabold w-full h-12 rounded-2xl flex items-center justify-center gap-2">Agregar a mi mascota <i class="fas fa-arrow-right"></i></a>
+        <a href="{% url 'mascota_crear' %}" class="relative mt-7 btn-grad text-white font-extrabold w-full h-12 rounded-2xl flex items-center justify-center gap-2">Agregar a mi mascota {% ic 'arrow-right' %}</a>
         <button type="button" onclick="document.getElementById('bienvenida').remove()" class="relative mt-3 text-[14px] font-bold text-ink-mute hover:text-ink">Ahora no</button>
     </div>
 </div>

@@ -1,0 +1,95 @@
+{% extends 'abcpet_app/app/base_app.html' %}
+{% load iconos %}
+{% block title %}Recargar saldo{% endblock %}
+{% block titulo_pagina %}Recargar saldo{% endblock %}
+{% block extra_head %}
+<style>
+  .paq{cursor:pointer;border:1.5px solid #E6E3EA;border-radius:20px;background:#fff;transition:border-color .15s,box-shadow .15s,transform .15s}
+  .paq:hover{border-color:#cfcad6;transform:translateY(-1px)}
+  input:checked + .paq{border-color:#181423;box-shadow:0 0 0 1.5px #181423}
+  input:focus-visible + .paq{box-shadow:0 0 0 4px rgba(255,56,92,.25)}
+  input:checked + .paq .chk{background:#181423;border-color:#181423;color:#fff}
+</style>
+{% endblock %}
+
+{% block contenido %}
+<div class="max-w-3xl">
+    <a href="{% url 'wallet_dashboard' %}" class="inline-flex items-center gap-2 text-[14px] font-bold text-ink-mute hover:text-ink">{% ic 'arrow-left' 'text-xs' %} Monedero</a>
+    <h1 class="mt-3 text-[1.85rem] sm:text-[2.3rem] font-extrabold tracking-[-0.03em] leading-tight">Recargar saldo</h1>
+    <p class="text-ink-soft mt-1 text-[15px]">Elige un monto. Pagas en WebPay y el saldo queda en tu monedero al instante.</p>
+
+    {% if form.non_field_errors %}<div class="mt-5 rounded-2xl bg-brand-50 text-brand-dark px-4 py-3 font-semibold text-[14.5px]" role="alert">{% ic 'circle-alert' %} {{ form.non_field_errors.0 }}</div>{% endif %}
+
+    <form method="post" id="recarga" class="mt-6" novalidate>
+        {% csrf_token %}
+        {% if credit_packages %}
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {% for p in credit_packages %}
+            <label class="relative">
+                <input type="radio" name="credit_package" value="{{ p.id }}" class="sr-only" data-monto="{{ p.price_clp|floatformat:0 }}" data-recibe="{{ p.total_credits|floatformat:0 }}" {% if forloop.first and not form.custom_amount.value %}checked{% endif %}>
+                <span class="paq block p-4 sm:p-5">
+                    <span class="flex items-start justify-between gap-2">
+                        <span class="text-[12.5px] font-bold text-ink-mute">{{ p.name }}</span>
+                        <span class="chk w-5 h-5 rounded-full border-2 border-black/15 grid place-items-center text-[9px] shrink-0">{% ic 'check' %}</span>
+                    </span>
+                    <span class="block mt-2 text-[24px] font-extrabold tracking-tight" data-clp="{{ p.price_clp|floatformat:0 }}">$0</span>
+                    {% if p.bonus_credits %}<span class="block text-[12.5px] font-extrabold text-teal mt-0.5">+ <span data-clp="{{ p.bonus_credits|floatformat:0 }}"></span> de regalo</span>{% else %}<span class="block text-[12.5px] font-semibold text-ink-mute mt-0.5">Recibes lo mismo</span>{% endif %}
+                </span>
+                {% if p.is_popular or p.badge_text %}<span class="absolute -top-2.5 left-4 bg-brand text-white text-[10.5px] font-extrabold px-2 py-0.5 rounded-full">{{ p.badge_text|default:"Popular" }}</span>{% endif %}
+            </label>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="mt-6 tarjeta p-5 sm:p-6">
+            <label for="monto" class="etiqueta">{% if credit_packages %}O escribe otro monto{% else %}Monto a recargar{% endif %}</label>
+            <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-extrabold text-ink-mute">$</span>
+                <input id="monto" name="custom_amount" inputmode="numeric" type="number" min="50" step="50" placeholder="25000" value="{{ form.custom_amount.value|default_if_none:'' }}" class="campo !pl-9 {% if form.custom_amount.errors %}error{% endif %}">
+            </div>
+            {% if form.custom_amount.errors %}<p class="text-brand-dark text-[13px] font-semibold mt-1.5">{{ form.custom_amount.errors.0 }}</p>{% else %}<p class="text-[12.5px] text-ink-mute mt-1.5">Mínimo $50. Pagas $X y recibes $X.</p>{% endif %}
+
+            <details class="mt-5 group" {% if form.promo_code.errors or form.promo_code.value %}open{% endif %}>
+                <summary class="cursor-pointer list-none text-[14px] font-bold text-ink-soft hover:text-ink inline-flex items-center gap-2">{% ic 'ticket' 'text-brand' %} ¿Tienes un código promocional? {% ic 'chevron-down' 'text-[11px] group-open:rotate-180 transition' %}</summary>
+                <input name="promo_code" maxlength="50" autocomplete="off" value="{{ form.promo_code.value|default_if_none:'' }}" placeholder="Ej: BIENVENIDA" class="campo mt-3 uppercase {% if form.promo_code.errors %}error{% endif %}">
+                {% if form.promo_code.errors %}<p class="text-brand-dark text-[13px] font-semibold mt-1.5">{{ form.promo_code.errors.0 }}</p>{% endif %}
+            </details>
+        </div>
+
+        <div class="mt-6 tarjeta p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <div class="text-[13px] font-bold text-ink-mute">Total a pagar</div>
+                <div id="total" class="text-[28px] font-extrabold tracking-tight leading-tight">—</div>
+                <div id="recibe" class="text-[13px] font-semibold text-teal"></div>
+            </div>
+            <button type="submit" id="pagar" class="h-12 px-6 rounded-full btn-grad text-white font-extrabold inline-flex items-center gap-2 disabled:opacity-60">{% ic 'lock' 'text-sm' %} Pagar con WebPay</button>
+        </div>
+        <p class="mt-3 text-[12.5px] text-ink-mute text-center sm:text-right">{% ic 'shield-check' 'text-teal' %} Serás redirigido al sitio seguro de Transbank.</p>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const monto=$('#monto'), radios=$$('[name=credit_package]');
+  const fmt=n=>'$'+Math.round(n).toLocaleString('es-CL');
+  function actualizar(){
+    const m=parseInt(monto.value,10);
+    if(m>=50){ radios.forEach(r=>r.checked=false); $('#total').textContent=fmt(m); $('#recibe').textContent='Recibes '+fmt(m); return; }
+    const r=radios.find(x=>x.checked);
+    if(r){ $('#total').textContent=fmt(Number(r.dataset.monto)); $('#recibe').textContent='Recibes '+fmt(Number(r.dataset.recibe)); }
+    else { $('#total').textContent='—'; $('#recibe').textContent=''; }
+  }
+  radios.forEach(r=>r.addEventListener('change',()=>{ monto.value=''; actualizar(); }));
+  monto.addEventListener('input',actualizar);
+  $('#recarga').addEventListener('submit',e=>{
+    const m=parseInt(monto.value,10), r=radios.find(x=>x.checked);
+    if(!r && !(m>=50)){ e.preventDefault(); toast(monto.value?'El monto mínimo es $50':'Elige un monto para recargar'); monto.focus(); return; }
+    const b=$('#pagar'); b.disabled=true; b.innerHTML='{% ic 'loader-circle' 'animate-spin' %} Conectando con WebPay…';
+  });
+  actualizar();
+})();
+</script>
+{% endblock %}

@@ -198,8 +198,8 @@
       options: { position: 'topright' },
       onAdd: function () {
         var d = L.DomUtil.create('div', 'abc-ctrl');
-        d.innerHTML = '<button type="button" data-a="loc" title="Cerca de mí" aria-label="Cerca de mí"><i class="fas fa-location-crosshairs"></i></button>' +
-          '<button type="button" data-a="fit" title="Ver todos" aria-label="Ver todos los SuperAmigos"><i class="fas fa-expand"></i></button>';
+        d.innerHTML = '<button type="button" data-a="loc" title="Cerca de mí" aria-label="Cerca de mí"><svg class="abc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button>' +
+          '<button type="button" data-a="fit" title="Ver todos" aria-label="Ver todos los SuperAmigos"><svg class="abc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>';
         L.DomEvent.disableClickPropagation(d);
         d.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
@@ -213,7 +213,7 @@
 
     var legend = document.createElement('div');
     legend.className = 'abc-legend';
-    legend.innerHTML = '<i class="fas fa-shield-heart" style="color:#FF385C"></i> Ubicaciones aproximadas';
+    legend.innerHTML = '<svg class="abc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#FF385C"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Ubicaciones aproximadas';
     host.appendChild(legend);
 
     // ---- "Buscar en esta zona"
@@ -222,7 +222,7 @@
       areaBtn = document.createElement('button');
       areaBtn.type = 'button';
       areaBtn.className = 'abc-area-btn';
-      areaBtn.innerHTML = '<i class="fas fa-magnifying-glass-location"></i> Buscar en esta zona';
+      areaBtn.innerHTML = '<svg class="abc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg> Buscar en esta zona';
       host.appendChild(areaBtn);
       areaBtn.addEventListener('click', function () {
         var b = map.getBounds();

@@ -83,7 +83,10 @@ urlpatterns = [
     path('dev/show_welcome/', views.dev_show_welcome, name='dev_show_welcome'),
     path('dashboard/billing/', billing_dashboard, name='billing'),
     path('edit_profile/', lambda request: redirect('mi_perfil', permanent=True), name='edit_profile'),
-    path('mi_perfil/', mi_perfil, name='mi_perfil'),
+    path('mi_perfil/', app_views_abc.perfil, name='mi_perfil'),
+    path('mi_perfil/guardar/', app_views_abc.perfil_guardar, name='perfil_guardar'),
+    path('mi_perfil/foto/quitar/', app_views_abc.perfil_quitar_foto, name='perfil_quitar_foto'),
+    path('dashboard/buscar/', app_views_abc.buscar_servicios, name='buscar_servicios'),
     path('update_profile/', update_profile, name='update_profile'),
     path('user_payment/', user_payment, name='user_payment'),
     path('user_wallet/', user_wallet, name='user_wallet'),
@@ -132,7 +135,7 @@ urlpatterns = [
     path('host/<int:user_id>/solicitar/', views.solicitar_reserva, name='solicitar_reserva'),
     
     # Reservas
-    path('dashboard/reservas/', views.reservas_usuario, name='reservas_usuario'),
+    path('dashboard/reservas/', app_views_abc.mis_reservas, name='reservas_usuario'),
     path('superamigo/reservas/', views.reservas_superamigo, name='reservas_superamigo'),
     path('superamigo/finanzas/', views.finanzas_superamigo, name='finanzas_superamigo'),
     path('reserva/<int:solicitud_id>/', views.detalle_reserva, name='detalle_reserva'),

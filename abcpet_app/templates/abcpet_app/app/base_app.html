@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static iconos %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -9,7 +9,6 @@
     <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',light:'#FF6B82',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699',amber:'#FFB400',violet:'#7C3AED',fondo:'#F7F6F9'},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
     <style>
@@ -17,6 +16,9 @@
         .font-serif{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400}
         body{color:#181423;-webkit-font-smoothing:antialiased;background:#F7F6F9;overflow-x:clip}
         [hidden]{display:none!important}
+        .ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none;stroke-width:1.9}
+        .place-items-center>.ic:only-child{width:1.4em;height:1.4em}
+        .ic.fino{stroke-width:1.35}
         ::selection{background:#FF385C;color:#fff}
         :focus-visible{outline:3px solid rgba(255,56,92,.45);outline-offset:2px;border-radius:10px}
         .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}
@@ -24,9 +26,10 @@
         .ai-grad{background:linear-gradient(120deg,#FF385C,#FF7A45 40%,#7C3AED)}
         .tarjeta{background:#fff;border:1px solid rgba(24,20,35,.06);border-radius:24px}
         .nav-it{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;font-weight:700;font-size:14.5px;color:#4B4658;transition:background .15s,color .15s}
-        .nav-it i{width:20px;text-align:center;color:#8A8598;transition:color .15s}
+        .nav-it .ic{width:20px;height:20px;color:#8A8598;transition:color .15s}
         .nav-it:hover{background:rgba(24,20,35,.04);color:#181423}
-        .nav-it.on{background:#181423;color:#fff}.nav-it.on i{color:#FF6B82}
+        .nav-it.on{background:#FFF1F3;color:#E11D48}.nav-it.on .ic{color:#FF385C}
+        .nav-it.on:hover{background:#FFE7EC}
         .campo{display:block;width:100%;min-height:52px;border:1.5px solid #E6E3EA;border-radius:16px;padding:12px 16px;font-size:16px;font-weight:500;color:#181423;background:#fff;transition:border-color .15s,box-shadow .15s}
         .campo:focus{outline:none;border-color:#FF385C;box-shadow:0 0 0 4px rgba(255,56,92,.12)}
         .campo.error{border-color:#E11D48;background:#FFF8F9}
@@ -38,6 +41,7 @@
         @media (max-width:1023px){ body{padding-bottom:84px} }
         @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
     </style>
+    <script src="{% static 'abcpet_app/js/iconos.js' %}"></script>
     {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -47,27 +51,27 @@
     <aside class="hidden lg:flex fixed inset-y-0 left-0 w-[264px] flex-col bg-white border-r border-black/[.06] z-40">
         <a href="/" class="h-20 flex items-center px-7" aria-label="ABCPet inicio"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-8"></a>
         <nav class="flex-1 overflow-y-auto px-4 pb-4 space-y-1" aria-label="Mi cuenta">
-            <a href="{% url 'dashboard' %}" class="nav-it {% if n == 'dashboard' %}on{% endif %}"><i class="fas fa-house"></i> Inicio</a>
-            <a href="/#explorar" class="nav-it"><i class="fas fa-magnifying-glass"></i> Buscar SuperAmigos</a>
-            <a href="{% url 'mis_mascotas' %}" class="nav-it {% if n == 'mis_mascotas' or n == 'crear_mascota' or n == 'editar_mascota' or n == 'mascota_detalle' or n == 'mascota_dashboard' %}on{% endif %}"><i class="fas fa-paw"></i> Mis mascotas</a>
-            <a href="{% url 'reservas_usuario' %}" class="nav-it {% if n == 'reservas_usuario' %}on{% endif %}"><i class="fas fa-calendar-check"></i> Mis reservas
+            <a href="{% url 'dashboard' %}" class="nav-it {% if n == 'dashboard' %}on{% endif %}">{% ic 'house' %} Inicio</a>
+            <a href="{% url 'buscar_servicios' %}" class="nav-it {% if n == 'buscar_servicios' %}on{% endif %}">{% ic 'search' %} Buscar servicios</a>
+            <a href="{% url 'mis_mascotas' %}" class="nav-it {% if n == 'mis_mascotas' or n == 'mascota_crear' or n == 'crear_mascota' or n == 'mascota_editar' or n == 'mascota_detalle' or n == 'mascota_dashboard' %}on{% endif %}">{% ic 'paw-print' %} Mis mascotas</a>
+            <a href="{% url 'reservas_usuario' %}" class="nav-it {% if n == 'reservas_usuario' %}on{% endif %}">{% ic 'calendar-check' %} Mis reservas
                 {% if solicitudes_pendientes_total or mensajes_no_leidos_total %}<span class="ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full bg-brand text-white text-[11px] font-extrabold grid place-items-center">{{ notifications_count }}</span>{% endif %}</a>
-            <a href="{% url 'wallet_dashboard' %}" class="nav-it {% if n == 'wallet_dashboard' %}on{% endif %}"><i class="fas fa-wallet"></i> Monedero</a>
-            <a href="{% url 'mi_perfil' %}" class="nav-it {% if n == 'mi_perfil' %}on{% endif %}"><i class="fas fa-user"></i> Mi perfil</a>
-            <a href="{% url 'soporte_centro' %}" class="nav-it {% if n == 'soporte_centro' %}on{% endif %}"><i class="fas fa-life-ring"></i> Ayuda</a>
+            <a href="{% url 'wallet_dashboard' %}" class="nav-it {% if n == 'wallet_dashboard' or n == 'purchase_credits' %}on{% endif %}">{% ic 'wallet' %} Monedero</a>
+            <a href="{% url 'mi_perfil' %}" class="nav-it {% if n == 'mi_perfil' %}on{% endif %}">{% ic 'user' %} Mi perfil</a>
+            <a href="{% url 'soporte_centro' %}" class="nav-it {% if n == 'soporte_centro' %}on{% endif %}">{% ic 'life-buoy' %} Ayuda</a>
             <div class="pt-5 mt-4 border-t border-black/[.06]">
                 {% if es_superamigo_aprobado %}
-                <a href="{% url 'superamigo:dashboard' %}" class="nav-it"><i class="fas fa-hand-holding-heart"></i> Panel SuperAmigo</a>
+                <a href="{% url 'superamigo:dashboard' %}" class="nav-it">{% ic 'hand-heart' %} Panel SuperAmigo</a>
                 {% else %}
                 <a href="{% url 'host_registration:centro_progreso' %}" class="block rounded-2xl p-4 bg-gradient-to-br from-brand-50 to-[#F3EEFF] hover:from-brand-100 transition">
                     <div class="font-extrabold text-[14.5px]">Gana cuidando mascotas</div>
-                    <div class="text-[13px] text-ink-soft mt-0.5">Conviértete en SuperAmigo <i class="fas fa-arrow-right text-[11px]"></i></div>
+                    <div class="text-[13px] text-ink-soft mt-0.5">Conviértete en SuperAmigo {% ic 'arrow-right' 'text-[11px]' %}</div>
                 </a>
                 {% endif %}
             </div>
         </nav>
         <div class="p-4 border-t border-black/[.06]">
-            <a href="{% url 'logout' %}" class="nav-it"><i class="fas fa-arrow-right-from-bracket"></i> Cerrar sesión</a>
+            <a href="{% url 'logout' %}" class="nav-it">{% ic 'log-out' %} Cerrar sesión</a>
         </div>
     </aside>
 
@@ -79,24 +83,24 @@
                 <div class="min-w-0">{% block barra_titulo %}<div class="font-extrabold text-[17px] truncate">{% block titulo_pagina %}Mi panel{% endblock %}</div>{% endblock %}</div>
             </div>
             <div class="flex items-center gap-2">
-                <a href="/?ia=1" class="hidden sm:inline-flex items-center gap-2 h-11 px-4 rounded-full bg-white border border-black/[.07] text-[14px] font-bold hover:border-brand hover:text-brand transition"><i class="fas fa-wand-magic-sparkles text-brand"></i> Buscar con IA</a>
+                {% if n != 'buscar_servicios' %}<a href="{% url 'buscar_servicios' %}?ia=1" class="hidden sm:inline-flex items-center gap-2 h-11 px-4 rounded-full bg-white border border-black/[.07] text-[14px] font-bold hover:border-brand hover:text-brand transition">{% ic 'sparkles' 'text-brand' %} Buscar con IA</a>{% endif %}
                 <a href="{% url 'reservas_usuario' %}" class="relative w-11 h-11 grid place-items-center rounded-full bg-white border border-black/[.07] hover:border-brand transition" aria-label="Notificaciones">
-                    <i class="far fa-bell"></i>
+                    {% ic 'bell' %}
                     {% if notifications_count %}<span class="absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1 rounded-full bg-brand text-white text-[11px] font-extrabold grid place-items-center ring-2 ring-fondo">{{ notifications_count }}</span>{% endif %}
                 </a>
                 <div class="relative">
                     <button type="button" id="btn-cuenta" class="flex items-center gap-2 h-11 pl-1 pr-3 rounded-full bg-white border border-black/[.07] hover:border-ink/20 transition" aria-haspopup="true" aria-expanded="false">
                         <span id="avatar-mini" class="w-9 h-9 rounded-full grid place-items-center text-white text-[13px] font-extrabold overflow-hidden" data-foto="{% if user_profile.profile_picture %}{{ user_profile.profile_picture.url }}{% endif %}" data-uid="{{ user.id }}">{{ user.first_name|first|upper|default:"U" }}{{ user.last_name|first|upper }}</span>
-                        <i class="fas fa-chevron-down text-[11px] text-ink-mute"></i>
+                        {% ic 'chevron-down' 'text-[11px] text-ink-mute' %}
                     </button>
                     <div id="menu-cuenta" hidden class="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-[0_24px_60px_-20px_rgba(24,20,35,.4)] border border-black/[.06] p-2 z-50">
                         <div class="px-3 py-2.5"><div class="font-extrabold truncate">{{ user.get_full_name|default:user.email }}</div><div class="text-[13px] text-ink-mute truncate">{{ user.email }}</div></div>
                         <div class="h-px bg-black/[.06] my-1"></div>
-                        <a href="{% url 'mi_perfil' %}" class="nav-it !py-2.5"><i class="fas fa-user"></i> Mi perfil</a>
-                        <a href="{% url 'wallet_dashboard' %}" class="nav-it !py-2.5"><i class="fas fa-wallet"></i> Monedero</a>
-                        <a href="{% url 'soporte_centro' %}" class="nav-it !py-2.5"><i class="fas fa-life-ring"></i> Ayuda</a>
+                        <a href="{% url 'mi_perfil' %}" class="nav-it !py-2.5">{% ic 'user' %} Mi perfil</a>
+                        <a href="{% url 'wallet_dashboard' %}" class="nav-it !py-2.5">{% ic 'wallet' %} Monedero</a>
+                        <a href="{% url 'soporte_centro' %}" class="nav-it !py-2.5">{% ic 'life-buoy' %} Ayuda</a>
                         <div class="h-px bg-black/[.06] my-1"></div>
-                        <a href="{% url 'logout' %}" class="nav-it !py-2.5"><i class="fas fa-arrow-right-from-bracket"></i> Cerrar sesión</a>
+                        <a href="{% url 'logout' %}" class="nav-it !py-2.5">{% ic 'log-out' %} Cerrar sesión</a>
                     </div>
                 </div>
             </div>
@@ -111,11 +115,11 @@
 <!-- ============ NAV INFERIOR (móvil) ============ -->
 <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-xl border-t border-black/[.06] pb-[env(safe-area-inset-bottom)]" aria-label="Navegación">
     <div class="grid grid-cols-5 h-[68px] text-[10.5px] font-bold text-ink-mute">
-        <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 {% if n == 'dashboard' %}text-brand{% endif %}"><i class="fas fa-house text-[18px]"></i>Inicio</a>
-        <a href="/#explorar" class="flex flex-col items-center justify-center gap-1"><i class="fas fa-magnifying-glass text-[18px]"></i>Buscar</a>
-        <a href="{% url 'mis_mascotas' %}" class="flex flex-col items-center justify-center gap-1 {% if n == 'mis_mascotas' or n == 'crear_mascota' or n == 'editar_mascota' or n == 'mascota_detalle' or n == 'mascota_dashboard' %}text-brand{% endif %}"><i class="fas fa-paw text-[18px]"></i>Mascotas</a>
-        <a href="{% url 'reservas_usuario' %}" class="relative flex flex-col items-center justify-center gap-1 {% if n == 'reservas_usuario' %}text-brand{% endif %}"><i class="fas fa-calendar-check text-[18px]"></i>Reservas{% if notifications_count %}<span class="absolute top-2 left-1/2 ml-2 w-2.5 h-2.5 rounded-full bg-brand"></span>{% endif %}</a>
-        <a href="{% url 'mi_perfil' %}" class="flex flex-col items-center justify-center gap-1 {% if n == 'mi_perfil' %}text-brand{% endif %}"><i class="fas fa-user text-[18px]"></i>Perfil</a>
+        <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-1 {% if n == 'dashboard' %}text-brand{% endif %}">{% ic 'house' 'text-[18px]' %}Inicio</a>
+        <a href="{% url 'buscar_servicios' %}" class="flex flex-col items-center justify-center gap-1 {% if n == 'buscar_servicios' %}text-brand{% endif %}">{% ic 'search' 'text-[18px]' %}Buscar</a>
+        <a href="{% url 'mis_mascotas' %}" class="flex flex-col items-center justify-center gap-1 {% if n == 'mis_mascotas' or n == 'mascota_crear' or n == 'crear_mascota' or n == 'mascota_editar' or n == 'mascota_detalle' or n == 'mascota_dashboard' %}text-brand{% endif %}">{% ic 'paw-print' 'text-[18px]' %}Mascotas</a>
+        <a href="{% url 'reservas_usuario' %}" class="relative flex flex-col items-center justify-center gap-1 {% if n == 'reservas_usuario' %}text-brand{% endif %}">{% ic 'calendar-check' 'text-[18px]' %}Reservas{% if notifications_count %}<span class="absolute top-2 left-1/2 ml-2 w-2.5 h-2.5 rounded-full bg-brand"></span>{% endif %}</a>
+        <a href="{% url 'mi_perfil' %}" class="flex flex-col items-center justify-center gap-1 {% if n == 'mi_perfil' %}text-brand{% endif %}">{% ic 'user' 'text-[18px]' %}Perfil</a>
     </div>
 </nav>
 {% endwith %}

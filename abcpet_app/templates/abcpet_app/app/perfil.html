@@ -1,0 +1,261 @@
+{% extends 'abcpet_app/app/base_app.html' %}
+{% load iconos %}
+{% load fechas_es %}
+{% block title %}Mi perfil{% endblock %}
+{% block titulo_pagina %}Mi perfil{% endblock %}
+{% block extra_head %}
+<style>
+  .banner{background:radial-gradient(90% 160% at 0% 0%,#FFD3DB 0%,rgba(255,211,219,0) 55%),radial-gradient(80% 140% at 100% 100%,#E4D8FF 0%,rgba(228,216,255,0) 55%),linear-gradient(120deg,#FFF1F3,#F6F0FF)}
+  .chip-op{cursor:pointer;border:1.5px solid #E6E3EA;border-radius:999px;height:44px;padding:0 16px;font-weight:700;font-size:14px;background:#fff;transition:.15s;display:inline-flex;align-items:center;gap:8px}
+  .chip-op:hover{border-color:#cfcad6}
+  input:checked + .chip-op{background:#181423;color:#fff;border-color:#181423}
+  input:focus-visible + .chip-op{box-shadow:0 0 0 4px rgba(255,56,92,.25)}
+  .switch{position:relative;width:48px;height:28px;border-radius:999px;background:#E6E3EA;transition:background .2s;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}
+  input:checked + .switch{background:#00A699}input:checked + .switch::after{transform:translateX(20px)}
+  input:focus-visible + .switch{box-shadow:0 0 0 4px rgba(255,56,92,.25)}
+  .err{color:#E11D48;font-size:13px;font-weight:600;margin-top:6px}
+  .sel{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23181423' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;padding-right:40px}
+  #barra-guardar{transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+  #barra-guardar.oculta{transform:translateY(130%);opacity:0;pointer-events:none}
+  .anillo circle{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+  .avatar-edit:hover .avatar-ov{opacity:1}
+</style>
+{% endblock %}
+
+{% block contenido %}
+<form id="perfil-form" enctype="multipart/form-data" novalidate autocomplete="on">
+{% csrf_token %}
+
+<!-- ============ CABECERA ============ -->
+<section class="tarjeta overflow-hidden reveal">
+    <div class="banner h-28 sm:h-36 relative">
+        {% ic 'paw-print' 'absolute right-8 top-5 text-white/70 text-[64px] rotate-12' %}
+        {% ic 'paw-print' 'absolute right-28 top-14 text-white/50 text-[34px] -rotate-12' %}
+    </div>
+    <div class="px-5 sm:px-8 pb-6 flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6 -mt-12 sm:-mt-14">
+        <div class="relative w-fit">
+            <button type="button" id="avatar-btn" class="avatar-edit relative w-[104px] h-[104px] sm:w-[120px] sm:h-[120px] rounded-full ring-[5px] ring-white shadow-[0_18px_40px_-18px_rgba(24,20,35,.5)] overflow-hidden grid place-items-center text-white text-[34px] font-extrabold" aria-label="Cambiar foto de perfil">
+                <span id="avatar" class="absolute inset-0 grid place-items-center" data-uid="{{ user.id }}" data-foto="{% if perfil.profile_picture %}{{ perfil.profile_picture.url }}{% endif %}">{{ user.first_name|first|upper|default:"U" }}{{ user.last_name|first|upper }}</span>
+                <span class="avatar-ov absolute inset-0 bg-black/45 opacity-0 transition grid place-items-center text-[13px] font-bold"><span>{% ic 'camera' 'text-lg block mb-1' %}Cambiar</span></span>
+            </button>
+            <span class="absolute bottom-1 right-1 w-9 h-9 rounded-full btn-grad text-white grid place-items-center text-[13px] ring-4 ring-white pointer-events-none">{% ic 'camera' %}</span>
+            <input type="file" id="foto" name="profile_picture" accept="image/*" class="sr-only">
+        </div>
+        <div class="flex-1 min-w-0 sm:pb-1">
+            <h1 id="nombre-h" class="text-[1.6rem] sm:text-[2rem] font-extrabold tracking-[-0.03em] leading-tight truncate">{{ user.get_full_name|default:"Tu perfil" }}</h1>
+            <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] font-semibold text-ink-mute">
+                <span class="truncate">{% ic 'mail' %} {{ user.email }}</span>
+                <span>{% ic 'calendar' %} En ABCPet desde {{ user.date_joined|mes_corto }} {{ user.date_joined.year }}</span>
+                {% if cedula and cedula.estado_verificacion == 'aprobado' %}<span class="text-teal">{% ic 'circle-check' %} Identidad verificada</span>{% endif %}
+            </div>
+            <p id="err-profile_picture" class="err" hidden></p>
+        </div>
+        <div class="flex gap-2 sm:pb-1">
+            <button type="button" id="quitar-foto" class="h-10 px-4 rounded-full border border-black/10 bg-white text-[13.5px] font-bold hover:border-ink transition" {% if not perfil.profile_picture %}hidden{% endif %}>Quitar foto</button>
+        </div>
+    </div>
+</section>
+
+<div class="mt-6 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+    <div class="space-y-6">
+        <!-- ============ DATOS PERSONALES ============ -->
+        <section class="tarjeta p-5 sm:p-7">
+            <h2 class="text-[18px] font-extrabold">Datos personales</h2>
+            <p class="text-[13.5px] text-ink-mute mt-0.5">Tu SuperAmigo verá tu nombre y foto.</p>
+            <div class="mt-5 grid sm:grid-cols-2 gap-5">
+                <div><label for="first_name" class="etiqueta">Nombre</label><input id="first_name" name="first_name" value="{{ user.first_name }}" maxlength="150" autocomplete="given-name" class="campo" placeholder="Tu nombre" required><p class="err" id="err-first_name" hidden></p></div>
+                <div><label for="last_name" class="etiqueta">Apellido</label><input id="last_name" name="last_name" value="{{ user.last_name }}" maxlength="150" autocomplete="family-name" class="campo" placeholder="Tu apellido"><p class="err" id="err-last_name" hidden></p></div>
+                <div>
+                    <label for="phone_number" class="etiqueta">Teléfono</label>
+                    <div class="relative"><span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-ink-mute pointer-events-none">+56</span>
+                        <input id="phone_number" name="phone_number" type="tel" inputmode="tel" autocomplete="tel-national" value="{{ perfil.phone_number|default:'' }}" class="campo !pl-[3.4rem]" placeholder="9 1234 5678"></div>
+                    <p class="err" id="err-phone_number" hidden></p>
+                </div>
+                <div><label for="rut" class="etiqueta">RUT</label><input id="rut" name="rut" value="{{ perfil.rut|default:'' }}" maxlength="12" class="campo" placeholder="12.345.678-5" autocomplete="off"><p class="err" id="err-rut" hidden></p></div>
+                <div><label for="fecha_nacimiento" class="etiqueta">Fecha de nacimiento</label><input id="fecha_nacimiento" name="fecha_nacimiento" type="date" value="{{ perfil.fecha_nacimiento|date:'Y-m-d' }}" autocomplete="bday" class="campo"><p class="err" id="err-fecha_nacimiento" hidden></p></div>
+                <div>
+                    <label class="etiqueta">Correo</label>
+                    <div class="campo !bg-fondo flex items-center justify-between gap-2 text-ink-soft"><span class="truncate">{{ user.email }}</span><span title="Para cambiar tu correo escríbenos a contacto@abcpet.cl">{% ic 'lock' 'text-[15px] text-ink-mute' %}</span></div>
+                </div>
+                <div class="sm:col-span-2">
+                    <div class="etiqueta">Género</div>
+                    <div class="flex flex-wrap gap-2">
+                        {% for g in generos %}<label><input type="radio" name="genero" value="{{ g }}" class="sr-only" {% if perfil.genero == g %}checked{% endif %}><span class="chip-op">{{ g }}</span></label>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ DIRECCIÓN ============ -->
+        <section class="tarjeta p-5 sm:p-7">
+            <h2 class="text-[18px] font-extrabold">Dirección</h2>
+            <p class="text-[13.5px] text-ink-mute mt-0.5">La usamos para mostrarte SuperAmigos cerca. Solo la ve quien cuide en tu casa.</p>
+            <div class="mt-5 grid sm:grid-cols-2 gap-5">
+                <div>
+                    <label for="comuna" class="etiqueta">Comuna</label>
+                    <select id="comuna" name="comuna" class="campo sel">
+                        <option value="">Elige tu comuna</option>
+                        {% for c in comunas %}<option value="{{ c }}" {% if c == mi_comuna %}selected{% endif %}>{{ c }}</option>{% endfor %}
+                    </select>
+                    <p class="err" id="err-comuna" hidden></p>
+                </div>
+                <div>
+                    <label for="region" class="etiqueta">Región</label>
+                    <select id="region" name="region" class="campo sel">
+                        {% for r in regiones %}<option value="{{ r }}" {% if r == mi_region or not mi_region and forloop.first %}selected{% endif %}>{{ r }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div><label for="calle_numero" class="etiqueta">Calle y número</label><input id="calle_numero" name="calle_numero" value="{{ perfil.calle_numero|default:'' }}" maxlength="255" autocomplete="address-line1" class="campo" placeholder="Av. Irarrázaval 1234"></div>
+                <div><label for="info_adicional" class="etiqueta">Depto, casa u oficina <span class="text-ink-mute font-semibold">(opcional)</span></label><input id="info_adicional" name="info_adicional" value="{{ perfil.info_adicional|default:'' }}" maxlength="255" autocomplete="address-line2" class="campo" placeholder="Depto 52"></div>
+            </div>
+        </section>
+
+        <!-- ============ PREFERENCIAS ============ -->
+        <section class="tarjeta p-5 sm:p-7">
+            <h2 class="text-[18px] font-extrabold">Avisos y novedades</h2>
+            <div class="mt-3 divide-y divide-black/[.06]">
+                <label class="flex items-center justify-between gap-4 py-4 cursor-pointer"><span><span class="block font-bold">Novedades por correo</span><span class="block text-[13px] text-ink-mute">Promociones, consejos y nuevos SuperAmigos cerca.</span></span><input type="checkbox" name="newsletter_email" class="sr-only" {% if perfil.newsletter_email %}checked{% endif %}><span class="switch"></span></label>
+                <label class="flex items-center justify-between gap-4 py-4 cursor-pointer"><span><span class="block font-bold">Novedades por teléfono</span><span class="block text-[13px] text-ink-mute">Mensajes ocasionales por SMS o WhatsApp.</span></span><input type="checkbox" name="newsletter_telefono" class="sr-only" {% if perfil.newsletter_telefono %}checked{% endif %}><span class="switch"></span></label>
+            </div>
+            <p class="text-[12.5px] text-ink-mute mt-2">Los avisos de tus reservas y pagos te llegan siempre.</p>
+        </section>
+    </div>
+
+    <!-- ============ LATERAL ============ -->
+    <aside class="space-y-4 lg:sticky lg:top-28">
+        <section class="tarjeta p-5">
+            <div class="flex items-center gap-4">
+                <svg class="anillo w-[72px] h-[72px] -rotate-90 shrink-0" viewBox="0 0 72 72" aria-hidden="true">
+                    <circle cx="36" cy="36" r="30" fill="none" stroke="#F1EFF4" stroke-width="8"/>
+                    <circle id="anillo" cx="36" cy="36" r="30" fill="none" stroke="url(#gradA)" stroke-width="8" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+                    <defs><linearGradient id="gradA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF385C"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
+                </svg>
+                <div><div class="text-[13px] font-bold text-ink-mute">Perfil completo</div><div class="text-[28px] font-extrabold leading-none mt-1"><span id="pct">{{ completitud_pct }}</span>%</div></div>
+            </div>
+            <ul id="checklist" class="mt-4 space-y-2 text-[13.5px] font-semibold">
+                {% for txt, ok in completitud %}<li class="flex items-center gap-2.5 {% if ok %}text-ink-mute{% endif %}">{% if ok %}{% ic 'circle-check' 'text-teal text-[17px]' %}{% else %}{% ic 'circle' 'text-black/20 text-[17px]' %}{% endif %} {{ txt }}</li>{% endfor %}
+            </ul>
+        </section>
+
+        <section class="tarjeta p-5">
+            <div class="flex items-start gap-3">
+                {% if cedula and cedula.estado_verificacion == 'aprobado' %}
+                <span class="w-10 h-10 rounded-2xl bg-teal/10 text-teal grid place-items-center shrink-0">{% ic 'id-card' %}</span>
+                <div><div class="font-extrabold">Identidad verificada</div><p class="text-[13px] text-ink-soft mt-0.5">Los SuperAmigos ven tu sello de verificación.</p></div>
+                {% elif cedula and cedula.estado_verificacion == 'pendiente' %}
+                <span class="w-10 h-10 rounded-2xl bg-amber/15 text-[#946200] grid place-items-center shrink-0">{% ic 'hourglass' %}</span>
+                <div><div class="font-extrabold">Verificación en revisión</div><p class="text-[13px] text-ink-soft mt-0.5">Te avisaremos por correo cuando esté lista.</p></div>
+                {% else %}
+                <span class="w-10 h-10 rounded-2xl bg-violet/10 text-violet grid place-items-center shrink-0">{% ic 'id-card' %}</span>
+                <div><div class="font-extrabold">Verifica tu identidad</div><p class="text-[13px] text-ink-soft mt-0.5">Genera más confianza al reservar. Escríbenos y te guiamos.</p>
+                    <a href="{% url 'soporte_centro' %}" class="inline-flex mt-2 text-[13.5px] font-bold text-brand hover:underline">Solicitar verificación →</a></div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="tarjeta p-2">
+            <a href="{% url 'mis_mascotas' %}" class="nav-it">{% ic 'paw-print' %} Mis mascotas <span class="ml-auto text-[13px] text-ink-mute">{{ n_mascotas }}</span></a>
+            <a href="{% url 'reservas_usuario' %}" class="nav-it">{% ic 'calendar-check' %} Mis reservas <span class="ml-auto text-[13px] text-ink-mute">{{ n_reservas }}</span></a>
+            <a href="{% url 'send_reset_code' %}" class="nav-it">{% ic 'key-round' %} Cambiar contraseña</a>
+            <a href="{% url 'logout' %}" class="nav-it">{% ic 'log-out' %} Cerrar sesión</a>
+        </section>
+    </aside>
+</div>
+
+<!-- barra de guardado -->
+<div id="barra-guardar" class="oculta fixed z-40 left-4 right-4 bottom-[88px] lg:bottom-6 lg:left-[calc(264px+2.5rem)] lg:right-10 max-w-[760px] lg:mx-auto">
+    <div class="bg-ink text-white rounded-[22px] pl-5 pr-2 py-2 flex items-center gap-3 shadow-[0_24px_60px_-20px_rgba(24,20,35,.7)]">
+        {% ic 'pencil' 'text-[13px] text-white/60' %}
+        <span class="flex-1 text-[14px] font-bold truncate">Tienes cambios sin guardar</span>
+        <button type="button" id="descartar" class="h-10 px-4 rounded-full text-[14px] font-bold text-white/80 hover:text-white">Descartar</button>
+        <button type="submit" id="guardar" class="h-10 px-5 rounded-full btn-grad text-white font-extrabold text-[14px] inline-flex items-center gap-2 disabled:opacity-60">Guardar</button>
+    </div>
+</div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const form=$('#perfil-form'), barra=$('#barra-guardar'), foto=$('#foto');
+  const URL_GUARDAR="{% url 'perfil_guardar' %}", URL_QUITAR="{% url 'perfil_quitar_foto' %}";
+  const csrf=$('[name=csrfmiddlewaretoken]').value;
+  const C=2*Math.PI*30;
+
+  // ---------- anillo de completitud ----------
+  function anillo(p){ $('#anillo').style.strokeDashoffset=String(C*(1-p/100)); $('#pct').textContent=p; }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>anillo({{ completitud_pct|default:0 }})));
+
+  // ---------- cambios sin guardar ----------
+  function serial(){ const fd=new FormData(form); fd.delete('profile_picture'); fd.delete('csrfmiddlewaretoken'); return new URLSearchParams(fd).toString(); }
+  let inicial=serial(), fotoNueva=false;
+  const sucio=()=>fotoNueva||serial()!==inicial;
+  function revisar(){ barra.classList.toggle('oculta',!sucio()); }
+  form.addEventListener('input',revisar); form.addEventListener('change',revisar);
+  addEventListener('beforeunload',e=>{ if(sucio()){ e.preventDefault(); e.returnValue=''; } });
+  $('#descartar').addEventListener('click',()=>location.reload());
+
+  // ---------- formato y validación en vivo ----------
+  const tel=$('#phone_number');
+  function fmtTel(v){ let d=v.replace(/\D/g,''); if(d.startsWith('56')&&d.length>9)d=d.slice(2); d=d.slice(0,9); return d.length>5?d.replace(/^(\d)(\d{4})(\d{0,4}).*/,'$1 $2 $3').trim():d.length>1?d.replace(/^(\d)(\d*)/,'$1 $2'):d; }
+  tel.value=fmtTel(tel.value); inicial=serial();
+  tel.addEventListener('input',()=>{ tel.value=fmtTel(tel.value); });
+  const rut=$('#rut');
+  function fmtRut(v){ const c=v.replace(/[^0-9kK]/g,'').toUpperCase().slice(0,9); if(c.length<2)return c; const cu=c.slice(0,-1), dv=c.slice(-1); return cu.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'-'+dv; }
+  function rutOk(v){ const c=v.replace(/[^0-9kK]/g,'').toUpperCase(); if(c.length<8)return false; const cu=c.slice(0,-1), dv=c.slice(-1); if(!/^\d+$/.test(cu))return false;
+    let s=0,m=2; for(let i=cu.length-1;i>=0;i--){ s+=Number(cu[i])*m; m=m===7?2:m+1; } const e=11-s%11; return dv===(e===11?'0':e===10?'K':String(e)); }
+  rut.addEventListener('input',()=>{ rut.value=fmtRut(rut.value); limpiar('rut'); });
+  rut.addEventListener('blur',()=>{ if(rut.value&&!rutOk(rut.value)) error('rut','Ese RUT no es válido. Revisa el dígito verificador.'); });
+  const fn=$('#fecha_nacimiento'); const h=new Date(); h.setFullYear(h.getFullYear()-18); fn.max=h.toISOString().slice(0,10); fn.min='1920-01-01';
+  $('#comuna').addEventListener('change',()=>{ if($('#comuna').value) $('#region').value='Región Metropolitana'; });
+
+  function error(campo,msg){ const p=$('#err-'+campo), el=$('#'+campo); if(p){p.textContent=msg;p.hidden=false;} if(el)el.classList.add('error'); }
+  function limpiar(campo){ const p=$('#err-'+campo), el=$('#'+campo); if(p)p.hidden=true; if(el)el.classList.remove('error'); }
+  function limpiarTodo(){ $$('.err').forEach(p=>p.hidden=true); $$('.campo.error').forEach(e=>e.classList.remove('error')); }
+  $$('input,select').forEach(el=>el.addEventListener('input',()=>el.id&&limpiar(el.id)));
+
+  // ---------- foto ----------
+  $('#avatar-btn').addEventListener('click',()=>foto.click());
+  foto.addEventListener('change',()=>{ const f=foto.files[0]; if(!f)return; limpiar('profile_picture');
+    if(!f.type.startsWith('image/')){ foto.value=''; return toast('Elige una imagen (JPG o PNG)'); }
+    if(f.size>8*1024*1024){ foto.value=''; return toast('La foto pesa más de 8 MB'); }
+    const u=URL.createObjectURL(f); const a=$('#avatar'); a.innerHTML=''; a.style.background='center/cover no-repeat url("'+u+'")';
+    fotoNueva=true; guardar('Foto actualizada'); });
+  $('#quitar-foto').addEventListener('click',async()=>{ if(!confirm('¿Quitar tu foto de perfil?'))return;
+    const r=await fetch(URL_QUITAR,{method:'POST',headers:{'X-CSRFToken':csrf,'X-Requested-With':'XMLHttpRequest'}});
+    if(!r.ok) return toast('No pudimos quitarla. Intenta de nuevo.');
+    const a=$('#avatar'); a.style.background=gradUsuario(a.dataset.uid); a.textContent=(($('#first_name').value[0]||'U')+($('#last_name').value[0]||'')).toUpperCase();
+    const mini=$('#avatar-mini'); if(mini){ mini.style.background=gradUsuario(mini.dataset.uid); mini.textContent=a.textContent; }
+    $('#quitar-foto').hidden=true; toast('Foto quitada'); });
+
+  // ---------- guardar ----------
+  async function guardar(okMsg){
+    limpiarTodo();
+    if(!$('#first_name').value.trim()){ error('first_name','Escribe tu nombre.'); $('#first_name').focus(); return; }
+    if(rut.value&&!rutOk(rut.value)){ error('rut','Ese RUT no es válido. Revisa el dígito verificador.'); rut.focus(); return; }
+    const d=tel.value.replace(/\D/g,''); if(d&&d.length!==9){ error('phone_number','Usa 9 dígitos, por ejemplo 9 1234 5678.'); tel.focus(); return; }
+    const b=$('#guardar'); b.disabled=true; b.innerHTML='{% ic 'loader-circle' 'animate-spin' %} Guardando';
+    try{
+      const r=await fetch(URL_GUARDAR,{method:'POST',body:new FormData(form),headers:{'X-CSRFToken':csrf,'X-Requested-With':'XMLHttpRequest'},credentials:'same-origin'});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.success){
+        const errs=j.errors||{}; Object.keys(errs).forEach(k=>error(k,errs[k]));
+        const primero=Object.keys(errs)[0]; const el=primero&&($('#'+primero)||$('#err-'+primero)); if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+        toast(primero?'Revisa los campos marcados':'No pudimos guardar. Intenta de nuevo.');
+        if(fotoNueva&&errs.profile_picture){ fotoNueva=false; foto.value=''; }
+        return;
+      }
+      fotoNueva=false; foto.value=''; if(j.rut) rut.value=j.rut; inicial=serial(); revisar();
+      $('#nombre-h').textContent=j.nombre||'Tu perfil'; anillo(j.completitud_pct);
+      $('#checklist').innerHTML=j.completitud.map(c=>'<li class="flex items-center gap-2.5 '+(c.ok?'text-ink-mute':'')+'">'+(c.ok?IC('circle-check','text-teal text-[17px]'):IC('circle','text-black/20 text-[17px]'))+' '+c.txt+'</li>').join('');
+      if(j.foto_url){ $('#quitar-foto').hidden=false; const mini=$('#avatar-mini'); if(mini){ mini.innerHTML=''; mini.style.background='center/cover no-repeat url("'+j.foto_url.replace(/"/g,'')+'")'; } }
+      toast(okMsg||'Perfil actualizado');
+    }catch(e){ toast('Error de conexión. Revisa tu internet.'); }
+    finally{ b.disabled=false; b.textContent='Guardar'; }
+  }
+  form.addEventListener('submit',e=>{ e.preventDefault(); guardar(); });
+})();
+</script>
+{% endblock %}

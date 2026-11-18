@@ -1,0 +1,179 @@
+{% extends 'abcpet_app/app/base_app.html' %}
+{% load iconos %}
+{% load fechas_es %}
+{% block title %}Mis reservas{% endblock %}
+{% block titulo_pagina %}Mis reservas{% endblock %}
+{% block extra_head %}
+<style>
+  .seg{display:inline-flex;padding:4px;border-radius:999px;background:#fff;border:1px solid rgba(24,20,35,.07)}
+  .seg button{height:38px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;color:#4B4658;transition:background .15s,color .15s;display:inline-flex;align-items:center;gap:8px}
+  .seg button[aria-selected="true"]{background:#181423;color:#fff}
+  .seg button .n{font-size:11.5px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(24,20,35,.07);display:grid;place-items:center}
+  .seg button[aria-selected="true"] .n{background:rgba(255,255,255,.18)}
+  .res{transition:box-shadow .2s,transform .2s}
+  .res:hover{box-shadow:0 20px 44px -28px rgba(24,20,35,.45);transform:translateY(-1px)}
+  .cal{width:64px;flex:none;align-self:flex-start;border-radius:18px;overflow:hidden;text-align:center;background:#fff;border:1px solid rgba(24,20,35,.08)}
+  .cal .m{background:#FF385C;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 0}
+  .cal.gris .m{background:#B8B4C2}
+  .cal .d{font-size:24px;font-weight:800;line-height:1;padding:8px 0 2px}
+  .cal .w{font-size:11px;font-weight:700;color:#8A8598;padding-bottom:7px;text-transform:capitalize}
+</style>
+{% endblock %}
+
+{% block contenido %}
+<div class="flex flex-wrap items-end justify-between gap-4 reveal">
+    <div>
+        <h1 class="text-[1.85rem] sm:text-[2.3rem] font-extrabold tracking-[-0.03em] leading-tight">Mis reservas</h1>
+        <p class="text-ink-soft mt-1 text-[15px]">{% if reservas %}Sigue el estado de cada reserva, paga y conversa con tu SuperAmigo.{% else %}Aquí verás tus reservas cuando hagas la primera.{% endif %}</p>
+    </div>
+    <a href="{% url 'buscar_servicios' %}" class="h-12 px-5 rounded-full btn-grad text-white font-extrabold inline-flex items-center gap-2">{% ic 'plus' 'text-sm' %} Nueva reserva</a>
+</div>
+
+{% if reservas %}
+
+{% if n_por_pagar %}
+<a href="#lista" data-ir-tab="activa" class="mt-6 flex items-center gap-4 rounded-[22px] bg-brand-50 border border-brand/15 px-5 py-4 hover:border-brand/40 transition reveal">
+    <span class="w-11 h-11 shrink-0 rounded-2xl bg-brand text-white grid place-items-center">{% ic 'credit-card' %}</span>
+    <span class="flex-1 min-w-0"><span class="block font-extrabold">Tienes {{ n_por_pagar }} reserva{{ n_por_pagar|pluralize }} lista{{ n_por_pagar|pluralize }} para pagar</span><span class="block text-[13.5px] text-ink-soft">Tu SuperAmigo ya aceptó. Paga para dejarla confirmada.</span></span>
+    {% ic 'arrow-right' 'text-brand' %}
+</a>
+{% endif %}
+
+{% if proxima %}
+<!-- próxima reserva -->
+<section class="mt-6 rounded-[28px] overflow-hidden text-white relative reveal" style="background:linear-gradient(125deg,#181423 0%,#2c1f36 55%,#7a1838 100%)">
+    {% ic 'paw-print' 'absolute -right-8 -bottom-10 text-white/[.06] text-[220px] rotate-12' %}
+    <div class="relative p-6 sm:p-8 grid sm:grid-cols-[auto_1fr_auto] gap-6 items-center">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-[22px] overflow-hidden grid place-items-center text-2xl font-extrabold ring-4 ring-white/10" data-uid="{{ proxima.superamigo_id }}" data-foto="{{ proxima.host_foto|default:'' }}">{{ proxima.superamigo.first_name|first|upper }}{{ proxima.superamigo.last_name|first|upper }}</div>
+        <div class="min-w-0">
+            <div class="text-white/60 text-[12.5px] font-extrabold uppercase tracking-widest">Tu próxima reserva ·
+                {% if proxima.dias_para == 0 %}<span class="text-[#FF8FA3]">hoy</span>{% elif proxima.dias_para == 1 %}<span class="text-[#FF8FA3]">mañana</span>{% else %}en {{ proxima.dias_para }} días{% endif %}</div>
+            <div class="mt-1.5 text-[22px] sm:text-[26px] font-extrabold leading-tight">{{ proxima.servicio_nombre }} con {{ proxima.host_nombre }}</div>
+            <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[14px] text-white/75 font-semibold">
+                <span>{% ic 'calendar' %} {{ proxima.fecha_inicio|dia_semana|capfirst }} {{ proxima.fecha_inicio|dia_mes }}{% if proxima.fecha_fin != proxima.fecha_inicio %} → {{ proxima.fecha_fin|dia_semana }} {{ proxima.fecha_fin|dia_mes }}{% endif %}</span>
+                {% if proxima.hora_inicio %}<span>{% ic 'clock' %} {{ proxima.hora_inicio|time:"H:i" }}</span>{% endif %}
+                {% if proxima.host_comuna %}<span>{% ic 'map-pin' %} {{ proxima.host_comuna }}</span>{% endif %}
+            </div>
+            {% if proxima.mascotas_ui %}<div class="mt-3 flex items-center gap-2">
+                <div class="flex -space-x-2">{% for m in proxima.mascotas_ui %}<span class="w-8 h-8 rounded-full ring-2 ring-[#241a2c] bg-white/15 grid place-items-center text-[12px] overflow-hidden" title="{{ m.nombre }}">{% if m.foto %}<img src="{{ m.foto }}" alt="" class="w-full h-full object-cover" onerror="this.remove()">{% else %}{% if m.tipo == 'Gato' %}{% ic 'cat' %}{% else %}{% ic 'dog' %}{% endif %}{% endif %}</span>{% endfor %}</div>
+                <span class="text-[13.5px] text-white/75 font-semibold">{% for m in proxima.mascotas_ui %}{{ m.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+            </div>{% endif %}
+        </div>
+        <div class="flex sm:flex-col gap-2">
+            {% if proxima.por_pagar %}<a href="{% url 'detalle_reserva' proxima.id %}" class="h-11 px-5 rounded-full bg-white text-ink font-extrabold inline-flex items-center justify-center gap-2">{% ic 'lock' 'text-brand text-sm' %} Pagar</a>{% endif %}
+            <a href="{% url 'detalle_reserva' proxima.id %}" class="relative h-11 px-5 rounded-full {% if proxima.por_pagar %}bg-white/10 text-white border border-white/20{% else %}bg-white text-ink{% endif %} font-extrabold inline-flex items-center justify-center gap-2">{% ic 'message-circle' %} Ver y chatear
+                {% if proxima.no_leidos %}<span class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-brand text-white text-[11px] font-extrabold grid place-items-center">{{ proxima.no_leidos }}</span>{% endif %}</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- pestañas -->
+<div id="lista" class="mt-8 flex flex-wrap items-center justify-between gap-3 scroll-mt-28">
+    <div class="seg" role="tablist" aria-label="Filtrar reservas">
+        <button type="button" role="tab" data-tab="activa" aria-selected="{% if n_activas %}true{% else %}false{% endif %}">Activas <span class="n">{{ n_activas }}</span></button>
+        <button type="button" role="tab" data-tab="historial" aria-selected="false">Historial <span class="n">{{ n_historial }}</span></button>
+        <button type="button" role="tab" data-tab="todas" aria-selected="{% if n_activas %}false{% else %}true{% endif %}">Todas</button>
+    </div>
+    {% if n_no_leidos %}<span class="text-[13.5px] font-bold text-brand">{% ic 'message-circle' %} {{ n_no_leidos }} mensaje{{ n_no_leidos|pluralize }} sin leer</span>{% endif %}
+</div>
+
+<div class="mt-5 space-y-3" id="res-lista">
+    {% for r in reservas %}
+    <article class="res tarjeta p-4 sm:p-5" data-grupo="{{ r.grupo }}">
+        <div class="flex gap-4">
+            <div class="cal {% if r.grupo == 'historial' %}gris{% endif %}" aria-hidden="true">
+                <div class="m">{{ r.fecha_inicio|mes_corto }}</div><div class="d">{{ r.fecha_inicio.day }}</div><div class="w">{{ r.fecha_inicio|dia_semana }}</div>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-[16px] truncate">{{ r.servicio_nombre }} · {{ r.host_nombre }}</div>
+                        <div class="text-[13.5px] text-ink-mute mt-0.5 truncate">
+                            {{ r.fecha_inicio|dia_mes }}{% if r.fecha_fin != r.fecha_inicio %} → {{ r.fecha_fin|dia_mes }}{% endif %} {{ r.fecha_fin.year }}
+                            {% if r.dias %} · {{ r.dias }} día{{ r.dias|pluralize }}{% endif %}{% if r.host_comuna %} · {{ r.host_comuna }}{% endif %}
+                        </div>
+                    </div>
+                    <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-extrabold
+                        {% if r.estado_tono == 'amber' %}bg-amber/15 text-[#946200]{% elif r.estado_tono == 'brand' %}bg-brand-50 text-brand-dark{% elif r.estado_tono == 'sky' %}bg-sky-50 text-sky-700{% elif r.estado_tono == 'teal' %}bg-teal/10 text-teal{% elif r.estado_tono == 'ink' %}bg-ink/[.06] text-ink{% else %}bg-black/[.04] text-ink-mute{% endif %}">{% ic r.estado_icono %} <span class="hidden sm:inline">{{ r.estado_txt }}</span></span>
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span class="w-8 h-8 rounded-full overflow-hidden grid place-items-center text-white text-[11px] font-extrabold shrink-0" data-uid="{{ r.superamigo_id }}" data-foto="{{ r.host_foto|default:'' }}" title="{{ r.host_nombre }}">{{ r.superamigo.first_name|first|upper }}{{ r.superamigo.last_name|first|upper }}</span>
+                    {% if r.mascotas_ui %}
+                    <span class="flex items-center gap-2 text-[13.5px] font-semibold text-ink-soft min-w-0"><span class="flex -space-x-1.5">{% for m in r.mascotas_ui|slice:":3" %}<span class="w-7 h-7 rounded-full ring-2 ring-white bg-fondo grid place-items-center text-[11px] overflow-hidden">{% if m.foto %}<img src="{{ m.foto }}" alt="" class="w-full h-full object-cover" onerror="this.remove()">{% else %}{% if m.tipo == 'Gato' %}{% ic 'cat' %}{% else %}{% ic 'dog' %}{% endif %}{% endif %}</span>{% endfor %}</span><span class="truncate">{% for m in r.mascotas_ui %}{{ m.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></span>
+                    {% else %}
+                    <span class="text-[13.5px] font-semibold text-ink-soft">{% ic 'paw-print' 'text-ink-mute' %} {{ r.numero_mascotas }} mascota{{ r.numero_mascotas|pluralize }}</span>
+                    {% endif %}
+                    <span class="ml-auto font-extrabold text-[16px]" data-clp="{{ r.precio_total|floatformat:0 }}"></span>
+                </div>
+
+                <div class="mt-4 pt-3.5 border-t border-black/[.05] flex items-center gap-2 flex-wrap">
+                    {% if r.por_pagar and r.grupo == 'activa' %}
+                    <a href="{% url 'detalle_reserva' r.id %}" class="h-10 px-4 rounded-full btn-grad text-white font-extrabold text-[13.5px] inline-flex items-center gap-2">{% ic 'lock' 'text-[12px]' %} Pagar ahora</a>
+                    {% endif %}
+                    <a href="{% url 'detalle_reserva' r.id %}" class="relative h-10 px-4 rounded-full border border-black/10 bg-white font-bold text-[13.5px] inline-flex items-center gap-2 hover:border-ink transition">
+                        {% ic 'message-circle' %} Ver detalle y chat
+                        {% if r.no_leidos %}<span class="min-w-[20px] h-5 px-1 rounded-full bg-brand text-white text-[11px] font-extrabold grid place-items-center">{{ r.no_leidos }}</span>{% endif %}
+                    </a>
+                    {% if r.grupo == 'historial' %}
+                    <a href="/host/{{ r.superamigo_id }}/" class="h-10 px-4 rounded-full font-bold text-[13.5px] inline-flex items-center gap-2 text-ink-soft hover:text-ink">{% ic 'rotate-cw' 'text-[12px]' %} Reservar de nuevo</a>
+                    {% endif %}
+                    <span class="ml-auto text-[12px] font-semibold text-ink-mute">#{{ r.numero_reserva }}</span>
+                </div>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+<div id="vacio-filtro" hidden class="mt-3 tarjeta p-10 text-center">
+    <div class="w-12 h-12 mx-auto rounded-2xl bg-fondo grid place-items-center text-ink-mute">{% ic 'calendar' %}</div>
+    <p class="mt-3 font-bold" id="vacio-txt">No tienes reservas activas.</p>
+    <a href="{% url 'buscar_servicios' %}" class="mt-4 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-ink text-white font-bold">{% ic 'search' 'text-sm' %} Buscar servicios</a>
+</div>
+
+{% else %}
+<!-- sin reservas -->
+<section class="mt-8 tarjeta overflow-hidden reveal">
+    <div class="grid md:grid-cols-[1.1fr_1fr]">
+        <div class="p-8 sm:p-10">
+            <span class="w-14 h-14 rounded-2xl ai-grad text-white grid place-items-center text-xl">{% ic 'calendar-plus' %}</span>
+            <h2 class="mt-5 text-[26px] font-extrabold tracking-[-0.02em] leading-tight">Tu primera reserva <span class="font-serif italic font-normal">está a un clic</span></h2>
+            <p class="mt-2 text-ink-soft">Encuentra a un SuperAmigo cerca de ti, envía tu solicitud y paga seguro con WebPay cuando la acepte.</p>
+            <ol class="mt-6 space-y-3 text-[14.5px] font-semibold">
+                <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-brand-50 text-brand grid place-items-center text-[13px] font-extrabold">1</span> Busca y compara perfiles</li>
+                <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-brand-50 text-brand grid place-items-center text-[13px] font-extrabold">2</span> Envía tu solicitud con fechas</li>
+                <li class="flex gap-3"><span class="w-7 h-7 shrink-0 rounded-full bg-brand-50 text-brand grid place-items-center text-[13px] font-extrabold">3</span> Paga cuando el SuperAmigo acepte</li>
+            </ol>
+            <a href="{% url 'buscar_servicios' %}" class="mt-7 inline-flex items-center gap-2 h-12 px-6 rounded-full btn-grad text-white font-extrabold">{% ic 'search' %} Buscar servicios</a>
+        </div>
+        <div class="hidden md:block relative min-h-[320px]">
+            <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=72" alt="" class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-r from-white via-white/10 to-transparent"></div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const tabs=[...document.querySelectorAll('[data-tab]')], items=[...document.querySelectorAll('#res-lista [data-grupo]')];
+  if(!tabs.length) return;
+  const vacio=document.getElementById('vacio-filtro'), txt=document.getElementById('vacio-txt');
+  const TXT={activa:'No tienes reservas activas.',historial:'Aún no tienes reservas en tu historial.',todas:'No tienes reservas.'};
+  function filtrar(f){
+    tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===f)));
+    let n=0; items.forEach(it=>{const ok=f==='todas'||it.dataset.grupo===f; it.hidden=!ok; if(ok)n++;});
+    vacio.hidden=n>0; txt.textContent=TXT[f];
+    try{sessionStorage.setItem('abc_res_tab',f);}catch(e){}
+  }
+  tabs.forEach(t=>t.addEventListener('click',()=>filtrar(t.dataset.tab)));
+  document.querySelectorAll('[data-ir-tab]').forEach(a=>a.addEventListener('click',()=>filtrar(a.dataset.irTab)));
+  let ini=(tabs.find(t=>t.getAttribute('aria-selected')==='true')||tabs[0]).dataset.tab;
+  try{const g=sessionStorage.getItem('abc_res_tab'); if(g&&TXT[g]) ini=g;}catch(e){}
+  filtrar(ini);
+})();
+</script>
+{% endblock %}

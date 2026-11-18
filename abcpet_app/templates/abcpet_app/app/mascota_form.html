@@ -1,243 +1,410 @@
 {% extends 'abcpet_app/app/base_app.html' %}
+{% load iconos %}
 {% block title %}{% if mascota %}Editar a {{ mascota.nombre_mascota }}{% else %}Agregar mascota{% endif %}{% endblock %}
 {% block titulo_pagina %}{% if mascota %}Editar a {{ mascota.nombre_mascota }}{% else %}Nueva mascota{% endif %}{% endblock %}
 {% block extra_head %}
 <style>
-  .paso{display:none}.paso.on{display:block;animation:entra .45s cubic-bezier(.2,.8,.2,1)}
-  @keyframes entra{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-  .opcion{cursor:pointer;border:1.5px solid #E6E3EA;border-radius:18px;background:#fff;transition:border-color .15s,box-shadow .15s,background .15s}
-  .opcion:hover{border-color:#cfcad6}
-  input:checked + .opcion{border-color:#181423;box-shadow:0 0 0 1.5px #181423;background:#FBFAFC}
-  input:focus-visible + .opcion{box-shadow:0 0 0 4px rgba(255,56,92,.25)}
-  .chip-op{cursor:pointer;border:1.5px solid #E6E3EA;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;background:#fff;transition:.15s;display:inline-flex;align-items:center;gap:8px}
+  .paso{display:none}.paso.on{display:block;animation:entra .5s cubic-bezier(.2,.8,.2,1)}
+  .paso.on.atras{animation-name:entraAtras}
+  @keyframes entra{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+  @keyframes entraAtras{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+  .q{font-size:clamp(1.45rem,2.6vw,1.9rem);font-weight:800;letter-spacing:-.025em;line-height:1.15}
+  .opcion{cursor:pointer;border:1.5px solid #E6E3EA;border-radius:22px;background:#fff;transition:border-color .15s,box-shadow .15s,background .15s,transform .15s}
+  .opcion:hover{border-color:#cfcad6;transform:translateY(-1px)}
+  input:checked + .opcion{border-color:#181423;box-shadow:0 0 0 1.5px #181423}
+  input:focus-visible + .opcion,input:focus-visible + .chip-op{box-shadow:0 0 0 4px rgba(255,56,92,.25)}
+  .tipo-ic{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  input:checked + .opcion .tipo-ic{transform:scale(1.08) rotate(-4deg)}
+  input:checked + .opcion .tick{opacity:1;transform:scale(1)}
+  .tick{opacity:0;transform:scale(.6);transition:.2s}
+  .chip-op{cursor:pointer;border:1.5px solid #E6E3EA;border-radius:999px;padding:0 16px;height:44px;font-weight:700;font-size:14px;background:#fff;transition:.15s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .chip-op:hover{border-color:#cfcad6}
   input:checked + .chip-op{background:#181423;color:#fff;border-color:#181423}
-  .switch{position:relative;width:48px;height:28px;border-radius:999px;background:#E6E3EA;transition:background .2s;flex:none}
+  .chip-s{height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;background:#fff;border:1.5px solid #ECEAF0;transition:.15s;white-space:nowrap}
+  .chip-s:hover{border-color:#FF385C;color:#E11D48}
+  .toggle{cursor:pointer;display:flex;align-items:center;gap:14px;border:1.5px solid #ECEAF0;border-radius:18px;padding:14px 16px;background:#fff;transition:border-color .15s,background .15s}
+  .toggle:hover{border-color:#d9d5df}
+  .toggle .tg-ic{font-size:18px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:#F4F3F7;color:#4B4658;flex:none;transition:.15s}
+  .toggle:has(input:checked){border-color:rgba(0,166,153,.45);background:#F2FBFA}
+  .toggle:has(input:checked) .tg-ic{background:#00A699;color:#fff}
+  .switch{position:relative;width:46px;height:28px;border-radius:999px;background:#E6E3EA;transition:background .2s;flex:none;margin-left:auto}
   .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}
-  input:checked + .switch{background:#00A699}input:checked + .switch::after{transform:translateX(20px)}
+  input:checked + .switch{background:#00A699}input:checked + .switch::after{transform:translateX(18px)}
+  input:focus-visible + .switch{box-shadow:0 0 0 4px rgba(255,56,92,.25)}
   .err{color:#E11D48;font-size:13px;font-weight:600;margin-top:6px}
-  .barra-paso{transition:width .4s cubic-bezier(.2,.8,.2,1)}
+  .nombre-in{width:100%;border:0;border-bottom:2px solid #E6E3EA;background:transparent;font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;letter-spacing:-.02em;padding:6px 0 10px;transition:border-color .2s}
+  .nombre-in:focus{outline:none;border-color:#FF385C}
+  .nombre-in.error{border-color:#E11D48}
+  .nombre-in::placeholder{color:#CFCAD6}
+  .drop{transition:border-color .15s,background .15s}
+  .drop.over{border-color:#FF385C;background:#FFF1F3}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:linear-gradient(90deg,#FF385C var(--p,20%),#ECEAF0 var(--p,20%));outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #181423;box-shadow:0 4px 12px -2px rgba(24,20,35,.35);cursor:grab}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #181423;cursor:grab}
+  .step{display:flex;align-items:center;gap:8px;white-space:nowrap;flex:none;font-size:13px;font-weight:800;color:#8A8598;transition:color .2s}
+  .step .dot{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;background:#fff;border:1.5px solid #E6E3EA;font-size:12px;transition:.25s}
+  .step.on{color:#181423}.step.on .dot{background:#181423;border-color:#181423;color:#fff}
+  .step.ok{color:#181423}.step.ok .dot{background:#00A699;border-color:#00A699;color:#fff}
+  .ficha-foto{background:linear-gradient(135deg,#FFB3C1,#FF385C)}
+  .ficha-foto.gato{background:linear-gradient(135deg,#C9B6FF,#7C3AED)}
+  .tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;background:#F4F3F7;color:#4B4658}
+  .latido{animation:latido .5s ease}
+  @keyframes latido{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
 </style>
 {% endblock %}
+
 {% block contenido %}
-<div class="max-w-3xl mx-auto">
-    <a href="{% if mascota %}{% url 'mascota_detalle' mascota.id %}{% elif next %}{{ next }}{% else %}{% url 'mis_mascotas' %}{% endif %}" class="inline-flex items-center gap-2 text-[14px] font-bold text-ink-mute hover:text-ink"><i class="fas fa-arrow-left text-xs"></i> Volver</a>
-    <h1 class="mt-3 text-[1.9rem] sm:text-4xl font-extrabold tracking-[-0.03em]">{% if mascota %}Editar a {{ mascota.nombre_mascota }}{% else %}Cuéntanos de tu mascota{% endif %}</h1>
+<a href="{% if mascota %}{% url 'mascota_detalle' mascota.id %}{% elif next %}{{ next }}{% else %}{% url 'mis_mascotas' %}{% endif %}" class="inline-flex items-center gap-2 text-[14px] font-bold text-ink-mute hover:text-ink">{% ic 'arrow-left' 'text-xs' %} {% if mascota %}Volver a su ficha{% else %}Mis mascotas{% endif %}</a>
 
-    <!-- progreso -->
-    <div class="mt-6">
-        <div class="flex justify-between text-[12.5px] font-bold text-ink-mute" id="etiquetas">
-            <button type="button" data-ir="1" class="hover:text-ink">1 · Quién es</button><button type="button" data-ir="2" class="hover:text-ink">2 · Datos</button><button type="button" data-ir="3" class="hover:text-ink">3 · Rutina</button><button type="button" data-ir="4" class="hover:text-ink">4 · Salud</button>
+<!-- stepper -->
+<nav class="mt-4 flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar" aria-label="Pasos">
+    <button type="button" class="step" data-ir="1"><span class="dot">1</span><span>Quién es</span></button><span class="h-px w-5 sm:w-8 bg-black/10 shrink-0"></span>
+    <button type="button" class="step" data-ir="2"><span class="dot">2</span><span>Datos</span></button><span class="h-px w-5 sm:w-8 bg-black/10 shrink-0"></span>
+    <button type="button" class="step" data-ir="3"><span class="dot">3</span><span>Rutina</span></button><span class="h-px w-5 sm:w-8 bg-black/10 shrink-0"></span>
+    <button type="button" class="step" data-ir="4"><span class="dot">4</span><span>Salud</span></button>
+</nav>
+
+{% if form.non_field_errors %}<div class="mt-5 rounded-2xl bg-brand-50 text-brand-dark px-4 py-3 font-semibold text-[14.5px]" role="alert">{% ic 'circle-alert' %} {{ form.non_field_errors.0 }}</div>{% endif %}
+
+<div class="mt-6 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px] gap-6 xl:gap-8 items-start">
+<form method="post" enctype="multipart/form-data" id="wizard" class="min-w-0" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <!-- ============ PASO 1 · QUIÉN ES ============ -->
+    <section class="paso tarjeta p-6 sm:p-9" data-paso="1">
+        <div class="text-[12.5px] font-extrabold uppercase tracking-widest text-brand">Paso 1 de 4</div>
+        <h1 class="q mt-2">{% if mascota %}Su ficha{% else %}Empecemos por lo básico{% endif %}</h1>
+        <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4" id="tipos">
+            <label><input type="radio" name="tipo_mascota" value="Perro" class="sr-only" {% if form.tipo_mascota.value == 'Perro' %}checked{% endif %} required>
+                <span class="opcion relative block p-5 sm:p-6 text-center">
+                    <span class="tick absolute top-3 right-3 w-6 h-6 rounded-full bg-ink text-white grid place-items-center text-[10px]">{% ic 'check' %}</span>
+                    <span class="tipo-ic mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-[28px] grid place-items-center text-[40px] sm:text-[46px] text-brand" style="background:linear-gradient(135deg,#FFE4E9,#FFD1B8)">{% ic 'dog' 'fino' %}</span>
+                    <span class="block mt-3 font-extrabold text-[17px]">Perro</span></span></label>
+            <label><input type="radio" name="tipo_mascota" value="Gato" class="sr-only" {% if form.tipo_mascota.value == 'Gato' %}checked{% endif %}>
+                <span class="opcion relative block p-5 sm:p-6 text-center">
+                    <span class="tick absolute top-3 right-3 w-6 h-6 rounded-full bg-ink text-white grid place-items-center text-[10px]">{% ic 'check' %}</span>
+                    <span class="tipo-ic mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-[28px] grid place-items-center text-[40px] sm:text-[46px] text-violet" style="background:linear-gradient(135deg,#EDE6FF,#D6E4FF)">{% ic 'cat' 'fino' %}</span>
+                    <span class="block mt-3 font-extrabold text-[17px]">Gato</span></span></label>
         </div>
-        <div class="mt-2 h-2 rounded-full bg-black/[.06] overflow-hidden"><div id="barra" class="barra-paso h-full rounded-full ai-grad" style="width:25%"></div></div>
+        {% if form.tipo_mascota.errors %}<p class="err">{{ form.tipo_mascota.errors.0 }}</p>{% endif %}
+
+        <div class="mt-8">
+            <label for="nombre_mascota" class="etiqueta text-ink-mute">¿Cómo se llama?</label>
+            <input id="nombre_mascota" name="nombre_mascota" maxlength="60" required value="{{ form.nombre_mascota.value|default_if_none:'' }}" placeholder="Rocky, Luna, Michi…" class="nombre-in {% if form.nombre_mascota.errors %}error{% endif %}" autocomplete="off" enterkeyhint="next">
+            {% if form.nombre_mascota.errors %}<p class="err">{{ form.nombre_mascota.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="mt-8">
+            <div class="flex items-end justify-between gap-3"><div class="etiqueta !mb-0">Fotos</div><span class="text-[12.5px] font-bold text-ink-mute"><span id="n-fotos">0</span> de {{ max_fotos }}</span></div>
+            <div id="fotos-grid" class="mt-3 grid grid-cols-3 sm:grid-cols-4 gap-3">
+                {% for f in fotos %}{% if f.imagen and 'default.jpg' not in f.imagen.name %}
+                <div class="relative aspect-square rounded-2xl overflow-hidden bg-fondo foto-existente" data-foto-id="{{ f.id }}">
+                    <img src="{{ f.imagen.url }}" alt="" class="w-full h-full object-cover" onerror="this.closest('.foto-existente').remove()">
+                    <button type="button" class="borrar-foto absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-white/95 shadow text-ink hover:text-brand" data-url="{% url 'mascota_foto_eliminar' f.id %}" aria-label="Eliminar foto">{% ic 'trash-2' 'text-[13px]' %}</button>
+                </div>
+                {% endif %}{% endfor %}
+                <label id="agregar-foto" class="drop aspect-square rounded-2xl border-2 border-dashed border-black/15 hover:border-brand hover:bg-brand-50/50 grid place-items-center cursor-pointer text-center">
+                    <input type="file" name="fotos" id="fotos" accept="image/*" multiple class="sr-only">
+                    <span>{% ic 'camera' 'text-xl text-brand' %}<span class="block text-[12.5px] font-bold mt-1.5">Agregar</span><span class="hidden sm:block text-[11px] text-ink-mute font-semibold">o arrastra aquí</span></span>
+                </label>
+            </div>
+            <p class="text-[12.5px] text-ink-mute mt-2">{% ic 'lightbulb' 'text-amber' %} La primera foto será la principal. Una de su carita ayuda a que el SuperAmigo la reconozca.</p>
+        </div>
+    </section>
+
+    <!-- ============ PASO 2 · DATOS ============ -->
+    <section class="paso tarjeta p-6 sm:p-9" data-paso="2">
+        <div class="text-[12.5px] font-extrabold uppercase tracking-widest text-brand">Paso 2 de 4</div>
+        <h2 class="q mt-2">Cuéntanos de <span class="nm">tu mascota</span></h2>
+
+        <div class="mt-6">
+            <label for="raza" class="etiqueta">Raza</label>
+            <div class="relative">{% ic 'search' 'absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute text-[14px]' %}
+                <input id="raza" name="raza" list="lista-razas" maxlength="120" required value="{{ form.raza.value|default_if_none:'' }}" placeholder="Escribe para buscar…" class="campo !pl-11 {% if form.raza.errors %}error{% endif %}" autocomplete="off"></div>
+            <datalist id="lista-razas"></datalist>
+            <div id="razas-rapidas" class="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar"></div>
+            {% if form.raza.errors %}<p class="err">{{ form.raza.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="mt-6">
+            <div class="etiqueta">Sexo</div>
+            <div class="grid grid-cols-2 gap-3" id="sexos">
+                <label><input type="radio" name="sexo" value="Macho" class="sr-only" {% if form.sexo.value == 'Macho' %}checked{% endif %} required><span class="opcion h-14 flex items-center justify-center gap-2 font-extrabold">{% ic 'mars' 'text-[#3B6FF6]' %} Macho</span></label>
+                <label><input type="radio" name="sexo" value="Hembra" class="sr-only" {% if form.sexo.value == 'Hembra' %}checked{% endif %}><span class="opcion h-14 flex items-center justify-center gap-2 font-extrabold">{% ic 'venus' 'text-brand' %} Hembra</span></label>
+            </div>
+            {% if form.sexo.errors %}<p class="err">{{ form.sexo.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="mt-6">
+            <div class="flex items-end justify-between gap-3">
+                <label for="peso" class="etiqueta !mb-0">Peso aproximado</label>
+                <div class="flex items-center gap-1.5"><input id="peso" name="peso" inputmode="decimal" required value="{{ form.peso.value|default_if_none:''|stringformat:'s'|cut:'None' }}" placeholder="0" class="w-20 h-11 text-right border-[1.5px] border-[#E6E3EA] rounded-xl px-3 font-extrabold text-[17px] focus:outline-none focus:border-brand {% if form.peso.errors %}!border-brand-dark{% endif %}" aria-describedby="peso-tam"><span class="font-bold text-ink-mute">kg</span></div>
+            </div>
+            <input type="range" id="peso-rango" min="0.5" max="80" step="0.5" value="10" class="w-full mt-4" aria-label="Peso en kilos">
+            <div class="flex justify-between items-center text-[12px] font-bold text-ink-mute mt-2"><span>0,5 kg</span><span id="peso-tam" class="text-[13px] text-teal"></span><span>80 kg</span></div>
+            {% if form.peso.errors %}<p class="err">{{ form.peso.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="mt-6">
+            <label for="fecha" class="etiqueta">Fecha de nacimiento <span class="text-ink-mute font-semibold">(o de adopción)</span></label>
+            <input id="fecha" type="date" name="fecha_adopcion_nacimiento" required value="{{ form.fecha_adopcion_nacimiento.value|default_if_none:''|stringformat:'s'|slice:':10' }}" class="campo {% if form.fecha_adopcion_nacimiento.errors %}error{% endif %}">
+            <div class="mt-2.5 flex flex-wrap items-center gap-2"><span class="text-[12.5px] font-bold text-ink-mute mr-1">¿No la sabes? Edad aprox.:</span>
+                <button type="button" class="chip-s" data-edad-m="4">Cachorro</button><button type="button" class="chip-s" data-edad-a="1">1 año</button><button type="button" class="chip-s" data-edad-a="3">3 años</button><button type="button" class="chip-s" data-edad-a="6">6 años</button><button type="button" class="chip-s" data-edad-a="10">10+</button></div>
+            <p id="edad-txt" class="text-[13px] font-bold text-teal mt-2"></p>
+            {% if form.fecha_adopcion_nacimiento.errors %}<p class="err">{{ form.fecha_adopcion_nacimiento.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="mt-6 grid sm:grid-cols-2 gap-3">
+            <label class="toggle"><span class="tg-ic">{% ic 'scissors' %}</span><span class="font-bold text-[14.5px]">Esterilizado</span><input type="checkbox" name="esterilizado_castrado" class="sr-only" {% if form.esterilizado_castrado.value %}checked{% endif %}><span class="switch"></span></label>
+            <label class="toggle"><span class="tg-ic">{% ic 'cpu' %}</span><span class="font-bold text-[14.5px]">Tiene microchip</span><input type="checkbox" name="con_microchip" class="sr-only" {% if form.con_microchip.value %}checked{% endif %}><span class="switch"></span></label>
+        </div>
+    </section>
+
+    <!-- ============ PASO 3 · RUTINA ============ -->
+    <section class="paso tarjeta p-6 sm:p-9" data-paso="3">
+        <div class="text-[12.5px] font-extrabold uppercase tracking-widest text-brand">Paso 3 de 4</div>
+        <h2 class="q mt-2">¿Cómo es el día a día de <span class="nm">tu mascota</span>?</h2>
+
+        <div class="mt-6">
+            <div class="etiqueta">Energía</div>
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                {% for v, txt in energias %}
+                <label><input type="radio" name="nivel_energia" value="{{ v }}" class="sr-only" {% if form.nivel_energia.value == v %}checked{% endif %}>
+                    <span class="opcion block p-3 sm:p-4 text-center h-full"><span class="block text-[28px] text-teal">{% if v == 'Alto' %}{% ic 'battery-full' %}{% elif v == 'Medio' %}{% ic 'battery-medium' %}{% else %}{% ic 'battery-low' %}{% endif %}</span><span class="block mt-1 font-extrabold text-[14.5px]">{{ txt }}</span>
+                    <span class="hidden sm:block text-[12px] text-ink-mute font-semibold mt-0.5">{% if v == 'Alto' %}Nunca para{% elif v == 'Medio' %}Juega y descansa{% else %}Ama el sillón{% endif %}</span></span></label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-6 grid sm:grid-cols-2 gap-3">
+            <label class="toggle"><span class="tg-ic">{% ic 'baby' %}</span><span class="font-bold text-[14.5px]">Bien con niños</span><input type="checkbox" name="amigable_con_ninos" class="sr-only" {% if form.amigable_con_ninos.value %}checked{% endif %}><span class="switch"></span></label>
+            <label class="toggle"><span class="tg-ic">{% ic 'dog' %}</span><span class="font-bold text-[14.5px]">Bien con otros perros</span><input type="checkbox" name="amigable_con_perros" class="sr-only" {% if form.amigable_con_perros.value %}checked{% endif %}><span class="switch"></span></label>
+        </div>
+
+        <div class="mt-6">
+            <div class="etiqueta">¿Cuándo come?</div>
+            <div class="flex flex-wrap gap-2">
+                {% for v, txt in horarios %}<label><input type="checkbox" name="horario_alimentacion" value="{{ v }}" class="sr-only" {% if v in form.horario_alimentacion.value %}checked{% endif %}><span class="chip-op">{% if v == 'Manana' %}{% ic 'sunrise' 'text-amber' %}{% elif v == 'Tarde' %}{% ic 'sun' 'text-amber' %}{% else %}{% ic 'moon' 'text-violet' %}{% endif %} {{ txt }}</span></label>{% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <div class="etiqueta">¿Cuánto tiempo puede quedarse solo?</div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1">
+                {% for v, txt in solo %}<label class="shrink-0"><input type="radio" name="puede_dejar_solo" value="{{ v }}" class="sr-only" {% if form.puede_dejar_solo.value == v %}checked{% endif %}><span class="chip-op">{{ txt }}</span></label>{% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <label for="sobre" class="etiqueta">Su personalidad <span class="text-ink-mute font-semibold">(opcional)</span></label>
+            <textarea id="sobre" name="sobre_tu_mascota" rows="3" maxlength="1500" class="campo" placeholder="Ej: Es cariñoso y le encanta jugar a la pelota.">{{ form.sobre_tu_mascota.value|default_if_none:'' }}</textarea>
+            <div class="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar" data-sugerir="#sobre">
+                <button type="button" class="chip-s">+ Muy cariñoso</button><button type="button" class="chip-s">+ Le encanta jugar a la pelota</button><button type="button" class="chip-s">+ Es tímido al principio</button><button type="button" class="chip-s">+ Le temen los fuegos artificiales</button><button type="button" class="chip-s">+ Duerme conmigo</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ PASO 4 · SALUD ============ -->
+    <section class="paso tarjeta p-6 sm:p-9" data-paso="4">
+        <div class="text-[12.5px] font-extrabold uppercase tracking-widest text-brand">Paso 4 de 4</div>
+        <h2 class="q mt-2">Salud y cuidados</h2>
+        <p class="text-ink-soft mt-1.5 text-[14.5px]">Todo es opcional, pero ayuda mucho a quien la cuide.</p>
+
+        <label class="toggle mt-6"><span class="tg-ic">{% ic 'pill' %}</span><span><span class="block font-bold text-[14.5px]">Toma algún medicamento</span><span class="block text-[12.5px] text-ink-mute font-semibold">El SuperAmigo verá dosis y horario</span></span><input type="checkbox" name="consume_medicacion" id="medica" class="sr-only" {% if form.consume_medicacion.value %}checked{% endif %}><span class="switch"></span></label>
+        <div id="medica-detalle" class="mt-4 grid sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-fondo" {% if not form.consume_medicacion.value %}hidden{% endif %}>
+            <div><label for="medicamentos" class="etiqueta">¿Cuál?</label><input id="medicamentos" name="medicamentos" maxlength="255" value="{{ form.medicamentos.value|default_if_none:'' }}" class="campo" placeholder="Ej: Apoquel 16 mg"></div>
+            <div><label for="detalles_med" class="etiqueta">Dosis y horario</label><input id="detalles_med" name="detalles_medicacion" value="{{ form.detalles_medicacion.value|default_if_none:'' }}" class="campo" placeholder="1 comprimido con el desayuno"></div>
+        </div>
+
+        <div class="mt-6 grid sm:grid-cols-2 gap-5">
+            <div><label for="vet" class="etiqueta">Veterinaria</label><div class="relative">{% ic 'stethoscope' 'absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute text-[14px]' %}<input id="vet" name="informacion_veterinaria" value="{{ form.informacion_veterinaria.value|default_if_none:'' }}" class="campo !pl-11" placeholder="Nombre y teléfono"></div></div>
+            <div><label for="seguro" class="etiqueta">Seguro de mascota</label><div class="relative">{% ic 'shield-check' 'absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute text-[14px]' %}<input id="seguro" name="proveedor_seguro_mascotas" maxlength="255" value="{{ form.proveedor_seguro_mascotas.value|default_if_none:'' }}" class="campo !pl-11" placeholder="Compañía"></div></div>
+        </div>
+        <div class="mt-6">
+            <label for="algo" class="etiqueta">¿Algo más que su SuperAmigo deba saber?</label>
+            <textarea id="algo" name="algo_mas_ninera_deba_saber" rows="3" maxlength="2000" class="campo" placeholder="Alergias, miedos, rutinas, trucos que sabe…">{{ form.algo_mas_ninera_deba_saber.value|default_if_none:'' }}</textarea>
+            <div class="mt-2.5 flex gap-2 overflow-x-auto no-scrollbar" data-sugerir="#algo">
+                <button type="button" class="chip-s">+ Alérgico al pollo</button><button type="button" class="chip-s">+ Tira de la correa</button><button type="button" class="chip-s">+ No subir al sillón</button><button type="button" class="chip-s">+ Sabe dar la pata</button>
+            </div>
+        </div>
+        <div class="lg:hidden mt-7" id="resumen-m"></div>
+    </section>
+
+    <!-- navegación (en móvil queda fija sobre la barra inferior) -->
+    <div class="mt-5 sticky bottom-[76px] lg:static z-20 flex items-center gap-3 -mx-4 px-4 py-3 bg-fondo/90 backdrop-blur-xl lg:mx-0 lg:px-0 lg:py-0 lg:bg-transparent lg:backdrop-blur-none">
+        <button type="button" id="atras" class="h-12 w-12 sm:w-auto sm:px-5 rounded-full border border-black/10 bg-white font-bold hover:border-ink transition inline-flex items-center justify-center gap-2" hidden aria-label="Atrás">{% ic 'arrow-left' 'text-sm' %}<span class="hidden sm:inline">Atrás</span></button>
+        <div class="flex-1"></div>
+        {% if mascota %}<button type="submit" id="guardar-ya" class="h-12 px-5 rounded-full bg-white border border-black/10 font-extrabold hover:border-ink transition">Guardar</button>{% endif %}
+        <button type="button" id="siguiente" class="h-12 px-6 rounded-full btn-grad text-white font-extrabold inline-flex items-center gap-2">Siguiente {% ic 'arrow-right' 'text-sm' %}</button>
+        <button type="submit" id="guardar" hidden class="h-12 px-6 rounded-full btn-grad text-white font-extrabold inline-flex items-center gap-2">{% ic 'check' %} {% if mascota %}Guardar cambios{% else %}Guardar a <span class="nm">tu mascota</span>{% endif %}</button>
     </div>
+</form>
 
-    {% if form.non_field_errors %}<div class="mt-6 rounded-2xl bg-brand-50 text-brand-dark px-4 py-3 font-semibold text-[14.5px]" role="alert"><i class="fas fa-circle-exclamation"></i> {{ form.non_field_errors.0 }}</div>{% endif %}
-
-    <form method="post" enctype="multipart/form-data" id="wizard" class="mt-6" novalidate>
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ next }}">
-
-        <!-- ============ PASO 1 ============ -->
-        <section class="paso tarjeta p-6 sm:p-8" data-paso="1">
-            <h2 class="text-xl font-extrabold">¿Quién es?</h2>
-            <div class="mt-5 grid grid-cols-2 gap-3">
-                <label><input type="radio" name="tipo_mascota" value="Perro" class="sr-only" {% if form.tipo_mascota.value == 'Perro' %}checked{% endif %} required><span class="opcion block p-5 text-center"><span class="block text-5xl">🐶</span><span class="block mt-2 font-extrabold text-lg">Perro</span></span></label>
-                <label><input type="radio" name="tipo_mascota" value="Gato" class="sr-only" {% if form.tipo_mascota.value == 'Gato' %}checked{% endif %}><span class="opcion block p-5 text-center"><span class="block text-5xl">🐱</span><span class="block mt-2 font-extrabold text-lg">Gato</span></span></label>
-            </div>
-            {% if form.tipo_mascota.errors %}<p class="err">{{ form.tipo_mascota.errors.0 }}</p>{% endif %}
-            <div class="mt-6">
-                <label for="nombre_mascota" class="etiqueta">¿Cómo se llama?</label>
-                <input id="nombre_mascota" name="nombre_mascota" maxlength="60" required value="{{ form.nombre_mascota.value|default_if_none:'' }}" placeholder="Ej: Rocky" class="campo {% if form.nombre_mascota.errors %}error{% endif %}" autocomplete="off">
-                {% if form.nombre_mascota.errors %}<p class="err">{{ form.nombre_mascota.errors.0 }}</p>{% endif %}
-            </div>
-            <div class="mt-6">
-                <div class="etiqueta">Fotos <span class="text-ink-mute font-semibold">(opcional, hasta {{ max_fotos }})</span></div>
-                <div id="fotos-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                    {% for f in fotos %}{% if f.imagen and 'default.jpg' not in f.imagen.name %}
-                    <div class="relative aspect-square rounded-2xl overflow-hidden bg-fondo foto-existente" data-foto-id="{{ f.id }}">
-                        <img src="{{ f.imagen.url }}" alt="" class="w-full h-full object-cover" onerror="this.closest('.foto-existente').remove()">
-                        <button type="button" class="borrar-foto absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-white/95 shadow text-ink hover:text-brand" data-url="{% url 'mascota_foto_eliminar' f.id %}" aria-label="Eliminar foto"><i class="fas fa-trash-can text-[13px]"></i></button>
-                    </div>
-                    {% endif %}{% endfor %}
-                    <label id="agregar-foto" class="aspect-square rounded-2xl border-2 border-dashed border-black/15 hover:border-brand hover:bg-brand-50/50 transition grid place-items-center cursor-pointer text-center">
-                        <input type="file" name="fotos" id="fotos" accept="image/*" multiple class="sr-only">
-                        <span><i class="fas fa-camera text-xl text-brand"></i><span class="block text-[12.5px] font-bold mt-1.5">Agregar</span></span>
-                    </label>
-                </div>
-                <p class="text-[12.5px] text-ink-mute mt-2">Una buena foto de su cara ayuda a que el SuperAmigo la reconozca.</p>
-            </div>
-        </section>
-
-        <!-- ============ PASO 2 ============ -->
-        <section class="paso tarjeta p-6 sm:p-8" data-paso="2">
-            <h2 class="text-xl font-extrabold">Sus datos</h2>
-            <div class="mt-5 grid sm:grid-cols-2 gap-5">
-                <div class="sm:col-span-2">
-                    <label for="raza" class="etiqueta">Raza</label>
-                    <input id="raza" name="raza" list="lista-razas" maxlength="120" required value="{{ form.raza.value|default_if_none:'' }}" placeholder="Empieza a escribir… o «Mestizo»" class="campo {% if form.raza.errors %}error{% endif %}" autocomplete="off">
-                    <datalist id="lista-razas"></datalist>
-                    {% if form.raza.errors %}<p class="err">{{ form.raza.errors.0 }}</p>{% endif %}
-                </div>
-                <div>
-                    <div class="etiqueta">Sexo</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <label><input type="radio" name="sexo" value="Macho" class="sr-only" {% if form.sexo.value == 'Macho' %}checked{% endif %} required><span class="opcion h-[52px] grid place-items-center font-bold"><span><i class="fas fa-mars text-[#3B6FF6]"></i> Macho</span></span></label>
-                        <label><input type="radio" name="sexo" value="Hembra" class="sr-only" {% if form.sexo.value == 'Hembra' %}checked{% endif %}><span class="opcion h-[52px] grid place-items-center font-bold"><span><i class="fas fa-venus text-brand"></i> Hembra</span></span></label>
-                    </div>
-                    {% if form.sexo.errors %}<p class="err">{{ form.sexo.errors.0 }}</p>{% endif %}
-                </div>
-                <div>
-                    <label for="peso" class="etiqueta">Peso aproximado (kg)</label>
-                    <input id="peso" name="peso" inputmode="decimal" required value="{{ form.peso.value|default_if_none:''|stringformat:'s'|cut:'None' }}" placeholder="Ej: 12,5" class="campo {% if form.peso.errors %}error{% endif %}">
-                    {% if form.peso.errors %}<p class="err">{{ form.peso.errors.0 }}</p>{% endif %}
-                </div>
-                <div class="sm:col-span-2">
-                    <label for="fecha" class="etiqueta">Fecha de nacimiento <span class="text-ink-mute font-semibold">(o de adopción, aproximada)</span></label>
-                    <input id="fecha" type="date" name="fecha_adopcion_nacimiento" required value="{{ form.fecha_adopcion_nacimiento.value|default_if_none:''|stringformat:'s'|slice:':10' }}" class="campo {% if form.fecha_adopcion_nacimiento.errors %}error{% endif %}">
-                    <p id="edad-txt" class="text-[13px] font-bold text-teal mt-2"></p>
-                    {% if form.fecha_adopcion_nacimiento.errors %}<p class="err">{{ form.fecha_adopcion_nacimiento.errors.0 }}</p>{% endif %}
-                </div>
-            </div>
-            <div class="mt-6 divide-y divide-black/[.06] border-y border-black/[.06]">
-                <label class="flex items-center justify-between gap-4 py-4 cursor-pointer"><span><span class="block font-bold">Esterilizado / castrado</span></span><input type="checkbox" name="esterilizado_castrado" class="sr-only" {% if form.esterilizado_castrado.value %}checked{% endif %}><span class="switch"></span></label>
-                <label class="flex items-center justify-between gap-4 py-4 cursor-pointer"><span><span class="block font-bold">Tiene microchip</span></span><input type="checkbox" name="con_microchip" class="sr-only" {% if form.con_microchip.value %}checked{% endif %}><span class="switch"></span></label>
-            </div>
-        </section>
-
-        <!-- ============ PASO 3 ============ -->
-        <section class="paso tarjeta p-6 sm:p-8" data-paso="3">
-            <h2 class="text-xl font-extrabold">Personalidad y rutina</h2>
-            <div class="mt-5">
-                <div class="etiqueta">Nivel de energía</div>
-                <div class="grid grid-cols-3 gap-2">
-                    {% for v, txt in energias %}
-                    <label><input type="radio" name="nivel_energia" value="{{ v }}" class="sr-only" {% if form.nivel_energia.value == v %}checked{% endif %}><span class="opcion block p-4 text-center"><span class="block text-2xl">{% if v == 'Alto' %}⚡{% elif v == 'Medio' %}🙂{% else %}😴{% endif %}</span><span class="block mt-1 font-bold text-[14px]">{{ txt }}</span></span></label>
-                    {% endfor %}
-                </div>
-            </div>
-            <div class="mt-6 divide-y divide-black/[.06] border-y border-black/[.06]">
-                <label class="flex items-center justify-between gap-4 py-4 cursor-pointer"><span class="font-bold">Se lleva bien con niños</span><input type="checkbox" name="amigable_con_ninos" class="sr-only" {% if form.amigable_con_ninos.value %}checked{% endif %}><span class="switch"></span></label>
-                <label class="flex items-center justify-between gap-4 py-4 cursor-pointer"><span class="font-bold">Se lleva bien con otros perros</span><input type="checkbox" name="amigable_con_perros" class="sr-only" {% if form.amigable_con_perros.value %}checked{% endif %}><span class="switch"></span></label>
-            </div>
-            <div class="mt-6">
-                <div class="etiqueta">¿Cuándo come?</div>
-                <div class="flex flex-wrap gap-2">
-                    {% for v, txt in horarios %}
-                    <label><input type="checkbox" name="horario_alimentacion" value="{{ v }}" class="sr-only" {% if v in form.horario_alimentacion.value %}checked{% endif %}><span class="chip-op">{% if v == 'Manana' %}🌅{% elif v == 'Tarde' %}☀️{% else %}🌙{% endif %} {{ txt }}</span></label>
-                    {% endfor %}
-                </div>
-            </div>
-            <div class="mt-6">
-                <div class="etiqueta">¿Cuánto tiempo puede quedarse solo?</div>
-                <div class="flex flex-wrap gap-2">
-                    {% for v, txt in solo %}
-                    <label><input type="radio" name="puede_dejar_solo" value="{{ v }}" class="sr-only" {% if form.puede_dejar_solo.value == v %}checked{% endif %}><span class="chip-op">{{ txt }}</span></label>
-                    {% endfor %}
-                </div>
-            </div>
-            <div class="mt-6">
-                <label for="sobre" class="etiqueta">Cuéntanos cómo es <span class="text-ink-mute font-semibold">(opcional)</span></label>
-                <textarea id="sobre" name="sobre_tu_mascota" rows="3" maxlength="1500" class="campo" placeholder="Ej: Es cariñoso, le encanta jugar a la pelota y le teme a los fuegos artificiales.">{{ form.sobre_tu_mascota.value|default_if_none:'' }}</textarea>
-            </div>
-        </section>
-
-        <!-- ============ PASO 4 ============ -->
-        <section class="paso tarjeta p-6 sm:p-8" data-paso="4">
-            <h2 class="text-xl font-extrabold">Salud y notas</h2>
-            <div class="mt-5 divide-y divide-black/[.06] border-y border-black/[.06]">
-                <label class="flex items-center justify-between gap-4 py-4 cursor-pointer"><span class="font-bold">Toma algún medicamento</span><input type="checkbox" name="consume_medicacion" id="medica" class="sr-only" {% if form.consume_medicacion.value %}checked{% endif %}><span class="switch"></span></label>
-            </div>
-            <div id="medica-detalle" class="mt-5 grid gap-5" {% if not form.consume_medicacion.value %}hidden{% endif %}>
-                <div><label for="medicamentos" class="etiqueta">¿Cuál?</label><input id="medicamentos" name="medicamentos" maxlength="255" value="{{ form.medicamentos.value|default_if_none:'' }}" class="campo" placeholder="Ej: Apoquel 16 mg"></div>
-                <div><label for="detalles_med" class="etiqueta">Dosis y horario</label><textarea id="detalles_med" name="detalles_medicacion" rows="2" class="campo" placeholder="Ej: 1 comprimido con el desayuno">{{ form.detalles_medicacion.value|default_if_none:'' }}</textarea></div>
-            </div>
-            <div class="mt-6 grid sm:grid-cols-2 gap-5">
-                <div><label for="vet" class="etiqueta">Veterinaria <span class="text-ink-mute font-semibold">(opcional)</span></label><input id="vet" name="informacion_veterinaria" value="{{ form.informacion_veterinaria.value|default_if_none:'' }}" class="campo" placeholder="Nombre y teléfono"></div>
-                <div><label for="seguro" class="etiqueta">Seguro de mascota <span class="text-ink-mute font-semibold">(opcional)</span></label><input id="seguro" name="proveedor_seguro_mascotas" maxlength="255" value="{{ form.proveedor_seguro_mascotas.value|default_if_none:'' }}" class="campo" placeholder="Compañía"></div>
-            </div>
-            <div class="mt-6">
-                <label for="algo" class="etiqueta">¿Algo más que tu SuperAmigo deba saber? <span class="text-ink-mute font-semibold">(opcional)</span></label>
-                <textarea id="algo" name="algo_mas_ninera_deba_saber" rows="3" maxlength="2000" class="campo" placeholder="Alergias, miedos, rutinas, trucos que sabe…">{{ form.algo_mas_ninera_deba_saber.value|default_if_none:'' }}</textarea>
-            </div>
-            <div id="resumen" class="mt-7 rounded-2xl bg-fondo p-5 text-[14.5px]"></div>
-        </section>
-
-        <!-- navegación (en móvil queda fija sobre la barra inferior) -->
-        <div class="mt-6 sticky bottom-[76px] lg:static z-20 flex items-center gap-3 -mx-4 px-4 py-3 bg-fondo/90 backdrop-blur-xl lg:mx-0 lg:px-0 lg:py-0 lg:bg-transparent lg:backdrop-blur-none">
-            <button type="button" id="atras" class="h-12 px-5 rounded-2xl border border-black/10 bg-white font-bold hover:border-ink transition" hidden><i class="fas fa-arrow-left text-sm"></i> Atrás</button>
-            <div class="flex-1"></div>
-            {% if mascota %}<button type="submit" id="guardar-ya" class="h-12 px-5 rounded-2xl bg-ink text-white font-extrabold hover:bg-black transition">Guardar cambios</button>{% endif %}
-            <button type="button" id="siguiente" class="h-12 px-6 rounded-2xl btn-grad text-white font-extrabold inline-flex items-center gap-2">Siguiente <i class="fas fa-arrow-right text-sm"></i></button>
-            <button type="submit" id="guardar" hidden class="h-12 px-6 rounded-2xl btn-grad text-white font-extrabold inline-flex items-center gap-2"><i class="fas fa-check"></i> {% if mascota %}Guardar cambios{% else %}Guardar mascota{% endif %}</button>
+<!-- ============ FICHA EN VIVO ============ -->
+<aside class="hidden lg:block lg:sticky lg:top-28" aria-label="Vista previa">
+    <div class="tarjeta overflow-hidden" id="ficha">
+        <div id="fc-foto" class="ficha-foto relative aspect-[4/3.4] grid place-items-center overflow-hidden">
+            <span id="fc-emoji" class="text-[84px] text-white/90">{% ic 'paw-print' 'fino' %}</span>
+            <img id="fc-img" alt="" class="absolute inset-0 w-full h-full object-cover" hidden>
+            <span class="absolute left-3 top-3 bg-white/90 backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full">{% ic 'eye' 'text-brand' %} Así la verá tu SuperAmigo</span>
         </div>
-    </form>
+        <div class="p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0"><div id="fc-nombre" class="text-[22px] font-extrabold tracking-tight truncate text-ink-mute">Sin nombre</div><div id="fc-sub" class="text-[13.5px] text-ink-mute font-semibold truncate">Perro o gato · raza</div></div>
+                <span id="fc-sexo" class="w-9 h-9 rounded-full bg-fondo grid place-items-center shrink-0 text-ink-mute">{% ic 'paw-print' %}</span>
+            </div>
+            <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-2xl bg-fondo py-2.5"><div id="fc-edad" class="font-extrabold text-[15px]">—</div><div class="text-[11px] font-bold text-ink-mute">Edad</div></div>
+                <div class="rounded-2xl bg-fondo py-2.5"><div id="fc-peso" class="font-extrabold text-[15px]">—</div><div class="text-[11px] font-bold text-ink-mute">Peso</div></div>
+                <div class="rounded-2xl bg-fondo py-2.5"><div id="fc-energia" class="font-extrabold text-[15px]">—</div><div class="text-[11px] font-bold text-ink-mute">Energía</div></div>
+            </div>
+            <div id="fc-tags" class="mt-3 flex flex-wrap gap-1.5"></div>
+            <div class="mt-4 pt-4 border-t border-black/[.06]">
+                <div class="flex items-center justify-between text-[12.5px] font-bold"><span class="text-ink-mute">Ficha completa</span><span id="fc-pct">0%</span></div>
+                <div class="mt-2 h-2 rounded-full bg-black/[.06] overflow-hidden"><div id="fc-barra" class="h-full rounded-full ai-grad transition-all duration-500" style="width:0%"></div></div>
+            </div>
+        </div>
+    </div>
+</aside>
 </div>
 {{ razas_perro|json_script:"razas-perro" }}
 {{ razas_gato|json_script:"razas-gato" }}
 {% endblock %}
+
 {% block extra_js %}
 <script>
 (function(){
   const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+  const EDITANDO={% if mascota %}true{% else %}false{% endif %};
   const pasos=$$('.paso'), total=pasos.length; let actual=1;
-  function ir(n){ actual=Math.max(1,Math.min(total,n)); pasos.forEach(p=>p.classList.toggle('on',Number(p.dataset.paso)===actual));
-    $('#barra').style.width=(actual*100/total)+'%'; $$('#etiquetas button').forEach(b=>b.classList.toggle('text-ink',Number(b.dataset.ir)<=actual));
+  const val=n=>{const els=$$('[name="'+n+'"]');if(!els.length)return'';if(els[0].type==='radio')return(els.find(e=>e.checked)||{}).value||'';if(els[0].type==='checkbox')return els[0].checked;return els[0].value.trim();};
+  const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+
+  /* ---------- navegación ---------- */
+  function ir(n,quieto){ const prev=actual; actual=Math.max(1,Math.min(total,n));
+    pasos.forEach(p=>{const on=Number(p.dataset.paso)===actual;p.classList.toggle('on',on);p.classList.toggle('atras',on&&actual<prev);});
+    $$('.step').forEach(b=>{const k=Number(b.dataset.ir);b.classList.toggle('on',k===actual);b.classList.toggle('ok',k<actual);b.querySelector('.dot').innerHTML=k<actual?'{% ic 'check' %}':k;});
     $('#atras').hidden=actual===1; $('#siguiente').hidden=actual===total; $('#guardar').hidden=actual!==total;
-    if(actual===total) resumen(); window.scrollTo({top:0,behavior:'smooth'}); }
-  // requeridos por paso
+    if(actual===total) resumenMovil();
+    if(!quieto) window.scrollTo({top:0,behavior:'smooth'});
+    if(actual===1&&!val('nombre_mascota')&&val('tipo_mascota')) setTimeout(()=>$('#nombre_mascota').focus({preventScroll:true}),350);
+  }
   const REQ={1:['tipo_mascota','nombre_mascota'],2:['raza','sexo','peso','fecha_adopcion_nacimiento'],3:[],4:[]};
   const MSG={tipo_mascota:'¿Es perro o gato?',nombre_mascota:'¿Cómo se llama?',raza:'Indica la raza (o «Mestizo»).',sexo:'¿Macho o hembra?',peso:'Indica un peso aproximado.',fecha_adopcion_nacimiento:'Indica una fecha aproximada.'};
+  function marcar(el,msg){ const p=document.createElement('p'); p.className='err js'; p.textContent=msg; el.after(p); }
   function valido(n){
     $$('.err.js').forEach(e=>e.remove()); let ok=true;
     REQ[n].forEach(name=>{ const els=$$('[name="'+name+'"]'); const v=els[0].type==='radio'?els.some(e=>e.checked):els[0].value.trim();
-      if(!v){ ok=false; const p=document.createElement('p'); p.className='err js'; p.textContent=MSG[name]; const ancla=els[0].type==='radio'?els[0].closest('.grid'):els[0]; ancla.after(p); } });
-    const peso=$('#peso'); if(n===2&&peso.value){ const v=parseFloat(peso.value.replace(',','.')); if(!(v>0&&v<=120)){ok=false; const p=document.createElement('p'); p.className='err js'; p.textContent='El peso debe estar entre 0,1 y 120 kg.'; peso.after(p);} }
+      if(!v){ ok=false; const anc=els[0].type==='radio'?els[0].closest('.grid'):(name==='peso'?$('#peso-tam').parentElement:(name==='raza'?$('#razas-rapidas'):els[0])); marcar(anc,MSG[name]); } });
+    if(n===2){ const p=$('#peso'); if(p.value){ const v=parseFloat(p.value.replace(',','.')); if(!(v>0&&v<=120)){ok=false;marcar($('#peso-tam').parentElement,'El peso debe estar entre 0,1 y 120 kg.');} }
+      const f=$('#fecha'); if(f.value&&f.value>f.max){ok=false;marcar(f,'La fecha no puede estar en el futuro.');} }
     if(!ok){ const e=$('.err.js'); e&&e.scrollIntoView({behavior:'smooth',block:'center'}); }
     return ok; }
   $('#siguiente').addEventListener('click',()=>{ if(valido(actual)) ir(actual+1); });
   $('#atras').addEventListener('click',()=>ir(actual-1));
-  $$('#etiquetas button').forEach(b=>b.addEventListener('click',()=>{ const n=Number(b.dataset.ir); if(n<actual||{% if mascota %}true{% else %}false{% endif %}) ir(n); else { for(let i=actual;i<n;i++){ if(!valido(i)) return; } ir(n);} }));
-  $('#wizard').addEventListener('submit',e=>{ for(let i=1;i<=total;i++){ if(!valido(i)){ e.preventDefault(); ir(i); setTimeout(()=>valido(i),50); return; } }
-    const b=e.submitter; if(b){ b.disabled=true; b.innerHTML='<i class="fas fa-circle-notch fa-spin"></i> Guardando…'; } });
-  // razas según tipo
+  $$('.step').forEach(b=>b.addEventListener('click',()=>{ const n=Number(b.dataset.ir); if(n<=actual||EDITANDO) return ir(n); for(let i=actual;i<n;i++){ if(!valido(i)) return ir(i); } ir(n); }));
+  $('#nombre_mascota').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#siguiente').click(); } });
+  $('#wizard').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='submit'&&!e.target.list){ e.preventDefault(); } });
+  $('#wizard').addEventListener('submit',e=>{ for(let i=1;i<=total;i++){ if(!valido(i)){ e.preventDefault(); ir(i); setTimeout(()=>valido(i),60); return; } }
+    const b=e.submitter; if(b){ b.disabled=true; b.innerHTML='{% ic 'loader-circle' 'animate-spin' %} Guardando…'; } });
+  $$('[name=tipo_mascota]').forEach(r=>r.addEventListener('change',()=>{ if(!EDITANDO&&!val('nombre_mascota')) setTimeout(()=>$('#nombre_mascota').focus(),200); }));
+
+  /* ---------- razas ---------- */
   const RAZAS={Perro:JSON.parse($('#razas-perro').textContent),Gato:JSON.parse($('#razas-gato').textContent)};
-  function razas(){ const t=($$('[name=tipo_mascota]').find(e=>e.checked)||{}).value||'Perro'; $('#lista-razas').innerHTML=RAZAS[t].map(r=>'<option value="'+r.replace(/"/g,'&quot;')+'">').join(''); }
+  const RAPIDAS={Perro:['Mestizo','Labrador Retriever','Golden Retriever','Poodle','Bulldog Francés','Terrier Chileno','Beagle'],Gato:['Doméstico Común','Persa','Siamés','Maine Coon','British Shorthair']};
+  function razas(){ const t=val('tipo_mascota')||'Perro';
+    $('#lista-razas').innerHTML=RAZAS[t].map(r=>'<option value="'+escH(r)+'">').join('');
+    $('#razas-rapidas').innerHTML=RAPIDAS[t].filter(r=>RAZAS[t].includes(r)).map(r=>'<button type="button" class="chip-s" data-raza="'+escH(r)+'">'+escH(r)+'</button>').join(''); }
+  $('#razas-rapidas').addEventListener('click',e=>{ const b=e.target.closest('[data-raza]'); if(!b)return; $('#raza').value=b.dataset.raza; $('#raza').dispatchEvent(new Event('input',{bubbles:true})); });
   $$('[name=tipo_mascota]').forEach(e=>e.addEventListener('change',razas)); razas();
-  // edad en vivo
+
+  /* ---------- peso ---------- */
+  const peso=$('#peso'), rango=$('#peso-rango');
+  const tam=v=>v<=0?'':v<10?'Pequeño':v<25?'Mediano':v<45?'Grande':'Gigante';
+  function pintarRango(){ rango.style.setProperty('--p',((rango.value-rango.min)/(rango.max-rango.min)*100)+'%'); }
+  function desdeTexto(){ const v=parseFloat(peso.value.replace(',','.')); if(v>0){ rango.value=Math.min(80,v); $('#peso-tam').textContent=(val('tipo_mascota')==='Gato'?'':'Tamaño '+tam(v).toLowerCase()); } else $('#peso-tam').textContent=''; pintarRango(); }
+  rango.addEventListener('input',()=>{ peso.value=String(rango.value).replace('.',','); desdeTexto(); peso.dispatchEvent(new Event('input',{bubbles:true})); });
+  peso.addEventListener('input',e=>{ if(e.isTrusted) desdeTexto(); });
+  desdeTexto();
+
+  /* ---------- edad ---------- */
   const fecha=$('#fecha'); fecha.max=new Date().toISOString().slice(0,10);
-  function edad(){ const v=fecha.value; const t=$('#edad-txt'); if(!v){t.textContent='';return;} const d=new Date(v+'T12:00'), h=new Date();
-    let m=(h.getFullYear()-d.getFullYear())*12+h.getMonth()-d.getMonth(); if(h.getDate()<d.getDate())m--; if(m<0){t.textContent='';return;}
-    t.textContent=m<12?('Tiene '+m+' mes'+(m===1?'':'es')):('Tiene '+Math.floor(m/12)+' año'+(Math.floor(m/12)===1?'':'s')+(m%12?(' y '+(m%12)+' mes'+(m%12===1?'':'es')):'')); }
+  function edadTxt(){ const v=fecha.value; if(!v) return ''; const d=new Date(v+'T12:00'), h=new Date();
+    let m=(h.getFullYear()-d.getFullYear())*12+h.getMonth()-d.getMonth(); if(h.getDate()<d.getDate())m--; if(m<0) return '';
+    return m<12?(m+' mes'+(m===1?'':'es')):(Math.floor(m/12)+' año'+(Math.floor(m/12)===1?'':'s')+(m%12&&m<60?(' y '+(m%12)+' mes'+(m%12===1?'':'es')):'')); }
+  function edad(){ const t=edadTxt(); $('#edad-txt').textContent=t?('Tiene '+t):''; }
   fecha.addEventListener('input',edad); edad();
-  // medicación
-  $('#medica').addEventListener('change',e=>{ $('#medica-detalle').hidden=!e.target.checked; });
-  // fotos: vista previa + borrar existentes
-  const input=$('#fotos'), grid=$('#fotos-grid'), MAX={{ max_fotos }};
+  $$('[data-edad-m],[data-edad-a]').forEach(b=>b.addEventListener('click',()=>{ const d=new Date(); if(b.dataset.edadM) d.setMonth(d.getMonth()-Number(b.dataset.edadM)); else d.setFullYear(d.getFullYear()-Number(b.dataset.edadA));
+    fecha.value=d.toISOString().slice(0,10); fecha.dispatchEvent(new Event('input',{bubbles:true})); }));
+
+  /* ---------- medicación y sugerencias ---------- */
+  $('#medica').addEventListener('change',e=>{ $('#medica-detalle').hidden=!e.target.checked; if(e.target.checked) setTimeout(()=>$('#medicamentos').focus(),50); });
+  $$('[data-sugerir]').forEach(box=>box.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return; const ta=$(box.dataset.sugerir); const t=b.textContent.replace(/^\+\s*/,'');
+    ta.value=(ta.value.trim()?ta.value.trim().replace(/[.]?$/,'. '):'')+t+'.'; b.remove(); ta.dispatchEvent(new Event('input',{bubbles:true})); }));
+
+  /* ---------- fotos: arrastrar, vista previa y borrar ---------- */
+  const input=$('#fotos'), grid=$('#fotos-grid'), MAX={{ max_fotos }}, drop=$('#agregar-foto');
   let nuevas=new DataTransfer();
   function pintar(){ $$('.foto-nueva').forEach(x=>x.remove());
     Array.from(nuevas.files).forEach((f,i)=>{ const d=document.createElement('div'); d.className='foto-nueva relative aspect-square rounded-2xl overflow-hidden bg-fondo';
       const img=document.createElement('img'); img.className='w-full h-full object-cover'; img.alt=''; img.src=URL.createObjectURL(f); d.appendChild(img);
-      const b=document.createElement('button'); b.type='button'; b.className='absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-white/95 shadow'; b.setAttribute('aria-label','Quitar foto'); b.innerHTML='<i class="fas fa-xmark"></i>';
+      const b=document.createElement('button'); b.type='button'; b.className='absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-white/95 shadow'; b.setAttribute('aria-label','Quitar foto'); b.innerHTML='{% ic 'x' %}';
       b.onclick=()=>{ const dt=new DataTransfer(); Array.from(nuevas.files).forEach((x,j)=>{if(j!==i)dt.items.add(x);}); nuevas=dt; input.files=nuevas.files; pintar(); }; d.appendChild(b);
-      grid.insertBefore(d,$('#agregar-foto')); });
-    $('#agregar-foto').hidden=($$('.foto-existente').length+nuevas.files.length)>=MAX; }
-  input.addEventListener('change',()=>{ const ya=$$('.foto-existente').length;
-    Array.from(input.files).forEach(f=>{ if(!f.type.startsWith('image/'))return toast('"'+f.name+'" no es una imagen');
-      if(f.size>8*1024*1024)return toast('"'+f.name+'" pesa más de 8 MB'); if(ya+nuevas.files.length>=MAX)return toast('Máximo '+MAX+' fotos'); nuevas.items.add(f); });
-    input.files=nuevas.files; pintar(); });
+      grid.insertBefore(d,drop); });
+    const n=$$('.foto-existente').length+nuevas.files.length; drop.hidden=n>=MAX; $('#n-fotos').textContent=n; ficha(); }
+  function agregar(lista){ Array.from(lista).forEach(f=>{ if(!f.type.startsWith('image/'))return toast('"'+f.name+'" no es una imagen');
+      if(f.size>8*1024*1024)return toast('"'+f.name+'" pesa más de 8 MB'); if($$('.foto-existente').length+nuevas.files.length>=MAX)return toast('Máximo '+MAX+' fotos'); nuevas.items.add(f); });
+    input.files=nuevas.files; pintar(); }
+  input.addEventListener('change',()=>{ const sel=Array.from(input.files).filter(f=>!Array.from(nuevas.files).includes(f)); input.files=nuevas.files; agregar(sel); });
+  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop',e=>{ if(e.dataTransfer&&e.dataTransfer.files) agregar(e.dataTransfer.files); });
   const csrf=$('[name=csrfmiddlewaretoken]').value;
   $$('.borrar-foto').forEach(b=>b.addEventListener('click',async()=>{ if(!confirm('¿Eliminar esta foto?'))return;
     const r=await fetch(b.dataset.url,{method:'POST',headers:{'X-CSRFToken':csrf,'X-Requested-With':'XMLHttpRequest'}});
     if(r.ok){ b.closest('.foto-existente').remove(); pintar(); toast('Foto eliminada'); } else toast('No pudimos eliminarla'); }));
-  // resumen final
-  function resumen(){ const v=n=>($$('[name="'+n+'"]').find(e=>e.type==='radio'?e.checked:true)||{}).value||'';
-    const nombre=v('nombre_mascota')||'Tu mascota', tipo=v('tipo_mascota'), raza=v('raza'), sexo=v('sexo'), peso=v('peso');
-    const ninos=$('[name=amigable_con_ninos]').checked, perros=$('[name=amigable_con_perros]').checked;
-    $('#resumen').innerHTML='<div class="font-extrabold mb-2">Resumen</div><div class="text-ink-soft"><strong class="text-ink">'+nombre.replace(/</g,'&lt;')+'</strong> · '+[tipo,raza,sexo].filter(Boolean).join(' · ').replace(/</g,'&lt;')+(peso?' · '+peso.replace(/</g,'&lt;')+' kg':'')+
-      '<br>'+($('#edad-txt').textContent||'')+' · Energía '+(v('nivel_energia')||'—').toLowerCase()+(ninos?' · bien con niños':'')+(perros?' · bien con perros':'')+'</div>'; }
-  // abrir en el paso con el primer error del servidor
-  let inicio=1; try{ const errs=Array.from(document.querySelectorAll('.err')).map(e=>e.closest('.paso')); if(errs.length&&errs[0]) inicio=Number(errs[0].dataset.paso); }catch(e){}
-  ir(inicio);
+
+  /* ---------- ficha en vivo ---------- */
+  const ENERGIA={Alto:['battery-full','Alta'],Medio:['battery-medium','Media'],Bajo:['battery-low','Baja']};
+  function ficha(){
+    const nombre=val('nombre_mascota'), tipo=val('tipo_mascota'), raza=val('raza'), sexo=val('sexo'), p=val('peso');
+    $$('.nm').forEach(e=>e.textContent=nombre||'tu mascota');
+    const fn=$('#fc-nombre'); fn.textContent=nombre||'Sin nombre'; fn.classList.toggle('text-ink-mute',!nombre);
+    $('#fc-sub').textContent=[tipo||'Perro o gato',raza||'raza'].join(' · ');
+    $('#fc-emoji').innerHTML=IC(tipo==='Gato'?'cat':tipo==='Perro'?'dog':'paw-print','fino');
+    $('#fc-foto').classList.toggle('gato',tipo==='Gato');
+    const s=$('#fc-sexo'); s.innerHTML=sexo==='Macho'?'{% ic 'mars' %}':sexo==='Hembra'?'{% ic 'venus' %}':'{% ic 'paw-print' %}';
+    s.className='w-9 h-9 rounded-full grid place-items-center shrink-0 '+(sexo==='Macho'?'bg-[#EAF0FF] text-[#3B6FF6]':sexo==='Hembra'?'bg-brand-50 text-brand':'bg-fondo text-ink-mute');
+    $('#fc-edad').textContent=edadTxt().replace(/ y .*/,'')||'—';
+    $('#fc-peso').textContent=p?p+' kg':'—';
+    const en=ENERGIA[val('nivel_energia')]; $('#fc-energia').innerHTML=en?IC(en[0],'text-teal mr-1')+en[1]:'—';
+    const tags=[]; if(val('esterilizado_castrado'))tags.push('<span class="tag">{% ic 'scissors' %} Esterilizado</span>');
+    if(val('con_microchip'))tags.push('<span class="tag">{% ic 'cpu' %} Microchip</span>');
+    if(val('amigable_con_ninos'))tags.push('<span class="tag">{% ic 'baby' %} Niños</span>');
+    if(val('amigable_con_perros'))tags.push('<span class="tag">{% ic 'dog' %} Perros</span>');
+    if(val('consume_medicacion'))tags.push('<span class="tag !bg-amber/15 !text-[#946200]">{% ic 'pill' %} Medicación</span>');
+    const hs=$$('[name=horario_alimentacion]:checked').length;
+    if(hs)tags.push('<span class="tag">'+IC('utensils')+' Come '+hs+' '+(hs===1?'vez':'veces')+'</span>');
+    $('#fc-tags').innerHTML=tags.join('');
+    const fe=$('.foto-existente img'), fnu=nuevas.files[0], img=$('#fc-img');
+    const src=fnu?(img._f===fnu?img.src:(img._f=fnu,URL.createObjectURL(fnu))):(fe?fe.src:'');
+    img.hidden=!src; if(src&&img.src!==src) img.src=src;
+    const campos=[tipo,nombre,raza,sexo,p,val('fecha_adopcion_nacimiento'),$$('.foto-existente').length+nuevas.files.length>0,val('sobre_tu_mascota'),val('informacion_veterinaria'),val('algo_mas_ninera_deba_saber')];
+    const pct=Math.round(campos.filter(Boolean).length*100/campos.length);
+    $('#fc-pct').textContent=pct+'%'; $('#fc-barra').style.width=pct+'%';
+  }
+  let fT=null; $('#wizard').addEventListener('input',()=>{clearTimeout(fT);fT=setTimeout(ficha,60);}); $('#wizard').addEventListener('change',()=>{ficha();});
+  $$('[name=tipo_mascota],[name=sexo],[name=nivel_energia]').forEach(e=>e.addEventListener('change',()=>{const f=$('#ficha');f.classList.remove('latido');void f.offsetWidth;f.classList.add('latido');}));
+
+  /* ---------- resumen (móvil) ---------- */
+  function resumenMovil(){ const r=$('#resumen-m'); if(!r) return;
+    const nombre=val('nombre_mascota')||'Tu mascota', partes=[val('tipo_mascota'),val('raza'),val('sexo'),val('peso')?val('peso')+' kg':'',edadTxt()].filter(Boolean);
+    r.innerHTML='<div class="rounded-2xl bg-fondo p-4 flex items-center gap-3"><span class="w-12 h-12 rounded-2xl grid place-items-center text-[24px] shrink-0 '+(val('tipo_mascota')==='Gato'?'bg-[#EDE6FF] text-violet':'bg-[#FFE4E9] text-brand')+'">'+IC(val('tipo_mascota')==='Gato'?'cat':'dog')+'</span><div class="min-w-0"><div class="font-extrabold truncate">'+escH(nombre)+'</div><div class="text-[13px] text-ink-mute font-semibold truncate">'+escH(partes.join(' · '))+'</div></div></div>'; }
+
+  /* ---------- arranque ---------- */
+  let inicio=1; try{ const e=$$('.err').map(x=>x.closest('.paso')).find(Boolean); if(e) inicio=Number(e.dataset.paso); }catch(e){}
+  pintar(); ficha(); ir(inicio,true);
 })();
 </script>
 {% endblock %}
