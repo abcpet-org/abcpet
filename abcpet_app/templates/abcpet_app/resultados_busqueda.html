@@ -114,7 +114,7 @@
         <div class="w-full lg:w-[57%] overflow-y-auto no-sb" id="list-col">
             <div class="px-4 sm:px-6 py-5">
                 <h1 class="text-xl sm:text-2xl font-extrabold">{{ total_resultados }} cuidador{{ total_resultados|pluralize:"es" }}{% if comuna %} en {{ comuna }}{% endif %}</h1>
-                <p class="text-ink-soft text-sm mt-1">Cuidadores verificados · elige al ideal para tu mascota</p>
+                <p class="text-ink-soft text-sm mt-1">Compara perfiles y precios · elige al ideal para tu mascota</p>
 
                 {% if resultados %}
                 <div class="grid sm:grid-cols-2 gap-5 mt-6">
@@ -123,8 +123,8 @@
                         <div class="relative h-44 grid place-items-center overflow-hidden bg-gradient-to-br from-brand-50 to-[#eef0f6]" data-av="{{ r.user_id }}" data-nombre="{{ r.nombre }}">
                             <i class="fas fa-paw absolute -right-4 -bottom-6 text-white/20 text-[110px] rotate-12"></i>
                             <span class="av-ini w-16 h-16 rounded-full bg-white/25 border border-white/50 grid place-items-center text-xl font-extrabold text-white"></span>
-                            <span class="absolute top-3 left-3 bg-white/90 backdrop-blur text-ink text-xs font-bold px-2.5 py-1 rounded-full"><i class="fas fa-shield-heart text-brand"></i> Verificado</span>
-                            {% if r.precio_desde %}<span class="absolute bottom-3 right-3 bg-white text-ink text-sm font-extrabold px-3 py-1.5 rounded-full shadow">Desde $<span data-price="{{ r.precio_desde|floatformat:0 }}"></span></span>{% endif %}
+                            {% if r.es_ejemplo %}<span class="absolute top-3 left-3 bg-ink/80 text-white backdrop-blur text-xs font-bold px-2.5 py-1 rounded-full z-10" title="Perfil de demostración: aún no recibe reservas"><i class="fas fa-flask"></i> Perfil de ejemplo</span>{% else %}<span class="absolute top-3 left-3 bg-white/90 backdrop-blur text-ink text-xs font-bold px-2.5 py-1 rounded-full z-10"><i class="fas fa-shield-heart text-brand"></i> Verificado</span>{% endif %}
+                            {% if r.precio_desde %}<span class="absolute bottom-3 right-3 z-10 bg-white text-ink text-sm font-extrabold px-3 py-1.5 rounded-full shadow">Desde $<span data-price="{{ r.precio_desde|floatformat:0 }}"></span></span>{% endif %}
                         </div>
                         <div class="p-4">
                             <div class="flex items-center justify-between gap-2">
@@ -204,8 +204,11 @@
                 const h=BY_ID[el.dataset.av]; if(!h) return;
                 el.style.background=ABCMap.grad(h.user_id);
                 const ini=el.querySelector('.av-ini'); if(ini) ini.textContent=ABCMap.iniciales(h.nombre);
-                const f=ABCMap.fotoValida(h);
-                if(f && !el.querySelector('img.av-foto')){
+                const foto=ABCMap.fotoValida(h), f=foto||h.portada_url;
+                if(ini){ ini.hidden=!!foto; if(!foto&&h.portada_url){ ini.style.background=ABCMap.grad(h.user_id); ini.classList.add('border-4','border-white','shadow-xl','relative','z-[1]'); } }
+                const prev=el.querySelector('img.av-foto');
+                if(prev && f && prev.getAttribute('src')!==f){ prev.src=f; }
+                if(f && !prev){
                     const im=document.createElement('img'); im.src=f; im.alt=''; im.className='av-foto absolute inset-0 w-full h-full object-cover'; im.style.objectPosition='center 28%';
                     el.insertBefore(im, el.querySelector('span:not(.av-ini)'));
                 }

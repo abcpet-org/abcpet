@@ -3133,7 +3133,28 @@ def perfil_superamigo(request, user_id):
         'tasa_respuesta': tasa_respuesta,
         'dias_bloqueados_json': dias_bloqueados_json,
     }
-    
+
+    # Datos públicos compartidos con el home y el mapa: ubicación aproximada, portada,
+    # si es perfil de ejemplo, y SuperAmigos similares para seguir explorando.
+    from abcpet_app.home_data import construir_superamigos, SERVICIOS
+    todos = construir_superamigos()
+    sa = next((h for h in todos if h['user_id'] == progreso.user_id), None)
+    iconos = {t: icono for t, _n, icono, *_ in SERVICIOS}
+    for s_ in servicios_disponibles:
+        s_['fa'] = iconos.get(s_['tipo'], 'fa-paw')
+    tipos = {s_['tipo'] for s_ in servicios_disponibles}
+    similares = sorted(
+        (h for h in todos if h['user_id'] != progreso.user_id),
+        key=lambda h: (-(h['comuna'] == info_basica.comuna) - len(tipos & {x['tipo'] for x in h['servicios']}) * 0.5,
+                       h.get('es_ejemplo', False), h['precio_desde'] or 0),
+    )[:6]
+    context.update({
+        'sa': sa,
+        'es_ejemplo': bool(sa and sa.get('es_ejemplo')),
+        'portada_url': sa['portada_url'] if sa else None,
+        'similares': similares,
+        'miembro_desde': progreso.user.date_joined,
+    })
     return render(request, 'abcpet_app/perfil_superamigo.html', context)
 
 
@@ -3158,6 +3179,12 @@ def solicitar_reserva(request, user_id):
     )
     from abcpet_app.models import Mascota, MascotaFoto
     from datetime import datetime, timedelta
+
+    # Los perfiles de ejemplo (demostración) no reciben reservas.
+    from abcpet_app.archivos.models import PerfilPublicoExtra
+    if PerfilPublicoExtra.objects.filter(user_id=user_id, es_ejemplo=True).exists():
+        messages.info(request, 'Este es un perfil de ejemplo y todavía no recibe reservas.')
+        return redirect('perfil_superamigo', user_id=user_id)
     import json
     
     # Verificar que el usuario esté autenticado

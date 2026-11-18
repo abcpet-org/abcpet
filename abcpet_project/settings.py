@@ -126,6 +126,7 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
     'abcpet_app',
     'abcpet_app.host_registration',
+    'abcpet_app.archivos',  # archivos subidos guardados en la base de Kilby
     'multiupload',
     'rest_framework', 
     'rest_framework.authtoken',
@@ -150,6 +151,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'abcpet_app.archivos.usuario_actual.UsuarioActualMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'abcpet_app.middleware.LoginDetailMiddleware',
@@ -289,6 +291,12 @@ else:
     MEDIA_URL = '/media/'
     MEDIA_ROOT = BASE_DIR / 'media'
     print("⚠️  Usando almacenamiento local (no persistente en Render)")
+
+# Archivos subidos guardados en la base de datos de Kilby (respaldada) en vez de S3 o disco local.
+MEDIA_EN_KILBY = os.environ.get('MEDIA_EN_KILBY', 'False') == 'True'
+if MEDIA_EN_KILBY:
+    DEFAULT_FILE_STORAGE = 'abcpet_app.archivos.storage.AlmacenamientoKilby'
+    MEDIA_URL = '/media/'
 
 
     

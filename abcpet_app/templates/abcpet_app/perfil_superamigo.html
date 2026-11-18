@@ -1,232 +1,438 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="es">
+{% load static %}<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ progreso.user.get_full_name|default:"Cuidador" }} · ABCPet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{{ progreso.user.get_full_name|default:"SuperAmigo" }} · {{ info_basica.comuna }} · ABCPet</title>
+    <meta name="description" content="{{ info_basica.titulo_perfil }} · SuperAmigo en {{ info_basica.comuna }}. {{ info_basica.descripcion|truncatechars:140 }}">
+    <meta name="theme-color" content="#FF385C">
+    {% if portada_url %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ portada_url }}">{% endif %}
     <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <link rel="stylesheet" href="{% static 'abcpet_app/css/abc-map.css' %}">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},amber:'#FFB400'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',light:'#FF6B82',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699',amber:'#FFB400',violet:'#7C3AED'},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif'],serif:['Instrument Serif','Georgia','serif']}}}}</script>
     <style>
-        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
-        body{background:#fff;color:#181423}a{text-decoration:none}
-        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}.btn-grad:hover{filter:brightness(1.05);box-shadow:0 14px 34px -10px rgba(225,29,72,.6)}
-        .card{background:#fff;border:1px solid #ececf1;border-radius:20px}
-        .chip{display:inline-flex;align-items:center;gap:6px;background:#f4f5f9;border:1px solid #ececf1;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:#4B4658}
-        .sect-t{font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
-        .reveal{opacity:0;transform:translateY(16px);animation:rv .6s cubic-bezier(.2,.8,.2,1) forwards}@keyframes rv{to{opacity:1;transform:none}}
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+        .font-serif{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400}
+        body{overflow-x:clip;background:#fff;color:#181423;-webkit-font-smoothing:antialiased}
+        [hidden]{display:none!important}
         ::selection{background:#FF385C;color:#fff}
-        .leaflet-container{border-radius:16px}
+        :focus-visible{outline:3px solid rgba(255,56,92,.45);outline-offset:2px;border-radius:10px}
+        .glass{backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);background:rgba(255,255,255,.8)}
+        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}
+        .btn-grad:hover{filter:brightness(1.06);box-shadow:0 14px 34px -10px rgba(225,29,72,.6)}
+        .ai-grad{background:linear-gradient(120deg,#FF385C,#FF7A45 40%,#7C3AED)}
+        .card{background:#fff;border:1px solid rgba(24,20,35,.07);border-radius:24px}
+        .sect{scroll-margin-top:96px}
+        .sect-t{font-size:22px;font-weight:800;letter-spacing:-.02em}
+        .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+        .reveal.in{opacity:1;transform:none}
+        .banner img{animation:kb 22s ease-out both}
+        @keyframes kb{from{transform:scale(1.12)}to{transform:scale(1)}}
+        .serv{transition:.2s}
+        .serv.on{border-color:#181423;box-shadow:0 0 0 1.5px #181423}
+        .fav.on i{color:#FF385C}.fav.on i::before{content:"\f004";font-weight:900}
+        .flatpickr-calendar.inline{box-shadow:0 20px 50px -30px rgba(24,20,35,.35);border:1px solid rgba(24,20,35,.07);border-radius:20px;overflow:hidden}
+        .flatpickr-calendar .dayContainer{justify-content:flex-start}
+        .flatpickr-calendar .flatpickr-day{flex-basis:14.2857%;max-width:14.2857%}
+        /* flatpickr usa la clase .hidden para los días de relleno; Tailwind la convierte en display:none y corre las semanas */
+        .flatpickr-calendar .flatpickr-day.hidden{display:inline-block!important;visibility:hidden}
+        .flatpickr-day.flatpickr-disabled{text-decoration:line-through;color:#c9c6d0!important}
+        .flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange{background:#FF385C!important;border-color:#FF385C!important}
+        .flatpickr-day.inRange{background:#FFE0E6!important;border-color:#FFE0E6!important;box-shadow:-5px 0 0 #FFE0E6,5px 0 0 #FFE0E6!important}
+        .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
+        @media (max-width:1023px){ body{padding-bottom:92px} }
+        @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
     </style>
 </head>
 <body>
 
-    <!-- TOPBAR -->
-    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-[#ececf1]">
-        <div class="max-w-6xl mx-auto flex items-center justify-between h-16 px-4 sm:px-6">
-            <div class="flex items-center gap-3">
-                <a href="{% url 'resultados_busqueda' %}" class="w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1] text-ink-soft hover:text-brand hover:border-brand transition"><i class="fas fa-arrow-left"></i></a>
-                <a href="/"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
-            </div>
-            <div class="flex items-center gap-2">
-                {% if user.is_authenticated %}
-                    <a href="{% url 'dashboard' %}" class="hidden sm:inline-flex items-center gap-2 border border-[#e6e8ee] rounded-full px-4 py-2 font-bold text-sm hover:border-brand transition"><i class="fas fa-gauge-high text-brand"></i> Mi panel</a>
-                    <a href="{% url 'mi_perfil' %}" title="Mi perfil" class="w-9 h-9 rounded-full overflow-hidden bg-brand text-white grid place-items-center font-bold text-sm shrink-0">{% if user_profile.profile_picture %}<img src="{{ user_profile.profile_picture.url }}" class="w-full h-full object-cover" alt="">{% else %}{{ user.first_name|first|upper|default:'U' }}{% endif %}</a>
-                {% else %}
-                    <a href="{% url 'login' %}" class="text-sm font-semibold text-ink-soft hover:text-brand px-2">Ingresar</a>
-                    <a href="{% url 'signup' %}" class="btn-grad text-white text-sm font-bold px-4 py-2 rounded-full">Crear cuenta</a>
-                {% endif %}
-            </div>
+<!-- ============ TOPBAR ============ -->
+<header id="nav" class="glass sticky top-0 z-[60] border-b border-black/[.05] transition-shadow">
+    <div class="max-w-[1200px] mx-auto flex items-center justify-between h-16 px-4 sm:px-6">
+        <div class="flex items-center gap-3">
+            <button type="button" id="btn-back" class="w-10 h-10 grid place-items-center rounded-full border border-black/10 text-ink-soft hover:text-brand hover:border-brand transition" aria-label="Volver"><i class="fas fa-arrow-left"></i></button>
+            <a href="/" aria-label="ABCPet inicio"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
         </div>
-    </header>
-
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
-
-        <!-- GALERÍA -->
-        <div class="reveal">
-            {% if fotos_galeria %}
-            <div class="grid grid-cols-4 grid-rows-2 gap-2 h-[280px] sm:h-[420px] rounded-2xl overflow-hidden">
-                {% for foto in fotos_galeria|slice:":5" %}
-                <div class="{% if forloop.first %}col-span-2 row-span-2{% endif %} bg-[#eef0f6] relative overflow-hidden">
-                    <img src="{{ foto.imagen.url }}" onerror="this.style.opacity=0" class="w-full h-full object-cover hover:scale-105 transition duration-500" style="object-position:center 25%" alt="">
-                </div>
-                {% endfor %}
-            </div>
+        <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-ink-soft">
+            <a href="#sobre" class="px-3 py-2 rounded-full hover:bg-black/5">Sobre</a>
+            <a href="#servicios" class="px-3 py-2 rounded-full hover:bg-black/5">Servicios</a>
+            <a href="#disponibilidad" class="px-3 py-2 rounded-full hover:bg-black/5">Disponibilidad</a>
+            <a href="#ubicacion" class="px-3 py-2 rounded-full hover:bg-black/5">Ubicación</a>
+        </nav>
+        <div class="flex items-center gap-2">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="hidden sm:inline-flex items-center gap-2 border border-black/10 rounded-full px-4 py-2 font-bold text-sm hover:border-brand transition"><i class="fas fa-gauge-high text-brand"></i> Mi panel</a>
             {% else %}
-            <div class="h-[280px] sm:h-[380px] rounded-2xl bg-gradient-to-br from-brand-50 to-[#eef0f6] grid place-items-center">
-                <i class="fas fa-house-user text-6xl text-brand/25"></i>
+                <a href="{% url 'login' %}" class="text-sm font-semibold text-ink-soft hover:text-brand px-2">Ingresar</a>
+                <a href="{% url 'signup' %}" class="btn-grad text-white text-sm font-bold px-4 py-2 rounded-full hidden sm:inline-flex">Crear cuenta</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<main class="max-w-[1200px] mx-auto px-4 sm:px-6 pt-5">
+
+    <!-- ============ PORTADA + IDENTIDAD ============ -->
+    <section aria-label="Portada">
+        <div class="banner relative rounded-[28px] sm:rounded-[36px] overflow-hidden h-[220px] sm:h-[340px] lg:h-[400px] bg-[#f1eef5]">
+            {% if portada_url %}
+                <img src="{{ portada_url }}" alt="Espacio de {{ progreso.user.first_name }} en {{ info_basica.comuna }}" class="absolute inset-0 w-full h-full object-cover">
+            {% else %}
+                <div class="absolute inset-0" id="banner-fallback"></div>
+            {% endif %}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/0 to-black/10"></div>
+            <div class="absolute top-4 right-4 flex gap-2">
+                <button type="button" id="btn-share" class="h-10 px-4 rounded-full bg-white/90 backdrop-blur font-bold text-sm flex items-center gap-2 shadow hover:bg-white transition"><i class="fas fa-arrow-up-from-bracket"></i><span class="hidden sm:inline">Compartir</span></button>
+                <button type="button" id="btn-fav" class="fav h-10 px-4 rounded-full bg-white/90 backdrop-blur font-bold text-sm flex items-center gap-2 shadow hover:bg-white transition" aria-pressed="false"><i class="far fa-heart"></i><span class="hidden sm:inline">Guardar</span></button>
             </div>
+            {% if es_ejemplo %}
+            <span class="absolute top-4 left-4 bg-ink/80 backdrop-blur text-white text-[12px] font-extrabold px-3 py-1.5 rounded-full"><i class="fas fa-flask"></i> Perfil de ejemplo</span>
             {% endif %}
         </div>
 
-        <!-- 2 COLUMNAS -->
-        <div class="grid lg:grid-cols-[1fr_360px] gap-8 mt-8">
-
-            <!-- IZQUIERDA -->
-            <div class="min-w-0">
-                <!-- header perfil -->
-                <div class="reveal">
-                    <div class="flex items-start gap-4">
-                        <div class="w-16 h-16 rounded-2xl bg-brand text-white grid place-items-center text-2xl font-extrabold shrink-0 overflow-hidden">
-                            {% if foto_principal %}<img src="{{ foto_principal.imagen.url }}" onerror="this.remove()" class="w-full h-full object-cover" alt="">{% else %}{{ progreso.user.first_name|first|upper }}{% endif %}
-                        </div>
-                        <div class="min-w-0">
-                            <h1 class="text-2xl sm:text-3xl font-extrabold">{{ progreso.user.get_full_name|default:"Cuidador ABCPet" }}</h1>
-                            <p class="text-ink-soft mt-0.5">{{ info_basica.titulo_perfil }}</p>
-                            <div class="flex flex-wrap items-center gap-2 mt-3">
-                                <span class="chip !bg-brand-50 !text-brand-dark !border-brand-100"><i class="fas fa-shield-heart"></i> Verificado</span>
-                                <span class="chip"><i class="fas fa-location-dot text-brand"></i> {{ info_basica.comuna }}{% if info_basica.region %}, {{ info_basica.region }}{% endif %}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- stats -->
-                    <div class="grid grid-cols-3 gap-3 mt-6">
-                        <div class="card p-4 text-center">
-                            <div class="text-2xl font-extrabold">{% if total_resenas %}{{ rating_promedio|floatformat:1 }}<span class="text-amber text-lg">★</span>{% else %}Nuevo{% endif %}</div>
-                            <div class="text-xs text-ink-mute font-semibold mt-1">{% if total_resenas %}{{ total_resenas }} reseña{{ total_resenas|pluralize }}{% else %}Sin reseñas aún{% endif %}</div>
-                        </div>
-                        <div class="card p-4 text-center">
-                            <div class="text-2xl font-extrabold">{{ anos_experiencia }}</div>
-                            <div class="text-xs text-ink-mute font-semibold mt-1">Año{{ anos_experiencia|pluralize }} de experiencia</div>
-                        </div>
-                        <div class="card p-4 text-center">
-                            <div class="text-2xl font-extrabold">{{ tasa_respuesta|default_if_none:100 }}%</div>
-                            <div class="text-xs text-ink-mute font-semibold mt-1">Tasa de respuesta</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- sobre -->
-                <div class="mt-8 reveal">
-                    <div class="sect-t"><i class="fas fa-circle-user text-brand"></i> Sobre {{ progreso.user.first_name }}</div>
-                    <p class="text-ink-soft leading-relaxed mt-3 whitespace-pre-line">{{ info_basica.descripcion|default:"Este cuidador aún no agregó una descripción." }}</p>
-                </div>
-
-                <!-- servicios -->
-                <div class="mt-8 reveal">
-                    <div class="sect-t"><i class="fas fa-hand-holding-heart text-brand"></i> Servicios y tarifas</div>
-                    <div class="grid sm:grid-cols-2 gap-4 mt-4">
-                        {% for s in servicios %}
-                        <div class="card p-5">
-                            <div class="flex items-center justify-between">
-                                <div class="font-extrabold text-lg">{{ s.nombre }}</div>
-                                <div class="text-brand font-extrabold">$<span data-price="{{ s.precio|floatformat:0 }}"></span></div>
-                            </div>
-                            <div class="text-sm text-ink-mute">{{ s.descripcion }} · {{ s.unidad }}</div>
-                            {% if s.tipo == 'hospedaje' %}
-                            <div class="flex flex-wrap gap-1.5 mt-3">
-                                {% if s.acepta_gatos %}<span class="chip"><i class="fas fa-cat"></i> Acepta gatos</span>{% endif %}
-                                {% if s.acepta_cachorros %}<span class="chip"><i class="fas fa-paw"></i> Cachorros</span>{% endif %}
-                                {% if s.tiene_jardin %}<span class="chip"><i class="fas fa-tree"></i> Jardín{% if s.jardin_cercado %} cercado{% endif %}</span>{% endif %}
-                                {% if s.max_mascotas %}<span class="chip"><i class="fas fa-layer-group"></i> Hasta {{ s.max_mascotas }}</span>{% endif %}
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% empty %}
-                        <p class="text-ink-soft">Este cuidador aún no publicó servicios.</p>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <!-- mascotas del cuidador -->
-                {% if mascotas %}
-                <div class="mt-8 reveal">
-                    <div class="sect-t"><i class="fas fa-paw text-brand"></i> Las mascotas de {{ progreso.user.first_name }}</div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-4">
-                        {% for m in mascotas %}
-                        <div class="card p-4 flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand grid place-items-center overflow-hidden shrink-0">{% if m.foto %}<img src="{{ m.foto.url }}" onerror="this.remove()" class="w-full h-full object-cover" alt="">{% else %}<i class="fas fa-paw"></i>{% endif %}</div>
-                            <div class="min-w-0">
-                                <div class="font-bold truncate">{{ m.nombre }}</div>
-                                <div class="text-xs text-ink-mute truncate">{{ m.get_tipo_display }}{% if m.raza %} · {{ m.raza }}{% endif %} · {{ m.edad }} año{{ m.edad|pluralize }}</div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-
-                <!-- testimonios -->
-                {% if testimonios %}
-                <div class="mt-8 reveal">
-                    <div class="sect-t"><i class="fas fa-quote-left text-brand"></i> Referencias</div>
-                    <div class="grid sm:grid-cols-2 gap-4 mt-4">
-                        {% for t in testimonios %}
-                        <div class="card p-5">
-                            <p class="text-ink-soft leading-relaxed">"{{ t.testimonio }}"</p>
-                            <div class="mt-4 flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-full bg-ink text-white grid place-items-center font-bold text-sm">{{ t.nombre_referencia|first|upper }}</div>
-                                <div>
-                                    <div class="font-bold text-sm">{{ t.nombre_referencia }}</div>
-                                    <div class="text-xs text-ink-mute">{{ t.relacion }}{% if t.verificado %} · <span class="text-brand font-semibold">Verificado</span>{% endif %}</div>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-
-                <!-- ubicación -->
-                {% if info_basica.latitude and info_basica.longitude %}
-                <div class="mt-8 reveal">
-                    <div class="sect-t"><i class="fas fa-map-location-dot text-brand"></i> Ubicación aproximada</div>
-                    <p class="text-ink-soft text-sm mt-2">Por privacidad, mostramos solo la zona general en {{ info_basica.comuna }}.</p>
-                    <div id="map" class="h-72 mt-4 border border-[#ececf1]"></div>
-                </div>
-                {% endif %}
-            </div>
-
-            <!-- DERECHA: tarjeta reserva sticky -->
-            <div class="lg:sticky lg:top-24 h-fit reveal">
-                <div class="card p-6 shadow-xl shadow-ink/5">
-                    {% if servicios %}
-                    <div class="flex items-baseline gap-1">
-                        <span class="text-ink-mute text-sm">Desde</span>
-                        <span class="text-3xl font-extrabold">$<span id="precio-min"></span></span>
-                        <span class="text-ink-mute text-sm">CLP</span>
-                    </div>
+        <div class="relative px-2 sm:px-8 flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-7">
+            <div id="avatar" class="relative -mt-14 sm:-mt-20 w-28 h-28 sm:w-40 sm:h-40 rounded-full ring-[6px] ring-white shadow-2xl overflow-hidden grid place-items-center text-white text-4xl sm:text-5xl font-extrabold shrink-0"
+                 data-foto="{% if foto_principal %}{{ foto_principal.imagen.url }}{% endif %}" data-uid="{{ progreso.user_id }}" data-nombre="{{ progreso.user.get_full_name }}"></div>
+            <div class="min-w-0 sm:pt-5 flex-1">
+                <h1 class="text-[2rem] sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.05]">{{ progreso.user.get_full_name|default:"SuperAmigo ABCPet" }}</h1>
+                {% if info_basica.titulo_perfil %}<p class="mt-1.5 text-lg text-ink-soft">{{ info_basica.titulo_perfil }}</p>{% endif %}
+                <div class="flex flex-wrap items-center gap-2 mt-3 text-[13px] font-bold">
+                    {% if es_ejemplo %}
+                    <span class="inline-flex items-center gap-1.5 bg-ink text-white rounded-full px-3 py-1.5" title="Perfil de demostración"><i class="fas fa-flask"></i> Perfil de ejemplo</span>
+                    {% else %}
+                    <span class="inline-flex items-center gap-1.5 bg-brand-50 text-brand-dark rounded-full px-3 py-1.5"><i class="fas fa-shield-heart"></i> Verificado por ABCPet</span>
                     {% endif %}
-                    <div class="mt-5 space-y-2">
-                        {% for s in servicios %}
-                        <div class="flex items-center justify-between text-sm py-2 border-b border-[#f2f3f7] last:border-0">
-                            <span class="font-semibold text-ink">{{ s.nombre }}</span>
-                            <span class="text-ink-soft">$<span data-price="{{ s.precio|floatformat:0 }}"></span> <span class="text-ink-mute text-xs">{{ s.unidad }}</span></span>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    <a href="{% url 'solicitar_reserva' progreso.user.id %}" class="btn-grad text-white font-bold w-full py-4 rounded-xl mt-6 flex items-center justify-center gap-2 transition-all"><i class="fas fa-calendar-check"></i> Solicitar reserva</a>
-                    <div class="flex items-center justify-center gap-2 text-xs text-ink-mute mt-3"><i class="fas fa-lock text-teal"></i> Pago protegido con WebPay</div>
-                    <div class="mt-4 pt-4 border-t border-[#f2f3f7] space-y-2 text-sm text-ink-soft">
-                        {% if info_basica.disponible_fines_semana %}<div><i class="fas fa-check text-teal mr-1.5"></i> Disponible fines de semana</div>{% endif %}
-                        {% if info_basica.disponible_festivos %}<div><i class="fas fa-check text-teal mr-1.5"></i> Disponible festivos</div>{% endif %}
-                        <div><i class="fas fa-shield-heart text-brand mr-1.5"></i> Cuidador verificado por ABCPet</div>
-                    </div>
+                    <span class="inline-flex items-center gap-1.5 bg-black/[.04] rounded-full px-3 py-1.5"><i class="fas fa-location-dot text-brand"></i> {{ info_basica.comuna }}{% if info_basica.region %}, {{ info_basica.region }}{% endif %}</span>
+                    {% if anos_experiencia %}<span class="inline-flex items-center gap-1.5 bg-black/[.04] rounded-full px-3 py-1.5"><i class="fas fa-award text-amber"></i> {{ anos_experiencia }} año{{ anos_experiencia|pluralize }} de experiencia</span>{% endif %}
                 </div>
             </div>
         </div>
-        <div class="h-10"></div>
-    </main>
+    </section>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>
-        // precios chilenos
-        document.querySelectorAll('[data-price]').forEach(el=>{const n=parseInt(el.dataset.price||'0',10);el.textContent=isNaN(n)?'':n.toLocaleString('es-CL');});
-        // desde (mínimo)
-        const prices=[...document.querySelectorAll('.card [data-price]')].map(e=>parseInt(e.dataset.price||'0',10)).filter(n=>n>0);
-        const pm=document.getElementById('precio-min'); if(pm&&prices.length) pm.textContent=Math.min(...prices).toLocaleString('es-CL');
-        // mapa ubicación aproximada (círculo, sin pin exacto)
-        {% if info_basica.latitude and info_basica.longitude %}
-        const lat={{ info_basica.latitude }}, lng={{ info_basica.longitude }};
-        const map=L.map('map',{scrollWheelZoom:false,zoomControl:true}).setView([lat,lng],14);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:19}).addTo(map);
-        L.circle([lat,lng],{radius:500,color:'#FF385C',fillColor:'#FF385C',fillOpacity:.15,weight:2}).addTo(map);
-        {% endif %}
-    </script>
+    {% if es_ejemplo %}
+    <div class="mt-8 rounded-3xl border border-ink/10 bg-gradient-to-r from-[#F6F2FF] to-brand-50 p-5 sm:p-6 flex gap-4 items-start reveal">
+        <div class="w-11 h-11 rounded-2xl bg-white grid place-items-center text-violet shrink-0 shadow-sm"><i class="fas fa-flask"></i></div>
+        <div>
+            <div class="font-extrabold">Este es un perfil de ejemplo</div>
+            <p class="text-ink-soft text-[15px] mt-0.5">Lo usamos para mostrar cómo funciona ABCPet: los datos y fotos son ilustrativos y aún no recibe reservas. <a href="/#explorar" class="font-bold text-brand hover:underline">Ver SuperAmigos</a></p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if messages %}
+    <div class="mt-6 space-y-2">{% for m in messages %}<div class="rounded-2xl bg-ink text-white px-5 py-3 font-semibold text-sm">{{ m }}</div>{% endfor %}</div>
+    {% endif %}
+
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-10 xl:gap-14 mt-10">
+
+        <!-- ============ CONTENIDO ============ -->
+        <div class="min-w-0">
+            <!-- cifras -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 reveal">
+                <div class="card p-4"><div class="text-2xl font-extrabold">{{ anos_experiencia|default:0 }}</div><div class="text-[12.5px] text-ink-mute font-semibold mt-0.5">Años de experiencia</div></div>
+                <div class="card p-4"><div class="text-2xl font-extrabold">{% if tasa_respuesta is not None %}{{ tasa_respuesta }}%{% else %}<span class="text-brand">Nuevo</span>{% endif %}</div><div class="text-[12.5px] text-ink-mute font-semibold mt-0.5">{% if tasa_respuesta is not None %}Tasa de respuesta{% else %}en ABCPet{% endif %}</div></div>
+                <div class="card p-4"><div class="text-2xl font-extrabold">{{ servicios|length }}</div><div class="text-[12.5px] text-ink-mute font-semibold mt-0.5">Servicio{{ servicios|length|pluralize }}</div></div>
+                <div class="card p-4"><div class="text-2xl font-extrabold">{{ clientes_recurrentes|default:0 }}</div><div class="text-[12.5px] text-ink-mute font-semibold mt-0.5">Clientes que repiten</div></div>
+            </div>
+
+            <!-- sobre -->
+            <section id="sobre" class="sect mt-12 reveal">
+                <h2 class="sect-t">Sobre {{ progreso.user.first_name|default:"este SuperAmigo" }}</h2>
+                <p class="text-ink-soft text-[16.5px] leading-relaxed mt-3 whitespace-pre-line">{{ info_basica.descripcion|default:"Este SuperAmigo aún no agregó una descripción." }}</p>
+                <div id="destacados" class="flex flex-wrap gap-2 mt-5"></div>
+                <p class="text-sm text-ink-mute mt-4">En ABCPet desde {{ miembro_desde|date:"F Y" }}</p>
+            </section>
+
+            <!-- servicios -->
+            <section id="servicios" class="sect mt-12 reveal">
+                <h2 class="sect-t">Servicios y tarifas</h2>
+                <p class="text-ink-soft mt-1">Elige uno para ver el total estimado.</p>
+                <div class="grid sm:grid-cols-2 gap-4 mt-5">
+                    {% for s in servicios %}
+                    <button type="button" class="serv card text-left p-5 hover:border-ink/30 {% if forloop.first %}on{% endif %}" data-tipo="{{ s.tipo }}" data-precio="{{ s.precio|floatformat:0 }}" data-unidad="{{ s.unidad }}" data-nombre="{{ s.nombre }}">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand grid place-items-center text-lg shrink-0"><i class="fas {{ s.fa }}"></i></div>
+                            <div class="text-right"><div class="text-xl font-extrabold" data-clp="{{ s.precio|floatformat:0 }}"></div><div class="text-[12.5px] text-ink-mute">{{ s.unidad }}</div></div>
+                        </div>
+                        <div class="mt-4 font-extrabold text-lg">{{ s.nombre }}</div>
+                        <div class="text-sm text-ink-mute">{{ s.descripcion|capfirst }}</div>
+                        {% if s.tipo == 'hospedaje' %}
+                        <div class="flex flex-wrap gap-1.5 mt-3 text-[12px] font-bold text-ink-soft">
+                            {% if s.acepta_gatos %}<span class="bg-black/[.04] rounded-full px-2.5 py-1"><i class="fas fa-cat"></i> Gatos</span>{% endif %}
+                            {% if s.acepta_cachorros %}<span class="bg-black/[.04] rounded-full px-2.5 py-1"><i class="fas fa-paw"></i> Cachorros</span>{% endif %}
+                            {% if s.tiene_jardin %}<span class="bg-black/[.04] rounded-full px-2.5 py-1"><i class="fas fa-tree"></i> Jardín{% if s.jardin_cercado %} cercado{% endif %}</span>{% endif %}
+                            {% if s.max_mascotas %}<span class="bg-black/[.04] rounded-full px-2.5 py-1"><i class="fas fa-layer-group"></i> Hasta {{ s.max_mascotas }}</span>{% endif %}
+                        </div>
+                        {% endif %}
+                    </button>
+                    {% empty %}
+                    <p class="text-ink-soft">Este SuperAmigo aún no publica servicios.</p>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- fotos -->
+            {% if fotos_galeria|length > 1 %}
+            <section id="fotos" class="sect mt-12 reveal">
+                <h2 class="sect-t">Fotos</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
+                    {% for f in fotos_galeria|slice:":9" %}
+                    <button type="button" class="gal relative aspect-square rounded-2xl overflow-hidden bg-black/5" data-src="{{ f.imagen.url }}"><img src="{{ f.imagen.url }}" alt="" loading="lazy" onerror="this.closest('.gal').remove()" class="w-full h-full object-cover hover:scale-105 transition duration-500"></button>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- mascotas -->
+            {% if mascotas %}
+            <section class="sect mt-12 reveal">
+                <h2 class="sect-t">Las mascotas de {{ progreso.user.first_name }}</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
+                    {% for m in mascotas %}
+                    <div class="card p-4 flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand grid place-items-center overflow-hidden shrink-0">{% if m.foto %}<img src="{{ m.foto.url }}" onerror="this.remove()" class="w-full h-full object-cover" alt="">{% endif %}<i class="fas fa-{% if m.tipo == 'gato' %}cat{% else %}dog{% endif %}"></i></div>
+                        <div class="min-w-0"><div class="font-bold truncate">{{ m.nombre }}</div><div class="text-xs text-ink-mute truncate">{{ m.get_tipo_display }}{% if m.raza %} · {{ m.raza }}{% endif %} · {{ m.edad }} año{{ m.edad|pluralize }}</div></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- disponibilidad -->
+            <section id="disponibilidad" class="sect mt-12 reveal">
+                <h2 class="sect-t">Disponibilidad</h2>
+                <p class="text-ink-soft mt-1">Los días tachados no están disponibles. Toca dos fechas para elegir tu rango.</p>
+                <div class="mt-5"><input id="cal" type="text" hidden></div>
+            </section>
+
+            <!-- referencias -->
+            {% if testimonios %}
+            <section class="sect mt-12 reveal">
+                <h2 class="sect-t">Referencias</h2>
+                <div class="grid sm:grid-cols-2 gap-4 mt-5">
+                    {% for t in testimonios %}
+                    <figure class="card p-6">
+                        <i class="fas fa-quote-left text-brand/40 text-xl"></i>
+                        <blockquote class="mt-2 text-ink-soft leading-relaxed">{{ t.testimonio }}</blockquote>
+                        <figcaption class="mt-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-ink text-white grid place-items-center font-bold text-sm">{{ t.nombre_referencia|first|upper }}</div>
+                            <div><div class="font-bold text-sm">{{ t.nombre_referencia }}</div><div class="text-xs text-ink-mute">{{ t.relacion }}{% if t.verificado %} · <span class="text-teal font-semibold">Referencia verificada</span>{% endif %}</div></div>
+                        </figcaption>
+                    </figure>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- ubicación -->
+            {% if sa %}
+            <section id="ubicacion" class="sect mt-12 reveal">
+                <h2 class="sect-t">Zona aproximada</h2>
+                <p class="text-ink-soft mt-1">Por privacidad mostramos solo el sector en {{ info_basica.comuna }}. La dirección exacta se comparte al confirmar la reserva.</p>
+                <div id="map" class="abc-map h-80 mt-5 rounded-[24px] overflow-hidden border border-black/[.06]"></div>
+            </section>
+            {% endif %}
+        </div>
+
+        <!-- ============ RESERVA (sticky) ============ -->
+        <aside class="lg:sticky lg:top-24 h-fit" aria-label="Reserva">
+            <div class="card p-6 shadow-[0_30px_70px_-40px_rgba(24,20,35,.45)]">
+                {% if servicios %}
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-3xl font-extrabold tracking-tight" id="r-precio"></span>
+                    <span class="text-ink-mute font-semibold" id="r-unidad"></span>
+                </div>
+                <div class="text-sm text-ink-mute mt-0.5" id="r-serv"></div>
+
+                <div class="mt-5 grid grid-cols-2 border border-black/15 rounded-2xl overflow-hidden">
+                    <label class="p-3 border-r border-black/15 cursor-pointer"><span class="block text-[10.5px] font-extrabold uppercase tracking-wide">Desde</span><input id="r-ini" readonly placeholder="Agrega fecha" class="w-full bg-transparent text-sm font-semibold focus:outline-none cursor-pointer"></label>
+                    <label class="p-3 cursor-pointer"><span class="block text-[10.5px] font-extrabold uppercase tracking-wide">Hasta</span><input id="r-fin" readonly placeholder="Agrega fecha" class="w-full bg-transparent text-sm font-semibold focus:outline-none cursor-pointer"></label>
+                </div>
+
+                <div id="r-total" hidden class="mt-5 space-y-2 text-[15px]">
+                    <div class="flex justify-between text-ink-soft"><span id="r-calc"></span><span id="r-sub"></span></div>
+                    <div class="flex justify-between font-extrabold text-lg pt-3 border-t border-black/[.07]"><span>Total estimado</span><span id="r-tot"></span></div>
+                </div>
+
+                {% if es_ejemplo %}
+                <button type="button" disabled class="w-full mt-6 py-4 rounded-2xl bg-black/[.06] text-ink-mute font-extrabold cursor-not-allowed">Próximamente</button>
+                <p class="text-xs text-ink-mute text-center mt-3">Perfil de ejemplo: aún no recibe reservas.</p>
+                {% else %}
+                <a id="r-go" href="{% url 'solicitar_reserva' progreso.user.id %}" class="btn-grad text-white font-extrabold w-full py-4 rounded-2xl mt-6 flex items-center justify-center gap-2 transition-all"><i class="fas fa-calendar-check"></i> Solicitar reserva</a>
+                <p class="text-xs text-ink-mute text-center mt-3">No se cobra nada hasta que {{ progreso.user.first_name }} confirme.</p>
+                {% endif %}
+                {% else %}
+                <p class="text-ink-soft">Este SuperAmigo aún no publica tarifas.</p>
+                {% endif %}
+
+                <div class="mt-5 pt-5 border-t border-black/[.07] space-y-2.5 text-sm text-ink-soft">
+                    <div class="flex items-center gap-2.5"><i class="fas fa-lock text-teal w-4"></i> Pago protegido con WebPay</div>
+                    {% if info_basica.disponible_fines_semana %}<div class="flex items-center gap-2.5"><i class="fas fa-check text-teal w-4"></i> Disponible fines de semana</div>{% endif %}
+                    {% if info_basica.disponible_festivos %}<div class="flex items-center gap-2.5"><i class="fas fa-check text-teal w-4"></i> Disponible festivos</div>{% endif %}
+                    <div class="flex items-center gap-2.5"><i class="fas fa-comments text-violet w-4"></i> Chat con tu SuperAmigo</div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ============ SIMILARES ============ -->
+    {% if similares %}
+    <section class="mt-20 reveal">
+        <div class="flex items-end justify-between gap-4">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em]">Otros SuperAmigos <span class="font-serif italic font-normal">que te pueden gustar</span></h2>
+            <a href="/#explorar" class="hidden sm:inline-flex font-bold text-brand hover:underline">Ver todos</a>
+        </div>
+        <div id="similares" class="mt-6 flex gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2 -mx-4 px-4"></div>
+    </section>
+    {% endif %}
+    <div class="h-20"></div>
+</main>
+
+<footer class="border-t border-black/[.06] py-8 text-center text-sm text-ink-mute">© 2026 ABCPet · Hecho con <i class="fas fa-heart text-brand"></i> en Chile · <i class="fas fa-lock text-teal"></i> Pagos protegidos con WebPay</footer>
+
+<!-- barra móvil de reserva -->
+<div class="lg:hidden fixed bottom-0 inset-x-0 z-[70] glass border-t border-black/[.07] px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
+    <div><div class="font-extrabold text-lg leading-tight" id="m-precio"></div><div class="text-xs text-ink-mute" id="m-serv"></div></div>
+    {% if es_ejemplo %}
+    <span class="px-6 py-3.5 rounded-2xl bg-black/[.06] text-ink-mute font-extrabold">Próximamente</span>
+    {% else %}
+    <a id="m-go" href="{% url 'solicitar_reserva' progreso.user.id %}" class="btn-grad text-white font-extrabold px-6 py-3.5 rounded-2xl">Reservar</a>
+    {% endif %}
+</div>
+
+<!-- visor de fotos -->
+<div id="lightbox" hidden class="fixed inset-0 z-[90] bg-black/90 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label="Foto">
+    <img id="lb-img" alt="" class="max-h-[88vh] max-w-full rounded-2xl">
+    <button type="button" id="lb-close" class="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/15 text-white text-xl" aria-label="Cerrar"><i class="fas fa-xmark"></i></button>
+</div>
+<div id="toast" role="status" class="fixed left-1/2 bottom-28 lg:bottom-8 z-[95] -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none bg-ink text-white text-sm font-semibold px-5 py-3 rounded-full shadow-2xl transition"></div>
+
+{{ sa|json_script:"sa-data" }}
+{{ similares|json_script:"sim-data" }}
+<script id="bloq-data" type="application/json">{{ dias_bloqueados_json|default:"[]"|safe }}</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/es.js"></script>
+<script src="{% static 'abcpet_app/js/abc-map.js' %}"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const SA=JSON.parse($('#sa-data').textContent||'null');
+const SIM=JSON.parse($('#sim-data').textContent||'[]');
+const BLOQ=JSON.parse($('#bloq-data').textContent||'[]');
+const esc=ABCMap.esc, clp=ABCMap.clp;
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const UID={{ progreso.user_id }};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity='1';t.style.transform='translate(-50%,0)';clearTimeout(t._h);t._h=setTimeout(()=>{t.style.opacity='0';t.style.transform='translate(-50%,24px)';},2800);}
+$$('[data-clp]').forEach(el=>el.textContent=clp(Number(el.dataset.clp)));
+
+/* volver */
+$('#btn-back').addEventListener('click',()=>{ if(document.referrer&&new URL(document.referrer).host===location.host) history.back(); else location.href='/#explorar'; });
+
+/* avatar: iniciales con degradado; la foto aparece solo si carga */
+const av=$('#avatar');
+av.style.background=ABCMap.grad(UID);
+av.textContent=ABCMap.iniciales(av.dataset.nombre);
+if(av.dataset.foto){ ABCMap.probarFoto(av.dataset.foto).then(ok=>{ if(ok){ av.innerHTML='<img src="'+esc(av.dataset.foto)+'" alt="Foto de '+esc(av.dataset.nombre)+'" class="w-full h-full object-cover" style="object-position:center 30%">'; } }); }
+const bf=$('#banner-fallback'); if(bf){ bf.style.background=ABCMap.grad(UID); bf.innerHTML='<i class="fas fa-paw absolute right-10 bottom-6 text-white/15 text-[180px] rotate-12"></i>'; }
+
+/* favoritos y compartir */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let favs=new Set(store.get('abc_favs',[]));
+const fb=$('#btn-fav'); const pintaFav=()=>{fb.classList.toggle('on',favs.has(UID));fb.setAttribute('aria-pressed',favs.has(UID));};pintaFav();
+fb.addEventListener('click',()=>{favs.has(UID)?favs.delete(UID):favs.add(UID);store.set('abc_favs',[...favs]);pintaFav();toast(favs.has(UID)?'Guardado en favoritos ♥':'Quitado de favoritos');});
+$('#btn-share').addEventListener('click',async()=>{const data={title:document.title,url:location.href};
+  try{ if(navigator.share){await navigator.share(data);} else {await navigator.clipboard.writeText(location.href);toast('Enlace copiado');} }catch(e){} });
+
+/* destacados */
+if(SA){const d=[];
+  if(SA.acepta_gatos)d.push(['fa-cat','Acepta gatos']);
+  if(SA.tamanos&&SA.tamanos.length){const n={pequeno:'pequeños',mediano:'medianos',grande:'grandes',gigante:'gigantes'};d.push(['fa-dog','Perros '+SA.tamanos.map(t=>n[t]).join(', ')]);}
+  if(SA.tiene_jardin)d.push(['fa-tree','Casa con jardín']);
+  if(SA.acepta_cachorros)d.push(['fa-paw','Recibe cachorros']);
+  if(SA.fines_semana)d.push(['fa-calendar-week','Fines de semana']);
+  $('#destacados').innerHTML=d.map(([i,t])=>`<span class="inline-flex items-center gap-2 bg-black/[.04] rounded-full px-3.5 py-2 text-[13.5px] font-bold"><i class="fas ${i} text-brand"></i> ${esc(t)}</span>`).join('');}
+
+/* reserva: servicio + fechas + total estimado */
+const servs=$$('.serv'); let sel=servs[0]||null, rango=[];
+const POR_NOCHE=['hospedaje','cuidado_casa'], POR_DIA=['guarderia'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=d=>d.toLocaleDateString('es-CL',{day:'numeric',month:'short'});
+function pintarReserva(){
+  if(!sel)return;
+  const p=Number(sel.dataset.precio), u=sel.dataset.unidad, t=sel.dataset.tipo;
+  $('#r-precio').textContent=clp(p); $('#r-unidad').textContent=u; $('#r-serv').textContent=sel.dataset.nombre;
+  $('#m-precio').innerHTML=clp(p)+' <span class="text-xs font-semibold text-ink-mute">'+esc(u)+'</span>'; $('#m-serv').textContent=sel.dataset.nombre;
+  $('#r-ini').value=rango[0]?fmt(rango[0]):''; $('#r-fin').value=rango[1]?fmt(rango[1]):'';
+  let n=0, lbl='';
+  if(rango.length===2){const dias=Math.round((rango[1]-rango[0])/864e5);
+    if(POR_NOCHE.includes(t)){n=Math.max(dias,1);lbl=`${clp(p)} × ${n} noche${n>1?'s':''}`;}
+    else if(POR_DIA.includes(t)){n=dias+1;lbl=`${clp(p)} × ${n} día${n>1?'s':''}`;}
+    else{n=dias+1;lbl=`${clp(p)} × ${n} día${n>1?'s':''} (1 por día)`;}}
+  $('#r-total').hidden=!n; if(n){$('#r-calc').textContent=lbl;$('#r-sub').textContent=clp(p*n);$('#r-tot').textContent=clp(p*n);}
+  const q=new URLSearchParams({servicio:t}); if(rango.length===2){q.set('fecha_inicio',iso(rango[0]));q.set('fecha_fin',iso(rango[1]));}
+  ['#r-go','#m-go'].forEach(s=>{const a=$(s); if(a) a.href=a.href.split('?')[0]+'?'+q.toString();});
+}
+servs.forEach(b=>b.addEventListener('click',()=>{servs.forEach(x=>x.classList.toggle('on',x===b));sel=b;pintarReserva();if(innerWidth<1024)toast(b.dataset.nombre+' seleccionado');}));
+const loc=(window.flatpickr&&flatpickr.l10ns&&flatpickr.l10ns.es)?'es':'default';
+let fpInline=null, fpPop=null;
+function setRango(d,origen){rango=d.length===2?d:(d.length===1?[d[0]]:[]);
+  if(origen!=='inline'&&fpInline)fpInline.setDate(d,false); if(origen!=='pop'&&fpPop)fpPop.setDate(d,false); pintarReserva();}
+if(window.flatpickr){
+  const base={mode:'range',minDate:'today',disable:BLOQ,locale:loc,dateFormat:'Y-m-d'};
+  fpInline=flatpickr('#cal',Object.assign({},base,{inline:true,showMonths:innerWidth>=768?2:1,onChange:d=>setRango(d,'inline')}));
+  if($('#r-ini')){fpPop=flatpickr('#r-ini',Object.assign({},base,{showMonths:1,positionElement:$('#r-ini').closest('.grid'),onChange:d=>setRango(d,'pop'),onClose:()=>pintarReserva()}));
+    $('#r-fin').addEventListener('click',()=>fpPop.open());}
+}
+pintarReserva();
+
+/* galería */
+$$('.gal').forEach(g=>g.addEventListener('click',()=>{$('#lb-img').src=g.dataset.src;$('#lightbox').hidden=false;}));
+$('#lb-close').addEventListener('click',()=>$('#lightbox').hidden=true);
+$('#lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox')$('#lightbox').hidden=true;});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#lightbox').hidden=true;});
+
+/* mapa de zona aproximada (sin marcador exacto) */
+if(SA&&window.L&&$('#map')){
+  const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();
+    const map=L.map('map',{scrollWheelZoom:false,zoomControl:true,attributionControl:true}).setView([SA.latitude,SA.longitude],14);
+    ABCMap.capaBase(map);
+    L.circle([SA.latitude,SA.longitude],{radius:650,color:'#FF385C',weight:2,dashArray:'6 7',fillColor:'#FF385C',fillOpacity:.12}).addTo(map);
+    L.marker([SA.latitude,SA.longitude],{interactive:false,icon:L.divIcon({className:'abc-pin-wrap',iconSize:null,html:'<div class="abc-pin is-on"><span class="ini" style="background:'+ABCMap.grad(UID)+';color:#fff">'+esc(ABCMap.iniciales(SA.nombre))+'</span><b>Zona de '+esc(SA.nombre_corto)+'</b></div>'})}).addTo(map);
+  },{rootMargin:'300px'}); io.observe($('#map'));
+}
+
+/* similares */
+if(SIM.length){
+  ABCMap.probarTodas(SIM).then(()=>{
+  $('#similares').innerHTML=SIM.map(h=>{const p=ABCMap.precioDe(h,'');const f=ABCMap.fotoValida(h);
+    const img=f?`<img src="${esc(f)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" style="object-position:center 28%">`
+      :(h.portada_url?`<img src="${esc(h.portada_url)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 grid place-items-center"><span class="w-16 h-16 rounded-full border-4 border-white grid place-items-center text-white font-extrabold text-xl" style="background:${ABCMap.grad(h.user_id)}">${esc(ABCMap.iniciales(h.nombre))}</span></div>`
+      :`<div class="absolute inset-0 grid place-items-center text-white text-3xl font-extrabold" style="background:${ABCMap.grad(h.user_id)}">${esc(ABCMap.iniciales(h.nombre))}</div>`);
+    return `<a href="/host/${h.user_id}/" class="snap-start shrink-0 w-[250px] group">
+      <div class="relative aspect-[4/3.4] rounded-[22px] overflow-hidden bg-black/5">${img}
+        ${h.es_ejemplo?'<span class="absolute left-3 top-3 bg-ink/80 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full">Perfil de ejemplo</span>':'<span class="absolute left-3 top-3 bg-white/90 text-[11px] font-extrabold px-2.5 py-1 rounded-full"><i class="fas fa-shield-heart text-brand"></i> Verificado</span>'}</div>
+      <div class="mt-3 font-extrabold truncate group-hover:text-brand transition">${esc(h.nombre)}</div>
+      <div class="text-sm text-ink-mute truncate">${esc(h.comuna)}${h.anos_experiencia?' · '+esc(h.anos_experiencia)+' años':''}</div>
+      ${p?`<div class="mt-1 font-extrabold">${clp(p.precio)} <span class="text-[12.5px] text-ink-mute font-semibold">/ ${esc(p.unidad)}</span></div>`:''}</a>`;}).join('');});
+}
+
+/* navbar + reveal */
+const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('shadow-[0_10px_30px_-18px_rgba(24,20,35,.35)]',scrollY>8),{passive:true});
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}}),{threshold:.08});
+$$('.reveal').forEach(el=>ro.observe(el));
+})();
+</script>
 </body>
 </html>

@@ -101,7 +101,7 @@
         esc(iniciales(h.nombre)) + '</span></div>';
     var chips = (h.servicios || []).slice(0, 3).map(function (s) { return '<span>' + esc(s.nombre) + '</span>'; }).join('');
     return '<div class="abc-pop">' +
-      '<div class="ph">' + foto + '<span class="badge">✓ Verificado</span></div>' +
+      '<div class="ph">' + foto + (h.es_ejemplo ? '<span class="badge" style="background:rgba(24,20,35,.82);color:#fff">Perfil de ejemplo</span>' : '<span class="badge">✓ Verificado</span>') + '</div>' +
       '<div class="bd">' +
       '<div class="nm"><span>' + esc(h.nombre) + '</span></div>' +
       '<div class="sub">📍 ' + esc(h.comuna) + (h.anos_experiencia ? ' · ' + esc(h.anos_experiencia) + ' años de experiencia' : '') + '</div>' +
@@ -283,5 +283,5 @@
   }
 
   w.ABCMap = { create: create, clp: clp, esc: esc, distanciaKm: distanciaKm, precioDe: precioDe, COMUNAS: COMUNAS,
-    iniciales: iniciales, grad: grad, probarTodas: probarTodas, fotoValida: fotoValida };
+    iniciales: iniciales, grad: grad, probarTodas: probarTodas, fotoValida: fotoValida, capaBase: capaBase, probarFoto: probarFoto };
 })(window);

@@ -34,7 +34,15 @@ urlpatterns = [
 ] 
 
 # 📁 CONFIGURACIÓN DE ARCHIVOS ESTÁTICOS Y MEDIA
-if settings.DEBUG:
+if getattr(settings, 'MEDIA_EN_KILBY', False):
+    # Archivos subidos guardados en la base de Kilby: fotos públicas con caché,
+    # documentos privados solo para quien los subió o el staff.
+    from django.urls import re_path
+    from abcpet_app.archivos.views import servir_media
+    urlpatterns.insert(0, re_path(r'^media/(?P<nombre>.+)$', servir_media, name='media_kilby'))
+    if settings.DEBUG:
+        urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+elif settings.DEBUG:
     # En desarrollo: Django sirve archivos directamente
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

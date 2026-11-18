@@ -69,6 +69,13 @@ def construir_superamigos(comuna='', servicio='', precio_min='', precio_max=''):
     for f in hm.FotoGaleriaHost.objects.filter(user_id__in=ids).order_by('-es_foto_principal', 'orden', '-fecha_subida'):
         fotos.setdefault(f.user_id, []).append(f)
 
+    extras = {}
+    try:
+        from abcpet_app.archivos.models import PerfilPublicoExtra
+        extras = {e.user_id: e for e in PerfilPublicoExtra.objects.filter(user_id__in=ids)}
+    except Exception:  # la app de archivos aún sin migrar
+        extras = {}
+
     configs = {}
     for tipo, _n, _i, _flag, modelo, _campo, _u in SERVICIOS:
         configs[tipo] = {c.user_id: c for c in getattr(hm, modelo).objects.filter(user_id__in=ids)}
@@ -135,6 +142,9 @@ def construir_superamigos(comuna='', servicio='', precio_min='', precio_max=''):
             'tiene_jardin': bool(hosp and hosp.tiene_jardin_patio),
             'tamanos': sorted(tamanos, key=['pequeno', 'mediano', 'grande', 'gigante'].index),
             'fines_semana': info.disponible_fines_semana,
+            'es_ejemplo': bool(extras.get(p.user_id) and extras[p.user_id].es_ejemplo),
+            'portada_url': (extras[p.user_id].portada.url
+                            if extras.get(p.user_id) and extras[p.user_id].portada else None),
         })
     return resultados
 
@@ -149,6 +159,8 @@ def estadisticas(superamigos):
     precios = [h['precio_desde'] for h in superamigos if h['precio_desde']]
     return {
         'total': len(superamigos),
+        'verificados': sum(1 for h in superamigos if not h.get('es_ejemplo')),
+        'ejemplos': sum(1 for h in superamigos if h.get('es_ejemplo')),
         'comunas': sorted(comunas.items(), key=lambda kv: (-kv[1], kv[0])),
         'total_comunas': len(comunas),
         'servicios': servicios,
