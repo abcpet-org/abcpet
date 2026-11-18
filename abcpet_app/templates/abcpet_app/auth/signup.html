@@ -1,0 +1,74 @@
+{% extends 'abcpet_app/auth/base_auth.html' %}
+{% block title %}Crea tu cuenta{% endblock %}
+{% block foto %}photo-1548199973-03cce0bbc87b{% endblock %}
+{% block lema %}Únete y encuentra a tu <span class="font-serif italic">SuperAmigo.</span>{% endblock %}
+{% block arriba %}¿Ya tienes cuenta? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="font-bold text-brand hover:underline">Inicia sesión</a>{% endblock %}
+{% block contenido %}
+<div class="flex items-center gap-3 text-[13px] font-bold text-ink-mute">
+    <span class="flex items-center gap-2"><span class="w-6 h-6 rounded-full btn-grad text-white grid place-items-center text-[11px]">1</span> Tus datos</span>
+    <span class="h-px flex-1 bg-black/10"></span>
+    <span class="flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-black/[.06] grid place-items-center text-[11px]">2</span> Verificación</span>
+</div>
+<h1 class="mt-6 text-[2rem] sm:text-4xl font-extrabold tracking-[-0.03em]">Crea tu cuenta</h1>
+<p class="mt-2 text-ink-soft text-[16px]">Te toma menos de un minuto. Es gratis.</p>
+
+{% if error %}
+<div class="mt-6 flex gap-3 items-start rounded-2xl bg-brand-50 text-brand-dark px-4 py-3 text-[14.5px] font-semibold" role="alert"><i class="fas fa-circle-exclamation mt-0.5"></i><span>{{ error }}</span></div>
+{% endif %}
+
+<form method="post" action="{% url 'signup' %}" class="mt-7 space-y-5" data-cargando="Creando tu cuenta…" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="grid grid-cols-2 gap-3">
+        <div>
+            <label for="first_name" class="etiqueta">Nombre</label>
+            <input id="first_name" name="first_name" autocomplete="given-name" required maxlength="60" value="{{ datos.first_name }}" placeholder="Camila" class="campo {% if errores.first_name %}error{% endif %}" autofocus>
+            {% if errores.first_name %}<p class="msg-error"><i class="fas fa-circle-exclamation mt-0.5"></i>{{ errores.first_name }}</p>{% endif %}
+        </div>
+        <div>
+            <label for="last_name" class="etiqueta">Apellido</label>
+            <input id="last_name" name="last_name" autocomplete="family-name" required maxlength="60" value="{{ datos.last_name }}" placeholder="Pérez" class="campo {% if errores.last_name %}error{% endif %}">
+            {% if errores.last_name %}<p class="msg-error"><i class="fas fa-circle-exclamation mt-0.5"></i>{{ errores.last_name }}</p>{% endif %}
+        </div>
+    </div>
+    <div>
+        <label for="email" class="etiqueta">Correo electrónico</label>
+        <div class="relative">
+            <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute"></i>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required value="{{ datos.email }}" placeholder="tu@correo.cl" class="campo con-icono {% if errores.email %}error{% endif %}">
+        </div>
+        {% if errores.email %}<p class="msg-error"><i class="fas fa-circle-exclamation mt-0.5"></i><span>{{ errores.email }}{% if cuenta_existe %} <a href="{% url 'login' %}?email={{ datos.email|urlencode }}" class="underline">Inicia sesión</a> o <a href="{% url 'send_reset_code' %}" class="underline">recupera tu contraseña</a>.{% endif %}</span></p>{% else %}<p class="text-[12.5px] text-ink-mute mt-1.5">Te enviaremos un código para confirmarlo.</p>{% endif %}
+    </div>
+    <div>
+        <label for="password" class="etiqueta">Contraseña</label>
+        <div class="relative">
+            <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute"></i>
+            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Mínimo 8 caracteres" class="campo con-icono pr-12 {% if errores.password %}error{% endif %}">
+            <button type="button" data-ojo="password" aria-label="Mostrar contraseña" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl text-ink-mute hover:text-ink hover:bg-black/5"><i class="fas fa-eye"></i></button>
+        </div>
+        <div class="mt-2.5 flex gap-1.5" aria-hidden="true">{% for i in "1234" %}<span class="fuerza h-1.5 flex-1 rounded-full bg-black/[.08] transition-colors"></span>{% endfor %}</div>
+        {% if errores.password %}<p class="msg-error"><i class="fas fa-circle-exclamation mt-0.5"></i>{{ errores.password }}</p>{% else %}<p id="fuerza-txt" class="text-[12.5px] text-ink-mute mt-1.5">Usa 8 o más caracteres. Mezcla letras y números.</p>{% endif %}
+    </div>
+    <label class="flex items-start gap-3 text-[14px] text-ink-soft cursor-pointer select-none">
+        <input type="checkbox" name="acepta_terminos" value="1" required class="mt-0.5 w-5 h-5 rounded-md accent-[#FF385C]" {% if request.POST.acepta_terminos %}checked{% endif %}>
+        <span>Acepto los <a href="#" class="font-bold text-ink underline">términos y condiciones</a> y la <a href="#" class="font-bold text-ink underline">política de privacidad</a>.</span>
+    </label>
+    {% if errores.terminos %}<p class="msg-error -mt-3"><i class="fas fa-circle-exclamation mt-0.5"></i>{{ errores.terminos }}</p>{% endif %}
+    <button type="submit" class="btn-grad w-full h-[54px] rounded-2xl text-white font-extrabold text-[16px] flex items-center justify-center gap-2 transition">Crear cuenta <i class="fas fa-arrow-right text-sm"></i></button>
+</form>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function(){
+  const p=document.getElementById('password'), barras=document.querySelectorAll('.fuerza'), txt=document.getElementById('fuerza-txt');
+  const COL=['#E11D48','#FF8A3D','#FFB400','#00A699'], TXT=['Muy débil','Mejorable','Buena','Excelente'];
+  p.addEventListener('input',()=>{
+    const v=p.value; let s=0;
+    if(v.length>=8)s++; if(v.length>=12)s++; if(/[a-z]/.test(v)&&/[A-Z]/.test(v))s++; if(/\d/.test(v)&&/[^A-Za-z0-9]/.test(v))s++; if(/^\d+$/.test(v))s=Math.min(s,1);
+    const n=v?Math.max(1,s):0;
+    barras.forEach((b,i)=>b.style.background=i<n?COL[n-1]:'');
+    if(txt) txt.textContent=v?('Seguridad: '+TXT[n-1]):'Usa 8 o más caracteres. Mezcla letras y números.';
+  });
+})();
+</script>
+{% endblock %}

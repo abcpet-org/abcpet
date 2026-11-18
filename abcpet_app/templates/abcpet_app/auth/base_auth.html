@@ -1,0 +1,97 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}ABCPet{% endblock %} · ABCPet</title>
+    <meta name="theme-color" content="#FF385C">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',light:'#FF6B82',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699',amber:'#FFB400',violet:'#7C3AED'},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <style>
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+        .font-serif{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400}
+        body{color:#181423;-webkit-font-smoothing:antialiased;background:#fff}
+        [hidden]{display:none!important}
+        ::selection{background:#FF385C;color:#fff}
+        .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}
+        .btn-grad:hover{filter:brightness(1.06);box-shadow:0 14px 34px -12px rgba(225,29,72,.6)}
+        .btn-grad:disabled{filter:grayscale(.3) brightness(.95);cursor:wait}
+        .campo{display:block;width:100%;height:54px;border:1.5px solid #E6E3EA;border-radius:16px;padding:0 16px;font-size:16px;font-weight:500;color:#181423;background:#fff;transition:border-color .15s,box-shadow .15s}
+        .campo:focus{outline:none;border-color:#FF385C;box-shadow:0 0 0 4px rgba(255,56,92,.12)}
+        .campo.con-icono{padding-left:46px}
+        .campo.error{border-color:#E11D48;background:#FFF8F9}
+        .campo::placeholder{color:#A9A4B3;font-weight:500}
+        .etiqueta{display:block;font-size:13.5px;font-weight:700;margin-bottom:7px}
+        .msg-error{color:#E11D48;font-size:13px;font-weight:600;margin-top:6px;display:flex;gap:6px;align-items:flex-start}
+        .aurora{position:absolute;inset:0;background:radial-gradient(60% 50% at 20% 10%,rgba(255,56,92,.35),transparent 60%),radial-gradient(50% 50% at 90% 90%,rgba(124,58,237,.35),transparent 60%)}
+        @keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+        .entrar{animation:subir .6s cubic-bezier(.2,.8,.2,1) both}
+        @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen">
+<div class="min-h-screen grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <!-- panel de marca -->
+    <aside class="hidden lg:block relative overflow-hidden bg-ink text-white">
+        <img src="https://images.unsplash.com/{% block foto %}photo-1543466835-00a7907e9de1{% endblock %}?auto=format&fit=crop&w=1400&q=72" alt="" class="absolute inset-0 w-full h-full object-cover opacity-70">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/30"></div>
+        <div class="aurora"></div>
+        <div class="relative h-full flex flex-col justify-between p-12 xl:p-16">
+            <a href="/" aria-label="ABCPet inicio"><img src="{% static 'abcpet_app/images/logo_white.png' %}" onerror="this.src='{% static 'abcpet_app/images/logo.png' %}'" alt="ABCPet" class="h-9"></a>
+            <div class="max-w-md">
+                <h2 class="text-4xl xl:text-5xl font-extrabold tracking-[-0.03em] leading-[1.05]">{% block lema %}Cuidado de mascotas, <span class="font-serif italic">como en casa.</span>{% endblock %}</h2>
+                <ul class="mt-8 space-y-4 text-[15.5px] text-white/85">
+                    <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 grid place-items-center"><i class="fas fa-shield-heart"></i></span> SuperAmigos con identidad verificada</li>
+                    <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 grid place-items-center"><i class="fas fa-lock"></i></span> Pagos protegidos con WebPay</li>
+                    <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 grid place-items-center"><i class="fas fa-comments"></i></span> Chat directo con tu SuperAmigo</li>
+                </ul>
+            </div>
+            <p class="text-sm text-white/50">© 2026 ABCPet · Hecho con <i class="fas fa-heart text-brand"></i> en Chile</p>
+        </div>
+    </aside>
+
+    <!-- formulario -->
+    <main class="flex flex-col min-h-screen">
+        <header class="flex items-center justify-between px-5 sm:px-10 h-16 lg:h-20">
+            <a href="/" class="lg:hidden" aria-label="ABCPet inicio"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
+            <a href="/" class="hidden lg:inline-flex items-center gap-2 text-sm font-semibold text-ink-mute hover:text-ink transition"><i class="fas fa-arrow-left text-xs"></i> Volver al inicio</a>
+            <div class="text-sm text-ink-soft">{% block arriba %}{% endblock %}</div>
+        </header>
+        <div class="flex-1 flex items-center justify-center px-5 sm:px-10 pb-12">
+            <div class="w-full max-w-[440px] entrar">
+                {% if messages %}
+                <div class="mb-6 space-y-2">
+                    {% for m in messages %}
+                    <div class="flex gap-3 items-start rounded-2xl px-4 py-3 text-[14.5px] font-semibold {% if m.tags == 'error' %}bg-brand-50 text-brand-dark{% elif m.tags == 'success' %}bg-[#E8F7F5] text-[#00786E]{% else %}bg-[#F3EEFF] text-violet{% endif %}" role="status">
+                        <i class="fas {% if m.tags == 'error' %}fa-circle-exclamation{% elif m.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %} mt-0.5"></i><span>{{ m }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% block contenido %}{% endblock %}
+            </div>
+        </div>
+    </main>
+</div>
+<script>
+// Mostrar / ocultar contraseña
+document.querySelectorAll('[data-ojo]').forEach(b=>b.addEventListener('click',()=>{
+  const i=document.getElementById(b.dataset.ojo); const ver=i.type==='password'; i.type=ver?'text':'password';
+  b.querySelector('i').className='fas '+(ver?'fa-eye-slash':'fa-eye'); b.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña');
+}));
+// Estado de carga al enviar
+document.querySelectorAll('form[data-cargando]').forEach(f=>f.addEventListener('submit',()=>{
+  const b=f.querySelector('button[type=submit]'); if(!b)return; b.disabled=true; b.dataset.txt=b.innerHTML;
+  b.innerHTML='<i class="fas fa-circle-notch fa-spin"></i> '+(f.dataset.cargando||'Un momento…');
+  setTimeout(()=>{b.disabled=false;b.innerHTML=b.dataset.txt;},12000);
+}));
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -161,8 +161,14 @@
                 <a href="{% url 'host_registration:centro_progreso' %}" class="hidden md:inline-flex items-center gap-2 text-[14.5px] font-bold text-ink hover:bg-brand-50 px-3.5 py-2.5 rounded-full transition-colors">
                     <i class="fas fa-heart text-brand"></i> Ofrece tu servicio
                 </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 h-11 pl-1.5 pr-4 rounded-full bg-white border border-black/10 hover:border-ink/30 transition font-bold text-[14.5px]">
+                    <span class="w-8 h-8 rounded-full bg-ink text-white grid place-items-center text-[12px] font-extrabold">{{ user.first_name|first|upper|default:"U" }}</span> Mi panel
+                </a>
+                {% else %}
                 <a href="{% url 'login' %}" class="hidden sm:inline-flex text-[14.5px] font-semibold text-ink-soft hover:text-brand px-3 py-2.5 transition-colors">Ingresar</a>
                 <a href="{% url 'signup' %}" class="btn-grad text-white text-[14.5px] font-bold px-5 py-2.5 rounded-full transition-all shadow-lg shadow-brand/25">Crear cuenta</a>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -558,7 +564,7 @@
         <button type="button" data-open-map class="flex flex-col items-center gap-1 pb-2.5"><i class="fas fa-map text-[18px]"></i>Mapa</button>
         <button type="button" id="nav-ai" class="flex flex-col items-center gap-1 pb-2" aria-label="Buscar con IA"><span class="-mt-7 w-14 h-14 rounded-2xl ai-grad text-white grid place-items-center text-xl shadow-xl shadow-brand/40"><i class="fas fa-wand-magic-sparkles"></i></span><span class="text-ink">IA</span></button>
         <button type="button" id="nav-fav" class="flex flex-col items-center gap-1 pb-2.5"><i class="far fa-heart text-[18px]"></i>Favoritos</button>
-        <a href="{% url 'login' %}" class="flex flex-col items-center gap-1 pb-2.5"><i class="far fa-circle-user text-[18px]"></i>Ingresar</a>
+        {% if user.is_authenticated %}<a href="{% url 'dashboard' %}" class="flex flex-col items-center gap-1 pb-2.5"><i class="far fa-circle-user text-[18px]"></i>Mi panel</a>{% else %}<a href="{% url 'login' %}" class="flex flex-col items-center gap-1 pb-2.5"><i class="far fa-circle-user text-[18px]"></i>Ingresar</a>{% endif %}
     </div>
 </nav>
 
@@ -897,6 +903,9 @@ const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)retur
 $$('[data-count]').forEach(el=>cio.observe(el));
 
 buildCats();render();observeReveal();
+(function(){const u=new URLSearchParams(location.search), qq=(u.get('q')||'').trim();
+  if(qq){ q.value=qq.slice(0,300); ph.textContent=''; q.dispatchEvent(new Event('input')); setTimeout(()=>$('#ai-form').requestSubmit(),350); history.replaceState(null,'',location.pathname); }
+  else if(u.get('ia')){ setTimeout(()=>q.focus(),300); history.replaceState(null,'',location.pathname); } })();
 ABCMap.probarTodas(SA).then(()=>{if(SA.some(h=>ABCMap.fotoValida(h))){render(false);avatares();}});
 })();
 </script>

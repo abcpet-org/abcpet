@@ -1,0 +1,43 @@
+{% extends 'abcpet_app/auth/base_auth.html' %}
+{% block title %}Inicia sesión{% endblock %}
+{% block arriba %}¿Nuevo en ABCPet? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="font-bold text-brand hover:underline">Crea tu cuenta</a>{% endblock %}
+{% block contenido %}
+<h1 class="text-[2rem] sm:text-4xl font-extrabold tracking-[-0.03em]">Hola de nuevo <span class="inline-block origin-[70%_70%] hover:rotate-12 transition">👋</span></h1>
+<p class="mt-2 text-ink-soft text-[16px]">Ingresa para ver tus reservas y a tus mascotas.</p>
+
+{% if error %}
+<div class="mt-6 flex gap-3 items-start rounded-2xl bg-brand-50 text-brand-dark px-4 py-3 text-[14.5px] font-semibold" role="alert"><i class="fas fa-circle-exclamation mt-0.5"></i><span>{{ error }}</span></div>
+{% endif %}
+
+<form method="post" action="{% url 'login' %}" class="mt-7 space-y-5" data-cargando="Ingresando…" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div>
+        <label for="email" class="etiqueta">Correo electrónico</label>
+        <div class="relative">
+            <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute"></i>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required value="{{ email }}" placeholder="tu@correo.cl" class="campo con-icono {% if error %}error{% endif %}" {% if not email %}autofocus{% endif %}>
+        </div>
+    </div>
+    <div>
+        <div class="flex items-center justify-between">
+            <label for="password" class="etiqueta">Contraseña</label>
+            <a href="{% url 'send_reset_code' %}" class="text-[13.5px] font-bold text-brand hover:underline mb-[7px]">¿La olvidaste?</a>
+        </div>
+        <div class="relative">
+            <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute"></i>
+            <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña" class="campo con-icono pr-12 {% if error %}error{% endif %}" {% if email %}autofocus{% endif %}>
+            <button type="button" data-ojo="password" aria-label="Mostrar contraseña" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl text-ink-mute hover:text-ink hover:bg-black/5"><i class="fas fa-eye"></i></button>
+        </div>
+    </div>
+    <label class="flex items-center gap-3 text-[14.5px] font-semibold text-ink-soft cursor-pointer select-none">
+        <input type="checkbox" name="remember_me" value="1" checked class="w-5 h-5 rounded-md accent-[#FF385C]"> Mantener mi sesión iniciada
+    </label>
+    <button type="submit" class="btn-grad w-full h-[54px] rounded-2xl text-white font-extrabold text-[16px] flex items-center justify-center gap-2 transition">Iniciar sesión <i class="fas fa-arrow-right text-sm"></i></button>
+</form>
+
+<div class="mt-8 rounded-2xl border border-black/[.07] p-5 flex items-center gap-4">
+    <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand grid place-items-center shrink-0"><i class="fas fa-paw"></i></div>
+    <div class="text-[14.5px]"><div class="font-bold">¿Primera vez en ABCPet?</div><a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="font-bold text-brand hover:underline">Crea tu cuenta gratis <i class="fas fa-arrow-right text-xs"></i></a></div>
+</div>
+{% endblock %}

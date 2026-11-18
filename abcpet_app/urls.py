@@ -6,6 +6,8 @@ from django.contrib.auth import views as auth_views
 from . import views
 from . import admin_panel
 from .ai_search import ai_search_view
+from . import auth_views as auth_views_abc
+from . import app_views as app_views_abc
 from .views import (
     # Vistas de autenticación y perfil
     signup, login_view, logout_view, CustomLoginView,
@@ -56,17 +58,18 @@ urlpatterns = [
     path('api/ai-search/', ai_search_view, name='ai_search'),
 
     # Autenticación y registro
-    path('signup/', signup, name='signup'),
-    path('login/', login_view, name='login'),
+    path('signup/', auth_views_abc.signup_view, name='signup'),
+    path('login/', auth_views_abc.login_view, name='login'),
     path('logout/', logout_view, name='logout'),
     
     # Flujo de registro paso a paso
-    path('login/step1/', views.login_step1, name='login_step1'),
-    path('login/step2/', views.login_step2, name='login_step2'),
-    path('login/step3/', login_step3, name='login_step3'),
-    path('login/step4/', login_step4, name='login_step4'),
-    path('login/step5/', login_step5, name='login_step5'),
-    path('resend-otp/', views.resend_otp, name='resend_otp'),
+    # Registro en 2 pasos: /signup/ y verificación (las rutas antiguas redirigen)
+    path('login/step1/', auth_views_abc.a_registro, name='login_step1'),
+    path('login/step2/', auth_views_abc.a_registro, name='login_step2'),
+    path('login/step3/', auth_views_abc.a_registro, name='login_step3'),
+    path('login/step4/', auth_views_abc.a_registro, name='login_step4'),
+    path('login/step5/', auth_views_abc.verificar_cuenta, name='login_step5'),
+    path('resend-otp/', auth_views_abc.reenviar_codigo, name='resend_otp'),
     
     # Confirmación de correo electrónico
     path('resend_confirmation_email/', views.resend_confirmation_email, name='resend_confirmation_email'),
@@ -75,7 +78,7 @@ urlpatterns = [
     path('confirm-email/<str:token>/', views.confirm_email, name='confirm_email'),
     
     # Dashboard y perfil de usuario
-    path('dashboard/', dashboard, name='dashboard'),
+    path('dashboard/', app_views_abc.dashboard, name='dashboard'),
     # Ruta de desarrollo para mostrar el modal de bienvenida (solo en DEBUG)
     path('dev/show_welcome/', views.dev_show_welcome, name='dev_show_welcome'),
     path('dashboard/billing/', billing_dashboard, name='billing'),
@@ -89,15 +92,22 @@ urlpatterns = [
     path('privacy_settings/', privacy_settings, name='privacy_settings'),
     
     # Gestión de mascotas
-    path('crear_mascota/', crear_mascota, name='crear_mascota'),
-    path('detalle_mascota/<int:mascota_id>/', detalle_mascota, name='detalle_mascota'),
-    path('detalle_mascota/', MascotaDetailView.as_view(), name='detalle_mascota'),
-    path('editar_mascota/', views.editar_mascota, name='editar_mascota'),
+    # Mascotas (rediseño). Las rutas antiguas redirigen a las nuevas.
+    path('dashboard/mascotas/', app_views_abc.mis_mascotas, name='mis_mascotas'),
+    path('dashboard/mascotas/nueva/', app_views_abc.mascota_crear, name='mascota_crear'),
+    path('dashboard/mascotas/<int:mascota_id>/', app_views_abc.mascota_detalle, name='mascota_detalle'),
+    path('dashboard/mascotas/<int:mascota_id>/editar/', app_views_abc.mascota_editar, name='mascota_editar'),
+    path('dashboard/mascotas/<int:mascota_id>/eliminar/', app_views_abc.mascota_eliminar, name='mascota_eliminar'),
+    path('dashboard/mascotas/fotos/<int:foto_id>/eliminar/', app_views_abc.mascota_foto_eliminar, name='mascota_foto_eliminar'),
+    path('crear_mascota/', app_views_abc.mascota_crear, name='crear_mascota'),
+    path('detalle_mascota/<int:mascota_id>/', app_views_abc.legado_detalle, name='detalle_mascota'),
+    path('detalle_mascota/', app_views_abc.legado_detalle, name='detalle_mascota'),
+    path('editar_mascota/', app_views_abc.legado_editar, name='editar_mascota'),
     path('detalle_mascota_edit/', views.detalle_mascota_edit, name='detalle_mascota_edit'),
     path('obtener_razas/', obtener_razas, name='obtener_razas'),
-    path('dashboard/mascota-dashboard/<int:mascota_id>/<str:nombre_mascota>/', views.mascota_dashboard, name='mascota_dashboard'),
+    path('dashboard/mascota-dashboard/<int:mascota_id>/<path:nombre_mascota>/', app_views_abc.legado_detalle, name='mascota_dashboard'),
     # URL alternativa más simple solo con ID
-    path('dashboard/mascota/<int:mascota_id>/', views.mascota_dashboard_simple, name='mascota_dashboard_simple'),
+    path('dashboard/mascota/<int:mascota_id>/', app_views_abc.legado_detalle, name='mascota_dashboard_simple'),
     
     # API y endpoints
     path('api/', include(router.urls)),

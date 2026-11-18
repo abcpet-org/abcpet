@@ -219,63 +219,15 @@ def signup(request):
     
 
 def index(request):
-    # Si el usuario está autenticado, mostrar el dashboard completo
-    if request.user.is_authenticated:
-        # Obtener las mascotas del usuario actual
-        mascotas = Mascota.objects.filter(user=request.user)
-        
-        # Contar elementos relevantes para mostrar en el dashboard
-        mascotas_count = mascotas.count()
-        
-        # Obtener las reservas activas del usuario
-        from abcpet_app.host_registration.models import SolicitudReserva
-        try:
-            reservas_count = SolicitudReserva.objects.filter(
-                cliente=request.user,
-                estado__in=['pendiente', 'confirmada_host', 'aceptada']
-            ).count()
-        except Exception as e:
-            print(f"Error obteniendo reservas: {e}")
-            reservas_count = 0
-        
-        # Calcular calificación promedio (si tienes un modelo para esto)
-        calificacion_promedio = 0.0  # Por defecto sin calificaciones
-        
-        # Calcular total pagado en reservas
-        from django.db.models import Sum
-        try:
-            total_pagado = SolicitudReserva.objects.filter(
-                cliente=request.user,
-                estado='aceptada',
-                transbank_transaction_id__isnull=False
-            ).aggregate(total=Sum('precio_total'))['total'] or 0
-        except Exception as e:
-            print(f"Error calculando total pagado: {e}")
-            total_pagado = 0
-        
-        context = {
-            'mascotas': mascotas,
-            'mascotas_count': mascotas_count,
-            'reservas_count': reservas_count,
-            'calificacion_promedio': calificacion_promedio,
-            'total_pagado': total_pagado,
-            'actividad_reciente': [],  # Lista vacía por defecto
-            'proximas_reservas': [],   # Lista vacía por defecto
-            'notifications_count': 0,  # Por defecto sin notificaciones
-            'mensajes_count': 0,       # Por defecto sin mensajes
-        }
-        
-        # Usar el template del dashboard para usuarios autenticados
-        return render(request, 'abcpet_app/dashboard.html', context)
-    else:
-        # Para usuarios no autenticados, mostrar página pública con SuperAmigos reales
-        from .home_data import construir_superamigos, estadisticas
-        superamigos = construir_superamigos()
-        context = {
-            'superamigos': superamigos,
-            'stats': estadisticas(superamigos),
-        }
-        return render(request, 'abcpet_app/index_public.html', context)
+    """Home público con SuperAmigos reales, para todos (con sesión o sin ella).
+    El panel del usuario vive en /dashboard/."""
+    from .home_data import construir_superamigos, estadisticas
+    superamigos = construir_superamigos()
+    context = {
+        'superamigos': superamigos,
+        'stats': estadisticas(superamigos),
+    }
+    return render(request, 'abcpet_app/index_public.html', context)
 
 @never_cache
 def login_view(request):
@@ -850,6 +802,7 @@ def login_history(request):
 
 
 
+@login_required
 def privacy_settings(request):
     user_profile = UserProfile.objects.get(user=request.user)
 
@@ -1073,6 +1026,8 @@ def detalle_mascota(request):
 class UserProfileViewSet(viewsets.ModelViewSet):
     queryset = UserProfile.objects.all()
     serializer_class = UserProfileSerializer
+    from rest_framework.permissions import IsAdminUser as _IsAdminUser
+    permission_classes = [_IsAdminUser]  # antes cualquier token podía leer/editar todos los perfiles
     
     
     
@@ -3280,7 +3235,11 @@ def solicitar_reserva(request, user_id):
         hora_inicio = request.POST.get('hora_inicio') or None
         fecha_fin = request.POST.get('fecha_fin')
         hora_fin = request.POST.get('hora_fin') or None
-        mascotas_seleccionadas = request.POST.getlist('mascotas_seleccionadas')  # IDs de mascotas
+        # Solo mascotas del propio usuario (antes se aceptaban ids de mascotas ajenas)
+        mascotas_seleccionadas = [str(i) for i in Mascota.objects.filter(
+            user=request.user,
+            id__in=[x for x in request.POST.getlist('mascotas_seleccionadas') if str(x).isdigit()],
+        ).values_list('id', flat=True)]
         detalles_mascotas = request.POST.get('detalles_mascotas', '')
         telefono_cliente = request.POST.get('telefono_cliente', '')
         mensaje_cliente = request.POST.get('mensaje_cliente')
@@ -3289,7 +3248,7 @@ def solicitar_reserva(request, user_id):
         if mascotas_seleccionadas:
             mascotas_info = []
             for mascota_id in mascotas_seleccionadas:
-                mascota = Mascota.objects.get(id=mascota_id)
+                mascota = Mascota.objects.get(id=mascota_id, user=request.user)
                 mascotas_info.append(f"{mascota.nombre_mascota} ({mascota.tipo_mascota} - {mascota.raza})")
             detalles_mascotas_completo = "Mascotas: " + ", ".join(mascotas_info) + "\n\n" + detalles_mascotas
             numero_mascotas = len(mascotas_seleccionadas)
@@ -3399,7 +3358,7 @@ def solicitar_reserva(request, user_id):
                 mascotas_nombres = []
                 if mascotas_seleccionadas:
                     # Obtener objetos Mascota desde los IDs
-                    mascotas_objetos = Mascota.objects.filter(id__in=mascotas_seleccionadas)
+                    mascotas_objetos = Mascota.objects.filter(id__in=mascotas_seleccionadas, user=request.user)
                     for mascota in mascotas_objetos:
                         nombre_mascota = f"{mascota.nombre_mascota} ({mascota.tipo_mascota} - {mascota.raza})"
                         mascotas_nombres.append(nombre_mascota)
@@ -5162,9 +5121,19 @@ def admin_dashboard(request):
 
 def send_reset_code(request):
     if request.method == 'POST':
-        email = request.POST.get('email')
-        user = CustomUser.objects.filter(email=email).first()
+        from abcpet_app.auth_views import _excede, _registrar, _ip
+        email = (request.POST.get('email') or '').strip()
+        if _excede(f'reset:{_ip(request)}', 5, 60 * 60):
+            return render(request, 'reset_password.html', {'error': 'Demasiadas solicitudes. Intenta en un rato.'})
+        _registrar(f'reset:{_ip(request)}')
+        user = CustomUser.objects.filter(email__iexact=email, is_active=True).first()
+        if not user:
+            # Misma respuesta exista o no la cuenta (no revelamos quién está registrado).
+            request.session['reset_email'] = email
+            request.session.pop('reset_intentos', None)
+            return redirect('verify_code')
         if user:
+            email = user.email
             # Marcar los códigos anteriores como usados
             PasswordResetCode.objects.filter(user=user, is_used=False).update(is_used=True)
             
@@ -5209,8 +5178,6 @@ def send_reset_code(request):
             
             request.session['reset_email'] = email  # Guardar email en la sesión
             return redirect('verify_code')
-        else:
-            return render(request, 'reset_password.html', {'error': 'No existe una cuenta con ese email.'})
     return render(request, 'reset_password.html')
         
         
@@ -5218,13 +5185,12 @@ def send_reset_code(request):
 
 def verify_code(request):
     email = request.session.get('reset_email')
-    print(f"Email retrieved from session: {email}")  # Añadir print statement para depuración
     if not email:
         return redirect('send_reset_code')  # Redirige si no hay email en la sesión
     if request.method == 'POST':
         import time as _time
         code = (request.POST.get('code') or '').strip()
-        user = CustomUser.objects.filter(email=email).first()
+        user = CustomUser.objects.filter(email__iexact=email, is_active=True).first()
         if user:
             reset_code = PasswordResetCode.objects.filter(user=user, code=code, is_used=False).first()
             if reset_code and reset_code.is_valid():

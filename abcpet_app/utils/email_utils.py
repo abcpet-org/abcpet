@@ -27,12 +27,13 @@ def send_confirmation_email(user):
     
 def send_otp_email(user):
     """
-    Genera un código OTP de 4 dígitos y lo envía al correo del usuario
+    Genera un código OTP de 6 dígitos y lo envía al correo del usuario
     utilizando una plantilla HTML elegante y minimalista.
     El código expira después de 10 minutos.
     """
     # Generar código OTP aleatorio de 4 dígitos
-    otp_code = ''.join(random.choices(string.digits, k=4))
+    import secrets
+    otp_code = ''.join(secrets.choice(string.digits) for _ in range(6))
 
     # Calcular tiempo de expiración (10 minutos)
     expiry_time = timezone.now() + timedelta(minutes=10)
@@ -86,12 +87,7 @@ def send_otp_email(user):
     html_content = render_to_string('emails/otp_verification.html', context)
     
     # SIEMPRE mostrar el código en consola para desarrollo
-    print("=" * 60)
-    print(f"🔐 CÓDIGO OTP GENERADO")
-    print(f"📧 Usuario: {user.email}")
-    print(f"🔢 Código: {otp_code}")
-    print(f"⏰ Expira: {expiry_time.strftime('%H:%M:%S')}")
-    print("=" * 60)
+    # No se imprime el código: quedaría en los logs del servidor.
     
     # Crear y enviar el correo
     try:
@@ -107,13 +103,12 @@ def send_otp_email(user):
         # Si hay error de rate limit de Gmail, mostrar advertencia adicional
         if '450' in error_msg or 'rate' in error_msg.lower():
             print(f"⚠️  GMAIL RATE LIMIT DETECTADO")
-            print(f"⚠️  Usa el código mostrado arriba: {otp_code}")
+            pass
         
         # Aún así retornar el código para que el usuario pueda continuar
         return otp_code
     except Exception as e:
         print(f"❌ Error inesperado al enviar OTP: {e}")
-        print(f"⚠️  Usa el código OTP: {otp_code}")
         return otp_code
 
 def send_welcome_email(user):
