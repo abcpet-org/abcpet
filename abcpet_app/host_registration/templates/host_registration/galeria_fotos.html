@@ -70,7 +70,7 @@
             <label class="etiqueta req">Selecciona 3 imágenes</label>
             <div class="zona-subida" id="upload-zone">
                 <span class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-dark grid place-items-center mb-3">{% ic 'image-plus' 'w-6 h-6' %}</span>
-                <p class="text-[14px] font-bold">Haz clic o arrastra 3 fotos aquí</p>
+                <p class="text-[14px] font-bold" id="zona-txt">Haz clic o arrastra 3 fotos aquí</p>
                 <p class="text-[12px] text-ink-mute font-semibold mt-1.5">PNG, JPG o WEBP (máx. 10&nbsp;MB cada una)</p>
             </div>
             <input type="file" id="file-input" name="imagenes" accept="image/*" multiple required style="display: none;">
@@ -97,85 +97,78 @@ const previewContainer = document.getElementById('preview-container');
 const previewGrid = document.getElementById('preview-grid');
 const detailsContainer = document.getElementById('details-container');
 const submitBtn = document.getElementById('submit-btn');
-let selectedFiles = [];
 
 uploadZone.addEventListener('click', () => fileInput.click());
+uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.style.borderColor = '#00A699'; uploadZone.style.background = '#F2FBFA'; });
+uploadZone.addEventListener('dragleave', () => { uploadZone.style.borderColor = '#D7D3DE'; uploadZone.style.background = '#fff'; });
+uploadZone.addEventListener('drop', (e) => { e.preventDefault(); uploadZone.style.borderColor = '#D7D3DE'; uploadZone.style.background = '#fff'; handleFiles(Array.from(e.dataTransfer.files)); });
+fileInput.addEventListener('change', () => { if (!fileInput.dataset.listo) handleFiles(Array.from(fileInput.files)); });
 
-uploadZone.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    uploadZone.style.borderColor = '#00A699';
-    uploadZone.style.background = '#F2FBFA';
-});
+/* Compresión en el navegador: las fotos de celular pesan 4-12 MB; reducidas a 1800 px
+   JPEG suben en segundos y el servidor no se queda procesando. */
+function cargarImagen(f){
+    if (window.createImageBitmap) return createImageBitmap(f, {imageOrientation: 'from-image'}).catch(() => createImageBitmap(f));
+    return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f); });
+}
+async function comprimir(f){
+    try{
+        const im = await cargarImagen(f);
+        const w0 = im.width || im.naturalWidth, h0 = im.height || im.naturalHeight;
+        const esc = Math.min(1, 1800 / Math.max(w0, h0));
+        const w = Math.max(1, Math.round(w0 * esc)), h = Math.max(1, Math.round(h0 * esc));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, 0, w, h);
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+        if (!blob) return f;
+        if (blob.size >= f.size && /\.jpe?g$/i.test(f.name)) return f;
+        return new File([blob], f.name.replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
+    }catch(e){ return f; }
+}
 
-uploadZone.addEventListener('dragleave', () => {
-    uploadZone.style.borderColor = '#D7D3DE';
-    uploadZone.style.background = '#fff';
-});
+async function handleFiles(files) {
+    if (files.length !== 3) { alert('Debes seleccionar exactamente 3 fotos'); return; }
+    uploadZone.style.pointerEvents = 'none';
+    document.getElementById('zona-txt').textContent = 'Preparando tus fotos…';
 
-uploadZone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    uploadZone.style.borderColor = '#D7D3DE';
-    uploadZone.style.background = '#fff';
-    const files = Array.from(e.dataTransfer.files);
-    handleFiles(files);
-});
+    const listas = [];
+    for (const f of files) listas.push(await comprimir(f));
 
-fileInput.addEventListener('change', (e) => {
-    const files = Array.from(e.target.files);
-    handleFiles(files);
-});
+    const dt = new DataTransfer();
+    listas.forEach(f => dt.items.add(f));
+    fileInput.dataset.listo = '1';
+    fileInput.files = dt.files;
 
-function handleFiles(files) {
-    if (files.length !== 3) {
-        alert('Debes seleccionar exactamente 3 fotos');
-        return;
-    }
-
-    selectedFiles = files;
     previewGrid.innerHTML = '';
     detailsContainer.innerHTML = '';
+    listas.forEach((file, index) => {
+        const url = URL.createObjectURL(file);
+        const previewCard = document.createElement('div');
+        previewCard.className = 'foto-mini';
+        previewCard.innerHTML = `
+            <img src="${url}" alt="Vista previa ${index + 1}">
+            <div style="position:absolute;top:8px;left:8px;background:rgba(24,20,35,.85);color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;">Foto ${index + 1}</div>`;
+        previewGrid.appendChild(previewCard);
 
-    files.forEach((file, index) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            // Preview
-            const previewCard = document.createElement('div');
-            previewCard.className = 'foto-mini';
-            previewCard.innerHTML = `
-                <img src="${e.target.result}" alt="Vista previa ${index + 1}">
-                <div style="position:absolute;top:8px;left:8px;background:rgba(24,20,35,.85);color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;">
-                    Foto ${index + 1}
-                </div>
-            `;
-            previewGrid.appendChild(previewCard);
-
-            // Details form
-            const detailsSection = document.createElement('div');
-            detailsSection.style.cssText = 'margin-bottom:16px;padding:16px;background:#F7F6F9;border-radius:16px;border:1px solid rgba(24,20,35,.06);';
-            detailsSection.innerHTML = `
-                <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#8A8598;margin:0 0 14px 0;">
-                    ${IC('camera','')} Detalles de la foto ${index + 1}
-                </h3>
-                <div style="margin-bottom:14px;">
-                    <label class="etiqueta req">Título</label>
-                    <input type="text" name="titulo_${index}" class="campo" placeholder="Ej: Mi jardín, Espacio interior, Zona de juego" required>
-                </div>
-                <div>
-                    <label class="etiqueta req">Descripción</label>
-                    <textarea name="descripcion_${index}" class="campo" placeholder="Describe brevemente este espacio" required style="min-height:60px;"></textarea>
-                </div>
-                ${index === 0 ? `
-                <div style="margin-top:14px;">
-                    <label class="check-card" style="background:#fff;">
-                        <input type="checkbox" name="es_principal" value="0" checked>
-                        Marcar como foto principal
-                    </label>
-                </div>
-                ` : ''}
-            `;
-            detailsContainer.appendChild(detailsSection);
-        };
-        reader.readAsDataURL(file);
+        const detailsSection = document.createElement('div');
+        detailsSection.style.cssText = 'margin-bottom:16px;padding:16px;background:#F7F6F9;border-radius:16px;border:1px solid rgba(24,20,35,.06);';
+        detailsSection.innerHTML = `
+            <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#8A8598;margin:0 0 14px 0;">${IC('camera','')} Detalles de la foto ${index + 1}</h3>
+            <div style="margin-bottom:14px;">
+                <label class="etiqueta req">Título</label>
+                <input type="text" name="titulo_${index}" class="campo" placeholder="Ej: Mi jardín, Espacio interior, Zona de juego" required>
+            </div>
+            <div>
+                <label class="etiqueta req">Descripción</label>
+                <textarea name="descripcion_${index}" class="campo" placeholder="Describe brevemente este espacio" required style="min-height:60px;"></textarea>
+            </div>
+            ${index === 0 ? `
+            <div style="margin-top:14px;">
+                <label class="check-card" style="background:#fff;">
+                    <input type="checkbox" name="es_principal" value="0" checked>
+                    Marcar como foto principal
+                </label>
+            </div>` : ''}`;
+        detailsContainer.appendChild(detailsSection);
     });
 
     previewContainer.style.display = 'block';
@@ -183,7 +176,46 @@ function handleFiles(files) {
     submitBtn.style.display = 'inline-flex';
     uploadZone.style.display = 'none';
 }
+
+/* modal "subiendo": se muestra mientras viaja el formulario */
+document.getElementById('upload-form').addEventListener('submit', () => {
+    document.getElementById('modalSubiendo').hidden = false;
+    setTimeout(() => { submitBtn.disabled = true; }, 0);
+});
+
+/* modal de éxito: llega desde el servidor tras guardar las 3 fotos */
+function abrirExito(){ document.getElementById('modalExito').hidden = false; }
+function cerrarExito(){ document.getElementById('modalExito').hidden = true; }
 </script>
+
+<!-- modal: subiendo -->
+<div id="modalSubiendo" hidden style="position:fixed;inset:0;z-index:90;background:rgba(20,16,30,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div class="tarjeta" style="max-width:420px;width:100%;padding:36px 28px;text-align:center;">
+        <span class="w-14 h-14 mx-auto rounded-2xl bg-teal-50 text-teal-dark grid place-items-center animate-spin" style="animation-duration:1.2s">{% ic 'loader-circle' 'w-7 h-7' %}</span>
+        <p class="font-extrabold text-[17px] mt-4">Subiendo tus fotos…</p>
+        <p class="text-[13.5px] text-ink-mute font-semibold mt-1.5">Esto toma unos segundos. No cierres esta página.</p>
+    </div>
+</div>
+
+<!-- modal: éxito -->
+<div id="modalExito" hidden style="position:fixed;inset:0;z-index:90;background:rgba(20,16,30,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div class="tarjeta" style="max-width:440px;width:100%;padding:36px 28px;text-align:center;">
+        <span class="w-14 h-14 mx-auto rounded-2xl grid place-items-center" style="background:#DDF2F0;color:#00786E">{% ic 'circle-check' 'w-7 h-7' %}</span>
+        <p class="font-extrabold text-[18px] mt-4">¡Fotos subidas con éxito!</p>
+        <p class="text-[13.5px] text-ink-mute font-semibold mt-1.5">Ya son parte de tu galería. Puedes seguir con el próximo paso o agregar más fotos.</p>
+        <div class="flex flex-col sm:flex-row gap-2 mt-6 justify-center">
+            {% if tiene_minimo %}
+            <form method="post" class="flex-1">{% csrf_token %}
+                <button type="submit" name="completar_galeria" class="btn-p w-full">Continuar {% ic 'arrow-right' %}</button>
+            </form>
+            {% endif %}
+            <button type="button" onclick="cerrarExito()" class="btn-s flex-1">Agregar más fotos</button>
+        </div>
+    </div>
+</div>
+{% if messages %}{% for m in messages %}{% if 'fotos agregadas' in m.message %}
+<script>document.addEventListener('DOMContentLoaded', abrirExito);</script>
+{% endif %}{% endfor %}{% endif %}
 
 <div class="accion-fija">
     <a href="{% url 'host_registration:centro_progreso' %}" class="btn-s">{% ic 'arrow-left' %} Volver</a>
