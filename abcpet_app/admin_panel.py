@@ -68,6 +68,22 @@ def _get_model_or_404(app_label, model_name):
     return model
 
 
+APP_TITULOS = {
+    "abcpet_app": "ABCPet",
+    "host_registration": "Registro de SuperAmigos",
+    "archivos": "Archivos",
+    "auth": "Autenticación",
+    "authtoken": "Tokens de API",
+}
+APP_ICONOS = {
+    "abcpet_app": "paw-print",
+    "host_registration": "hand-heart",
+    "archivos": "file-text",
+    "auth": "lock",
+    "authtoken": "key-round",
+}
+
+
 def _grouped_models():
     """Modelos registrados agrupados por app, con conteo en vivo."""
     groups = {}
@@ -94,7 +110,9 @@ def _grouped_models():
         result.append(
             {
                 "app_label": app_label,
-                "app_title": app_label.replace("_", " ").title(),
+                "app_title": APP_TITULOS.get(app_label, app_label.replace("_", " ").title()),
+                "app_icono": APP_ICONOS.get(app_label, "database"),
+                "n_registros": sum(m["count"] or 0 for m in items),
                 "models": items,
             }
         )
@@ -133,76 +151,12 @@ def _editable_fields(model, model_admin, request, instance=None):
 # Vistas
 # ---------------------------------------------------------------------------
 @panel_required
-def panel_home(request):
-    """Dashboard principal con estadísticas en vivo de producción."""
-    # Tarjetas curadas (modelo, etiqueta, icono, color). Si el modelo no existe
-    # simplemente se omite.
-    card_specs = [
-        ("abcpet_app", "customuser", "Usuarios", "fa-users", "#6366f1"),
-        ("abcpet_app", "mascota", "Mascotas", "fa-paw", "#f59e0b"),
-        ("host_registration", "informacionbasicahost", "Hosts (SuperAmigos)", "fa-house-user", "#10b981"),
-        ("host_registration", "solicitudreserva", "Reservas", "fa-calendar-check", "#0ea5e9"),
-        ("abcpet_app", "userwallet", "Monederos", "fa-wallet", "#8b5cf6"),
-        ("abcpet_app", "userpayment", "Pagos", "fa-credit-card", "#ec4899"),
-        ("abcpet_app", "ticket", "Tickets de Soporte", "fa-headset", "#ef4444"),
-        ("abcpet_app", "promocode", "Códigos Promo", "fa-tags", "#14b8a6"),
-    ]
-    cards = []
-    for app_label, model_name, label, icon, color in card_specs:
-        try:
-            model = apps.get_model(app_label, model_name)
-        except (LookupError, ValueError):
-            continue
-        if model not in _registry():
-            continue
-        cards.append(
-            {
-                "label": label,
-                "icon": icon,
-                "color": color,
-                "count": _model_count(app_label, model_name),
-                "url": reverse("panel_list", args=[app_label, model_name]),
-            }
-        )
-
-    # Usuarios recientes
-    recent_users = []
-    try:
-        User = apps.get_model("abcpet_app", "customuser")
-        recent_users = list(
-            User.objects.order_by("-date_joined")[:8].values(
-                "id", "username", "email", "first_name", "last_name",
-                "is_staff", "is_active", "date_joined",
-            )
-        )
-    except Exception:
-        pass
-
-    # Reservas recientes
-    recent_reservas = []
-    try:
-        Reserva = apps.get_model("host_registration", "solicitudreserva")
-        recent_reservas = list(Reserva.objects.order_by("-id")[:8])
-    except Exception:
-        pass
-
-    context = {
-        "cards": cards,
-        "recent_users": recent_users,
-        "recent_reservas": recent_reservas,
-        "total_models": len(_registry()),
-        "active_section": "home",
-    }
-    return render(request, "administrador/panel/home.html", context)
-
-
-@panel_required
 def panel_index(request):
     """Índice de todos los modelos gestionables, agrupados por app."""
     context = {
         "groups": _grouped_models(),
         "total_models": len(_registry()),
-        "active_section": "models",
+        "seccion": "modelos",
     }
     return render(request, "administrador/panel/index.html", context)
 
@@ -257,29 +211,38 @@ def panel_list(request, app_label, model_name):
     paginator = Paginator(qs, PER_PAGE)
     page = paginator.get_page(request.GET.get("page"))
 
-    # Filas
+    # Filas (celdas emparejadas con su encabezado para la vista móvil)
+    from django.db import models as django_models
+
+    def _texto(value, f, attr):
+        if f is not None and isinstance(f, django_models.BooleanField):
+            return "Sí" if value else ("No" if value is not None else EMPTY)
+        if f is None:
+            if getattr(attr, "boolean", False):
+                return "Sí" if value else "No"
+            return display_for_value(value, EMPTY)
+        return display_for_field(value, f, EMPTY)
+
     rows = []
     for obj in page.object_list:
         cells = []
         for name in list_display:
             if name == "__str__":
-                value = str(obj)
-                cells.append(value)
+                cells.append(str(obj))
                 continue
             try:
                 f, attr, value = lookup_field(name, obj, model_admin)
             except (AttributeError, ObjectDoesNotExist, ValueError):
                 cells.append(EMPTY)
                 continue
-            if f is None:
-                boolean = getattr(attr, "boolean", False)
-                cells.append(display_for_value(value, EMPTY, boolean))
-            else:
-                cells.append(display_for_field(value, f, EMPTY))
+            try:
+                cells.append(_texto(value, f, attr))
+            except Exception:
+                cells.append(EMPTY)
         rows.append(
             {
                 "pk": obj.pk,
-                "cells": cells,
+                "celdas": list(zip(headers, cells)),
                 "edit_url": reverse("panel_edit", args=[app_label, model_name, obj.pk]),
                 "delete_url": reverse("panel_delete", args=[app_label, model_name, obj.pk]),
             }
@@ -297,7 +260,7 @@ def panel_list(request, app_label, model_name):
         "has_search": bool(search_fields),
         "total": paginator.count,
         "create_url": reverse("panel_create", args=[app_label, model_name]),
-        "active_section": "models",
+        "seccion": "modelos",
     }
     return render(request, "administrador/panel/list.html", context)
 
@@ -336,7 +299,7 @@ def _render_form(request, app_label, model_name, instance):
         "instance": instance,
         "is_create": instance is None,
         "list_url": reverse("panel_list", args=[app_label, model_name]),
-        "active_section": "models",
+        "seccion": "modelos",
     }
     return render(request, "administrador/panel/form.html", context)
 
@@ -378,6 +341,6 @@ def panel_delete(request, app_label, model_name, pk):
         "app_label": app_label,
         "model_name": model_name,
         "list_url": reverse("panel_list", args=[app_label, model_name]),
-        "active_section": "models",
+        "seccion": "modelos",
     }
     return render(request, "administrador/panel/delete.html", context)

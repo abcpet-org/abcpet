@@ -1,80 +1,63 @@
-{% extends "administrador/panel/base.html" %}
+{% extends 'administrador/negocio/base.html' %}
+{% load iconos %}
 {% block title %}{{ meta_title }}{% endblock %}
-{% block heading %}{{ meta_title }}{% endblock %}
-{% block extra_css %}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
-.search{display:flex;gap:8px;flex:1;max-width:420px}
-.search input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit}
-.search input:focus{outline:none;border-color:var(--brand)}
-.table-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-table.data{width:100%;border-collapse:collapse;font-size:13.5px}
-table.data th{text-align:left;padding:12px 14px;background:#fafbfc;border-bottom:1px solid var(--border);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;white-space:nowrap}
-table.data td{padding:12px 14px;border-bottom:1px solid #f1f2f6;vertical-align:middle;max-width:340px;overflow:hidden;text-overflow:ellipsis}
-table.data tr:last-child td{border-bottom:none}
-table.data tbody tr:hover{background:#f8fafc}
-.row-actions{display:flex;gap:6px;white-space:nowrap}
-.icon-btn{width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);background:#fff;color:var(--muted);font-size:13px}
-.icon-btn:hover{color:var(--brand);border-color:var(--brand)}
-.icon-btn.del:hover{color:var(--danger);border-color:var(--danger)}
-.pager{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:13px;color:var(--muted)}
-.pager .pages{display:flex;gap:6px}
-.pager a,.pager span.cur{padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;font-weight:600}
-.pager span.cur{background:var(--brand);color:#fff;border-color:var(--brand)}
-.empty{padding:50px;text-align:center;color:var(--muted)}
+{% block titulo %}{{ meta_title }}{% endblock %}
+{% block acciones %}
+<a href="{% url 'panel_index' %}" class="hidden sm:inline-flex h-10 px-4 rounded-full bg-white border border-black/[.07] text-[13px] font-bold items-center gap-2 hover:border-ink transition">{% ic 'arrow-left' %} Modelos</a>
+<a href="{{ create_url }}" class="h-10 px-4 rounded-full btn-grad text-white text-[13px] font-extrabold inline-flex items-center gap-2">{% ic 'plus' %} Nuevo</a>
 {% endblock %}
+{% block contenido %}
 
-{% block content %}
-<div class="breadcrumb"><a href="{% url 'panel_index' %}">Modelos</a> / {{ meta_title }}</div>
-
-<div class="toolbar">
+<div class="flex flex-wrap items-center gap-2">
     {% if has_search %}
-    <form class="search" method="get">
-        <input type="text" name="q" value="{{ query }}" placeholder="Buscar en {{ meta_title|lower }}...">
-        <button class="btn btn-light" type="submit"><i class="fas fa-magnifying-glass"></i></button>
-        {% if query %}<a class="btn btn-light" href="?"><i class="fas fa-xmark"></i></a>{% endif %}
+    <form method="get" class="flex items-center gap-2 flex-1 min-w-[240px] max-w-md">
+        <div class="relative flex-1">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute">{% ic 'search' %}</span>
+            <input name="q" value="{{ query }}" placeholder="Buscar en {{ meta_title|lower }}…" class="campo !pl-11" autocomplete="off">
+        </div>
+        <button class="h-[46px] px-5 rounded-full bg-ink text-white text-[13.5px] font-bold">Buscar</button>
     </form>
-    {% else %}<div style="color:var(--muted);font-size:13px">{{ total }} registro{{ total|pluralize }}</div>{% endif %}
-    <a href="{{ create_url }}" class="btn btn-primary"><i class="fas fa-plus"></i> Nuevo</a>
+    {% endif %}
+    <span class="text-[13px] font-bold text-ink-mute ml-auto">{{ total }} registro{{ total|pluralize }}{% if query %} · filtro “{{ query }}”{% endif %}</span>
 </div>
 
-<div class="table-wrap">
-    {% if rows %}
-    <table class="data">
-        <thead>
-            <tr>
-                {% for h in headers %}<th>{{ h }}</th>{% endfor %}
-                <th style="text-align:right">Acciones</th>
-            </tr>
-        </thead>
+<div class="mt-4 tarjeta overflow-hidden">
+    <div class="overflow-x-auto md:overflow-visible">
+    <table class="tabla resp">
+        <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th class="num">Acciones</th></tr></thead>
         <tbody>
-            {% for row in rows %}
-            <tr>
-                {% for cell in row.cells %}
-                <td>{% if forloop.first %}<a href="{{ row.edit_url }}" style="font-weight:600;color:var(--brand)">{{ cell|safe }}</a>{% else %}{{ cell|safe }}{% endif %}</td>
-                {% endfor %}
-                <td>
-                    <div class="row-actions" style="justify-content:flex-end">
-                        <a class="icon-btn" href="{{ row.edit_url }}" title="Editar"><i class="fas fa-pen"></i></a>
-                        <a class="icon-btn del" href="{{ row.delete_url }}" title="Eliminar"><i class="fas fa-trash"></i></a>
-                    </div>
-                </td>
-            </tr>
+        {% for row in rows %}
+        <tr>
+            {% for h, c in row.celdas %}
+            <td {% if forloop.first %}class="princ font-bold"{% else %}data-t="{{ h }}"{% endif %}><span class="{% if not forloop.first %}text-[13px]{% endif %} break-words">{{ c|truncatechars:90 }}</span></td>
             {% endfor %}
+            <td class="num">
+                <div class="inline-flex gap-1.5 pt-1 md:pt-0">
+                    <a href="{{ row.edit_url }}" class="h-9 px-3.5 rounded-full border border-black/10 bg-white text-[12.5px] font-bold inline-flex items-center gap-1.5 hover:border-ink transition">{% ic 'pencil' %} Editar</a>
+                    <a href="{{ row.delete_url }}" class="h-9 px-3 rounded-full border border-black/10 bg-white text-[12.5px] font-bold inline-flex items-center hover:border-brand hover:text-brand-dark transition" aria-label="Eliminar">{% ic 'trash-2' %}</a>
+                </div>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="{{ headers|length|add:1 }}" class="princ">
+            <div class="py-12 text-center">
+                <span class="w-14 h-14 rounded-2xl bg-fondo grid place-items-center mx-auto text-ink-mute">{% ic 'inbox' %}</span>
+                <p class="mt-3 text-[14px] font-semibold text-ink-mute">{% if query %}Nada coincide con “{{ query }}”.{% else %}Todavía no hay registros.{% endif %}</p>
+                <a href="{{ create_url }}" class="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-bold text-brand hover:underline">{% ic 'plus' %} Crear el primero</a>
+            </div>
+        </td></tr>
+        {% endfor %}
         </tbody>
     </table>
-    {% else %}
-    <div class="empty"><i class="fas fa-inbox" style="font-size:34px;display:block;margin-bottom:12px;opacity:.4"></i>No hay registros{% if query %} para «{{ query }}»{% endif %}.</div>
+    </div>
+    {% if paginator.num_pages > 1 %}
+    <div class="flex items-center justify-between gap-3 px-5 py-3 border-t border-black/[.05] text-[13px] font-bold">
+        <span class="text-ink-mute">página {{ page.number }} de {{ paginator.num_pages }}</span>
+        <span class="flex gap-2">
+            {% if page.has_previous %}<a href="?{% if query %}q={{ query|urlencode }}&{% endif %}page={{ page.previous_page_number }}" class="h-9 px-3.5 rounded-full border border-black/10 bg-white inline-flex items-center hover:border-ink transition">Anterior</a>{% endif %}
+            {% if page.has_next %}<a href="?{% if query %}q={{ query|urlencode }}&{% endif %}page={{ page.next_page_number }}" class="h-9 px-3.5 rounded-full border border-black/10 bg-white inline-flex items-center hover:border-ink transition">Siguiente</a>{% endif %}
+        </span>
+    </div>
     {% endif %}
 </div>
-
-{% if page.paginator.num_pages > 1 %}
-<div class="pager">
-    <div>Mostrando {{ page.start_index }}–{{ page.end_index }} de {{ total }}</div>
-    <div class="pages">
-        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">‹ Anterior</a>{% endif %}
-        <span class="cur">{{ page.number }} / {{ page.paginator.num_pages }}</span>
-        {% if page.has_next %}<a href="?page={{ page.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Siguiente ›</a>{% endif %}
-    </div>
-</div>
-{% endif %}
 {% endblock %}
