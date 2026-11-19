@@ -1,11 +1,169 @@
 {% extends 'host_registration/base.html' %}
-{% load iconos %}
+{% load iconos adm_extras fechas_es %}
 
 {% block page_title %}Centro de progreso{% endblock %}
-{% block header_title %}Centro de progreso{% endblock %}
-{% block header_subtitle %}Completa cada paso para activar tu perfil de cuidador. Puedes hacerlo en el orden que prefieras.{% endblock %}
+{% block header_title %}{% if en_revision %}Tu solicitud está en revisión{% elif rechazado %}Revisemos tu solicitud{% else %}Centro de progreso{% endif %}{% endblock %}
+{% block header_subtitle %}{% if en_revision %}Hiciste todo lo necesario. Ahora le toca al equipo ABCPet: te avisamos por correo apenas tu perfil esté publicado.{% elif rechazado %}Tu solicitud no pudo aprobarse tal como está. Puedes corregir tu registro y volver a enviarlo.{% else %}Completa cada paso para activar tu perfil de cuidador. Puedes hacerlo en el orden que prefieras.{% endif %}{% endblock %}
 
 {% block registration_content %}
+<style>
+    .linea{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+    .hito{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;z-index:1}
+    .hito .pt{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;font-weight:800;background:#fff;border:2px solid #D7D3DE;color:#8A8598}
+    .hito.ok .pt{background:linear-gradient(135deg,#12B3A6,#0D9488);border-color:transparent;color:#fff}
+    .hito.ahora .pt{background:#fff;border-color:#00A699;color:#0D9488;box-shadow:0 0 0 6px rgba(0,166,153,.14)}
+    .hito .tx{font-size:12.5px;font-weight:800;color:#4B4658;line-height:1.25}
+    .hito.ahora .tx{color:#0B5F58}
+    .hito .sub{font-size:11.5px;font-weight:600;color:#8A8598;margin-top:-4px}
+    .tramo{position:absolute;top:20px;height:3px;border-radius:3px;background:#E6E3EA}
+    .tramo.ok{background:#00A699}
+    @keyframes latido{0%,100%{box-shadow:0 0 0 6px rgba(0,166,153,.14)}50%{box-shadow:0 0 0 11px rgba(0,166,153,.06)}}
+    .hito.ahora .pt{animation:latido 2.4s ease-in-out infinite}
+    details.pasos summary{list-style:none;cursor:pointer}
+    details.pasos summary::-webkit-details-marker{display:none}
+    details.pasos[open] .flecha{transform:rotate(180deg)}
+    .flecha{transition:transform .2s}
+</style>
+
+{% if en_revision or rechazado %}
+
+{# ============ ESTADO: SOLICITUD ENVIADA ============ #}
+{% if en_revision %}
+<section class="tarjeta overflow-hidden mb-4" style="border-color:rgba(0,166,153,.3)">
+    <div class="px-5 sm:px-8 pt-7 pb-6" style="background:linear-gradient(160deg,#E9F7F5 0%,#fff 70%)">
+        <div class="flex items-start gap-4">
+            <span class="w-14 h-14 rounded-2xl grid place-items-center text-white shrink-0" style="background:linear-gradient(135deg,#12B3A6,#0D9488)">{% ic 'hourglass' 'w-7 h-7' %}</span>
+            <div class="min-w-0">
+                <div class="chip teal mb-2">{% ic 'shield-check' %} Solicitud recibida</div>
+                <h2 class="text-[21px] sm:text-[23px] font-extrabold leading-tight">¡Listo{% if user.first_name %}, {{ user.first_name }}{% endif %}! Estamos revisando tu perfil</h2>
+                <p class="text-[14px] text-ink-soft font-medium mt-1.5">{% if progreso.fecha_envio %}La enviaste el {{ progreso.fecha_envio|fecha_es }} a las {{ progreso.fecha_envio|hora_cl }}. {% endif %}La revisión toma <b>menos de 24 horas</b> en días hábiles.</p>
+            </div>
+        </div>
+
+        <div class="linea mt-8" aria-label="Estado de tu solicitud">
+            <div class="tramo ok" style="left:12.5%;width:25%"></div>
+            <div class="tramo ok" style="left:37.5%;width:25%"></div>
+            <div class="tramo" style="left:62.5%;width:25%"></div>
+            <div class="hito ok"><span class="pt">{% ic 'check' %}</span><span class="tx">Registro<br class="sm:hidden"> completo</span></div>
+            <div class="hito ok"><span class="pt">{% ic 'send' %}</span><span class="tx">Solicitud<br class="sm:hidden"> enviada</span></div>
+            <div class="hito ahora" aria-current="step"><span class="pt">{% ic 'scan-search' %}</span><span class="tx">En revisión</span><span class="sub">ahora</span></div>
+            <div class="hito"><span class="pt">{% ic 'party-popper' %}</span><span class="tx">Perfil<br class="sm:hidden"> publicado</span></div>
+        </div>
+    </div>
+    <div class="grid sm:grid-cols-3 border-t border-black/[.06]">
+        <div class="px-5 py-4 flex items-center gap-3 sm:border-r border-black/[.06]">
+            <span class="w-10 h-10 rounded-xl bg-fondo grid place-items-center text-ink-soft shrink-0">{% ic 'id-card' %}</span>
+            <span class="text-[13px] font-semibold text-ink-soft leading-snug">Validamos tu identidad y tu información</span>
+        </div>
+        <div class="px-5 py-4 flex items-center gap-3 sm:border-r border-black/[.06] border-t sm:border-t-0">
+            <span class="w-10 h-10 rounded-xl bg-fondo grid place-items-center text-ink-soft shrink-0">{% ic 'mail' %}</span>
+            <span class="text-[13px] font-semibold text-ink-soft leading-snug">Te avisamos a <b class="text-ink">{{ user.email }}</b></span>
+        </div>
+        <div class="px-5 py-4 flex items-center gap-3 border-t sm:border-t-0">
+            <span class="w-10 h-10 rounded-xl bg-fondo grid place-items-center text-ink-soft shrink-0">{% ic 'calendar-check' %}</span>
+            <span class="text-[13px] font-semibold text-ink-soft leading-snug">Y empiezas a recibir solicitudes de familias</span>
+        </div>
+    </div>
+</section>
+{% else %}
+<div class="alerta error mb-4" role="alert">{% ic 'circle-alert' %}<span>Tu solicitud no fue aprobada. Revisa tu información y fotos, corrige lo necesario y vuelve a enviarla desde Verificación. Si tienes dudas, escríbenos a <a href="mailto:contacto@abcpet.cl" class="underline font-bold">contacto@abcpet.cl</a>.</span></div>
+{% endif %}
+
+{# ============ VISTA PREVIA DEL PERFIL ============ #}
+<section class="tarjeta overflow-hidden mb-4">
+    <div class="px-5 sm:px-7 pt-5 flex items-center justify-between gap-3 flex-wrap">
+        <div class="micro">{% ic 'eye' 'text-teal-dark' %} Así te verán las familias</div>
+        <span class="chip mute">Vista previa</span>
+    </div>
+    <div class="p-5 sm:p-7 grid sm:grid-cols-[240px_1fr] gap-5 sm:gap-7 items-start">
+        <div class="relative rounded-2xl overflow-hidden bg-fondo" style="aspect-ratio:4/3.3">
+            <div class="absolute inset-0 grid place-items-center text-ink-mute">{% ic 'camera' 'w-8 h-8' %}</div>
+            {% if portada %}
+            <img src="{{ portada.imagen.url }}" alt="{{ portada.titulo|default:'Foto principal' }}" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">
+            {% endif %}
+            <span class="absolute top-2.5 left-2.5 chip" style="background:rgba(24,20,35,.82);color:#fff">{% ic 'hourglass' %} En revisión</span>
+            {% if n_fotos > 1 %}<span class="absolute bottom-2.5 right-2.5 chip" style="background:rgba(255,255,255,.92);color:#181423">{% ic 'camera' %} {{ n_fotos }}</span>{% endif %}
+        </div>
+        <div class="min-w-0">
+            <div class="text-[19px] sm:text-[21px] font-extrabold leading-tight">{{ info.titulo_perfil|default:"Tu perfil de cuidador" }}</div>
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold text-ink-mute">
+                <span class="inline-flex items-center gap-1.5">{% ic 'user' %} {{ user.get_full_name|default:user.email }}</span>
+                {% if info.comuna %}<span class="inline-flex items-center gap-1.5">{% ic 'map-pin' %} {{ info.comuna }}</span>{% endif %}
+                {% if info.anos_experiencia %}<span class="inline-flex items-center gap-1.5">{% ic 'award' %} {{ info.anos_experiencia }} año{{ info.anos_experiencia|pluralize }} de experiencia</span>{% endif %}
+            </div>
+            {% if info.descripcion %}<p class="mt-3 text-[13.5px] text-ink-soft font-medium leading-relaxed">{{ info.descripcion|truncatechars:220 }}</p>{% endif %}
+
+            {% if servicios_resumen %}
+            <div class="mt-4 flex flex-wrap gap-2">
+                {% for s in servicios_resumen %}
+                <span class="inline-flex items-center gap-2 rounded-xl border border-black/[.07] bg-white px-3 py-2">
+                    <span class="w-7 h-7 rounded-lg grid place-items-center text-teal-dark" style="background:#E9F7F5">{% ic s.icono %}</span>
+                    <span class="text-[12.5px] font-bold leading-tight">{{ s.nombre }}{% if s.tarifa %}<span class="block text-[12px] font-extrabold text-teal-dark">{{ s.tarifa|clp }} <span class="text-ink-mute font-semibold">/ {{ s.unidad }}</span></span>{% endif %}</span>
+                </span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="mt-4 grid grid-cols-3 gap-2">
+                <div class="rounded-xl bg-fondo px-3 py-2.5 text-center"><div class="text-[17px] font-extrabold leading-none">{{ n_fotos }}</div><div class="text-[11px] font-bold text-ink-mute mt-1">foto{{ n_fotos|pluralize }}</div></div>
+                <div class="rounded-xl bg-fondo px-3 py-2.5 text-center"><div class="text-[17px] font-extrabold leading-none">{{ n_mascotas }}</div><div class="text-[11px] font-bold text-ink-mute mt-1">mascota{{ n_mascotas|pluralize }}</div></div>
+                <div class="rounded-xl bg-fondo px-3 py-2.5 text-center"><div class="text-[17px] font-extrabold leading-none">{{ n_testimonios }}</div><div class="text-[11px] font-bold text-ink-mute mt-1">referencia{{ n_testimonios|pluralize }}</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ============ MIENTRAS TANTO ============ #}
+{% if en_revision %}
+<section class="mb-4">
+    <div class="micro mb-3 px-1">Mientras tanto</div>
+    <div class="grid sm:grid-cols-3 gap-3">
+        <a href="{% url 'host_registration:galeria_fotos' %}" class="tarjeta p-4 hover:border-teal/40 transition flex sm:block items-center gap-3.5">
+            <span class="w-10 h-10 rounded-xl grid place-items-center text-teal-dark shrink-0" style="background:#E9F7F5">{% ic 'image-plus' %}</span>
+            <span class="block min-w-0"><span class="block font-extrabold text-[14px] sm:mt-3">Suma más fotos</span>
+            <span class="block text-[12.5px] text-ink-mute font-semibold mt-0.5 sm:mt-1">Los perfiles con 6 o más fotos reciben más solicitudes.</span></span>
+        </a>
+        <a href="{% url 'host_registration:perfil_basico' %}" class="tarjeta p-4 hover:border-teal/40 transition flex sm:block items-center gap-3.5">
+            <span class="w-10 h-10 rounded-xl grid place-items-center text-teal-dark shrink-0" style="background:#E9F7F5">{% ic 'pencil' %}</span>
+            <span class="block min-w-0"><span class="block font-extrabold text-[14px] sm:mt-3">Pule tu descripción</span>
+            <span class="block text-[12.5px] text-ink-mute font-semibold mt-0.5 sm:mt-1">Cuenta tu rutina y cómo es tu espacio: genera confianza.</span></span>
+        </a>
+        <a href="{% url 'dashboard' %}" class="tarjeta p-4 hover:border-teal/40 transition flex sm:block items-center gap-3.5">
+            <span class="w-10 h-10 rounded-xl grid place-items-center text-teal-dark shrink-0" style="background:#E9F7F5">{% ic 'house' %}</span>
+            <span class="block min-w-0"><span class="block font-extrabold text-[14px] sm:mt-3">Explora ABCPet</span>
+            <span class="block text-[12.5px] text-ink-mute font-semibold mt-0.5 sm:mt-1">Mira cómo se ven otros cuidadores y la búsqueda.</span></span>
+        </a>
+    </div>
+</section>
+{% endif %}
+
+{# ============ PASOS (PLEGADOS) ============ #}
+<details class="pasos tarjeta overflow-hidden" {% if rechazado %}open{% endif %}>
+    <summary class="px-5 sm:px-6 py-4 flex items-center gap-3 hover:bg-[#FBFAFC] transition">
+        <span class="w-10 h-10 rounded-xl bg-fondo grid place-items-center text-ink-soft shrink-0">{% ic 'settings' %}</span>
+        <span class="flex-1 min-w-0">
+            <span class="block font-extrabold text-[14.5px]">Revisar o editar tu registro</span>
+            <span class="block text-[12.5px] text-ink-mute font-semibold">{{ pasos_completados }} de {{ pasos|length }} pasos listos · los cambios se revisan junto con tu solicitud</span>
+        </span>
+        <span class="flecha text-ink-mute">{% ic 'chevron-down' %}</span>
+    </summary>
+    <div class="px-4 sm:px-6 pb-5 pt-1 space-y-2 border-t border-black/[.05]">
+        {% for paso in pasos %}
+        <div class="flex items-center gap-3 rounded-2xl px-2 py-2.5 {% if not forloop.last %}border-b border-black/[.04]{% endif %}">
+            <span class="w-9 h-9 rounded-xl grid place-items-center shrink-0 {% if paso.completado %}text-teal-dark{% else %}bg-fondo text-ink-mute{% endif %}" {% if paso.completado %}style="background:#E9F7F5"{% endif %}>{% if paso.completado %}{% ic 'check' %}{% else %}{% ic 'clock' %}{% endif %}</span>
+            <span class="flex-1 min-w-0">
+                <span class="block font-bold text-[14px] truncate">{{ paso.titulo }}</span>
+                <span class="block text-[12px] text-ink-mute font-semibold truncate">{{ paso.descripcion }}</span>
+            </span>
+            <a href="{% url paso.url %}" class="text-[13px] font-bold text-teal-dark hover:underline inline-flex items-center gap-1 shrink-0 min-h-[44px] px-2">{% if paso.completado %}Editar{% else %}Completar{% endif %} {% ic 'chevron-right' %}</a>
+        </div>
+        {% endfor %}
+    </div>
+</details>
+
+{% else %}
+
+{# ============ ESTADO: REGISTRO EN CURSO ============ #}
 <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 mb-5">
     <div class="tarjeta px-4 py-4 text-center">
         <div class="text-[26px] font-extrabold leading-none text-teal-dark">{{ pasos_completados }}</div>
@@ -20,10 +178,6 @@
         <div class="micro mt-2">Servicios</div>
     </div>
 </div>
-
-{% if pasos_pendientes == 0 %}
-<div class="alerta exito" role="status">{% ic 'party-popper' %}<span>¡Completaste todos los pasos! Tu perfil está listo para revisión.</span></div>
-{% endif %}
 
 <div class="tarjeta p-4 sm:p-6">
     <div class="micro mb-3">Pasos del registro</div>
@@ -55,4 +209,5 @@
         {% endfor %}
     </div>
 </div>
+{% endif %}
 {% endblock %}

@@ -137,6 +137,40 @@ def centro_progreso_view(request):
         'pasos': pasos,
         'pasos_completados': pasos_completados,
         'pasos_pendientes': pasos_pendientes,
-        'servicios_activos': servicios_activos
+        'servicios_activos': servicios_activos,
+        'en_revision': progreso.estado_actual == EstadoRegistroHost.PENDIENTE_REVISION,
+        'rechazado': progreso.estado_actual == EstadoRegistroHost.RECHAZADO,
     }
+    if context['en_revision'] or context['rechazado'] or pasos_pendientes == 0:
+        context.update(_resumen_perfil(request.user, progreso))
     return render(request, 'host_registration/centro_progreso.html', context)
+
+
+SERVICIOS_RESUMEN = (
+    ('servicio_hospedaje', 'Hospedaje', 'house-heart', 'ConfiguracionHospedaje', 'tarifa_base_noche', 'noche'),
+    ('servicio_cuidado_casa', 'Cuidado en casa', 'sofa', 'ConfiguracionCuidadoCasa', 'tarifa_base_noche', 'noche'),
+    ('servicio_visitas', 'Visitas', 'door-open', 'ConfiguracionVisitas', 'tarifa_por_visita', 'visita'),
+    ('servicio_guarderia', 'Guardería', 'sun', 'ConfiguracionGuarderia', 'tarifa_base_dia', 'día'),
+    ('servicio_paseos', 'Paseos', 'footprints', 'ConfiguracionPaseos', 'tarifa_base_paseo', 'paseo'),
+    ('servicio_entrenamiento', 'Entrenamiento', 'graduation-cap', 'ConfiguracionEntrenamiento', 'tarifa_base_sesion', 'sesión'),
+)
+
+
+def _resumen_perfil(user, progreso):
+    """Lo que el cuidador ya cargó, para mostrarle cómo lo verán las familias."""
+    from .. import models as hr
+    fotos = hr.FotoGaleriaHost.objects.filter(user=user)
+    servicios = []
+    for flag, nombre, icono, modelo, campo, unidad in SERVICIOS_RESUMEN:
+        if getattr(progreso, flag, False):
+            cfg = getattr(hr, modelo).objects.filter(user=user).first()
+            servicios.append({'nombre': nombre, 'icono': icono, 'unidad': unidad,
+                              'tarifa': getattr(cfg, campo, None) if cfg else None})
+    return {
+        'info': hr.InformacionBasicaHost.objects.filter(user=user).first(),
+        'portada': fotos.filter(es_foto_principal=True).first() or fotos.first(),
+        'n_fotos': fotos.count(),
+        'n_mascotas': hr.MascotaHost.objects.filter(user=user).count(),
+        'n_testimonios': hr.TestimonioHost.objects.filter(user=user).count(),
+        'servicios_resumen': servicios,
+    }

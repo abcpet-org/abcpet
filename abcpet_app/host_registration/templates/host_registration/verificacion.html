@@ -4,7 +4,7 @@
 {% block title %}Verificación final · ABCPet{% endblock %}
 
 {% block header_title %}Verificación final{% endblock %}
-{% block header_subtitle %}Revisa tu información y completa la verificación de identidad. Es el último paso.{% endblock %}
+{% block header_subtitle %}{% if verificacion.solicitud_enviada %}Tu solicitud ya está en manos del equipo ABCPet.{% else %}Revisa tu información y completa la verificación de identidad. Es el último paso.{% endif %}{% endblock %}
 
 {% block registration_content %}
 <style>
@@ -12,9 +12,21 @@
     .upload-zone:hover{border-color:#00A699;background:#F2FBFA}
     .upload-zone input{display:none}
     .upload-zone label{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}
+    .doc-plegable summary::-webkit-details-marker{display:none}
 </style>
 
+{% if verificacion.solicitud_enviada %}
+<div class="tarjeta p-5 sm:p-7 mb-4 flex flex-col sm:flex-row sm:items-center gap-4" style="border-color:rgba(0,166,153,.3);background:linear-gradient(160deg,#E9F7F5 0%,#fff 75%)">
+    <span class="w-14 h-14 rounded-2xl grid place-items-center text-white shrink-0" style="background:linear-gradient(135deg,#12B3A6,#0D9488)">{% ic 'circle-check' 'w-7 h-7' %}</span>
+    <div class="flex-1 min-w-0">
+        <div class="font-extrabold text-[17px]">Solicitud enviada</div>
+        <p class="text-[13.5px] text-ink-soft font-medium mt-1">Recibimos tu documento y tu registro. La revisión toma menos de 24 horas en días hábiles y te avisamos por correo.</p>
+    </div>
+    <a href="{% url 'host_registration:centro_progreso' %}" class="btn-p shrink-0">Ver estado {% ic 'arrow-right' %}</a>
+</div>
+{% else %}
 <div class="alerta info">{% ic 'info' %}<span>Este es el último paso para activar tu perfil de SuperAmigo. Revisaremos tu documento en menos de 24 horas.</span></div>
+{% endif %}
 
 <div class="tarjeta p-5 sm:p-7 mb-4">
     <div class="micro mb-4">{% ic 'shield-check' 'text-teal-dark' %} Estado general</div>
@@ -49,8 +61,18 @@
     </div>
 </div>
 
+{% if verificacion.solicitud_enviada %}
+<details class="tarjeta mb-4 overflow-hidden doc-plegable">
+    <summary class="px-5 sm:px-7 py-4 flex items-center gap-3 cursor-pointer list-none hover:bg-[#FBFAFC] transition">
+        <span class="w-10 h-10 rounded-xl bg-fondo grid place-items-center text-ink-soft shrink-0">{% ic 'file-text' %}</span>
+        <span class="flex-1 min-w-0"><span class="block font-extrabold text-[14.5px]">¿Necesitas cambiar tu documento?</span><span class="block text-[12.5px] text-ink-mute font-semibold">Solo si el que enviaste no se lee bien</span></span>
+        <span class="text-ink-mute">{% ic 'chevron-down' %}</span>
+    </summary>
+    <div class="px-5 sm:px-7 pb-6 pt-1 border-t border-black/[.05]">
+{% else %}
 <div class="tarjeta p-5 sm:p-7 mb-4">
     <div class="micro mb-2">{% ic 'id-card' 'text-teal-dark' %} Sube tu documento</div>
+{% endif %}
     <p class="text-[13.5px] text-ink-soft font-medium mb-4">Aceptamos cédula o pasaporte. Solo necesitamos un documento legible para validar tu identidad.</p>
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
@@ -107,26 +129,29 @@
             </button>
         </div>
     </form>
+{% if verificacion.solicitud_enviada %}
+    </div>
+</details>
+{% else %}
 </div>
+{% endif %}
 
+{% if not verificacion.solicitud_enviada %}
 <div class="tarjeta p-5 sm:p-7" style="border-color:rgba(0,166,153,.35);background:linear-gradient(180deg,#fff 40%,#F2FBFA)">
     <div class="micro mb-2">{% ic 'send' 'text-teal-dark' %} Enviar solicitud</div>
-    {% if verificacion.solicitud_enviada %}
-        <p class="text-[13.5px] text-ink-soft font-medium">Tu perfil está pendiente de aprobación. Te avisaremos apenas un administrador valide tu identidad.</p>
-    {% else %}
-        <p class="text-[13.5px] text-ink-soft font-medium mb-4">Revisa que tu documento sea legible y envía la solicitud. El equipo ABCPet tarda menos de 24 horas en aprobarla.</p>
-        <form method="post">
-            {% csrf_token %}
-            <button type="submit" name="enviar_revision" class="btn-p w-full" {% if not puede_enviar_revision %}disabled{% endif %}>
-                {% if not puede_enviar_revision %}
-                    Sube tu documento para continuar
-                {% else %}
-                    Enviar solicitud para aprobación
-                {% endif %}
-            </button>
-        </form>
-    {% endif %}
+    <p class="text-[13.5px] text-ink-soft font-medium mb-4">Revisa que tu documento sea legible y envía la solicitud. El equipo ABCPet tarda menos de 24 horas en aprobarla.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="enviar_revision" class="btn-p w-full" {% if not puede_enviar_revision %}disabled{% endif %}>
+            {% if not puede_enviar_revision %}
+                Sube tu documento para continuar
+            {% else %}
+                Enviar solicitud para aprobación
+            {% endif %}
+        </button>
+    </form>
 </div>
+{% endif %}
 
 <div class="accion-fija">
     <a href="{% url 'host_registration:centro_progreso' %}" class="btn-s">{% ic 'arrow-left' %} Volver al progreso</a>

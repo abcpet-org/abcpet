@@ -72,7 +72,7 @@ def verificacion_view(request):
             verificacion.save()
             
             messages.success(request, 'Tu solicitud fue enviada y está pendiente de aprobación del equipo ABCPet')
-            return redirect('host_registration:verificacion')
+            return redirect('host_registration:centro_progreso')
     
     context = {
         'progreso': progreso,
