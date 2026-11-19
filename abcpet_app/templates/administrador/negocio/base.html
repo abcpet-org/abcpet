@@ -1,4 +1,4 @@
-{% load static iconos %}<!DOCTYPE html>
+{% load static iconos adm_extras %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -30,6 +30,7 @@
         .nav-a:hover{background:rgba(255,255,255,.07);color:#fff}
         .nav-a.on{background:rgba(255,56,92,.16);color:#fff}
         .nav-a.on .ic{color:#FF6B82}
+        .nav-n{margin-left:auto;min-width:21px;height:21px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:800;background:#FF385C;color:#fff}
         .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap}
         .chip.amber{background:rgba(255,180,0,.15);color:#946200}.chip.brand{background:#FFF1F3;color:#E11D48}
         .chip.sky{background:#E8F3FE;color:#0369a1}.chip.teal{background:rgba(0,166,153,.12);color:#00786E}
@@ -46,14 +47,36 @@
         .tabla tbody tr:last-child td{border-bottom:0}
         .tabla tbody tr:hover{background:#FBFAFC}
         .tabla .num{text-align:right;font-variant-numeric:tabular-nums}
+        /* tablas → tarjetas en el teléfono: ninguna columna queda escondida */
+        @media (max-width:767px){
+            .tabla.resp thead{display:none}
+            .tabla.resp,.tabla.resp tbody,.tabla.resp tr,.tabla.resp td,.tabla.resp tfoot{display:block;width:100%}
+            .tabla.resp tr{padding:8px 4px;border-bottom:1px solid rgba(24,20,35,.07)}
+            .tabla.resp tbody tr:last-child{border-bottom:0}
+            .tabla.resp td{border:0;padding:5px 12px;display:flex;align-items:baseline;justify-content:space-between;gap:14px;text-align:right}
+            .tabla.resp td.princ{display:block;text-align:left}
+            .tabla.resp td[data-t]::before{content:attr(data-t);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8A8598;flex:none}
+            .tabla.resp td:empty{display:none}
+            .tabla.resp .num{text-align:right}
+        }
         details.fila summary{list-style:none;cursor:pointer}details.fila summary::-webkit-details-marker{display:none}
+        kbd{font-family:inherit;font-size:11px;font-weight:800;color:#8A8598;background:#fff;border:1px solid #E6E3EA;border-bottom-width:2px;border-radius:7px;padding:2px 6px}
+        /* paleta de búsqueda */
+        #paleta{position:fixed;inset:0;z-index:100;background:rgba(20,16,30,.45);backdrop-filter:blur(4px)}
+        #paleta .caja{width:min(640px,calc(100vw - 24px));margin:10vh auto 0;background:#fff;border-radius:22px;box-shadow:0 40px 90px -20px rgba(20,16,30,.45);overflow:hidden;display:flex;flex-direction:column;max-height:70vh}
+        .pal-it{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;cursor:pointer}
+        .pal-it.sel,.pal-it:hover{background:#F7F6F9}
+        .pal-it.sel{box-shadow:inset 0 0 0 1.5px rgba(255,56,92,.35)}
         #toast{transition:.3s cubic-bezier(.2,.8,.2,1)}
         .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
-        @media (max-width:1023px){ body{padding-bottom:76px} }
+        @media (max-width:1023px){ body{padding-bottom:84px} }
+        @keyframes subir{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+        .anim-subir{animation:subir .22s cubic-bezier(.2,.8,.2,1)}
     </style>
     {% block extra_head %}{% endblock %}
 </head>
 <body>
+{% pendientes_admin as pend %}
 <div class="lg:pl-[248px]">
     <!-- lateral -->
     <aside class="hidden lg:flex fixed inset-y-0 left-0 w-[248px] flex-col bg-noche z-40">
@@ -61,12 +84,15 @@
             <img src="{% static 'abcpet_app/images/iso-logo.png' %}" alt="" class="h-8 w-8 object-contain brightness-0 invert">
             <span class="text-white font-extrabold text-[15px] leading-tight">ABCPet<span class="block text-[10.5px] font-bold tracking-[.18em] text-white/40 uppercase">Administración</span></span>
         </a>
+        <div class="px-3.5 pb-3">
+            <button type="button" onclick="abrirPal()" class="w-full h-10 rounded-xl bg-white/[.07] hover:bg-white/[.12] transition text-white/55 text-[13px] font-bold flex items-center gap-2.5 px-3.5">{% ic 'search' %} Buscar… <span class="ml-auto text-[10.5px] font-extrabold tracking-wide bg-white/10 rounded-md px-1.5 py-0.5">⌘K</span></button>
+        </div>
         <nav class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-4 space-y-1" aria-label="Administración">
             <a href="{% url 'admin_dashboard' %}" class="nav-a {% if seccion == 'inicio' %}on{% endif %}">{% ic 'trending-up' %} Resumen</a>
             <a href="{% url 'adm_ingresos' %}" class="nav-a {% if seccion == 'ingresos' %}on{% endif %}">{% ic 'banknote' %} Ingresos</a>
-            <a href="{% url 'adm_reservas' %}" class="nav-a {% if seccion == 'reservas' %}on{% endif %}">{% ic 'calendar-check' %} Reservas</a>
-            <a href="{% url 'adm_superamigos' %}" class="nav-a {% if seccion == 'superamigos' %}on{% endif %}">{% ic 'hand-heart' %} SuperAmigos</a>
-            <a href="{% url 'adm_tickets' %}" class="nav-a {% if seccion == 'tickets' %}on{% endif %}">{% ic 'life-buoy' %} Soporte</a>
+            <a href="{% url 'adm_reservas' %}" class="nav-a {% if seccion == 'reservas' %}on{% endif %}">{% ic 'calendar-check' %} Reservas{% if pend.reservas %}<span class="nav-n">{{ pend.reservas }}</span>{% endif %}</a>
+            <a href="{% url 'adm_superamigos' %}" class="nav-a {% if seccion == 'superamigos' %}on{% endif %}">{% ic 'hand-heart' %} SuperAmigos{% if pend.hosts %}<span class="nav-n">{{ pend.hosts }}</span>{% endif %}</a>
+            <a href="{% url 'adm_tickets' %}" class="nav-a {% if seccion == 'tickets' %}on{% endif %}">{% ic 'life-buoy' %} Soporte{% if pend.tickets %}<span class="nav-n">{{ pend.tickets }}</span>{% endif %}</a>
             <a href="{% url 'adm_usuarios' %}" class="nav-a {% if seccion == 'usuarios' %}on{% endif %}">{% ic 'users' %} Usuarios</a>
             <div class="pt-4 mt-3 border-t border-white/10">
                 <div class="px-3.5 pb-1.5 text-[10.5px] font-extrabold tracking-[.15em] uppercase text-white/30">Avanzado</div>
@@ -90,7 +116,10 @@
                 <img src="{% static 'abcpet_app/images/iso-logo.png' %}" alt="" class="lg:hidden h-8 w-8 object-contain">
                 <div class="font-extrabold text-[17px] truncate">{% block titulo %}Administración{% endblock %}</div>
             </div>
-            <div class="flex items-center gap-2">{% block acciones %}{% endblock %}</div>
+            <div class="flex items-center gap-2">
+                {% block acciones %}{% endblock %}
+                <button type="button" onclick="abrirPal()" class="lg:hidden w-10 h-10 rounded-full bg-white border border-black/[.07] grid place-items-center text-ink-soft" aria-label="Buscar en el panel">{% ic 'search' %}</button>
+            </div>
         </div>
     </header>
 
@@ -101,23 +130,102 @@
 
 <!-- inferior (móvil) -->
 <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-noche text-white pb-[env(safe-area-inset-bottom)]" aria-label="Administración">
-    <div class="grid grid-cols-6 h-[64px] text-[9.5px] font-bold text-white/50">
-        <a href="{% url 'admin_dashboard' %}" class="flex flex-col items-center justify-center gap-1 {% if seccion == 'inicio' %}text-white{% endif %}">{% ic 'trending-up' 'text-[17px]' %}Resumen</a>
-        <a href="{% url 'adm_ingresos' %}" class="flex flex-col items-center justify-center gap-1 {% if seccion == 'ingresos' %}text-white{% endif %}">{% ic 'banknote' 'text-[17px]' %}Ingresos</a>
-        <a href="{% url 'adm_reservas' %}" class="flex flex-col items-center justify-center gap-1 {% if seccion == 'reservas' %}text-white{% endif %}">{% ic 'calendar-check' 'text-[17px]' %}Reservas</a>
-        <a href="{% url 'adm_superamigos' %}" class="flex flex-col items-center justify-center gap-1 {% if seccion == 'superamigos' %}text-white{% endif %}">{% ic 'hand-heart' 'text-[17px]' %}Hosts</a>
-        <a href="{% url 'adm_tickets' %}" class="flex flex-col items-center justify-center gap-1 {% if seccion == 'tickets' %}text-white{% endif %}">{% ic 'life-buoy' 'text-[17px]' %}Soporte</a>
-        <a href="{% url 'adm_usuarios' %}" class="flex flex-col items-center justify-center gap-1 {% if seccion == 'usuarios' %}text-white{% endif %}">{% ic 'users' 'text-[17px]' %}Usuarios</a>
+    <div class="grid grid-cols-5 h-[66px] text-[10px] font-bold text-white/55">
+        <a href="{% url 'admin_dashboard' %}" class="flex flex-col items-center justify-center gap-1 {% if seccion == 'inicio' %}text-white{% endif %}">{% ic 'trending-up' 'text-[18px]' %}Resumen</a>
+        <a href="{% url 'adm_reservas' %}" class="relative flex flex-col items-center justify-center gap-1 {% if seccion == 'reservas' %}text-white{% endif %}">{% ic 'calendar-check' 'text-[18px]' %}Reservas{% if pend.reservas %}<span class="absolute top-2 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center">{{ pend.reservas }}</span>{% endif %}</a>
+        <button type="button" onclick="abrirPal()" class="flex flex-col items-center justify-center" aria-label="Buscar en el panel"><span class="w-12 h-12 -mt-6 rounded-full btn-grad grid place-items-center text-white shadow-xl shadow-brand/40">{% ic 'search' 'text-[19px]' %}</span><span class="mt-0.5">Buscar</span></button>
+        <a href="{% url 'adm_tickets' %}" class="relative flex flex-col items-center justify-center gap-1 {% if seccion == 'tickets' %}text-white{% endif %}">{% ic 'life-buoy' 'text-[18px]' %}Soporte{% if pend.tickets %}<span class="absolute top-2 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center">{{ pend.tickets }}</span>{% endif %}</a>
+        <button type="button" onclick="document.getElementById('hojaMas').hidden=false" class="relative flex flex-col items-center justify-center gap-1 {% if seccion == 'ingresos' or seccion == 'superamigos' or seccion == 'usuarios' %}text-white{% endif %}">{% ic 'layout-grid' 'text-[18px]' %}Más{% if pend.hosts %}<span class="absolute top-2 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center">{{ pend.hosts }}</span>{% endif %}</button>
     </div>
 </nav>
 
-<div id="toast" role="status" class="fixed left-1/2 bottom-20 lg:bottom-8 z-[90] -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none bg-ink text-white text-sm font-semibold px-5 py-3 rounded-full shadow-2xl max-w-[90vw] text-center"></div>
+<!-- hoja "Más" (móvil) -->
+<div id="hojaMas" hidden class="lg:hidden fixed inset-0 z-[95]">
+    <div class="absolute inset-0 bg-noche/50 backdrop-blur-sm" onclick="document.getElementById('hojaMas').hidden=true"></div>
+    <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-[26px] p-5 pb-[max(20px,env(safe-area-inset-bottom))] anim-subir">
+        <div class="w-10 h-1.5 rounded-full bg-black/10 mx-auto"></div>
+        <div class="mt-4 flex items-center gap-3 pb-4 border-b border-black/[.06]">
+            <span class="w-11 h-11 rounded-full grid place-items-center text-white text-[13px] font-extrabold shrink-0" style="background:linear-gradient(135deg,#FF8FA3,#FF385C)">{{ request.user.first_name|first|upper|default:"A" }}{{ request.user.last_name|first|upper }}</span>
+            <span class="min-w-0 flex-1"><span class="block text-[14.5px] font-extrabold truncate">{{ request.user.get_full_name|default:request.user.email }}</span><span class="block text-[12px] font-bold text-ink-mute">{% if request.user.is_superuser %}Superadmin{% else %}Staff{% endif %}</span></span>
+            <a href="{% url 'admin_logout' %}" class="h-10 px-4 rounded-full border border-black/10 text-[13px] font-bold inline-flex items-center gap-1.5">{% ic 'log-out' %} Salir</a>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-2.5 text-[13.5px] font-bold">
+            <a href="{% url 'adm_ingresos' %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'banknote' 'text-brand' %} Ingresos</a>
+            <a href="{% url 'adm_superamigos' %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'hand-heart' 'text-violet' %} SuperAmigos{% if pend.hosts %}<span class="ml-auto min-w-[21px] h-[21px] px-1.5 rounded-full bg-brand text-white text-[11px] font-extrabold grid place-items-center">{{ pend.hosts }}</span>{% endif %}</a>
+            <a href="{% url 'adm_usuarios' %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'users' 'text-teal' %} Usuarios</a>
+            <a href="{% url 'panel_index' %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'database' 'text-ink-mute' %} Modelos</a>
+            <a href="/" target="_blank" rel="noopener" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4 col-span-2">{% ic 'external-link' 'text-ink-mute' %} Ver el sitio</a>
+        </div>
+    </div>
+</div>
+
+<!-- paleta de búsqueda global -->
+<div id="paleta" hidden role="dialog" aria-modal="true" aria-label="Buscar en el panel">
+    <div class="caja" role="combobox" aria-expanded="true">
+        <div class="flex items-center gap-3 px-5 h-[58px] border-b border-black/[.06]">
+            {% ic 'search' 'text-ink-mute' %}
+            <input id="palIn" type="text" placeholder="Usuarios, reservas, tickets, SuperAmigos…" autocomplete="off"
+                   class="flex-1 min-w-0 h-full text-[15.5px] font-semibold outline-none bg-transparent placeholder:text-ink-mute/70" aria-label="Buscar">
+            <button type="button" onclick="cerrarPal()" class="text-[11px] font-extrabold text-ink-mute bg-fondo rounded-md px-2 py-1">ESC</button>
+        </div>
+        <div id="palRes" class="flex-1 overflow-y-auto p-2.5"></div>
+        <div class="hidden sm:flex items-center gap-4 px-5 py-2.5 border-t border-black/[.06] text-[11.5px] font-bold text-ink-mute">
+            <span><kbd>↑</kbd> <kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span>
+        </div>
+    </div>
+</div>
+
+<div id="toast" role="status" class="fixed left-1/2 bottom-24 lg:bottom-8 z-[110] -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none bg-ink text-white text-sm font-semibold px-5 py-3 rounded-full shadow-2xl max-w-[90vw] text-center"></div>
 {% if messages %}<script id="msgs-data" type="application/json">[{% for m in messages %}"{{ m|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]</script>{% endif %}
 <script>
 (function(){
   window.toast=function(m){const t=document.getElementById('toast');t.textContent=m;t.style.opacity='1';t.style.transform='translate(-50%,0)';clearTimeout(t._h);t._h=setTimeout(()=>{t.style.opacity='0';t.style.transform='translate(-50%,24px)';},3800);};
   const md=document.getElementById('msgs-data');if(md){try{JSON.parse(md.textContent).forEach((m,i)=>setTimeout(()=>toast(m),300+i*3800));}catch(e){}}
-  document.querySelectorAll('[data-clp]').forEach(el=>{const n=Number(el.dataset.clp);if(!isNaN(n))el.textContent='$'+Math.round(n).toLocaleString('es-CL');});
+
+  /* ---- paleta de búsqueda ---- */
+  const pal=document.getElementById('paleta'),palIn=document.getElementById('palIn'),palRes=document.getElementById('palRes');
+  const RAPIDOS=[
+    {t:'Reservas pendientes de respuesta',s:'Reservas',url:'{% url "adm_reservas" %}?estado=pendiente',ic:'clock'},
+    {t:'SuperAmigos por revisar',s:'SuperAmigos',url:'{% url "adm_superamigos" %}?estado=pendiente_revision',ic:'user-check'},
+    {t:'Tickets abiertos',s:'Soporte',url:'{% url "adm_tickets" %}?estado=abiertos',ic:'life-buoy'},
+    {t:'Ingresos de este mes',s:'Ingresos',url:'{% url "adm_ingresos" %}',ic:'banknote'},
+    {t:'Usuarios registrados',s:'Usuarios',url:'{% url "adm_usuarios" %}',ic:'users'}];
+  let idx=-1,ctrl=null,timer=null;
+  function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function fila(it){return '<a class="pal-it" href="'+esc(it.url)+'"><span class="w-9 h-9 rounded-xl bg-fondo grid place-items-center text-ink-soft shrink-0">'+(window.IC?IC(it.ic||'search'):'')+'</span><span class="min-w-0 flex-1"><span class="block text-[14px] font-bold truncate">'+esc(it.t)+'</span><span class="block text-[12px] font-semibold text-ink-mute truncate">'+esc(it.s)+'</span></span>'+(it.chip?'<span class="chip mute shrink-0">'+esc(it.chip)+'</span>':'')+'</a>';}
+  function pintarInicial(){palRes.innerHTML='<div class="px-3 pt-2 pb-1 text-[11px] font-extrabold uppercase tracking-wider text-ink-mute">Accesos rápidos</div>'+RAPIDOS.map(fila).join('');idx=-1;}
+  function pintar(d){
+    if(!d.grupos.length){palRes.innerHTML='<div class="py-10 text-center text-[13.5px] font-semibold text-ink-mute">Nada para “'+esc(d.q)+'”. Prueba con un correo, nombre o N° de reserva.</div>';idx=-1;return;}
+    palRes.innerHTML=d.grupos.map(g=>'<div class="px-3 pt-2 pb-1 text-[11px] font-extrabold uppercase tracking-wider text-ink-mute">'+esc(g.titulo)+'</div>'+g.items.map(it=>fila(Object.assign({ic:g.ic},it))).join('')).join('');
+    idx=-1;
+  }
+  function items(){return [...palRes.querySelectorAll('.pal-it')];}
+  function marcar(n){const ls=items();if(!ls.length)return;idx=(n+ls.length)%ls.length;ls.forEach((e,i)=>e.classList.toggle('sel',i===idx));ls[idx].scrollIntoView({block:'nearest'});}
+  window.abrirPal=function(){pal.hidden=false;palIn.value='';pintarInicial();setTimeout(()=>palIn.focus(),30);document.body.style.overflow='hidden';};
+  window.cerrarPal=function(){pal.hidden=true;document.body.style.overflow='';};
+  pal.addEventListener('mousedown',e=>{if(e.target===pal)cerrarPal();});
+  palIn.addEventListener('input',()=>{
+    clearTimeout(timer);const q=palIn.value.trim();
+    if(q.length<2){pintarInicial();return;}
+    palRes.innerHTML='<div class="py-8 text-center text-ink-mute">'+(window.IC?IC('loader-circle','animate-spin text-[18px]'):'…')+'</div>';
+    timer=setTimeout(()=>{
+      if(ctrl)ctrl.abort();ctrl=new AbortController();
+      fetch('{% url "adm_buscar" %}?q='+encodeURIComponent(q),{signal:ctrl.signal,headers:{'X-Requested-With':'fetch'}})
+        .then(r=>r.json()).then(d=>{if(palIn.value.trim()===d.q)pintar(d);}).catch(()=>{});
+    },180);
+  });
+  document.addEventListener('keydown',e=>{
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.hidden?abrirPal():cerrarPal();return;}
+    if(!pal.hidden){
+      if(e.key==='Escape'){e.preventDefault();cerrarPal();}
+      else if(e.key==='ArrowDown'){e.preventDefault();marcar(idx+1);}
+      else if(e.key==='ArrowUp'){e.preventDefault();marcar(idx-1);}
+      else if(e.key==='Enter'){const ls=items();if(idx>=0&&ls[idx]){e.preventDefault();ls[idx].click();}else if(ls.length){e.preventDefault();ls[0].click();}}
+      return;
+    }
+    if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();abrirPal();}
+    if(e.key==='Escape'){const h=document.getElementById('hojaMas');if(h&&!h.hidden)h.hidden=true;}
+  });
 })();
 </script>
 {% block extra_js %}{% endblock %}

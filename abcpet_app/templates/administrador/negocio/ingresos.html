@@ -1,8 +1,8 @@
 {% extends 'administrador/negocio/base.html' %}
-{% load iconos fechas_es %}
+{% load iconos fechas_es adm_extras %}
 {% block title %}Ingresos{% endblock %}
 {% block titulo %}Ingresos{% endblock %}
-{% block acciones %}<a href="?mes={{ mes|date:'Y-m' }}&csv=1" class="h-10 px-4 rounded-full bg-white border border-black/[.07] text-[13px] font-bold inline-flex items-center gap-2 hover:border-ink transition">{% ic 'download' %} Exportar CSV</a>{% endblock %}
+{% block acciones %}<a href="?mes={{ mes|date:'Y-m' }}&csv=1" class="h-10 px-4 rounded-full bg-white border border-black/[.07] text-[13px] font-bold inline-flex items-center gap-2 hover:border-ink transition">{% ic 'download' %} <span class="hidden sm:inline">Exportar</span> CSV</a>{% endblock %}
 {% block contenido %}
 
 <form method="get" class="flex items-center gap-2">
@@ -13,39 +13,44 @@
 </form>
 
 <section class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
-    <div class="tarjeta p-4"><div class="text-[11.5px] font-extrabold uppercase tracking-wider text-ink-mute">Cobrado a clientes</div><div class="mt-1.5 text-[26px] font-extrabold tracking-tight" data-clp="{{ tot.cobrado }}"></div></div>
-    <div class="tarjeta p-4"><div class="text-[11.5px] font-extrabold uppercase tracking-wider text-ink-mute">Ingreso ABCPet</div><div class="mt-1.5 text-[26px] font-extrabold tracking-tight text-[#00786E]" data-clp="{{ tot.abcpet }}"></div></div>
-    <div class="tarjeta p-4"><div class="text-[11.5px] font-extrabold uppercase tracking-wider text-ink-mute">Neto SuperAmigos</div><div class="mt-1.5 text-[26px] font-extrabold tracking-tight" data-clp="{{ tot.host }}"></div></div>
-    <div class="tarjeta p-4"><div class="text-[11.5px] font-extrabold uppercase tracking-wider text-ink-mute">Pagos</div><div class="mt-1.5 text-[26px] font-extrabold tracking-tight">{{ tot.n }}</div></div>
+    <div class="tarjeta p-4"><div class="text-[11.5px] font-extrabold uppercase tracking-wider text-ink-mute">Cobrado a clientes</div><div class="mt-1.5 text-[24px] sm:text-[26px] font-extrabold tracking-tight">{{ tot.cobrado|clp }}</div></div>
+    <div class="tarjeta p-4"><div class="text-[11.5px] font-extrabold uppercase tracking-wider text-ink-mute">Ingreso ABCPet</div><div class="mt-1.5 text-[24px] sm:text-[26px] font-extrabold tracking-tight text-[#00786E]">{{ tot.abcpet|clp }}</div></div>
+    <div class="tarjeta p-4"><div class="text-[11.5px] font-extrabold uppercase tracking-wider text-ink-mute">Neto SuperAmigos</div><div class="mt-1.5 text-[24px] sm:text-[26px] font-extrabold tracking-tight">{{ tot.host|clp }}</div></div>
+    <div class="tarjeta p-4"><div class="text-[11.5px] font-extrabold uppercase tracking-wider text-ink-mute">Pagos</div><div class="mt-1.5 text-[24px] sm:text-[26px] font-extrabold tracking-tight">{{ tot.n }}</div></div>
 </section>
 
 <div class="mt-4 tarjeta overflow-hidden">
-    <div class="overflow-x-auto">
-    <table class="tabla min-w-[820px]">
+    <table class="tabla resp">
         <thead><tr><th>Fecha de pago</th><th>Reserva</th><th>Cliente → SuperAmigo</th><th class="num">Cobrado</th><th class="num">ABCPet</th><th class="num">Neto SuperAmigo</th></tr></thead>
         <tbody>
         {% for x in filas %}
         <tr>
-            <td class="whitespace-nowrap"><span class="font-bold">{{ x.fecha|dia_mes }}</span> <span class="text-ink-mute">· {{ x.fecha|hora_cl }}</span></td>
-            <td><span class="font-bold">{{ x.s.get_servicio_tipo_display }}</span> <span class="text-ink-mute">#{{ x.s.numero_reserva }}</span>
+            <td class="princ whitespace-nowrap"><span class="font-bold">{{ x.fecha|dia_mes }}</span> <span class="text-ink-mute">· {{ x.fecha|hora_cl }}</span></td>
+            <td class="princ"><span class="font-bold">{{ x.s.get_servicio_tipo_display }}</span> <span class="text-ink-mute">#{{ x.s.numero_reserva }}</span>
                 {% if x.s.codigo_promocional %}<span class="chip violet ml-1">{{ x.s.codigo_promocional }}</span>{% endif %}</td>
-            <td class="max-w-[260px]"><span class="block truncate">{{ x.s.cliente.get_full_name|default:x.s.cliente.email }} <span class="text-ink-mute">→ {{ x.s.superamigo.get_full_name|default:x.s.superamigo.email }}</span></span></td>
-            <td class="num font-extrabold" data-clp="{{ x.cobrado }}"></td>
-            <td class="num font-bold text-[#00786E]" data-clp="{{ x.abcpet }}"></td>
-            <td class="num" data-clp="{{ x.host }}"></td>
+            <td class="princ md:max-w-[260px]"><span class="block md:truncate text-[13px]">{{ x.s.cliente.get_full_name|default:x.s.cliente.email }} <span class="text-ink-mute">→ {{ x.s.superamigo.get_full_name|default:x.s.superamigo.email }}</span></span></td>
+            <td class="num font-extrabold" data-t="Cobrado">{{ x.cobrado|clp }}</td>
+            <td class="num font-bold text-[#00786E]" data-t="ABCPet">{{ x.abcpet|clp }}</td>
+            <td class="num" data-t="Neto SuperAmigo">{{ x.host|clp }}</td>
         </tr>
-        {% empty %}<tr><td colspan="6" class="text-center text-ink-mute py-10">Sin pagos en este mes.</td></tr>{% endfor %}
+        {% empty %}
+        <tr><td colspan="6" class="princ">
+            <div class="py-12 text-center">
+                <span class="w-14 h-14 rounded-2xl bg-fondo grid place-items-center mx-auto text-ink-mute">{% ic 'inbox' %}</span>
+                <p class="mt-3 text-[14px] font-semibold text-ink-mute">Sin pagos en este mes.</p>
+            </div>
+        </td></tr>
+        {% endfor %}
         </tbody>
         {% if filas %}
         <tfoot><tr class="bg-[#FBFAFC]">
-            <td colspan="3" class="font-extrabold">Total del mes</td>
-            <td class="num font-extrabold" data-clp="{{ tot.cobrado }}"></td>
-            <td class="num font-extrabold text-[#00786E]" data-clp="{{ tot.abcpet }}"></td>
-            <td class="num font-extrabold" data-clp="{{ tot.host }}"></td>
+            <td colspan="3" class="princ font-extrabold">Total del mes</td>
+            <td class="num font-extrabold" data-t="Cobrado">{{ tot.cobrado|clp }}</td>
+            <td class="num font-extrabold text-[#00786E]" data-t="ABCPet">{{ tot.abcpet|clp }}</td>
+            <td class="num font-extrabold" data-t="Neto SuperAmigo">{{ tot.host|clp }}</td>
         </tr></tfoot>
         {% endif %}
     </table>
-    </div>
 </div>
 <p class="mt-3 text-[12.5px] text-ink-mute flex items-start gap-1.5">{% ic 'info' 'mt-0.5' %} <span>Ingreso ABCPet = 25 % del subtotal del servicio + tarifa de servicio, descontando códigos promocionales. El neto del SuperAmigo es lo cobrado menos ese ingreso.</span></p>
 {% endblock %}

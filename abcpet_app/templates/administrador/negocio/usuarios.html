@@ -1,5 +1,5 @@
 {% extends 'administrador/negocio/base.html' %}
-{% load iconos fechas_es %}
+{% load iconos fechas_es adm_extras %}
 {% block title %}Usuarios{% endblock %}
 {% block titulo %}Usuarios{% endblock %}
 {% block contenido %}
@@ -17,27 +17,26 @@
 </div>
 
 <div class="mt-4 tarjeta overflow-hidden">
-    <div class="overflow-x-auto">
-    <table class="tabla min-w-[760px]">
+    <table class="tabla resp">
         <thead><tr><th>Usuario</th><th>Comuna</th><th class="num">Mascotas</th><th class="num">Reservas</th><th class="num">Saldo</th><th>Registro</th><th class="num">Acciones</th></tr></thead>
         <tbody>
         {% for u in pagina %}
         <tr class="{% if not u.is_active %}opacity-60{% endif %}">
-            <td class="max-w-[280px]">
-                <div class="flex items-center gap-3">
+            <td class="princ md:max-w-[280px]">
+                <a href="{% url 'adm_usuario' u.pk %}" class="flex items-center gap-3 group">
                     <span class="w-9 h-9 rounded-full grid place-items-center text-white text-[11.5px] font-extrabold shrink-0" style="background:linear-gradient(135deg,#FF8FA3,#FF385C)">{{ u.first_name|first|upper|default:"U" }}{{ u.last_name|first|upper }}</span>
-                    <span class="min-w-0"><span class="block font-bold truncate">{{ u.get_full_name|default:u.username }} {% if u.is_superuser %}<span class="chip violet">Superadmin</span>{% elif u.is_staff %}<span class="chip violet">Staff</span>{% endif %}{% if not u.is_active %}<span class="chip mute">Inactivo</span>{% endif %}</span>
+                    <span class="min-w-0"><span class="block font-bold truncate group-hover:text-brand transition">{{ u.get_full_name|default:u.username }} {% if u.is_superuser %}<span class="chip violet">Superadmin</span>{% elif u.is_staff %}<span class="chip violet">Staff</span>{% endif %}{% if not u.is_active %}<span class="chip mute">Inactivo</span>{% endif %}</span>
                     <span class="block text-[12.5px] text-ink-mute truncate">{{ u.email }}</span></span>
-                </div>
+                </a>
             </td>
-            <td class="text-[13px]">{% if u.perfil.comuna and u.perfil.comuna != 'Valor por Defecto' %}{{ u.perfil.comuna }}{% else %}—{% endif %}</td>
-            <td class="num">{{ u.n_mascotas }}</td>
-            <td class="num">{{ u.n_reservas }}</td>
-            <td class="num" data-clp="{{ u.saldo }}"></td>
-            <td class="text-[13px] whitespace-nowrap">{{ u.date_joined|dia_mes }} {{ u.date_joined.year }}</td>
+            <td class="text-[13px]" data-t="Comuna">{% if u.perfil.comuna and u.perfil.comuna != 'Valor por Defecto' %}{{ u.perfil.comuna }}{% else %}—{% endif %}</td>
+            <td class="num" data-t="Mascotas">{{ u.n_mascotas }}</td>
+            <td class="num" data-t="Reservas">{{ u.n_reservas }}</td>
+            <td class="num" data-t="Saldo">{{ u.saldo|clp }}</td>
+            <td class="text-[13px] whitespace-nowrap" data-t="Registro">{{ u.date_joined|dia_mes }} {{ u.date_joined.year }}</td>
             <td class="num">
-                <div class="inline-flex gap-1.5">
-                    <a href="{% url 'panel_edit' 'abcpet_app' 'customuser' u.pk %}" class="h-9 px-3 rounded-full border border-black/10 bg-white text-[12.5px] font-bold inline-flex items-center hover:border-ink transition">Editar</a>
+                <div class="inline-flex gap-1.5 pt-1 md:pt-0">
+                    <a href="{% url 'adm_usuario' u.pk %}" class="h-9 px-3 rounded-full bg-ink text-white text-[12.5px] font-bold inline-flex items-center">Ver ficha</a>
                     {% if u != request.user and not u.is_superuser %}
                     <form method="post" action="{% url 'adm_usuario_activo' u.pk %}" onsubmit="return confirm('¿{% if u.is_active %}Desactivar{% else %}Reactivar{% endif %} a {{ u.email }}?')">{% csrf_token %}<input type="hidden" name="volver" value="{{ request.get_full_path }}">
                         <button class="h-9 px-3 rounded-full border text-[12.5px] font-bold inline-flex items-center transition {% if u.is_active %}border-black/10 bg-white hover:border-brand hover:text-brand-dark{% else %}border-teal/40 bg-teal/10 text-[#00786E]{% endif %}">{% if u.is_active %}Desactivar{% else %}Reactivar{% endif %}</button></form>
@@ -45,10 +44,16 @@
                 </div>
             </td>
         </tr>
-        {% empty %}<tr><td colspan="7" class="text-center text-ink-mute py-10">Sin resultados.</td></tr>{% endfor %}
+        {% empty %}
+        <tr><td colspan="7" class="princ">
+            <div class="py-12 text-center">
+                <span class="w-14 h-14 rounded-2xl bg-fondo grid place-items-center mx-auto text-ink-mute">{% ic 'users' %}</span>
+                <p class="mt-3 text-[14px] font-semibold text-ink-mute">Sin resultados.</p>
+            </div>
+        </td></tr>
+        {% endfor %}
         </tbody>
     </table>
-    </div>
     {% include 'administrador/negocio/_paginacion.html' %}
 </div>
 {% endblock %}

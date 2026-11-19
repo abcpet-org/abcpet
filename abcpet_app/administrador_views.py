@@ -113,6 +113,26 @@ def inicio(request):
         x['alto'] = round(x['monto'] * 100 / max_monto, 1)
         x['alto_r'] = round(x['reservas'] * 100 / max_res, 1)
 
+    # desglose del mes: por servicio y mejores SuperAmigos
+    pagadas_mes = [s for s in pagadas if _fecha_pago(s) and _fecha_pago(s).date() >= mes_ini]
+    por_serv, por_host = {}, {}
+    for s in pagadas_mes:
+        monto = _monto(s)
+        a = por_serv.setdefault(s.servicio_tipo, {'nombre': s.get_servicio_tipo_display(), 'n': 0, 'monto': Decimal(0)})
+        a['n'] += 1
+        a['monto'] += monto
+        h = por_host.setdefault(s.superamigo_id, {'u': s.superamigo, 'n': 0, 'neto': Decimal(0)})
+        h['n'] += 1
+        h['neto'] += monto - _ingreso_abcpet(s)
+    servicios_mes = sorted(por_serv.values(), key=lambda x: -x['monto'])
+    max_serv = max([x['monto'] for x in servicios_mes] + [Decimal(1)])
+    for x in servicios_mes:
+        x['pct'] = round(float(x['monto'] * 100 / max_serv), 1)
+        x['monto'] = int(x['monto'])
+    top_hosts = sorted(por_host.values(), key=lambda x: -x['neto'])[:5]
+    for x in top_hosts:
+        x['neto'] = int(x['neto'])
+
     ult_reservas = list(SolicitudReserva.objects.select_related('cliente', 'superamigo').order_by('-fecha_creacion')[:6])
     for r in ult_reservas:
         r.ui = ESTADO_RESERVA.get(r.estado, (r.estado, 'mute'))
@@ -133,8 +153,57 @@ def inicio(request):
             'tickets_abiertos': tickets_abiertos,
         },
         'serie': serie, 'mes_txt': hoy.strftime('%m/%Y'),
+        'serie_tot': {'monto': sum(x['monto'] for x in serie), 'reservas': sum(x['reservas'] for x in serie)},
+        'servicios_mes': servicios_mes, 'top_hosts': top_hosts,
         'ult_reservas': ult_reservas, 'ult_tickets': ult_tickets,
     })
+
+
+# ================================================================ búsqueda global
+@panel_required
+def buscar(request):
+    """Búsqueda global del panel (paleta ⌘K). Devuelve JSON agrupado por tipo."""
+    from django.http import JsonResponse
+
+    from .host_registration.models import ProgresoRegistroHost, SolicitudReserva
+    from .models_soporte import Ticket
+    q = (request.GET.get('q') or '').strip()[:80]
+    grupos = []
+    if len(q) >= 2:
+        us = list(CustomUser.objects.filter(
+            Q(email__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q)
+        ).order_by('-date_joined')[:5])
+        if us:
+            grupos.append({'titulo': 'Usuarios', 'ic': 'users', 'items': [
+                {'t': u.get_full_name() or u.email, 's': u.email, 'url': reverse('adm_usuario', args=[u.pk]),
+                 'chip': 'Superadmin' if u.is_superuser else ('Staff' if u.is_staff else ('Inactivo' if not u.is_active else ''))}
+                for u in us]})
+        rs = list(SolicitudReserva.objects.filter(
+            Q(numero_reserva__icontains=q) | Q(cliente__email__icontains=q) | Q(cliente__first_name__icontains=q) |
+            Q(superamigo__email__icontains=q) | Q(superamigo__first_name__icontains=q)
+        ).select_related('cliente', 'superamigo').order_by('-fecha_creacion')[:5])
+        if rs:
+            grupos.append({'titulo': 'Reservas', 'ic': 'calendar-check', 'items': [
+                {'t': f'{r.get_servicio_tipo_display()} #{r.numero_reserva}',
+                 's': f'{r.cliente.first_name or r.cliente.email} → {r.superamigo.first_name or r.superamigo.email}',
+                 'url': reverse('adm_reservas') + f'?q={r.numero_reserva}',
+                 'chip': ESTADO_RESERVA.get(r.estado, (r.estado,))[0]} for r in rs]})
+        ts = list(Ticket.objects.filter(
+            Q(numero_ticket__icontains=q) | Q(asunto__icontains=q) | Q(usuario__email__icontains=q)
+        ).select_related('usuario', 'estado').order_by('-fecha_creacion')[:5])
+        if ts:
+            grupos.append({'titulo': 'Soporte', 'ic': 'life-buoy', 'items': [
+                {'t': t.asunto[:70], 's': f'{t.numero_ticket} · {t.usuario.email}',
+                 'url': reverse('adm_ticket', args=[t.pk]), 'chip': t.estado.get_nombre_display()} for t in ts]})
+        hs = list(ProgresoRegistroHost.objects.filter(
+            Q(user__email__icontains=q) | Q(user__first_name__icontains=q) | Q(user__last_name__icontains=q)
+        ).select_related('user').order_by('-fecha_actualizacion')[:5])
+        if hs:
+            grupos.append({'titulo': 'SuperAmigos', 'ic': 'hand-heart', 'items': [
+                {'t': p.user.get_full_name() or p.user.email, 's': p.user.email,
+                 'url': reverse('adm_superamigos') + f'?q={p.user.email}',
+                 'chip': ESTADO_HOST.get(p.estado_actual, (p.get_estado_actual_display(),))[0]} for p in hs]})
+    return JsonResponse({'q': q, 'grupos': grupos})
 
 
 # ================================================================ reservas
@@ -398,6 +467,36 @@ def usuarios(request):
                ('staff', 'Staff', CustomUser.objects.filter(is_staff=True).count())]
     return render(request, 'administrador/negocio/usuarios.html', {
         'seccion': 'usuarios', 'pagina': pagina, 'filtros': filtros, 'f': filtro, 'q': q, 'qs_base': _qs_base(request),
+    })
+
+
+@panel_required
+def usuario_detalle(request, user_id):
+    """Ficha completa de un usuario: contacto, mascotas, reservas, billetera y tickets."""
+    from .host_registration.models import ProgresoRegistroHost, SolicitudReserva
+    from .models_soporte import Ticket
+    u = get_object_or_404(CustomUser, pk=user_id)
+    perfil = UserProfile.objects.filter(user=u).first()
+    wallet = UserWallet.objects.filter(user=u).first()
+    mascotas = list(Mascota.objects.filter(user=u).order_by('nombre_mascota'))
+    como_cliente = list(SolicitudReserva.objects.filter(cliente=u).select_related('superamigo').order_by('-fecha_creacion')[:8])
+    como_host = list(SolicitudReserva.objects.filter(superamigo=u).select_related('cliente').order_by('-fecha_creacion')[:8])
+    for r in como_cliente + como_host:
+        r.ui = ESTADO_RESERVA.get(r.estado, (r.estado, 'mute'))
+        r.cobrado = total_a_cobrar(r)
+    gastado = sum((Decimal(total_a_cobrar(r)) for r in SolicitudReserva.objects.filter(cliente=u, estado__in=PAGADAS)), Decimal(0))
+    tickets_u = list(Ticket.objects.filter(usuario=u).select_related('estado').order_by('-fecha_creacion')[:6])
+    for t in tickets_u:
+        t.tono = TONO_TICKET.get(t.estado.nombre, 'mute')
+    progreso = ProgresoRegistroHost.objects.filter(user=u).first()
+    return render(request, 'administrador/negocio/usuario_detalle.html', {
+        'seccion': 'usuarios', 'u': u, 'perfil': perfil,
+        'saldo': int(wallet.balance) if wallet and wallet.balance else 0,
+        'mascotas': mascotas, 'como_cliente': como_cliente, 'como_host': como_host,
+        'n_cliente': SolicitudReserva.objects.filter(cliente=u).count(),
+        'n_host': SolicitudReserva.objects.filter(superamigo=u).count(),
+        'gastado': int(gastado), 'tickets_u': tickets_u, 'progreso': progreso,
+        'host_ui': ESTADO_HOST.get(progreso.estado_actual, (progreso.get_estado_actual_display(), 'sky')) if progreso else None,
     })
 
 

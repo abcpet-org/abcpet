@@ -1,7 +1,13 @@
 {% extends 'administrador/negocio/base.html' %}
-{% load iconos fechas_es %}
+{% load iconos fechas_es adm_extras %}
 {% block title %}Resumen{% endblock %}
 {% block titulo %}Resumen{% endblock %}
+{% block extra_head %}
+<style>
+    .col .tip{display:none}
+    .col:hover .tip,.col.sel .tip{display:block}
+</style>
+{% endblock %}
 {% block contenido %}
 
 <!-- ingresos destacados -->
@@ -10,12 +16,12 @@
         <div class="relative z-10 flex flex-wrap gap-x-10 gap-y-5">
             <div>
                 <div class="text-white/55 text-[12px] font-extrabold uppercase tracking-widest">Cobrado este mes ({{ mes_txt }})</div>
-                <div class="mt-1.5 text-[38px] font-extrabold tracking-[-0.03em] leading-none" data-clp="{{ kpi.cobrado_mes }}"></div>
-                <div class="mt-1.5 text-[13px] text-white/60 font-semibold">{{ kpi.pagos_mes }} pago{{ kpi.pagos_mes|pluralize }} · histórico <span data-clp="{{ kpi.cobrado_total }}"></span></div>
+                <div class="mt-1.5 text-[38px] font-extrabold tracking-[-0.03em] leading-none">{{ kpi.cobrado_mes|clp }}</div>
+                <div class="mt-1.5 text-[13px] text-white/60 font-semibold">{{ kpi.pagos_mes }} pago{{ kpi.pagos_mes|pluralize }} · histórico {{ kpi.cobrado_total|clp }}</div>
             </div>
             <div>
                 <div class="text-white/55 text-[12px] font-extrabold uppercase tracking-widest">Ingreso ABCPet del mes</div>
-                <div class="mt-1.5 text-[38px] font-extrabold tracking-[-0.03em] leading-none text-[#5EEAD4]" data-clp="{{ kpi.abcpet_mes }}"></div>
+                <div class="mt-1.5 text-[38px] font-extrabold tracking-[-0.03em] leading-none text-[#5EEAD4]">{{ kpi.abcpet_mes|clp }}</div>
                 <div class="mt-1.5 text-[13px] text-white/60 font-semibold">comisión 25 % + tarifas de servicio</div>
             </div>
         </div>
@@ -56,22 +62,69 @@
 <!-- gráfico 30 días -->
 <section class="mt-4 tarjeta p-5 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-extrabold text-[16px]">Últimos 30 días</h2>
+        <div>
+            <h2 class="font-extrabold text-[16px]">Últimos 30 días</h2>
+            <div class="text-[12.5px] font-semibold text-ink-mute mt-0.5">{{ serie_tot.monto|clp }} cobrados · {{ serie_tot.reservas }} reserva{{ serie_tot.reservas|pluralize }} creada{{ serie_tot.reservas|pluralize }}</div>
+        </div>
         <div class="flex items-center gap-4 text-[12px] font-bold text-ink-mute">
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-gradient-to-t from-brand to-[#FF8FA3]"></span> Cobros (CLP)</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-violet"></span> Reservas creadas</span>
         </div>
     </div>
-    <div class="mt-4 flex items-end gap-[3px] h-[150px]">
+    <div class="mt-4 flex items-end gap-[3px] h-[150px]" id="graf30">
         {% for p in serie %}
-        <div class="group relative flex-1 h-full flex flex-col justify-end">
+        <div class="col group relative flex-1 h-full flex flex-col justify-end cursor-pointer" tabindex="0" role="img" aria-label="{{ p.txt }}: {{ p.monto|clp }}, {{ p.reservas }} reservas">
             <div class="absolute inset-x-0 bottom-0 pointer-events-none" style="height:{{ p.alto_r }}%"><div class="w-full h-[3px] rounded bg-violet/55 absolute top-0"></div></div>
             <div class="w-full rounded-t-[5px] bg-gradient-to-t from-brand to-[#FF8FA3] opacity-80 group-hover:opacity-100 transition" style="height:{{ p.alto }}%{% if not p.monto %};min-height:2px;background:#ECEAF0{% endif %}"></div>
-            <div class="hidden group-hover:block absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full z-10 bg-ink text-white text-[11px] font-bold rounded-lg px-2.5 py-1.5 whitespace-nowrap">{{ p.txt }} · <span data-clp="{{ p.monto }}"></span> · {{ p.reservas }} reserva{{ p.reservas|pluralize }}</div>
+            <div class="tip absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full z-10 bg-ink text-white text-[11px] font-bold rounded-lg px-2.5 py-1.5 whitespace-nowrap pointer-events-none">{{ p.txt }} · {{ p.monto|clp }} · {{ p.reservas }} reserva{{ p.reservas|pluralize }}</div>
         </div>
         {% endfor %}
     </div>
     <div class="mt-2 flex justify-between text-[11px] font-bold text-ink-mute"><span>{{ serie.0.txt }}</span><span>hoy</span></div>
+</section>
+
+<!-- desglose del mes -->
+<section class="mt-4 grid lg:grid-cols-2 gap-4 items-start">
+    <div class="tarjeta p-5 sm:p-6">
+        <h2 class="font-extrabold text-[16px]">Por servicio <span class="text-ink-mute font-bold text-[13px]">· este mes</span></h2>
+        <div class="mt-4 space-y-3.5">
+            {% for s in servicios_mes %}
+            <div>
+                <div class="flex items-baseline justify-between gap-3 text-[13.5px]">
+                    <span class="font-bold">{{ s.nombre }} <span class="text-ink-mute font-semibold">· {{ s.n }} pago{{ s.n|pluralize }}</span></span>
+                    <span class="font-extrabold whitespace-nowrap">{{ s.monto|clp }}</span>
+                </div>
+                <div class="mt-1.5 h-2 rounded-full bg-fondo overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-[#FF8FA3] to-brand" style="width:{{ s.pct }}%"></div></div>
+            </div>
+            {% empty %}
+            <div class="py-8 text-center">
+                <span class="w-12 h-12 rounded-2xl bg-fondo grid place-items-center mx-auto text-ink-mute">{% ic 'inbox' %}</span>
+                <p class="mt-3 text-[13.5px] font-semibold text-ink-mute">Todavía no hay pagos este mes.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="tarjeta p-5 sm:p-6">
+        <h2 class="font-extrabold text-[16px]">Top SuperAmigos <span class="text-ink-mute font-bold text-[13px]">· este mes</span></h2>
+        <div class="mt-3 divide-y divide-black/[.05]">
+            {% for h in top_hosts %}
+            <div class="flex items-center gap-3 py-2.5">
+                <span class="w-7 text-center text-[13px] font-extrabold {% if forloop.counter == 1 %}text-brand{% else %}text-ink-mute{% endif %}">{{ forloop.counter }}</span>
+                <span class="w-9 h-9 rounded-full grid place-items-center text-white text-[11.5px] font-extrabold shrink-0" style="background:linear-gradient(135deg,#B79CFF,#7C3AED)">{{ h.u.first_name|first|upper|default:"S" }}{{ h.u.last_name|first|upper }}</span>
+                <span class="min-w-0 flex-1">
+                    <a href="{% url 'adm_usuario' h.u.pk %}" class="block font-bold text-[13.5px] truncate hover:text-brand">{{ h.u.get_full_name|default:h.u.email }}</a>
+                    <span class="block text-[12px] text-ink-mute font-semibold">{{ h.n }} reserva{{ h.n|pluralize }} pagada{{ h.n|pluralize }}</span>
+                </span>
+                <span class="font-extrabold text-[14px] text-[#00786E] whitespace-nowrap">{{ h.neto|clp }}</span>
+            </div>
+            {% empty %}
+            <div class="py-8 text-center">
+                <span class="w-12 h-12 rounded-2xl bg-fondo grid place-items-center mx-auto text-ink-mute">{% ic 'hand-heart' %}</span>
+                <p class="mt-3 text-[13.5px] font-semibold text-ink-mute">Sin reservas pagadas este mes aún.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
 </section>
 
 <!-- recientes -->
@@ -84,7 +137,7 @@
             <tr>
                 <td><div class="font-bold text-[13.5px]">{{ r.get_servicio_tipo_display }} <span class="text-ink-mute font-semibold">#{{ r.numero_reserva }}</span></div>
                     <div class="text-[12.5px] text-ink-mute">{{ r.cliente.first_name|default:r.cliente.email }} → {{ r.superamigo.first_name|default:"?" }} · {{ r.fecha_inicio|dia_mes }}</div></td>
-                <td class="num font-extrabold" data-clp="{{ r.precio_total|floatformat:0 }}"></td>
+                <td class="num font-extrabold">{{ r.precio_total|clp }}</td>
                 <td class="num"><span class="chip {{ r.ui.1 }}">{{ r.ui.0 }}</span></td>
             </tr>
             {% empty %}<tr><td class="text-ink-mute">Aún no hay reservas.</td></tr>{% endfor %}
@@ -106,4 +159,13 @@
         </table>
     </div>
 </section>
+{% endblock %}
+{% block extra_js %}
+<script>
+/* tooltip táctil del gráfico: tocar una barra la fija, tocar fuera la suelta */
+document.querySelectorAll('#graf30 .col').forEach(c=>{
+  c.addEventListener('click',e=>{e.stopPropagation();const ya=c.classList.contains('sel');document.querySelectorAll('#graf30 .sel').forEach(x=>x.classList.remove('sel'));if(!ya)c.classList.add('sel');});
+});
+document.addEventListener('click',()=>document.querySelectorAll('#graf30 .sel').forEach(x=>x.classList.remove('sel')));
+</script>
 {% endblock %}
