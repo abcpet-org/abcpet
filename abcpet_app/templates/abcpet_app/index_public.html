@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static iconos %}<!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
@@ -14,7 +14,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -36,6 +35,7 @@
             }
         }
     </script>
+    <script src="{% static 'abcpet_app/js/iconos.js' %}"></script>
     <style>
         :root{ --ink:#181423; --brand:#FF385C; --violet:#7C3AED; }
         *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
@@ -44,6 +44,9 @@
         body{color:var(--ink);-webkit-font-smoothing:antialiased;background:#fff}
         ::selection{background:#FF385C;color:#fff}
         [hidden]{display:none!important}
+        .ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none;stroke-width:1.9}
+        .place-items-center>.ic:only-child{width:1.35em;height:1.35em}
+        .ic-fill{fill:currentColor}
         :focus-visible{outline:3px solid rgba(255,56,92,.45);outline-offset:2px;border-radius:10px}
         .glass{backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);background:rgba(255,255,255,.78)}
         .btn-grad{background:linear-gradient(135deg,#FF5A6E,#E11D48)}
@@ -69,10 +72,10 @@
 
         /* ---------- caja IA con borde animado ---------- */
         @property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
-        .ai-shell{position:relative;border-radius:28px;padding:2px;background:conic-gradient(from var(--ang),#FF385C,#FF7A45,#FFB400,#7C3AED,#FF385C);animation:spin 6s linear infinite;
+        .ai-shell{position:relative;border-radius:28px;padding:2px;background:conic-gradient(from var(--ang),#FF385C,#FF7A45,#FFB400,#7C3AED,#FF385C);animation:giroia 6s linear infinite;
             box-shadow:0 30px 70px -30px rgba(124,58,237,.45),0 20px 50px -25px rgba(255,56,92,.5)}
         .ai-shell.is-busy{animation-duration:1.6s}
-        @keyframes spin{to{--ang:360deg}}
+        @keyframes giroia{to{--ang:360deg}}
         .ai-inner{background:#fff;border-radius:26px}
         #ai-q{resize:none;max-height:140px}
         #ai-q:focus{outline:none}
@@ -106,8 +109,7 @@
         @keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(255,56,92,0)}30%{box-shadow:0 0 0 5px rgba(255,56,92,.55)}}
         .fav-btn{transition:transform .2s}
         .fav-btn:active{transform:scale(.85)}
-        .fav-btn.on i{color:#FF385C;filter:drop-shadow(0 2px 6px rgba(255,56,92,.5))}
-        .fav-btn.on i::before{content:"\f004";font-weight:900}
+        .fav-btn.on .ic{color:#FF385C;fill:currentColor;filter:drop-shadow(0 2px 6px rgba(255,56,92,.5))}
         .chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
         .cat-btn{position:relative;transition:color .2s}
         .cat-btn::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:3px;border-radius:3px;background:#181423;transform:scaleX(0);transition:transform .25s}
@@ -128,7 +130,7 @@
         .in .step-line{transform:scaleX(1)}
         .think li{opacity:.35;transition:opacity .4s}
         .think li.on{opacity:1}
-        .think li.ok i{color:#00A699}
+        .think li.ok .th-ic{color:#00A699}
         input[type=range]{accent-color:#FF385C}
         .marquee{display:flex;gap:1.5rem;width:max-content;animation:scrollx 48s linear infinite}
         .marquee:hover{animation-play-state:paused}
@@ -159,7 +161,7 @@
             </nav>
             <div class="flex items-center gap-2 sm:gap-3">
                 <a href="{% url 'host_registration:centro_progreso' %}" class="hidden md:inline-flex items-center gap-2 text-[14.5px] font-bold text-ink hover:bg-brand-50 px-3.5 py-2.5 rounded-full transition-colors">
-                    <i class="fas fa-heart text-brand"></i> Ofrece tu servicio
+                    {% ic 'hand-heart' 'text-brand' %} Ofrece tu servicio
                 </a>
                 {% if user.is_authenticated %}
                 <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 h-11 pl-1.5 pr-4 rounded-full bg-white border border-black/10 hover:border-ink/30 transition font-bold text-[14.5px]">
@@ -182,7 +184,7 @@
         <div class="grid lg:grid-cols-12 gap-10 xl:gap-16 items-center">
             <div class="lg:col-span-7 min-w-0">
                 <a href="#ia" class="badge-ai inline-flex items-center gap-2 bg-white/85 border border-black/5 rounded-full pl-1.5 pr-4 py-1.5 text-[13px] font-semibold text-ink-soft shadow-sm reveal">
-                    <span class="ai-grad text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full"><i class="fas fa-wand-magic-sparkles"></i> NUEVO</span>
+                    <span class="ai-grad text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full inline-flex items-center gap-1">{% ic 'sparkles' %} NUEVO</span>
                     Búsqueda inteligente con IA · también por voz
                 </a>
                 <h1 class="mt-6 text-[2.6rem] leading-[1.02] sm:text-6xl xl:text-[5.2rem] font-extrabold tracking-[-0.035em] reveal">
@@ -195,8 +197,8 @@
 
                 <!-- tabs -->
                 <div id="ia" class="mt-8 inline-flex bg-black/[.05] rounded-full p-1 text-sm font-bold reveal" role="tablist">
-                    <button type="button" role="tab" aria-selected="true" data-tab="ai" class="tab px-4 py-2 rounded-full bg-white shadow text-ink"><i class="fas fa-wand-magic-sparkles text-brand mr-1"></i> Con IA</button>
-                    <button type="button" role="tab" aria-selected="false" data-tab="classic" class="tab px-4 py-2 rounded-full text-ink-mute"><i class="fas fa-sliders mr-1"></i> Clásica</button>
+                    <button type="button" role="tab" aria-selected="true" data-tab="ai" class="tab px-4 py-2 rounded-full bg-white shadow text-ink">{% ic 'sparkles' 'text-brand mr-1' %} Con IA</button>
+                    <button type="button" role="tab" aria-selected="false" data-tab="classic" class="tab px-4 py-2 rounded-full text-ink-mute">{% ic 'settings' 'mr-1' %} Clásica</button>
                 </div>
 
                 <!-- BUSCADOR IA -->
@@ -204,26 +206,26 @@
                     <div class="ai-shell" id="ai-shell">
                         <div class="ai-inner p-2 sm:p-2.5">
                             <div class="flex items-end gap-2">
-                                <div class="pl-3 sm:pl-4 pb-3.5 text-[19px]"><i class="fas fa-wand-magic-sparkles text-grad"></i></div>
+                                <div class="pl-3 sm:pl-4 pb-3.5 text-[19px] text-brand">{% ic 'sparkles' %}</div>
                                 <div class="relative flex-1 min-w-0">
                                     <label for="ai-q" class="sr-only">Describe lo que necesitas</label>
                                     <textarea id="ai-q" rows="1" maxlength="300" class="block w-full bg-transparent text-[16px] sm:text-[17px] font-medium text-ink py-3.5 placeholder-transparent" placeholder="Describe lo que necesitas"></textarea>
                                     <div id="ai-ph" aria-hidden="true" class="pointer-events-none absolute inset-0 py-3.5 text-[16px] sm:text-[17px] text-ink-mute truncate ph-caret"></div>
                                 </div>
-                                <button type="button" id="ai-mic" hidden aria-label="Buscar por voz" class="mb-1 w-11 h-11 shrink-0 rounded-2xl bg-black/[.04] text-ink-soft hover:bg-brand-50 hover:text-brand grid place-items-center transition"><i class="fas fa-microphone"></i></button>
+                                <button type="button" id="ai-mic" hidden aria-label="Buscar por voz" class="mb-1 w-11 h-11 shrink-0 rounded-2xl bg-black/[.04] text-ink-soft hover:bg-brand-50 hover:text-brand grid place-items-center transition">{% ic 'mic' %}</button>
                                 <button type="submit" id="ai-go" class="mb-1 btn-grad text-white font-bold rounded-2xl h-11 sm:h-12 px-4 sm:px-6 flex items-center gap-2 transition-all shrink-0">
-                                    <span class="hidden sm:inline">Buscar</span><i class="fas fa-arrow-right"></i>
+                                    <span class="hidden sm:inline">Buscar</span>{% ic 'arrow-right' %}
                                 </button>
                             </div>
                         </div>
                     </div>
                     <div class="mt-4 flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
-                        <button type="button" class="sugg shrink-0 bg-white/80 border border-black/[.07] rounded-full px-3.5 py-2 text-[13px] font-semibold text-ink-soft" data-q="Hospedaje para mi perro grande este fin de semana en Vitacura">🏡 Perro grande este finde en Vitacura</button>
-                        <button type="button" class="sugg shrink-0 bg-white/80 border border-black/[.07] rounded-full px-3.5 py-2 text-[13px] font-semibold text-ink-soft" data-q="Paseador para mi cachorro en Providencia, máximo 11 mil por paseo">🐕 Paseos para mi cachorro</button>
-                        <button type="button" class="sugg shrink-0 bg-white/80 border border-black/[.07] rounded-full px-3.5 py-2 text-[13px] font-semibold text-ink-soft" data-q="Alguien que visite a mi gato mientras estoy de viaje">🐈 Visitas para mi gato</button>
-                        <button type="button" class="sugg shrink-0 bg-white/80 border border-black/[.07] rounded-full px-3.5 py-2 text-[13px] font-semibold text-ink-soft" data-q="Entrenador con experiencia para corregir la conducta de mi perro en La Reina">🎓 Entrenamiento en La Reina</button>
+                        <button type="button" class="sugg shrink-0 bg-white/80 border border-black/[.07] rounded-full px-3.5 py-2 text-[13px] font-semibold text-ink-soft" data-q="Hospedaje para mi perro grande este fin de semana en Vitacura">{% ic 'house-heart' 'text-brand' %} Perro grande este finde en Vitacura</button>
+                        <button type="button" class="sugg shrink-0 bg-white/80 border border-black/[.07] rounded-full px-3.5 py-2 text-[13px] font-semibold text-ink-soft" data-q="Paseador para mi cachorro en Providencia, máximo 11 mil por paseo">{% ic 'dog' 'text-brand' %} Paseos para mi cachorro</button>
+                        <button type="button" class="sugg shrink-0 bg-white/80 border border-black/[.07] rounded-full px-3.5 py-2 text-[13px] font-semibold text-ink-soft" data-q="Alguien que visite a mi gato mientras estoy de viaje">{% ic 'cat' 'text-brand' %} Visitas para mi gato</button>
+                        <button type="button" class="sugg shrink-0 bg-white/80 border border-black/[.07] rounded-full px-3.5 py-2 text-[13px] font-semibold text-ink-soft" data-q="Entrenador con experiencia para corregir la conducta de mi perro en La Reina">{% ic 'graduation-cap' 'text-brand' %} Entrenamiento en La Reina</button>
                     </div>
-                    <p class="mt-3 text-[12px] text-ink-mute flex items-center gap-1.5"><i class="fas fa-lock text-[10px]"></i> Tu búsqueda se procesa con IA de Google. No la asociamos a tu identidad.</p>
+                    <p class="mt-3 text-[12px] text-ink-mute flex items-center gap-1.5">{% ic 'lock' 'text-[11px]' %} Tu búsqueda se procesa con IA de Google. No la asociamos a tu identidad.</p>
                 </form>
 
                 <!-- BUSCADOR CLÁSICO -->
@@ -241,7 +243,7 @@
                         <input id="cl-fechas" placeholder="Agrega fechas" readonly class="w-full bg-transparent text-[15px] text-ink-soft placeholder-ink-soft focus:outline-none cursor-pointer">
                         <input type="hidden" name="fecha_inicio" id="cl-fi"><input type="hidden" name="fecha_fin" id="cl-ff">
                     </label>
-                    <button class="btn-grad text-white font-bold rounded-2xl px-6 py-4 flex items-center justify-center gap-2 sm:col-span-2 lg:col-span-1"><i class="fas fa-magnifying-glass"></i> Buscar</button>
+                    <button class="btn-grad text-white font-bold rounded-2xl px-6 py-4 flex items-center justify-center gap-2 sm:col-span-2 lg:col-span-1">{% ic 'search' %} Buscar</button>
                 </form>
 
                 <!-- live strip -->
@@ -258,8 +260,8 @@
             <div class="lg:col-span-5 hidden lg:block reveal">
                 <div class="deck" id="deck" aria-label="SuperAmigos destacados"></div>
                 <div class="relative -mt-16 flex justify-between px-2 pointer-events-none">
-                    <div class="float bg-white rounded-2xl shadow-xl px-4 py-3 text-sm font-bold flex items-center gap-2"><i class="fas fa-circle-check text-teal"></i> Pago con WebPay</div>
-                    <div class="float d1 bg-white rounded-2xl shadow-xl px-4 py-3 text-sm font-bold flex items-center gap-2"><i class="fas fa-shield-heart text-brand"></i> Identidad verificada</div>
+                    <div class="float bg-white rounded-2xl shadow-xl px-4 py-3 text-sm font-bold flex items-center gap-2">{% ic 'circle-check' 'text-teal' %} Pago con WebPay</div>
+                    <div class="float d1 bg-white rounded-2xl shadow-xl px-4 py-3 text-sm font-bold flex items-center gap-2">{% ic 'shield-check' 'text-brand' %} Identidad verificada</div>
                 </div>
             </div>
         </div>
@@ -272,7 +274,7 @@
         <div class="relative rounded-[32px] border border-black/[.06] bg-gradient-to-br from-white via-[#FFF7F8] to-[#F6F2FF] p-5 sm:p-8 lg:p-10 shadow-[0_30px_80px_-40px_rgba(124,58,237,.35)] overflow-hidden">
             <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-violet/10 blur-3xl" aria-hidden="true"></div>
             <div class="relative flex items-start gap-4">
-                <div class="w-12 h-12 shrink-0 rounded-2xl ai-grad grid place-items-center text-white text-lg shadow-lg shadow-violet/30"><i class="fas fa-wand-magic-sparkles"></i></div>
+                <div class="w-12 h-12 shrink-0 rounded-2xl ai-grad grid place-items-center text-white text-lg shadow-lg shadow-violet/30">{% ic 'sparkles' %}</div>
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span class="text-[12px] font-extrabold uppercase tracking-widest text-violet">Asistente ABCPet</span>
@@ -280,20 +282,20 @@
                     </div>
                     <!-- pensando -->
                     <ul id="ia-thinking" class="think mt-3 space-y-2 text-[15px] font-semibold text-ink-soft">
-                        <li data-s="0"><i class="fas fa-circle-notch fa-spin text-brand w-5"></i> Entendiendo lo que necesitas…</li>
-                        <li data-s="1"><i class="fas fa-circle-notch fa-spin text-brand w-5"></i> Revisando {{ stats.total }} SuperAmigos…</li>
-                        <li data-s="2"><i class="fas fa-circle-notch fa-spin text-brand w-5"></i> Eligiendo los que mejor calzan con tu mascota…</li>
+                        <li data-s="0"><span class="th-ic w-5 inline-grid place-items-center align-middle">{% ic 'loader-circle' 'animate-spin text-brand' %}</span> Entendiendo lo que necesitas…</li>
+                        <li data-s="1"><span class="th-ic w-5 inline-grid place-items-center align-middle">{% ic 'loader-circle' 'animate-spin text-brand' %}</span> Revisando {{ stats.total }} SuperAmigos…</li>
+                        <li data-s="2"><span class="th-ic w-5 inline-grid place-items-center align-middle">{% ic 'loader-circle' 'animate-spin text-brand' %}</span> Eligiendo los que mejor calzan con tu mascota…</li>
                     </ul>
                     <p id="ia-reply" class="mt-2 text-xl sm:text-2xl font-bold leading-snug text-ink" aria-live="polite"></p>
                     <div id="ia-chips" class="mt-4 flex flex-wrap gap-2"></div>
                 </div>
-                <button type="button" id="ia-close" class="shrink-0 w-10 h-10 rounded-full hover:bg-black/5 grid place-items-center text-ink-mute" aria-label="Cerrar resultados"><i class="fas fa-xmark text-lg"></i></button>
+                <button type="button" id="ia-close" class="shrink-0 w-10 h-10 rounded-full hover:bg-black/5 grid place-items-center text-ink-mute" aria-label="Cerrar resultados">{% ic 'x' 'text-lg' %}</button>
             </div>
             <div id="ia-cards" class="relative mt-7 grid sm:grid-cols-2 xl:grid-cols-4 gap-5"></div>
             <div id="ia-actions" hidden class="relative mt-7 flex flex-wrap gap-3">
-                <button type="button" id="ia-map" class="inline-flex items-center gap-2 bg-ink text-white font-bold px-5 py-3 rounded-full hover:bg-black transition"><i class="fas fa-map-location-dot"></i> Ver en el mapa</button>
-                <a id="ia-all" href="{% url 'resultados_busqueda' %}" class="inline-flex items-center gap-2 bg-white border border-black/10 font-bold px-5 py-3 rounded-full hover:border-brand hover:text-brand transition">Ver todos los resultados <i class="fas fa-arrow-right text-sm"></i></a>
-                <button type="button" id="ia-again" class="inline-flex items-center gap-2 font-bold px-4 py-3 rounded-full text-ink-soft hover:text-brand transition"><i class="fas fa-rotate-left"></i> Nueva búsqueda</button>
+                <button type="button" id="ia-map" class="inline-flex items-center gap-2 bg-ink text-white font-bold px-5 py-3 rounded-full hover:bg-black transition">{% ic 'map' %} Ver en el mapa</button>
+                <a id="ia-all" href="{% url 'resultados_busqueda' %}" class="inline-flex items-center gap-2 bg-white border border-black/10 font-bold px-5 py-3 rounded-full hover:border-brand hover:text-brand transition">Ver todos los resultados {% ic 'arrow-right' 'text-sm' %}</a>
+                <button type="button" id="ia-again" class="inline-flex items-center gap-2 font-bold px-4 py-3 rounded-full text-ink-soft hover:text-brand transition">{% ic 'rotate-cw' %} Nueva búsqueda</button>
             </div>
         </div>
     </div>
@@ -318,7 +320,7 @@
                 <h2 class="mt-2 text-3xl sm:text-5xl font-extrabold tracking-[-0.03em]">SuperAmigos <span class="font-serif italic font-normal">cerca de ti</span></h2>
                 <p class="mt-3 text-ink-soft text-lg max-w-xl">Compara perfiles y precios, mueve el mapa, filtra por servicio o deja que te ubiquemos.</p>
             </div>
-            <button type="button" id="btn-near" class="inline-flex items-center gap-2 bg-white border border-black/10 font-bold px-5 py-3 rounded-full hover:border-brand hover:text-brand transition shadow-sm"><i class="fas fa-location-crosshairs text-brand"></i> Cerca de mí</button>
+            <button type="button" id="btn-near" class="inline-flex items-center gap-2 bg-white border border-black/10 font-bold px-5 py-3 rounded-full hover:border-brand hover:text-brand transition shadow-sm">{% ic 'locate-fixed' 'text-brand' %} Cerca de mí</button>
         </div>
     </div>
 
@@ -331,13 +333,13 @@
                 <select id="f-sort" class="pill-select border border-black/10 rounded-full pl-4 py-2.5 text-sm font-bold focus:outline-none focus:border-ink" aria-label="Ordenar">
                     <option value="reco">Recomendados</option><option value="precio">Menor precio</option><option value="exp">Más experiencia</option><option value="dist" disabled>Más cercanos</option>
                 </select>
-                <button type="button" id="f-fav" class="inline-flex items-center gap-2 border border-black/10 rounded-full px-4 py-2.5 text-sm font-bold hover:border-ink transition" aria-pressed="false"><i class="far fa-heart"></i> Favoritos</button>
+                <button type="button" id="f-fav" class="inline-flex items-center gap-2 border border-black/10 rounded-full px-4 py-2.5 text-sm font-bold hover:border-ink transition" aria-pressed="false">{% ic 'heart' %} Favoritos</button>
             </div>
         </div>
         <div class="md:hidden max-w-[1400px] mx-auto px-4 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
             <select id="f-comuna-m" class="pill-select border border-black/10 rounded-full pl-4 py-2 text-[13px] font-bold shrink-0" aria-label="Comuna"><option value="">Comuna</option></select>
             <select id="f-sort-m" class="pill-select border border-black/10 rounded-full pl-4 py-2 text-[13px] font-bold shrink-0" aria-label="Ordenar"><option value="reco">Recomendados</option><option value="precio">Menor precio</option><option value="exp">Más experiencia</option><option value="dist" disabled>Más cercanos</option></select>
-            <button type="button" id="f-fav-m" class="shrink-0 inline-flex items-center gap-2 border border-black/10 rounded-full px-4 py-2 text-[13px] font-bold" aria-pressed="false"><i class="far fa-heart"></i> Favoritos</button>
+            <button type="button" id="f-fav-m" class="shrink-0 inline-flex items-center gap-2 border border-black/10 rounded-full px-4 py-2 text-[13px] font-bold" aria-pressed="false">{% ic 'heart' %} Favoritos</button>
         </div>
     </div>
 
@@ -350,7 +352,7 @@
                 </div>
                 <div id="cards" class="grid sm:grid-cols-2 gap-x-6 gap-y-9"></div>
                 <div id="empty" hidden class="text-center py-16 border-2 border-dashed border-black/10 rounded-[28px]">
-                    <div class="w-16 h-16 mx-auto grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl"><i class="fas fa-paw"></i></div>
+                    <div class="w-16 h-16 mx-auto grid place-items-center rounded-2xl bg-brand-50 text-brand text-2xl">{% ic 'paw-print' %}</div>
                     <h3 class="mt-4 font-extrabold text-xl">Nada por aquí… todavía</h3>
                     <p class="text-ink-soft mt-1">Prueba otra comuna, quita filtros o pregúntale a la IA.</p>
                     <button type="button" class="mt-5 inline-flex items-center gap-2 bg-ink text-white font-bold px-6 py-3 rounded-full" data-reset>Ver todos</button>
@@ -369,7 +371,7 @@
 <!-- mapa móvil a pantalla completa -->
 <div id="map-sheet" class="lg:hidden fixed inset-0 z-[80] bg-white hidden" role="dialog" aria-modal="true" aria-label="Mapa de SuperAmigos">
     <div id="map-m" class="absolute inset-0"></div>
-    <button type="button" id="map-close" class="absolute top-4 left-4 z-[900] w-11 h-11 rounded-full bg-white shadow-lg grid place-items-center" aria-label="Cerrar mapa"><i class="fas fa-arrow-left"></i></button>
+    <button type="button" id="map-close" class="absolute top-4 left-4 z-[900] w-11 h-11 rounded-full bg-white shadow-lg grid place-items-center" aria-label="Cerrar mapa">{% ic 'arrow-left' %}</button>
     <div id="m-carousel" class="absolute left-0 right-0 bottom-5 z-[900] flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory px-4"></div>
 </div>
 
@@ -396,17 +398,17 @@
             <div class="hidden md:block absolute top-7 left-[16%] right-[16%] h-[3px] rounded-full bg-black/5"><div class="step-line h-full rounded-full"></div></div>
             <div class="grid md:grid-cols-3 gap-10 md:gap-8">
                 <div class="text-center relative">
-                    <div class="mx-auto w-14 h-14 rounded-2xl ai-grad text-white grid place-items-center text-xl shadow-lg shadow-brand/30"><i class="fas fa-comment-dots"></i></div>
+                    <div class="mx-auto w-14 h-14 rounded-2xl ai-grad text-white grid place-items-center text-xl shadow-lg shadow-brand/30">{% ic 'message-circle' %}</div>
                     <h3 class="mt-6 text-xl font-extrabold">Cuéntanos qué necesitas</h3>
                     <p class="mt-2 text-ink-soft max-w-xs mx-auto">Escribe o dicta tu búsqueda. La IA entiende servicio, comuna, fechas y tipo de mascota.</p>
                 </div>
                 <div class="text-center relative">
-                    <div class="mx-auto w-14 h-14 rounded-2xl bg-white border border-black/10 text-brand grid place-items-center text-xl shadow-lg"><i class="fas fa-map-location-dot"></i></div>
+                    <div class="mx-auto w-14 h-14 rounded-2xl bg-white border border-black/10 text-brand grid place-items-center text-xl shadow-lg">{% ic 'map' %}</div>
                     <h3 class="mt-6 text-xl font-extrabold">Compara en el mapa</h3>
                     <p class="mt-2 text-ink-soft max-w-xs mx-auto">Revisa perfiles verificados, precios y experiencia. Elige a quien te dé confianza.</p>
                 </div>
                 <div class="text-center relative">
-                    <div class="mx-auto w-14 h-14 rounded-2xl bg-white border border-black/10 text-teal grid place-items-center text-xl shadow-lg"><i class="fas fa-lock"></i></div>
+                    <div class="mx-auto w-14 h-14 rounded-2xl bg-white border border-black/10 text-teal grid place-items-center text-xl shadow-lg">{% ic 'lock' %}</div>
                     <h3 class="mt-6 text-xl font-extrabold">Reserva y paga seguro</h3>
                     <p class="mt-2 text-ink-soft max-w-xs mx-auto">Paga en línea con WebPay y conversa con tu SuperAmigo por chat.</p>
                 </div>
@@ -422,16 +424,16 @@
             <img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1100&q=75" alt="Perro y gato descansando juntos" loading="lazy" class="absolute inset-0 w-full h-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
             <div class="absolute left-6 right-6 bottom-6 text-white">
-                <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur border border-white/20 rounded-full px-3 py-1.5 text-sm font-bold"><i class="fas fa-shield-heart"></i> Seguro incluido</div>
+                <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur border border-white/20 rounded-full px-3 py-1.5 text-sm font-bold">{% ic 'shield-check' %} Seguro incluido</div>
                 <h3 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight">Tranquilidad total, <span class="font-serif italic font-normal">de principio a fin</span></h3>
                 <p class="mt-2 text-white/80 max-w-md">Cobertura veterinaria en cada reserva.</p>
             </div>
         </div>
         <div class="grid sm:grid-cols-2 gap-6">
-            <div class="rounded-[28px] bg-brand-50 p-7 reveal"><div class="w-12 h-12 rounded-2xl bg-white text-brand grid place-items-center text-lg shadow"><i class="fas fa-user-check"></i></div><h3 class="mt-5 font-extrabold text-lg">Cuidadores verificados</h3><p class="mt-1 text-ink-soft">Validamos identidad y antecedentes de cada SuperAmigo.</p></div>
-            <div class="rounded-[28px] bg-[#EAF8F6] p-7 reveal"><div class="w-12 h-12 rounded-2xl bg-white text-teal grid place-items-center text-lg shadow"><i class="fas fa-lock"></i></div><h3 class="mt-5 font-extrabold text-lg">Pagos seguros con WebPay</h3><p class="mt-1 text-ink-soft">Transacciones protegidas y comprobante inmediato.</p></div>
-            <div class="rounded-[28px] bg-[#F3EEFF] p-7 reveal"><div class="w-12 h-12 rounded-2xl bg-white text-violet grid place-items-center text-lg shadow"><i class="fas fa-comments"></i></div><h3 class="mt-5 font-extrabold text-lg">Chat y soporte</h3><p class="mt-1 text-ink-soft">Mensajería directa con tu cuidador y ayuda cuando la necesites.</p></div>
-            <div class="rounded-[28px] bg-[#FFF6E0] p-7 reveal"><div class="w-12 h-12 rounded-2xl bg-white text-amber grid place-items-center text-lg shadow"><i class="fas fa-camera"></i></div><h3 class="mt-5 font-extrabold text-lg">Fotos y novedades</h3><p class="mt-1 text-ink-soft">Recibe fotos y mensajes de tu mascota durante el servicio.</p></div>
+            <div class="rounded-[28px] bg-brand-50 p-7 reveal"><div class="w-12 h-12 rounded-2xl bg-white text-brand grid place-items-center text-lg shadow">{% ic 'user-check' %}</div><h3 class="mt-5 font-extrabold text-lg">Cuidadores verificados</h3><p class="mt-1 text-ink-soft">Validamos identidad y antecedentes de cada SuperAmigo.</p></div>
+            <div class="rounded-[28px] bg-[#EAF8F6] p-7 reveal"><div class="w-12 h-12 rounded-2xl bg-white text-teal grid place-items-center text-lg shadow">{% ic 'lock' %}</div><h3 class="mt-5 font-extrabold text-lg">Pagos seguros con WebPay</h3><p class="mt-1 text-ink-soft">Transacciones protegidas y comprobante inmediato.</p></div>
+            <div class="rounded-[28px] bg-[#F3EEFF] p-7 reveal"><div class="w-12 h-12 rounded-2xl bg-white text-violet grid place-items-center text-lg shadow">{% ic 'messages-square' %}</div><h3 class="mt-5 font-extrabold text-lg">Chat y soporte</h3><p class="mt-1 text-ink-soft">Mensajería directa con tu cuidador y ayuda cuando la necesites.</p></div>
+            <div class="rounded-[28px] bg-[#FFF6E0] p-7 reveal"><div class="w-12 h-12 rounded-2xl bg-white text-amber grid place-items-center text-lg shadow">{% ic 'camera' %}</div><h3 class="mt-5 font-extrabold text-lg">Fotos y novedades</h3><p class="mt-1 text-ink-soft">Recibe fotos y mensajes de tu mascota durante el servicio.</p></div>
         </div>
     </div>
 </section>
@@ -464,17 +466,17 @@
         <div class="marquee" id="marquee">
             {% for i in "12" %}
             <figure class="w-[360px] shrink-0 bg-white rounded-[28px] border border-black/[.06] p-7 shadow-sm" {% if i == "2" %}aria-hidden="true"{% endif %}>
-                <div class="text-amber">★★★★★</div>
+                <div class="flex gap-0.5 text-amber" aria-label="5 de 5 estrellas">{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}</div>
                 <blockquote class="mt-3 text-ink-soft leading-relaxed">"Dejé a mi Rocky con una cuidadora en Ñuñoa y recibí fotos todos los días. Volví a un perro feliz. ¡Increíble servicio!"</blockquote>
                 <figcaption class="mt-5 flex items-center gap-3"><img src="https://i.pravatar.cc/80?img=45" class="w-11 h-11 rounded-full object-cover" alt="" loading="lazy"><div class="text-left"><div class="font-bold">Valentina Gómez</div><div class="text-sm text-ink-mute">Ñuñoa, Santiago</div></div></figcaption>
             </figure>
             <figure class="w-[360px] shrink-0 bg-white rounded-[28px] border border-black/[.06] p-7 shadow-sm" {% if i == "2" %}aria-hidden="true"{% endif %}>
-                <div class="text-amber">★★★★★</div>
+                <div class="flex gap-0.5 text-amber" aria-label="5 de 5 estrellas">{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}</div>
                 <blockquote class="mt-3 text-ink-soft leading-relaxed">"El paseador llegó puntual y me mandó la ruta del paseo. Súper profesional y mi perra quedó agotada de tanto jugar."</blockquote>
                 <figcaption class="mt-5 flex items-center gap-3"><img src="https://i.pravatar.cc/80?img=12" class="w-11 h-11 rounded-full object-cover" alt="" loading="lazy"><div class="text-left"><div class="font-bold">Manuel Rodríguez</div><div class="text-sm text-ink-mute">Providencia, Santiago</div></div></figcaption>
             </figure>
             <figure class="w-[360px] shrink-0 bg-white rounded-[28px] border border-black/[.06] p-7 shadow-sm" {% if i == "2" %}aria-hidden="true"{% endif %}>
-                <div class="text-amber">★★★★★</div>
+                <div class="flex gap-0.5 text-amber" aria-label="5 de 5 estrellas">{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}{% ic 'star' 'ic-fill' %}</div>
                 <blockquote class="mt-3 text-ink-soft leading-relaxed">"Pagué con WebPay en segundos y todo quedó registrado. La tranquilidad de saber que mi gata estaba bien cuidada no tiene precio."</blockquote>
                 <figcaption class="mt-5 flex items-center gap-3"><img src="https://i.pravatar.cc/80?img=32" class="w-11 h-11 rounded-full object-cover" alt="" loading="lazy"><div class="text-left"><div class="font-bold">Javier Soto</div><div class="text-sm text-ink-mute">Las Condes, Santiago</div></div></figcaption>
             </figure>
@@ -487,7 +489,7 @@
 <section id="ser-amigo" class="pb-20 lg:pb-28">
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
         <div class="relative overflow-hidden rounded-[36px] btn-grad text-white px-6 py-12 sm:px-10 lg:px-16 lg:py-16 grid lg:grid-cols-2 gap-10 items-center reveal">
-            <i class="fas fa-paw absolute -right-10 -bottom-10 text-white/10 text-[18rem] rotate-12 pointer-events-none" aria-hidden="true"></i>
+            {% ic 'paw-print' 'absolute -right-10 -bottom-10 text-white/10 text-[18rem] rotate-12 pointer-events-none' %}
             <div class="relative">
                 <h2 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em]">Gana dinero <span class="font-serif italic font-normal">cuidando mascotas</span></h2>
                 <p class="mt-4 text-lg text-white/90 max-w-lg">Conviértete en <strong>SuperAmigo</strong>, define tus servicios y precios, y recibe reservas de familias cerca de ti. Tú decides tu horario.</p>
@@ -514,12 +516,12 @@
         <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-10">
             <div class="lg:col-span-2">
                 <img src="{% static 'abcpet_app/images/logo_white.png' %}" onerror="this.onerror=null;this.src='{% static 'abcpet_app/images/logo.png' %}'" alt="ABCPet" class="h-8 mb-4">
-                <p class="max-w-xs text-sm">La plataforma chilena que conecta a tu mascota con cuidadores de confianza. Con amor, en todo Chile. 🐾</p>
+                <p class="max-w-xs text-sm">La plataforma chilena que conecta a tu mascota con cuidadores de confianza. Con amor, en todo Chile.</p>
                 <div class="flex gap-3 mt-5">
-                    <a href="#" aria-label="Instagram" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand transition"><i class="fab fa-instagram"></i></a>
-                    <a href="#" aria-label="Facebook" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand transition"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" aria-label="TikTok" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand transition"><i class="fab fa-tiktok"></i></a>
-                    <a href="#" aria-label="WhatsApp" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand transition"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#" aria-label="Instagram" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand hover:text-white transition text-[11px] font-extrabold tracking-wide text-white/80">IG</a>
+                    <a href="#" aria-label="Facebook" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand hover:text-white transition text-[11px] font-extrabold tracking-wide text-white/80">FB</a>
+                    <a href="#" aria-label="TikTok" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand hover:text-white transition text-[11px] font-extrabold tracking-wide text-white/80">TK</a>
+                    <a href="#" aria-label="WhatsApp" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand hover:text-white transition text-[11px] font-extrabold tracking-wide text-white/80">WA</a>
                 </div>
             </div>
             <div>
@@ -551,8 +553,8 @@
             </div>
         </div>
         <div class="border-t border-white/10 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
-            <p>© 2026 ABCPet · Hecho con <i class="fas fa-heart text-brand"></i> en Chile</p>
-            <p class="flex items-center gap-2"><i class="fas fa-lock text-teal"></i> Pagos protegidos con WebPay</p>
+            <p>© 2026 ABCPet · Hecho con {% ic 'heart' 'text-brand ic-fill' %} en Chile</p>
+            <p class="flex items-center gap-2">{% ic 'lock' 'text-teal' %} Pagos protegidos con WebPay</p>
         </div>
     </div>
 </footer>
@@ -560,11 +562,11 @@
 <!-- ============ NAV INFERIOR (móvil) ============ -->
 <nav class="lg:hidden fixed bottom-0 inset-x-0 z-[70] glass border-t border-black/[.06] pb-[env(safe-area-inset-bottom)]" aria-label="Navegación">
     <div class="grid grid-cols-5 items-end h-[68px] text-[10.5px] font-bold text-ink-mute">
-        <a href="#explorar" class="flex flex-col items-center gap-1 pb-2.5"><i class="fas fa-magnifying-glass text-[18px]"></i>Explorar</a>
-        <button type="button" data-open-map class="flex flex-col items-center gap-1 pb-2.5"><i class="fas fa-map text-[18px]"></i>Mapa</button>
-        <button type="button" id="nav-ai" class="flex flex-col items-center gap-1 pb-2" aria-label="Buscar con IA"><span class="-mt-7 w-14 h-14 rounded-2xl ai-grad text-white grid place-items-center text-xl shadow-xl shadow-brand/40"><i class="fas fa-wand-magic-sparkles"></i></span><span class="text-ink">IA</span></button>
-        <button type="button" id="nav-fav" class="flex flex-col items-center gap-1 pb-2.5"><i class="far fa-heart text-[18px]"></i>Favoritos</button>
-        {% if user.is_authenticated %}<a href="{% url 'dashboard' %}" class="flex flex-col items-center gap-1 pb-2.5"><i class="far fa-circle-user text-[18px]"></i>Mi panel</a>{% else %}<a href="{% url 'login' %}" class="flex flex-col items-center gap-1 pb-2.5"><i class="far fa-circle-user text-[18px]"></i>Ingresar</a>{% endif %}
+        <a href="#explorar" class="flex flex-col items-center gap-1 pb-2.5">{% ic 'search' 'text-[18px]' %}Explorar</a>
+        <button type="button" data-open-map class="flex flex-col items-center gap-1 pb-2.5">{% ic 'map' 'text-[18px]' %}Mapa</button>
+        <button type="button" id="nav-ai" class="flex flex-col items-center gap-1 pb-2" aria-label="Buscar con IA"><span class="-mt-7 w-14 h-14 rounded-2xl ai-grad text-white grid place-items-center text-xl shadow-xl shadow-brand/40">{% ic 'sparkles' %}</span><span class="text-ink">IA</span></button>
+        <button type="button" id="nav-fav" class="flex flex-col items-center gap-1 pb-2.5">{% ic 'heart' 'text-[18px]' %}Favoritos</button>
+        {% if user.is_authenticated %}<a href="{% url 'dashboard' %}" class="flex flex-col items-center gap-1 pb-2.5">{% ic 'user' 'text-[18px]' %}Mi panel</a>{% else %}<a href="{% url 'login' %}" class="flex flex-col items-center gap-1 pb-2.5">{% ic 'user' 'text-[18px]' %}Ingresar</a>{% endif %}
     </div>
 </nav>
 
@@ -593,14 +595,17 @@ const CSRF=(document.querySelector('[name=csrfmiddlewaretoken]')||{}).value||'';
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const SERV=[
-  {t:'hospedaje',n:'Hospedaje',i:'fa-house-chimney-window',d:'Tu mascota duerme en el hogar de un SuperAmigo.',img:'photo-1558788353-f76d92427f16'},
-  {t:'paseos',n:'Paseos',i:'fa-person-walking',d:'Paseos para gastar energía y volver feliz.',img:'photo-1477884213360-7e9d7dcc1e48'},
-  {t:'guarderia',n:'Guardería',i:'fa-sun',d:'Compañía y juegos durante tu jornada.',img:'photo-1548199973-03cce0bbc87b'},
-  {t:'visitas',n:'Visitas',i:'fa-door-open',d:'Alimentar, jugar y dar cariño en tu casa.',img:'photo-1514888286974-6c03e2ca1dba'},
-  {t:'cuidado_casa',n:'Cuidado en casa',i:'fa-house-user',d:'El SuperAmigo se queda en tu hogar.',img:'photo-1450778869180-41d0601e046e'},
-  {t:'entrenamiento',n:'Entrenamiento',i:'fa-graduation-cap',d:'Mejor conducta y bienestar.',img:'photo-1537151625747-768eb6cf92b2'}
+  {t:'hospedaje',n:'Hospedaje',i:'house-heart',d:'Tu mascota duerme en el hogar de un SuperAmigo.',img:'photo-1558788353-f76d92427f16'},
+  {t:'paseos',n:'Paseos',i:'footprints',d:'Paseos para gastar energía y volver feliz.',img:'photo-1477884213360-7e9d7dcc1e48'},
+  {t:'guarderia',n:'Guardería',i:'sun',d:'Compañía y juegos durante tu jornada.',img:'photo-1548199973-03cce0bbc87b'},
+  {t:'visitas',n:'Visitas',i:'door-open',d:'Alimentar, jugar y dar cariño en tu casa.',img:'photo-1514888286974-6c03e2ca1dba'},
+  {t:'cuidado_casa',n:'Cuidado en casa',i:'sofa',d:'El SuperAmigo se queda en tu hogar.',img:'photo-1450778869180-41d0601e046e'},
+  {t:'entrenamiento',n:'Entrenamiento',i:'graduation-cap',d:'Mejor conducta y bienestar.',img:'photo-1537151625747-768eb6cf92b2'}
 ];
 const SNAME=Object.fromEntries(SERV.map(s=>[s.t,s.n]));
+/* el servidor aún envía nombres de ícono antiguos (prefijo de 3 letras + guión): se traducen a Lucide */
+const LIC={'house-chimney-window':'house-heart','house-user':'sofa','door-open':'door-open','sun':'sun','person-walking':'footprints','graduation-cap':'graduation-cap','paw':'paw-print'};
+const lic=v=>LIC[String(v||'').slice(3)]||'paw-print';
 const UNS=(id,w)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=72`;
 
 /* ---------- utilidades ---------- */
@@ -610,7 +615,7 @@ let favs=new Set(store.get('abc_favs',[]));
 const isFav=id=>favs.has(Number(id));
 function toggleFav(id){id=Number(id);favs.has(id)?favs.delete(id):favs.add(id);store.set('abc_favs',[...favs]);
   $$('[data-fav="'+id+'"]').forEach(b=>{b.classList.toggle('on',favs.has(id));b.setAttribute('aria-pressed',favs.has(id));});
-  maps.forEach(m=>m&&m.refreshFavs()); toast(favs.has(id)?'Guardado en favoritos ♥':'Quitado de favoritos'); if(state.fav) render();}
+  maps.forEach(m=>m&&m.refreshFavs()); toast(favs.has(id)?'Guardado en favoritos':'Quitado de favoritos'); if(state.fav) render();}
 $$('[data-clp]').forEach(el=>el.textContent=clp(Number(el.dataset.clp)));
 
 /* ---------- estado de exploración ---------- */
@@ -634,28 +639,28 @@ function cardHtml(h,opt){
   const p=precio(h); const km=state.me&&h._km!=null?`<span class="text-ink-mute font-semibold">· a ${h._km<1?Math.round(h._km*1000)+' m':h._km.toFixed(1).replace('.',',')+' km'}</span>`:'';
   const fv=ABCMap.fotoValida(h);
   const foto=fv?`<img src="${esc(fv)}" alt="" loading="lazy">`:'';
-  const top=(h.servicios[0]||{}).icono||'fa-paw';
+  const top=lic((h.servicios[0]||{}).icono);
   const ini=h.portada_url?`<div class="absolute inset-0 overflow-hidden"><img src="${esc(h.portada_url)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" style="object-position:center"><div class="absolute inset-0 bg-black/15"></div>
       <div class="absolute inset-0 grid place-items-center"><div class="w-24 h-24 rounded-full border-4 border-white grid place-items-center text-[30px] font-extrabold text-white shadow-xl" style="background:${ABCMap.grad(h.user_id)}">${esc(ABCMap.iniciales(h.nombre))}</div></div></div>`:`<div class="absolute inset-0 overflow-hidden" style="background:${ABCMap.grad(h.user_id)}">
-      <i class="fas fa-paw absolute -right-6 -bottom-8 text-white/15 text-[150px] rotate-12"></i>
-      <i class="fas ${esc(top)} absolute left-6 bottom-6 text-white/30 text-3xl"></i>
+      ${IC('paw-print','absolute -right-6 -bottom-8 text-white/15 text-[150px] rotate-12')}
+      ${IC(top,'absolute left-6 bottom-6 text-white/30 text-3xl')}
       <div class="absolute inset-0 grid place-items-center"><div class="w-24 h-24 rounded-full bg-white/25 backdrop-blur-sm border border-white/50 grid place-items-center text-[30px] font-extrabold text-white shadow-[0_12px_30px_-10px_rgba(0,0,0,.35)]">${esc(ABCMap.iniciales(h.nombre))}</div></div></div>`;
-  const ic=h.servicios.map(s=>`<span title="${esc(s.nombre)}" class="w-8 h-8 rounded-full bg-black/[.04] grid place-items-center text-[13px] ${state.serv===s.tipo?'!bg-brand-50 text-brand':'text-ink-soft'}"><i class="fas ${esc(s.icono)}"></i></span>`).join('');
-  const reason=opt.reason?`<div class="mt-3 text-[13px] leading-snug bg-gradient-to-r from-brand-50 to-[#F3EEFF] border border-brand/10 rounded-2xl px-3.5 py-2.5 text-ink"><i class="fas fa-wand-magic-sparkles text-violet mr-1"></i> ${esc(opt.reason)}</div>`:'';
+  const ic=h.servicios.map(s=>`<span title="${esc(s.nombre)}" class="w-8 h-8 rounded-full bg-black/[.04] grid place-items-center text-[13px] ${state.serv===s.tipo?'!bg-brand-50 text-brand':'text-ink-soft'}">${IC(lic(s.icono))}</span>`).join('');
+  const reason=opt.reason?`<div class="mt-3 text-[13px] leading-snug bg-gradient-to-r from-brand-50 to-[#F3EEFF] border border-brand/10 rounded-2xl px-3.5 py-2.5 text-ink">${IC('sparkles','text-violet mr-1')} ${esc(opt.reason)}</div>`:'';
   return `<article class="sa-card group ${opt.compact?'':'reveal in'}" data-id="${h.user_id}">
     <a href="/host/${h.user_id}/" class="block">
       <div class="ph">${ini}${foto}
-        ${h.es_ejemplo?`<span class="absolute left-3 top-3 bg-ink/80 text-white backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow-sm" title="Perfil de demostración: aún no recibe reservas"><i class="fas fa-flask"></i> Perfil de ejemplo</span>`:`<span class="absolute left-3 top-3 bg-white/90 backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow-sm"><i class="fas fa-shield-heart text-brand"></i> Verificado</span>`}
+        ${h.es_ejemplo?`<span class="absolute left-3 top-3 bg-ink/80 text-white backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow-sm" title="Perfil de demostración: aún no recibe reservas">${IC('flask-conical')} Perfil de ejemplo</span>`:`<span class="absolute left-3 top-3 bg-white/90 backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">${IC('shield-check','text-brand')} Verificado</span>`}
         ${opt.rank?`<span class="absolute left-3 bottom-3 ai-grad text-white text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow">#${opt.rank} para ti</span>`:''}
       </div>
     </a>
-    <button type="button" class="fav-btn ${isFav(h.user_id)?'on':''} absolute right-3 top-3 w-10 h-10 rounded-full bg-white/90 backdrop-blur grid place-items-center text-ink shadow-sm" data-fav="${h.user_id}" aria-pressed="${isFav(h.user_id)}" aria-label="Guardar ${esc(h.nombre)} en favoritos"><i class="far fa-heart"></i></button>
+    <button type="button" class="fav-btn ${isFav(h.user_id)?'on':''} absolute right-3 top-3 w-10 h-10 rounded-full bg-white/90 backdrop-blur grid place-items-center text-ink shadow-sm" data-fav="${h.user_id}" aria-pressed="${isFav(h.user_id)}" aria-label="Guardar ${esc(h.nombre)} en favoritos">${IC('heart')}</button>
     <a href="/host/${h.user_id}/" class="block pt-3.5">
       <div class="flex items-start justify-between gap-3">
         <h3 class="font-extrabold text-[16.5px] leading-tight truncate">${esc(h.nombre)}</h3>
-        ${h.anos_experiencia?`<span class="shrink-0 text-[12.5px] font-bold text-ink-soft"><i class="fas fa-award text-amber"></i> ${esc(h.anos_experiencia)} años</span>`:''}
+        ${h.anos_experiencia?`<span class="shrink-0 text-[12.5px] font-bold text-ink-soft">${IC('award','text-amber')} ${esc(h.anos_experiencia)} años</span>`:''}
       </div>
-      <p class="text-[14px] text-ink-mute mt-0.5 truncate"><i class="fas fa-location-dot text-brand/70"></i> ${esc(h.comuna)} ${km}</p>
+      <p class="text-[14px] text-ink-mute mt-0.5 truncate">${IC('map-pin','text-brand/70')} ${esc(h.comuna)} ${km}</p>
       ${h.titulo?`<p class="text-[14px] text-ink-soft mt-1 line-clamp-1">${esc(h.titulo)}</p>`:''}
       <div class="mt-3 flex items-center justify-between gap-3">
         <div class="flex -space-x-1.5">${ic}</div>
@@ -681,8 +686,8 @@ function render(fit){
 /* ---------- categorías / filtros ---------- */
 function buildCats(){
   const cnt=STATS.servicios||{};
-  const items=[{t:'',n:'Todos',i:'fa-paw'}].concat(SERV);
-  $('#cats').innerHTML=items.map(s=>`<button type="button" class="cat-btn shrink-0 flex flex-col items-center gap-1.5 pb-2 pt-1 text-[12.5px] font-bold ${state.serv===s.t?'on':''}" data-cat="${s.t}"><i class="fas ${s.i} text-[19px]"></i><span>${s.n}${s.t&&cnt[s.t]!=null?` <span class="text-ink-mute font-semibold">${cnt[s.t]}</span>`:''}</span></button>`).join('');
+  const items=[{t:'',n:'Todos',i:'paw-print'}].concat(SERV);
+  $('#cats').innerHTML=items.map(s=>`<button type="button" class="cat-btn shrink-0 flex flex-col items-center gap-1.5 pb-2 pt-1 text-[12.5px] font-bold ${state.serv===s.t?'on':''}" data-cat="${s.t}">${IC(s.i,'text-[19px]')}<span>${s.n}${s.t&&cnt[s.t]!=null?` <span class="text-ink-mute font-semibold">${cnt[s.t]}</span>`:''}</span></button>`).join('');
 }
 function setCat(t,scroll){state.serv=t;state.area=null;buildCats();render();if(scroll)document.getElementById('explorar').scrollIntoView({behavior:REDUCED?'auto':'smooth'});}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-cat]');if(c){e.preventDefault();setCat(c.dataset.cat,!c.closest('#cats'));}});
@@ -693,8 +698,8 @@ SERV.forEach(s=>{const o=document.createElement('option');o.value=s.t;o.textCont
 function setComuna(c,fly){state.comuna=c;state.area=null;$('#f-comuna').value=c;$('#f-comuna-m').value=c;render(!fly);if(fly&&c)maps.forEach(m=>m&&m.flyToComuna(c));}
 ['#f-comuna','#f-comuna-m'].forEach(s=>$(s).addEventListener('change',e=>setComuna(e.target.value,true)));
 ['#f-sort','#f-sort-m'].forEach(s=>$(s).addEventListener('change',e=>{state.sort=e.target.value;$('#f-sort').value=state.sort;$('#f-sort-m').value=state.sort;render(false);}));
-function setFav(v){state.fav=v;['#f-fav','#f-fav-m'].forEach(s=>{const b=$(s);b.setAttribute('aria-pressed',v);b.classList.toggle('bg-ink',v);b.classList.toggle('text-white',v);b.querySelector('i').className=(v?'fas':'far')+' fa-heart';});render();}
-['#f-fav','#f-fav-m'].forEach(s=>$(s).addEventListener('click',()=>{if(!state.fav&&!favs.size){toast('Toca el ♥ de un SuperAmigo para guardarlo');return;}setFav(!state.fav);}));
+function setFav(v){state.fav=v;['#f-fav','#f-fav-m'].forEach(s=>{const b=$(s);b.setAttribute('aria-pressed',v);b.classList.toggle('bg-ink',v);b.classList.toggle('text-white',v);const sv=b.querySelector('svg.ic');if(sv)sv.classList.toggle('ic-fill',v);});render();}
+['#f-fav','#f-fav-m'].forEach(s=>$(s).addEventListener('click',()=>{if(!state.fav&&!favs.size){toast('Toca el corazón de un SuperAmigo para guardarlo');return;}setFav(!state.fav);}));
 function resetAll(){state.serv='';state.comuna='';state.fav=false;state.area=null;state.ai=null;$('#f-comuna').value='';$('#f-comuna-m').value='';setFav(false);buildCats();render();}
 $('#f-reset').addEventListener('click',resetAll);
 document.addEventListener('click',e=>{if(e.target.closest('[data-reset]'))resetAll();});
@@ -708,7 +713,7 @@ function onSelect(id){
 }
 function onHover(id,on){const c=document.querySelector('#cards [data-id="'+id+'"]');if(c)c.classList.toggle('is-hot',on);}
 function onArea(ids){state.area=ids;const l=lista();$('#cards').innerHTML=l.map(h=>cardHtml(h)).join('');$('#empty').hidden=l.length>0;$('#count').innerHTML=`${l.length} SuperAmigo${l.length===1?'':'s'} · <span class="text-ink">en esta zona</span>`;$('#f-reset').hidden=false;renderCarousel(l);}
-function onLocate(ll){state.me=ll;['#f-sort','#f-sort-m'].forEach(s=>{$(s).querySelector('[value=dist]').disabled=false;$(s).value='dist';});state.sort='dist';render(false);toast('Ordenado por cercanía 📍');}
+function onLocate(ll){state.me=ll;['#f-sort','#f-sort-m'].forEach(s=>{$(s).querySelector('[value=dist]').disabled=false;$(s).value='dist';});state.sort='dist';render(false);toast('Ordenado por cercanía');}
 let mapHome=null,mapMobile=null;
 function initDesktopMap(){if(mapHome||innerWidth<1024||!window.L)return;mapHome=ABCMap.create('map-home',lista(),{onSelect,onHover,onArea,onLocate,favoritos:isFav});maps.push(mapHome);}
 const mapIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){initDesktopMap();mapIO.disconnect();}},{rootMargin:'400px'});
@@ -749,8 +754,8 @@ const DECK_IMG={hospedaje:'photo-1530281700549-e82e7bf110d6',paseos:'photo-14778
 $('#deck').innerHTML=deckServ.map((s,i)=>`<button type="button" data-cat="${s.t}" class="dc text-left" data-pos="${Math.min(i,4)}" aria-label="Ver SuperAmigos de ${esc(s.n)}">
   <img src="${UNS(DECK_IMG[s.t]||s.img,700)}" alt="">
   <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-transparent"></div>
-  <span class="absolute left-4 top-4 bg-white/90 backdrop-blur text-[12px] font-extrabold px-3 py-1.5 rounded-full"><i class="fas fa-lock text-teal"></i> Pago protegido</span>
-  <div class="absolute left-5 right-5 bottom-5 text-white"><div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur border border-white/30 grid place-items-center mb-3"><i class="fas ${s.i}"></i></div>
+  <span class="absolute left-4 top-4 bg-white/90 backdrop-blur text-[12px] font-extrabold px-3 py-1.5 rounded-full">${IC('lock','text-teal')} Pago protegido</span>
+  <div class="absolute left-5 right-5 bottom-5 text-white"><div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur border border-white/30 grid place-items-center mb-3">${IC(s.i)}</div>
   <div class="text-[28px] font-extrabold leading-tight">${s.n}</div>
   <div class="text-white/80 text-sm font-semibold">${cntPor[s.t]} SuperAmigo${cntPor[s.t]===1?'':'s'} disponibles</div>
   ${minPor[s.t]?`<div class="mt-3 inline-flex bg-white text-ink font-extrabold rounded-full px-3.5 py-1.5 text-sm">Desde ${clp(minPor[s.t].p)} <span class="text-ink-mute font-semibold ml-1">/ ${esc(minPor[s.t].u)}</span></div>`:''}</div></button>`).join('');
@@ -762,7 +767,7 @@ $('#bento').innerHTML=SERV.map((s,i)=>`<button type="button" data-cat="${s.t}" c
   <img src="${UNS(s.img,i===0?1100:700)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">
   <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
   <div class="absolute left-5 right-5 bottom-5 text-white">
-    <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur border border-white/25 grid place-items-center"><i class="fas ${s.i}"></i></div>
+    <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur border border-white/25 grid place-items-center">${IC(s.i)}</div>
     <h3 class="mt-3 ${i===0?'text-3xl sm:text-4xl':'text-xl'} font-extrabold tracking-tight">${s.n}</h3>
     <p class="text-white/80 text-sm mt-1 ${i===0?'max-w-sm':'line-clamp-1'}">${s.d}</p>
     <div class="mt-3 flex flex-wrap gap-2 text-[12.5px] font-bold">
@@ -770,13 +775,13 @@ $('#bento').innerHTML=SERV.map((s,i)=>`<button type="button" data-cat="${s.t}" c
       ${minPor[s.t]?`<span class="bg-black/35 backdrop-blur rounded-full px-3 py-1">desde ${clp(minPor[s.t].p)} / ${esc(minPor[s.t].u)}</span>`:''}
     </div>
   </div>
-  <span class="absolute right-5 top-5 w-10 h-10 rounded-full bg-white text-ink grid place-items-center opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition"><i class="fas fa-arrow-right -rotate-45"></i></span>
+  <span class="absolute right-5 top-5 w-10 h-10 rounded-full bg-white text-ink grid place-items-center opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition">${IC('arrow-right','-rotate-45')}</span>
 </button>`).join('')+`<button type="button" id="bento-ai" class="bento reveal group relative text-left rounded-[28px] overflow-hidden min-h-[230px] sm:col-span-2 lg:col-span-2 ai-grad text-white p-7 flex flex-col justify-between">
-  <i class="fas fa-wand-magic-sparkles absolute -right-6 -top-6 text-white/15 text-[180px] rotate-12" aria-hidden="true"></i>
-  <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur border border-white/30 grid place-items-center"><i class="fas fa-wand-magic-sparkles"></i></div>
+  ${IC('sparkles','absolute -right-6 -top-6 text-white/15 text-[180px] rotate-12')}
+  <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur border border-white/30 grid place-items-center">${IC('sparkles')}</div>
   <div class="relative"><h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight">¿No sabes cuál elegir?</h3>
   <p class="text-white/85 mt-1 max-w-md">Cuéntale a la IA lo que necesita tu mascota y te recomienda el servicio y al SuperAmigo ideal.</p>
-  <span class="mt-4 inline-flex items-center gap-2 bg-white text-ink font-extrabold rounded-full px-4 py-2 text-sm">Preguntar a la IA <i class="fas fa-arrow-right"></i></span></div>
+  <span class="mt-4 inline-flex items-center gap-2 bg-white text-ink font-extrabold rounded-full px-4 py-2 text-sm">Preguntar a la IA ${IC('arrow-right')}</span></div>
 </button>`;
 document.getElementById('bento-ai').addEventListener('click',()=>{window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});setTimeout(()=>q.focus(),REDUCED?0:500);});
 
@@ -825,7 +830,7 @@ q.addEventListener('blur',()=>{if(!q.value&&!REDUCED){ci=0;borrando=false;clearT
 q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#ai-form').requestSubmit();}});
 $$('.sugg').forEach(b=>b.addEventListener('click',()=>{q.value=b.dataset.q;ph.textContent='';q.dispatchEvent(new Event('input'));$('#ai-form').requestSubmit();}));
 $('#nav-ai').addEventListener('click',()=>{window.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'});setTimeout(()=>q.focus(),REDUCED?0:450);});
-$('#nav-fav').addEventListener('click',()=>{if(!favs.size){toast('Aún no tienes favoritos. Toca el ♥ de un SuperAmigo.');return;}setFav(true);document.getElementById('explorar').scrollIntoView({behavior:'smooth'});});
+$('#nav-fav').addEventListener('click',()=>{if(!favs.size){toast('Aún no tienes favoritos. Toca el corazón de un SuperAmigo.');return;}setFav(true);document.getElementById('explorar').scrollIntoView({behavior:'smooth'});});
 
 // voz (Web Speech API)
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -835,13 +840,13 @@ if(SR){const mic=$('#ai-mic');mic.hidden=false;let rec=null,on=false;
     rec=new SR();rec.lang='es-CL';rec.interimResults=true;rec.maxAlternatives=1;
     rec.onstart=()=>{on=true;mic.classList.add('mic-live');ph.textContent='';q.placeholder='Te escucho…';};
     rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;q.value=t;q.dispatchEvent(new Event('input'));if(e.results[e.results.length-1].isFinal){rec.stop();setTimeout(()=>$('#ai-form').requestSubmit(),250);}};
-    rec.onerror=e=>{if(e.error==='not-allowed')toast('Permite el micrófono para buscar por voz 🎙️');};
+    rec.onerror=e=>{if(e.error==='not-allowed')toast('Permite el micrófono para buscar por voz');};
     rec.onend=()=>{on=false;mic.classList.remove('mic-live');q.placeholder='Describe lo que necesitas';};
     try{rec.start();}catch(err){}
   });}
 
-const FL={servicio:['fa-concierge-bell',v=>SNAME[v]||v],comuna:['fa-location-dot',v=>v],mascota:['fa-paw',v=>v==='gato'?'Gato':'Perro'],
-  tamano:['fa-ruler',v=>({pequeno:'Pequeño',mediano:'Mediano',grande:'Grande',gigante:'Gigante'})[v]||v],precio_max:['fa-wallet',v=>'Hasta '+clp(v)]};
+const FL={servicio:['concierge-bell',v=>SNAME[v]||v],comuna:['map-pin',v=>v],mascota:['paw-print',v=>v==='gato'?'Gato':'Perro'],
+  tamano:['ruler',v=>({pequeno:'Pequeño',mediano:'Mediano',grande:'Grande',gigante:'Gigante'})[v]||v],precio_max:['wallet',v=>'Hasta '+clp(v)]};
 function fechaTxt(f){const o={day:'numeric',month:'short'};const a=f.fecha_inicio?new Date(f.fecha_inicio+'T12:00'):null,b=f.fecha_fin?new Date(f.fecha_fin+'T12:00'):null;
   if(a&&b)return a.toLocaleDateString('es-CL',o)+' – '+b.toLocaleDateString('es-CL',o);return a?a.toLocaleDateString('es-CL',o):'';}
 
@@ -849,16 +854,16 @@ function typewrite(el,text){el.textContent='';if(REDUCED){el.textContent=text;re
 let thinkT=[];
 function thinking(on){
   const ul=$('#ia-thinking');ul.hidden=!on;thinkT.forEach(clearTimeout);thinkT=[];
-  $$('#ia-thinking li').forEach(li=>{li.classList.remove('on','ok');li.querySelector('i').className='fas fa-circle-notch fa-spin text-brand w-5';});
+  $$('#ia-thinking li').forEach(li=>{li.classList.remove('on','ok');li.querySelector('.th-ic').innerHTML=IC('loader-circle','animate-spin text-brand');});
   if(!on)return;
   [0,1300,2700].forEach((ms,i)=>thinkT.push(setTimeout(()=>{const li=$('#ia-thinking li[data-s="'+i+'"]');li.classList.add('on');
-    if(i>0){const p=$('#ia-thinking li[data-s="'+(i-1)+'"]');p.classList.add('ok');p.querySelector('i').className='fas fa-circle-check w-5';}},ms)));
+    if(i>0){const p=$('#ia-thinking li[data-s="'+(i-1)+'"]');p.classList.add('ok');p.querySelector('.th-ic').innerHTML=IC('circle-check');}},ms)));
 }
 let lastAI=null;
 $('#ai-form').addEventListener('submit',async e=>{
   e.preventDefault();
   const text=q.value.trim();
-  if(text.length<3){q.focus();toast('Cuéntanos un poco más 🐾');return;}
+  if(text.length<3){q.focus();toast('Cuéntanos un poco más de tu mascota');return;}
   const sec=$('#ia-resultados');sec.hidden=false;
   $('#ia-q-echo').textContent='“'+text+'”';$('#ia-reply').textContent='';$('#ia-chips').innerHTML='';$('#ia-actions').hidden=true;
   $('#ia-cards').innerHTML=Array.from({length:4}).map(()=>'<div><div class="skel rounded-[22px] aspect-[4/3.3]"></div><div class="skel h-4 rounded-full mt-4 w-2/3"></div><div class="skel h-3 rounded-full mt-2 w-1/2"></div></div>').join('');
@@ -871,9 +876,9 @@ $('#ai-form').addEventListener('submit',async e=>{
     lastAI=d;thinking(false);
     typewrite($('#ia-reply'),d.reply);
     const f=d.filters||{};const chips=[];
-    Object.keys(FL).forEach(k=>{if(f[k])chips.push(`<span class="chip bg-white border border-black/[.08] rounded-full px-3 py-1.5 text-[13px] font-bold"><i class="fas ${FL[k][0]} text-brand"></i> ${esc(FL[k][1](f[k]))}</span>`);});
-    const ft=fechaTxt(f);if(ft)chips.push(`<span class="chip bg-white border border-black/[.08] rounded-full px-3 py-1.5 text-[13px] font-bold"><i class="fas fa-calendar text-brand"></i> ${esc(ft)}</span>`);
-    chips.push(`<span class="chip text-[12px] font-semibold text-ink-mute px-1">${d.source==='ai'?'<i class="fas fa-bolt text-violet"></i> IA':'<i class="fas fa-bolt"></i> búsqueda rápida'} · ${(d.ms/1000).toFixed(1).replace('.',',')} s</span>`);
+    Object.keys(FL).forEach(k=>{if(f[k])chips.push(`<span class="chip bg-white border border-black/[.08] rounded-full px-3 py-1.5 text-[13px] font-bold">${IC(FL[k][0],'text-brand')} ${esc(FL[k][1](f[k]))}</span>`);});
+    const ft=fechaTxt(f);if(ft)chips.push(`<span class="chip bg-white border border-black/[.08] rounded-full px-3 py-1.5 text-[13px] font-bold">${IC('calendar','text-brand')} ${esc(ft)}</span>`);
+    chips.push(`<span class="chip text-[12px] font-semibold text-ink-mute px-1">${d.source==='ai'?IC('zap','text-violet')+' IA':IC('zap')+' búsqueda rápida'} · ${(d.ms/1000).toFixed(1).replace('.',',')} s</span>`);
     $('#ia-chips').innerHTML=chips.join('');
     const prevServ=state.serv;state.serv=f.servicio||'';
     $('#ia-cards').innerHTML=d.matches.map((m,i)=>BY_ID[m.id]?cardHtml(BY_ID[m.id],{reason:m.reason,rank:i+1,compact:true}):'').join('')||'<p class="text-ink-soft">No hay SuperAmigos con esos criterios todavía.</p>';

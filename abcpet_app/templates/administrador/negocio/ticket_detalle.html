@@ -37,7 +37,13 @@
             </div>
 
             <form method="post" class="mt-5 border-t border-black/[.06] pt-4">{% csrf_token %}
-                <textarea name="contenido" rows="4" maxlength="5000" class="campo" placeholder="Escribe la respuesta para {{ t.usuario.first_name|default:'el usuario' }}…"></textarea>
+                <div class="mb-2.5 flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-ink-mute mr-1">Plantillas</span>
+                    {% for p in plantillas %}
+                    <button type="button" class="plantilla filtro !h-8 !px-3 !text-[12px]" data-texto="{{ p.texto }}">{{ p.titulo }}</button>
+                    {% endfor %}
+                </div>
+                <textarea id="txtRespuesta" name="contenido" rows="4" maxlength="5000" class="campo" placeholder="Escribe la respuesta para {{ t.usuario.first_name|default:'el usuario' }}…"></textarea>
                 <div class="mt-3 flex flex-wrap gap-2">
                     <button name="accion" value="responder" class="h-11 px-5 rounded-full btn-grad text-white text-[13.5px] font-extrabold inline-flex items-center gap-2">{% ic 'send' %} Responder al usuario</button>
                     <button name="accion" value="nota" class="h-11 px-5 rounded-full border border-black/10 bg-white text-[13.5px] font-bold hover:border-amber transition inline-flex items-center gap-2">{% ic 'pencil' %} Guardar como nota interna</button>
@@ -82,4 +88,14 @@
         </section>
     </aside>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script>
+/* plantillas de respuesta: rellenan el cuadro con un clic (si hay texto, se agrega al final) */
+document.querySelectorAll('.plantilla').forEach(b=>b.addEventListener('click',()=>{
+    const t=document.getElementById('txtRespuesta');
+    t.value=t.value.trim()?t.value.trimEnd()+'\n\n'+b.dataset.texto:b.dataset.texto;
+    t.focus();t.setSelectionRange(t.value.length,t.value.length);
+}));
+</script>
 {% endblock %}

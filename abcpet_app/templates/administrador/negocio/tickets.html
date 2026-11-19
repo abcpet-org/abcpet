@@ -26,7 +26,7 @@
                 <div class="text-[12px] text-ink-mute">{{ t.numero_ticket }}{% if t.categoria %} · {{ t.categoria.nombre }}{% endif %}</div></td>
             <td class="md:max-w-[180px]" data-t="Usuario"><span class="md:block md:truncate text-[13px]">{{ t.usuario.get_full_name|default:t.usuario.email }}</span></td>
             <td data-t="Prioridad"><span class="chip {% if t.prioridad.nombre == 'alta' or t.prioridad.nombre == 'urgente' %}brand{% else %}mute{% endif %}">{{ t.prioridad.nombre|capfirst }}</span></td>
-            <td class="text-[13px]" data-t="Asignado">{% if t.asignado_a %}{{ t.asignado_a.first_name|default:t.asignado_a.email }}{% else %}<span class="chip amber">Sin asignar</span>{% endif %}</td>
+            <td class="text-[13px]" data-t="Asignado">{% if t.asignado_a %}{{ t.asignado_a.first_name|default:t.asignado_a.email }}{% else %}<form method="post" action="{% url 'adm_ticket_asignar' t.pk %}" class="inline" onclick="event.stopPropagation()">{% csrf_token %}<input type="hidden" name="volver" value="{{ request.get_full_path }}"><button class="chip amber hover:brightness-95 transition" title="Asignarme este ticket">{% ic 'plus' %} Tomar</button></form>{% endif %}</td>
             <td class="text-[13px] whitespace-nowrap" data-t="Creado">{{ t.fecha_creacion|dia_mes }} · {{ t.fecha_creacion|hora_cl }}</td>
             <td class="num" data-t="Estado"><span class="chip {{ t.tono }}">{{ t.estado.get_nombre_display }}</span></td>
         </tr>

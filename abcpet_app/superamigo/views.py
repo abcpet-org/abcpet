@@ -31,6 +31,16 @@ def verificar_superamigo(user):
         return False
 
 
+# Íconos Lucide (templatetag {% ic %}) por tipo de servicio — solo presentación
+ICONOS_SERVICIOS = {
+    'hospedaje': 'house-heart',
+    'cuidado_casa': 'sofa',
+    'guarderia': 'sun',
+    'paseos': 'footprints',
+    'visitas': 'door-open',
+    'entrenamiento': 'graduation-cap',
+}
+
 # Catálogo fijo de los 6 servicios de la plataforma
 CATALOGO_SERVICIOS = [
     ('hospedaje',     'Hospedaje',       'fa-house-chimney',  'host_registration:config_hospedaje',     'servicio_hospedaje',     ConfiguracionHospedaje,     'En tu hogar · por noche'),
@@ -68,6 +78,7 @@ def servicios_view(request):
         activo = getattr(progreso, attr)
         servicios.append({
             'tipo': tipo, 'nombre': nombre, 'icono': icono, 'url': url, 'descripcion': desc,
+            'ic': ICONOS_SERVICIOS.get(tipo, 'paw-print'),
             'activo': activo, 'completado': activo and Modelo.objects.filter(user=request.user).exists(),
         })
 
@@ -507,6 +518,7 @@ def configuracion_view(request):
         _activo = getattr(progreso, _attr)
         servicios_menu.append({
             'tipo':_tipo,'nombre':_nombre,'icono':_icono,'url':_url,'descripcion':_desc,
+            'ic': ICONOS_SERVICIOS.get(_tipo, 'paw-print'),
             'activo':_activo,'completado':_activo and _Modelo.objects.filter(user=request.user).exists(),
         })
 

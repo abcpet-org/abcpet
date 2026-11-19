@@ -39,6 +39,21 @@ TONO_TICKET = {'abierto': 'amber', 'en_proceso': 'sky', 'esperando_respuesta': '
 SERVICIOS_FLAGS = (('servicio_hospedaje', 'Hospedaje'), ('servicio_cuidado_casa', 'Cuidado en casa'),
                    ('servicio_guarderia', 'Guardería'), ('servicio_paseos', 'Paseos'),
                    ('servicio_visitas', 'Visitas'), ('servicio_entrenamiento', 'Entrenamiento'))
+MESES_CORTOS = ('ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic')
+RANGOS_GRAFICO = ((7, '7 días'), (30, '30 días'), (90, '90 días'), (365, '12 meses'))
+PASOS_REGISTRO_HOST = (
+    ('inicio', 'Eligiendo servicios'), ('configuracion', 'Configurando servicios'),
+    ('perfil_basico', 'Perfil básico'), ('fotos', 'Subiendo fotos'), ('mascotas', 'Datos de mascotas'),
+    ('testimonios', 'Testimonios'), ('verificacion', 'Verificación y pago'),
+    ('pendiente_revision', 'Esperando revisión'), ('aprobado', 'Aprobados'),
+)
+PLANTILLAS_TICKET = (
+    ('Saludo · en revisión', 'Hola {nombre}:\n\nGracias por escribirnos. Ya estamos revisando tu caso y te respondemos a la brevedad.\n\nSaludos,\nEquipo ABCPet'),
+    ('Pedir más datos', 'Hola {nombre}:\n\nPara ayudarte mejor necesitamos un poco más de información: ¿nos puedes contar qué pasó, en qué fecha y, si aplica, el número de reserva?\n\nCon eso lo resolvemos al tiro.\n\nSaludos,\nEquipo ABCPet'),
+    ('Cómo funciona una reserva', 'Hola {nombre}:\n\nTe contamos cómo funciona: eliges al SuperAmigo, envías la solicitud y, cuando él la confirma, te llega el enlace para pagar con WebPay. El pago queda protegido por ABCPet y el SuperAmigo lo recibe después del servicio.\n\n¿Te quedó alguna duda? Respóndenos por aquí.\n\nSaludos,\nEquipo ABCPet'),
+    ('Reembolso en proceso', 'Hola {nombre}:\n\nTu reembolso ya está en proceso. Transbank lo devuelve al mismo medio de pago y puede demorar de 3 a 10 días hábiles según tu banco.\n\nTe avisamos apenas esté listo.\n\nSaludos,\nEquipo ABCPet'),
+    ('Cierre · resuelto', 'Hola {nombre}:\n\n¡Listo! Tu caso quedó resuelto. Si vuelve a pasar o necesitas otra cosa, escríbenos cuando quieras.\n\nGracias por confiar en ABCPet.\n\nSaludos,\nEquipo ABCPet'),
+)
 
 
 def _qs_base(request):
@@ -95,23 +110,62 @@ def inicio(request):
     hosts = dict(ProgresoRegistroHost.objects.values_list('estado_actual').annotate(c=Count('id')))
     tickets_abiertos = Ticket.objects.exclude(estado__es_final=True).count()
 
-    # serie de 30 días: reservas creadas y monto cobrado por día
-    dias = [hace30 + datetime.timedelta(days=i) for i in range(30)]
-    creadas = {d['dia']: d['c'] for d in (reservas.filter(fecha_creacion__date__gte=hace30)
-               .extra(select={'dia': 'date(fecha_creacion)'}).values('dia').annotate(c=Count('id')))}
-    cobros = {}
+    # serie del gráfico con rango elegible: 7/30 días por día, 90 por semana, 12 meses por mes
+    try:
+        rango = int(request.GET.get('r') or 30)
+    except ValueError:
+        rango = 30
+    if rango not in dict(RANGOS_GRAFICO):
+        rango = 30
+    if rango == 365:
+        m, meses12 = mes_ini, []
+        for _ in range(12):
+            meses12.append(m)
+            m = (m - datetime.timedelta(days=1)).replace(day=1)
+        buckets = [(b, (b + datetime.timedelta(days=32)).replace(day=1), MESES_CORTOS[b.month - 1])
+                   for b in reversed(meses12)]
+    elif rango == 90:
+        d0 = hoy - datetime.timedelta(days=90)
+        buckets = [(d0 + datetime.timedelta(days=i * 7), d0 + datetime.timedelta(days=i * 7 + 7),
+                    f'{(d0 + datetime.timedelta(days=i * 7)).day}/{(d0 + datetime.timedelta(days=i * 7)).month}')
+                   for i in range(13)]
+    else:
+        d0 = hoy - datetime.timedelta(days=rango - 1)
+        buckets = [(d0 + datetime.timedelta(days=i), d0 + datetime.timedelta(days=i + 1),
+                    f'{(d0 + datetime.timedelta(days=i)).day}/{(d0 + datetime.timedelta(days=i)).month}')
+                   for i in range(rango)]
+    desde = buckets[0][0]
+
+    creadas_d = {}
+    for f in reservas.filter(fecha_creacion__date__gte=desde).values_list('fecha_creacion', flat=True):
+        d = timezone.localtime(f).date()
+        creadas_d[d] = creadas_d.get(d, 0) + 1
+    cobros_d = {}
     for s in pagadas:
         f = _fecha_pago(s)
-        if f and f.date() >= hace30:
-            k = f.date().isoformat()
-            cobros[k] = cobros.get(k, Decimal(0)) + _monto(s)
-    serie = [{'dia': d, 'txt': f'{d.day}/{d.month}', 'reservas': creadas.get(d.isoformat(), 0) or creadas.get(d, 0),
-              'monto': int(cobros.get(d.isoformat(), 0))} for d in dias]
+        if f and f.date() >= desde:
+            cobros_d[f.date()] = cobros_d.get(f.date(), Decimal(0)) + _monto(s)
+    serie = [{'txt': txt,
+              'reservas': sum(c for d, c in creadas_d.items() if a <= d < fin),
+              'monto': int(sum((v for d, v in cobros_d.items() if a <= d < fin), Decimal(0)))}
+             for a, fin, txt in buckets]
     max_monto = max([x['monto'] for x in serie] + [1])
     max_res = max([x['reservas'] for x in serie] + [1])
     for x in serie:
         x['alto'] = round(x['monto'] * 100 / max_monto, 1)
         x['alto_r'] = round(x['reservas'] * 100 / max_res, 1)
+
+    # comparación contra el período anterior del mismo largo
+    dur = (hoy - desde).days + 1
+    ant_desde = desde - datetime.timedelta(days=dur)
+    monto_act = sum(x['monto'] for x in serie)
+    res_act = sum(x['reservas'] for x in serie)
+    monto_ant = int(sum((_monto(s) for s in pagadas
+                         if _fecha_pago(s) and ant_desde <= _fecha_pago(s).date() < desde), Decimal(0)))
+    res_ant = reservas.filter(fecha_creacion__date__gte=ant_desde, fecha_creacion__date__lt=desde).count()
+
+    def _delta(act, ant):
+        return round((act - ant) * 100.0 / ant, 1) if ant else None
 
     # desglose del mes: por servicio y mejores SuperAmigos
     pagadas_mes = [s for s in pagadas if _fecha_pago(s) and _fecha_pago(s).date() >= mes_ini]
@@ -133,6 +187,12 @@ def inicio(request):
     for x in top_hosts:
         x['neto'] = int(x['neto'])
 
+    # embudo de registro de SuperAmigos: en qué paso está cada persona hoy
+    emb_tot = sum(hosts.values())
+    max_emb = max([hosts.get(k, 0) for k, _ in PASOS_REGISTRO_HOST] + [1])
+    embudo = [{'clave': k, 'nombre': n, 'n': hosts.get(k, 0),
+               'pct': round(hosts.get(k, 0) * 100 / max_emb, 1)} for k, n in PASOS_REGISTRO_HOST]
+
     ult_reservas = list(SolicitudReserva.objects.select_related('cliente', 'superamigo').order_by('-fecha_creacion')[:6])
     for r in ult_reservas:
         r.ui = ESTADO_RESERVA.get(r.estado, (r.estado, 'mute'))
@@ -153,10 +213,26 @@ def inicio(request):
             'tickets_abiertos': tickets_abiertos,
         },
         'serie': serie, 'mes_txt': hoy.strftime('%m/%Y'),
-        'serie_tot': {'monto': sum(x['monto'] for x in serie), 'reservas': sum(x['reservas'] for x in serie)},
+        'serie_tot': {'monto': monto_act, 'reservas': res_act},
+        'rango': rango, 'rangos': RANGOS_GRAFICO,
+        'delta_monto': _delta(monto_act, monto_ant), 'delta_res': _delta(res_act, res_ant),
+        'monto_ant': monto_ant, 'res_ant': res_ant,
+        'embudo': embudo, 'emb_tot': emb_tot,
+        'emb_conv': round(hosts.get('aprobado', 0) * 100 / emb_tot, 1) if emb_tot else 0,
+        'emb_rech': hosts.get('rechazado', 0),
         'servicios_mes': servicios_mes, 'top_hosts': top_hosts,
         'ult_reservas': ult_reservas, 'ult_tickets': ult_tickets,
     })
+
+
+# ================================================================ pendientes (badges en vivo)
+@panel_required
+def pendientes_json(request):
+    """Contadores del menú, para refrescar los badges sin recargar la página."""
+    from django.http import JsonResponse
+
+    from .templatetags.adm_extras import pendientes_admin
+    return JsonResponse(pendientes_admin())
 
 
 # ================================================================ búsqueda global
@@ -214,12 +290,44 @@ def reservas(request):
     estado = request.GET.get('estado', '')
     if estado in ESTADO_RESERVA:
         qs = qs.filter(estado=estado)
+    serv = request.GET.get('serv', '')
+    if serv in dict(SolicitudReserva.SERVICIO_CHOICES):
+        qs = qs.filter(servicio_tipo=serv)
+
+    def _fecha_get(nombre):
+        try:
+            return datetime.date.fromisoformat(request.GET.get(nombre) or '')
+        except ValueError:
+            return None
+    desde, hasta = _fecha_get('desde'), _fecha_get('hasta')
+    if desde:
+        qs = qs.filter(fecha_inicio__gte=desde)
+    if hasta:
+        qs = qs.filter(fecha_inicio__lte=hasta)
     q = (request.GET.get('q') or '').strip()
     if q:
         qs = qs.filter(Q(numero_reserva__icontains=q) | Q(cliente__email__icontains=q) |
                        Q(cliente__first_name__icontains=q) | Q(cliente__last_name__icontains=q) |
                        Q(superamigo__first_name__icontains=q) | Q(superamigo__last_name__icontains=q) |
                        Q(superamigo__email__icontains=q))
+
+    if request.GET.get('csv'):
+        resp = HttpResponse(content_type='text/csv; charset=utf-8')
+        resp['Content-Disposition'] = f'attachment; filename="reservas-{timezone.localdate():%Y-%m-%d}.csv"'
+        resp.write('﻿')
+        w = csv.writer(resp, delimiter=';')
+        w.writerow(['Creada', 'N° reserva', 'Servicio', 'Estado', 'Cliente', 'Correo cliente', 'SuperAmigo',
+                    'Correo SuperAmigo', 'Inicio', 'Fin', 'Mascotas', 'Total cobrado', 'Ingreso ABCPet', 'ID Transbank'])
+        for s in qs[:5000]:
+            w.writerow([timezone.localtime(s.fecha_creacion).strftime('%d-%m-%Y %H:%M'), s.numero_reserva,
+                        s.get_servicio_tipo_display(), s.get_estado_display(),
+                        s.cliente.get_full_name() or '', s.cliente.email,
+                        s.superamigo.get_full_name() or '', s.superamigo.email,
+                        s.fecha_inicio.strftime('%d-%m-%Y'), s.fecha_fin.strftime('%d-%m-%Y'), s.numero_mascotas,
+                        total_a_cobrar(s), int(_ingreso_abcpet(s)) if s.estado in PAGADAS else 0,
+                        s.transbank_transaction_id or ''])
+        return resp
+
     pagina = _pagina(request, qs)
     for r in pagina:
         r.ui = ESTADO_RESERVA.get(r.estado, (r.estado, 'mute'))
@@ -229,6 +337,80 @@ def reservas(request):
     filtros = [('', 'Todas', sum(conteos.values()))] + [(k, v[0], conteos.get(k, 0)) for k, v in ESTADO_RESERVA.items()]
     return render(request, 'administrador/negocio/reservas.html', {
         'seccion': 'reservas', 'pagina': pagina, 'filtros': filtros, 'estado': estado, 'q': q, 'qs_base': _qs_base(request),
+        'servicios': SolicitudReserva.SERVICIO_CHOICES, 'serv': serv,
+        'desde': desde.isoformat() if desde else '', 'hasta': hasta.isoformat() if hasta else '',
+    })
+
+
+@panel_required
+@require_POST
+def reservas_lote(request):
+    """Acciones en lote sobre reservas seleccionadas; solo transiciones de estado legales."""
+    from .host_registration.models import SolicitudReserva
+    ids = request.POST.getlist('ids')[:200]
+    accion = request.POST.get('accion')
+    ahora = timezone.now()
+    qs = SolicitudReserva.objects.filter(pk__in=ids)
+    n = 0
+    if accion == 'confirmar':
+        for s in qs.filter(estado='pendiente'):
+            s.estado = 'confirmada_host'
+            s.confirmada_por_host = True
+            s.fecha_confirmacion_host = ahora
+            s.save(update_fields=['estado', 'confirmada_por_host', 'fecha_confirmacion_host', 'fecha_actualizacion'])
+            n += 1
+        messages.success(request, f'{n} reserva{"s" if n != 1 else ""} confirmada{"s" if n != 1 else ""}: quedaron esperando el pago del cliente.') if n else \
+            messages.info(request, 'Ninguna de las seleccionadas estaba pendiente; no se confirmó nada.')
+    elif accion == 'rechazar':
+        for s in qs.filter(estado__in=('pendiente', 'confirmada_host')):
+            s.estado = 'rechazada'
+            s.fecha_respuesta = ahora
+            s.save(update_fields=['estado', 'fecha_respuesta', 'fecha_actualizacion'])
+            n += 1
+        messages.info(request, f'{n} reserva{"s" if n != 1 else ""} rechazada{"s" if n != 1 else ""}.') if n else \
+            messages.info(request, 'Solo se pueden rechazar reservas pendientes o por pagar; no se cambió nada.')
+    elif accion == 'completar':
+        for s in qs.filter(estado='aceptada'):
+            s.estado = 'completada'
+            s.save(update_fields=['estado', 'fecha_actualizacion'])
+            n += 1
+        messages.success(request, f'{n} reserva{"s" if n != 1 else ""} marcada{"s" if n != 1 else ""} como completada{"s" if n != 1 else ""}.') if n else \
+            messages.info(request, 'Solo se pueden completar reservas pagadas; no se cambió nada.')
+    else:
+        messages.error(request, 'Acción no válida.')
+    logger.info('admin lote reservas: %s %s por %s → %s cambiadas', accion, ids, request.user.email, n)
+    return redirect(request.POST.get('volver') or reverse('adm_reservas'))
+
+
+@panel_required
+def calendario(request):
+    """Calendario mensual de reservas: carga por día y quiénes parten ese día."""
+    from .host_registration.models import SolicitudReserva
+    mes = _mes_param(request)
+    sig = (mes + datetime.timedelta(days=32)).replace(day=1)
+    hoy = timezone.localdate()
+    rs = list(SolicitudReserva.objects.filter(fecha_inicio__lt=sig, fecha_fin__gte=mes)
+              .exclude(estado__in=('rechazada', 'cancelada'))
+              .select_related('cliente', 'superamigo').order_by('fecha_inicio'))
+    for s in rs:
+        s.ui = ESTADO_RESERVA.get(s.estado, (s.estado, 'mute'))
+
+    inicio_grilla = mes - datetime.timedelta(days=mes.weekday())  # lunes
+    dias, d = [], inicio_grilla
+    while d < sig or d.weekday() != 0:
+        del_dia = [s for s in rs if s.fecha_inicio <= d <= s.fecha_fin]
+        dias.append({'fecha': d, 'en_mes': mes <= d < sig, 'hoy': d == hoy, 'n': len(del_dia),
+                     'inician': [s for s in del_dia if s.fecha_inicio == d][:3],
+                     'siguen': len([s for s in del_dia if s.fecha_inicio != d])})
+        d += datetime.timedelta(days=1)
+        if len(dias) > 42:
+            break
+    semanas = [dias[i:i + 7] for i in range(0, len(dias), 7)]
+    agenda = [x for x in dias if x['en_mes'] and x['inician']]
+    return render(request, 'administrador/negocio/calendario.html', {
+        'seccion': 'reservas', 'semanas': semanas, 'agenda': agenda, 'mes': mes,
+        'mes_prev': (mes - datetime.timedelta(days=1)).replace(day=1), 'mes_sig': sig,
+        'n_mes': len([s for s in rs if mes <= s.fecha_inicio < sig]),
     })
 
 
@@ -369,6 +551,18 @@ def tickets(request):
     })
 
 
+@panel_required
+@require_POST
+def ticket_asignar(request, ticket_id):
+    """Asignarse un ticket con un clic desde la lista."""
+    from .models_soporte import Ticket
+    t = get_object_or_404(Ticket, pk=ticket_id)
+    t.asignado_a = request.user
+    t.save(update_fields=['asignado_a', 'fecha_actualizacion'])
+    messages.success(request, f'Ticket {t.numero_ticket} asignado a ti.')
+    return redirect(request.POST.get('volver') or reverse('adm_tickets'))
+
+
 def _estado_ticket(nombre):
     from .models_soporte import EstadoTicket
     e, _ = EstadoTicket.objects.get_or_create(
@@ -429,9 +623,11 @@ def ticket_detalle(request, ticket_id):
     t.tono = TONO_TICKET.get(t.estado.nombre, 'mute')
     usuario_perfil = UserProfile.objects.filter(user=t.usuario).first()
     from .models_soporte import EstadoTicket
+    nombre_u = t.usuario.first_name or 'amigo/a de ABCPet'
+    plantillas = [{'titulo': tt, 'texto': tx.format(nombre=nombre_u)} for tt, tx in PLANTILLAS_TICKET]
     return render(request, 'administrador/negocio/ticket_detalle.html', {
         'seccion': 'tickets', 't': t, 'respuestas': respuestas, 'estados': EstadoTicket.ESTADOS,
-        'usuario_perfil': usuario_perfil,
+        'usuario_perfil': usuario_perfil, 'plantillas': plantillas,
         'n_tickets_usuario': t.usuario.ticket_set.count(),
     })
 
@@ -451,6 +647,25 @@ def usuarios(request):
     q = (request.GET.get('q') or '').strip()
     if q:
         qs = qs.filter(Q(email__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(username__icontains=q))
+
+    if request.GET.get('csv'):
+        resp = HttpResponse(content_type='text/csv; charset=utf-8')
+        resp['Content-Disposition'] = f'attachment; filename="usuarios-{timezone.localdate():%Y-%m-%d}.csv"'
+        resp.write('﻿')
+        w = csv.writer(resp, delimiter=';')
+        w.writerow(['Correo', 'Nombre', 'Usuario', 'Activo', 'Staff', 'Registro', 'Último acceso',
+                    'Reservas como cliente', 'Saldo monedero'])
+        us = list(qs[:10000])
+        ids_csv = [u.id for u in us]
+        res_csv = dict(SolicitudReserva.objects.filter(cliente_id__in=ids_csv).values_list('cliente').annotate(c=Count('id')))
+        sal_csv = dict(UserWallet.objects.filter(user_id__in=ids_csv).values_list('user_id', 'balance'))
+        for u in us:
+            w.writerow([u.email, u.get_full_name(), u.username, 'Sí' if u.is_active else 'No',
+                        'Sí' if u.is_staff else 'No', timezone.localtime(u.date_joined).strftime('%d-%m-%Y'),
+                        timezone.localtime(u.last_login).strftime('%d-%m-%Y %H:%M') if u.last_login else '',
+                        res_csv.get(u.id, 0), int(sal_csv.get(u.id) or 0)])
+        return resp
+
     pagina = _pagina(request, qs)
     ids = [u.id for u in pagina]
     mascotas = dict(Mascota.objects.filter(user_id__in=ids).values_list('user').annotate(c=Count('id')))

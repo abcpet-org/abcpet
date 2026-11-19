@@ -1,8 +1,8 @@
-{% load static %}
+{% load static iconos %}
 <!-- header.html -->
-<nav>
-    <a href="{% url 'index' %}">
-        <img class="logo" src="{% static 'abcpet_app/images/logo.png' %}" alt="Logo">
+<nav class="abc-nav" aria-label="Principal">
+    <a href="{% url 'index' %}" class="abc-logo-link" aria-label="ABCPet inicio">
+        <img class="logo" src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet">
     </a>
     <ul class="nav-links">
 
@@ -21,57 +21,75 @@
             <div class="user-menu" id="userMenu">
                 {% if es_superamigo_aprobado and vista_superamigo %}
                     {# Menú SuperAmigo #}
-                    <a href="{% url 'superamigo:dashboard' %}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-                    <a href="{% url 'superamigo:reservas' %}"><i class="fas fa-calendar-check"></i> Mis Reservas</a>
-                    <a href="{% url 'superamigo:mensajes' %}"><i class="fas fa-comments"></i> Mensajes</a>
-                    <a href="{% url 'superamigo:finanzas' %}"><i class="fas fa-dollar-sign"></i> Finanzas</a>
-                    <a href="{% url 'host_registration:centro_progreso' %}"><i class="fas fa-cog"></i> Configuración Perfil</a>
-                    <hr style="margin: 8px 0; border: none; border-top: 1px solid #e0e0e0;">
-                    <a href="?vista=usuario"><i class="fas fa-user"></i> Cambiar a Vista Usuario</a>
+                    <a href="{% url 'superamigo:dashboard' %}">{% ic 'layout-grid' %} Dashboard</a>
+                    <a href="{% url 'superamigo:reservas' %}">{% ic 'calendar-check' %} Mis Reservas</a>
+                    <a href="{% url 'superamigo:mensajes' %}">{% ic 'messages-square' %} Mensajes</a>
+                    <a href="{% url 'superamigo:finanzas' %}">{% ic 'banknote' %} Finanzas</a>
+                    <a href="{% url 'host_registration:centro_progreso' %}">{% ic 'settings' %} Configuración Perfil</a>
+                    <hr class="menu-sep">
+                    <a href="?vista=usuario">{% ic 'user' %} Cambiar a Vista Usuario</a>
                 {% else %}
                     {# Menú Usuario Normal #}
-                    <a href="{% url 'dashboard' %}">Configuración</a>
-                    <a href="{% url 'detalle_mascota' %}">Mis Mascotas</a>
-                    <a href="{% url 'mi_perfil' %}">Mi Perfil</a>
-                    <a href="#">Mis Mensajes</a>
+                    <a href="{% url 'dashboard' %}">{% ic 'settings' %} Configuración</a>
+                    <a href="{% url 'detalle_mascota' %}">{% ic 'paw-print' %} Mis Mascotas</a>
+                    <a href="{% url 'mi_perfil' %}">{% ic 'user' %} Mi Perfil</a>
+                    <a href="#">{% ic 'messages-square' %} Mis Mensajes</a>
                     {% if es_superamigo_aprobado %}
-                        <hr style="margin: 8px 0; border: none; border-top: 1px solid #e0e0e0;">
-                        <a href="?vista=superamigo"><i class="fas fa-paw"></i> Cambiar a Vista SuperAmigo</a>
+                        <hr class="menu-sep">
+                        <a href="?vista=superamigo">{% ic 'paw-print' %} Cambiar a Vista SuperAmigo</a>
                     {% else %}
-                        <a href="{% url 'host' %}">ABCPet Amigo</a>
+                        <a href="{% url 'host' %}">{% ic 'hand-heart' %} ABCPet Amigo</a>
                     {% endif %}
                 {% endif %}
-                <a href="{% url 'logout' %}">Cerrar sesión</a>
+                <a href="{% url 'logout' %}">{% ic 'log-out' %} Cerrar sesión</a>
             </div>
         {% else %}
             <a href="{% url 'login_step1' %}" class="auth-link">Iniciar sesión</a>
-            <a href="{% url 'login_step1' %}" class="auth-link">Registrar</a>
+            <a href="{% url 'login_step1' %}" class="auth-link auth-link--cta">Registrar</a>
         {% endif %}
     </div>
-    <div class="menu-toggle"><i class="fas fa-bars"></i></div>
+    <div class="menu-toggle" role="button" tabindex="0" aria-label="Abrir menú">{% ic 'layout-grid' %}</div>
 </nav>
 
 <style>
-    nav {
+    .abc-nav {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 16px;
         padding: 0 20px;
-        background-color: #fff;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        height: 60px;
+        background: rgba(255, 255, 255, .85);
+        backdrop-filter: saturate(180%) blur(18px);
+        -webkit-backdrop-filter: saturate(180%) blur(18px);
+        border-bottom: 1px solid rgba(24, 20, 35, .06);
+        height: 64px;
         position: fixed;
         width: 100%;
         top: 0;
+        left: 0;
         z-index: 1000;
+        box-sizing: border-box;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        color: #181423;
     }
 
-    .logo {
-        width: 80px; /* Tamaño ajustado para logo */
-        height: auto;
+    .abc-nav .ic {
+        width: 1.1em;
+        height: 1.1em;
+        display: inline-block;
+        vertical-align: -.18em;
+        flex: none;
+        stroke-width: 1.9;
     }
 
-    .nav-links {
+    .abc-logo-link { display: inline-flex; align-items: center; }
+
+    .abc-nav .logo {
+        height: 30px;
+        width: auto;
+    }
+
+    .abc-nav .nav-links {
         display: flex;
         align-items: center;
         list-style: none;
@@ -79,150 +97,182 @@
         padding: 0;
     }
 
-    .nav-links li {
-        margin: 0 15px;
-    }
+    .abc-nav .nav-links li { margin: 0 15px; }
 
-    .nav-links a {
+    .abc-nav .nav-links a {
         text-decoration: none;
-        color: #333;
-        font-weight: 500;
-        font-size: 16px;
+        color: #4B4658;
+        font-weight: 700;
+        font-size: 14.5px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        transition: background .15s, color .15s;
     }
 
-    .nav-links a:hover {
-        color: #000; /* Color negro al hacer hover */
-    }
+    .abc-nav .nav-links a:hover { background: rgba(24, 20, 35, .05); color: #181423; }
 
-    .user-info {
+    .abc-nav .user-info {
         display: flex;
         align-items: center;
         position: relative;
     }
 
-    .user-info img {
+    .abc-nav .user-info > img {
         width: 40px;
         height: 40px;
         border-radius: 50%;
         object-fit: cover;
         margin-right: 10px;
+        border: 2px solid #fff;
+        box-shadow: 0 2px 8px rgba(24, 20, 35, .14);
     }
 
-    .user-text {
+    .abc-nav .user-text {
         display: flex;
         flex-direction: column;
         margin-right: 10px;
     }
 
-    .user-info p {
-        margin: 0;
-        margin-bottom: 2px;
+    .abc-nav .user-info p {
+        margin: 0 0 2px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #181423;
     }
 
-    .vista-toggle {
-        background: #000;
+    .abc-nav .vista-toggle {
+        background: linear-gradient(135deg, #FF5A6E, #E11D48);
         color: #fff;
-        font-size: 10px;
-        font-weight: 600;
-        padding: 3px 8px;
-        border-radius: 4px;
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 3px 10px;
+        border-radius: 999px;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: .06em;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: filter .2s;
         display: inline-block;
         white-space: nowrap;
     }
 
-    .vista-toggle:hover {
-        background: #333;
-    }
+    .abc-nav .vista-toggle:hover { filter: brightness(1.06); }
 
-    .vista-label {
+    .abc-nav .vista-label {
         display: flex;
         align-items: center;
         gap: 4px;
     }
 
-    .user-info a {
-        color: #000;
-        text-decoration: none;
-        margin-right: 10px;
-    }
-
-    .user-info a:hover {
-        text-decoration: underline;
-    }
-
-    .user-menu {
+    .abc-nav .user-menu {
         display: none;
         position: absolute;
-        top: 100%;
+        top: calc(100% + 10px);
         right: 0;
-        background-color: #fff;
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        background: #fff;
+        border: 1px solid rgba(24, 20, 35, .06);
+        border-radius: 22px;
+        box-shadow: 0 24px 60px -24px rgba(24, 20, 35, .35);
         z-index: 1;
-        width: 200px;
+        width: 240px;
+        padding: 8px;
+        box-sizing: border-box;
     }
 
-    .user-info:hover .user-menu {
+    .abc-nav .user-info:hover .user-menu {
         display: flex;
         flex-direction: column;
     }
 
-    .user-menu a {
-        color: #333;
-        padding: 12px;
+    .abc-nav .user-menu a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #4B4658;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 11px 14px;
+        min-height: 44px;
+        box-sizing: border-box;
+        border-radius: 14px;
         text-decoration: none;
+        transition: background .15s, color .15s;
     }
 
-    .user-menu a:hover {
-        background-color: #f4f4f4;
+    .abc-nav .user-menu a .ic { color: #8A8598; }
+
+    .abc-nav .user-menu a:hover {
+        background: #F7F6F9;
+        color: #181423;
     }
 
-    .auth-link {
-        color: #888 !important;
-        font-size: 14px !important;
+    .abc-nav .user-menu a:hover .ic { color: #FF385C; }
+
+    .abc-nav .menu-sep {
+        margin: 8px 6px;
+        border: none;
+        border-top: 1px solid rgba(24, 20, 35, .07);
+    }
+
+    .abc-nav .auth-link {
+        color: #4B4658 !important;
+        font-size: 14.5px !important;
+        font-weight: 700;
         text-decoration: none !important;
-        margin: 0 10px;
+        margin: 0 4px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        transition: background .15s, color .15s;
     }
 
-    .auth-link:hover {
-        color: #555 !important;
+    .abc-nav .auth-link:hover { background: rgba(24, 20, 35, .05); color: #181423 !important; }
+
+    .abc-nav .auth-link--cta {
+        color: #fff !important;
+        background: linear-gradient(135deg, #FF5A6E, #E11D48);
+        font-weight: 800;
+        box-shadow: 0 10px 24px -10px rgba(225, 29, 72, .5);
     }
 
-    .menu-toggle {
+    .abc-nav .auth-link--cta:hover { background: linear-gradient(135deg, #FF5A6E, #E11D48); filter: brightness(1.06); color: #fff !important; }
+
+    .abc-nav .menu-toggle {
         display: none;
-        font-size: 24px;
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        border: 1px solid rgba(24, 20, 35, .1);
+        background: #fff;
+        color: #4B4658;
+        font-size: 18px;
         cursor: pointer;
+        align-items: center;
+        justify-content: center;
     }
 
     @media (max-width: 768px) {
-        .nav-links {
+        .abc-nav .nav-links {
             display: none;
             flex-direction: column;
-            background-color: #fff;
+            background: #fff;
             position: absolute;
-            top: 60px;
+            top: 64px;
             width: 100%;
             left: 0;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(24, 20, 35, .06);
+            box-shadow: 0 24px 50px -30px rgba(24, 20, 35, .35);
+            padding: 10px 0;
         }
 
-        .nav-links li {
-            margin: 15px 0;
-        }
+        .abc-nav .nav-links li { margin: 6px 0; }
 
-        .nav-links a {
-            font-size: 18px;
-        }
+        .abc-nav .nav-links a { font-size: 16px; }
 
-        .menu-toggle {
-            display: block;
+        .abc-nav .menu-toggle {
+            display: inline-flex;
             cursor: pointer;
         }
 
-        .menu-toggle.active + .nav-links {
+        .abc-nav .menu-toggle.active + .nav-links {
             display: flex;
         }
     }

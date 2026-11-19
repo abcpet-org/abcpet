@@ -2,6 +2,9 @@
 {% load iconos fechas_es adm_extras %}
 {% block title %}Usuarios{% endblock %}
 {% block titulo %}Usuarios{% endblock %}
+{% block acciones %}
+<a href="?{{ qs_base }}csv=1" class="h-10 px-4 rounded-full bg-white border border-black/[.07] text-[13px] font-bold inline-flex items-center gap-2 hover:border-ink transition">{% ic 'download' %} <span class="hidden sm:inline">Exportar</span> CSV</a>
+{% endblock %}
 {% block contenido %}
 
 <form method="get" class="flex flex-wrap items-center gap-2">

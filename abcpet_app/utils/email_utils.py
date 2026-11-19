@@ -18,8 +18,16 @@ def send_confirmation_email(user):
     subject = 'Confirma tu correo · ABCPet'
     from_email = settings.DEFAULT_FROM_EMAIL
     to_email = [user.email]
-    text_content = f'Please confirm your email address by clicking on this link: {confirmation_link}'
-    html_content = render_to_string('emails/confirmation_email.html', {'confirmation_link': confirmation_link})
+    text_content = (
+        f'Hola{" " + user.first_name if user.first_name else ""}:\n\n'
+        f'Confirma tu correo para activar tu cuenta en ABCPet abriendo este enlace:\n{confirmation_link}\n\n'
+        'Si no creaste una cuenta en ABCPet, puedes ignorar este mensaje.\n\n'
+        'ABCPet - Cuidado de mascotas en Chile\ncontacto@abcpet.cl'
+    )
+    html_content = render_to_string('emails/confirmation_email.html', {
+        'confirmation_link': confirmation_link,
+        'first_name': user.first_name,
+    })
 
     email = EmailMultiAlternatives(subject, text_content, from_email, to_email)
     email.attach_alternative(html_content, "text/html")
@@ -54,18 +62,18 @@ def send_otp_email(user):
     # Contenido texto plano (alternativo para clientes que no soportan HTML)
     text_content = f"""
     ¡Hola {user.first_name}!
-    
+
     Estás a un paso de acceder a ABCPet, la comunidad de cuidadores de mascotas más confiable de Chile.
-    
+
     Tu código de verificación es: {otp_code}
-    
-    ⏱️ Este código expirará en 10 minutos.
-    
+
+    Este código vence en 10 minutos.
+
     Si no has solicitado este código, puedes ignorar este mensaje de manera segura.
-    
+
     Con cariño,
-    El equipo de ABCPet 🐾
-    
+    El equipo de ABCPet
+
     ---
     ABCPet - Cuidado excepcional para tu mascota
     contacto@abcpet.cl
@@ -124,7 +132,7 @@ def send_welcome_email(user):
     text_content = f"""
     ¡Hola {user.first_name}!
     
-    ¡Bienvenido a abcpet! Tu cuenta ha sido creada exitosamente.
+    ¡Bienvenido a ABCPet! Tu cuenta ha sido creada exitosamente.
     
     Datos de tu cuenta:
     Usuario: {user.email}
@@ -138,12 +146,12 @@ def send_welcome_email(user):
     
     Comienza explorando nuestra plataforma y encuentra el cuidador perfecto para tu mejor amigo.
     
-    ¡Gracias por confiar en abcpet!
-    
-    El equipo de abcpet 🐾
-    
+    ¡Gracias por confiar en ABCPet!
+
+    El equipo de ABCPet
+
     ---
-    abcpet - Cuidado de mascotas en Chile
+    ABCPet - Cuidado de mascotas en Chile
     contacto@abcpet.cl
     """
     
@@ -181,3 +189,22 @@ def send_welcome_email(user):
     except Exception as e:
         print(f"❌ Error inesperado al enviar email de bienvenida: {e}")
         return False
+
+
+def notificar_admin(titulo, intro, filas=None, cita=None, boton_path='/administrador/',
+                    boton_texto='Abrir el panel', etiqueta='AVISO DEL PANEL', asunto=None):
+    """Aviso interno al equipo de ABCPet (reserva nueva, ticket nuevo, etc.). Nunca rompe el flujo."""
+    import logging
+    logger = logging.getLogger(__name__)
+    try:
+        base = (getattr(settings, 'EMAIL_ASSET_BASE', '') or 'https://abcpet.cl').rstrip('/')
+        para = getattr(settings, 'EMAIL_HOST_USER', '') or 'contacto@abcpet.cl'
+        texto = intro + '\n\n' + '\n'.join(f'{k}: {v}' for k, v in (filas or [])) + f'\n\n{base}{boton_path}'
+        m = EmailMultiAlternatives(asunto or f'[Panel ABCPet] {titulo}', texto, settings.DEFAULT_FROM_EMAIL, [para])
+        m.attach_alternative(render_to_string('emails/alerta_admin.html', {
+            'titulo': titulo, 'intro': intro, 'filas': filas or [], 'cita': cita,
+            'boton_url': base + boton_path, 'boton_texto': boton_texto, 'etiqueta': etiqueta,
+        }), 'text/html')
+        m.send(fail_silently=True)
+    except Exception:
+        logger.exception('No se pudo enviar el aviso interno "%s"', titulo)

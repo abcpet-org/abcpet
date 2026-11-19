@@ -59,12 +59,27 @@
     <div class="tarjeta p-4 flex items-center gap-3"><span class="w-10 h-10 rounded-xl grid place-items-center bg-fondo text-ink-soft">{% ic 'shield' %}</span><div><div class="text-[20px] font-extrabold leading-none">WebPay</div><div class="text-[11.5px] font-bold text-ink-mute mt-0.5">Pagos por Transbank</div></div></div>
 </section>
 
-<!-- gráfico 30 días -->
+<!-- gráfico con rango elegible -->
 <section class="mt-4 tarjeta p-5 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h2 class="font-extrabold text-[16px]">Últimos 30 días</h2>
-            <div class="text-[12.5px] font-semibold text-ink-mute mt-0.5">{{ serie_tot.monto|clp }} cobrados · {{ serie_tot.reservas }} reserva{{ serie_tot.reservas|pluralize }} creada{{ serie_tot.reservas|pluralize }}</div>
+            <div class="flex flex-wrap items-center gap-2">
+                <h2 class="font-extrabold text-[16px]">Movimiento</h2>
+                <div class="flex gap-1 bg-fondo rounded-full p-1">
+                    {% for val, txt in rangos %}
+                    <a href="?r={{ val }}" class="h-7 px-3 rounded-full text-[12px] font-extrabold inline-flex items-center transition {% if rango == val %}bg-ink text-white{% else %}text-ink-mute hover:text-ink{% endif %}">{{ txt }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[12.5px] font-semibold text-ink-mute">
+                <span>{{ serie_tot.monto|clp }} cobrados · {{ serie_tot.reservas }} reserva{{ serie_tot.reservas|pluralize }} creada{{ serie_tot.reservas|pluralize }}</span>
+                {% if delta_monto is not None %}
+                <span class="chip {% if delta_monto >= 0 %}teal{% else %}brand{% endif %}" title="Cobros vs período anterior ({{ monto_ant|clp }})">{% if delta_monto >= 0 %}{% ic 'trending-up' %} +{{ delta_monto }}%{% else %}{% ic 'chevron-down' %} {{ delta_monto }}%{% endif %} vs período anterior</span>
+                {% elif serie_tot.monto %}<span class="chip mute">sin datos del período anterior</span>{% endif %}
+                {% if delta_res is not None %}
+                <span class="chip {% if delta_res >= 0 %}sky{% else %}amber{% endif %}" title="Reservas creadas vs período anterior ({{ res_ant }})">{% if delta_res >= 0 %}+{% endif %}{{ delta_res }}% reservas</span>
+                {% endif %}
+            </div>
         </div>
         <div class="flex items-center gap-4 text-[12px] font-bold text-ink-mute">
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-gradient-to-t from-brand to-[#FF8FA3]"></span> Cobros (CLP)</span>
@@ -125,6 +140,43 @@
             {% endfor %}
         </div>
     </div>
+</section>
+
+<!-- embudo de registro de SuperAmigos -->
+<section class="mt-4 tarjeta p-5 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h2 class="font-extrabold text-[16px]">Embudo de SuperAmigos</h2>
+            <div class="text-[12.5px] font-semibold text-ink-mute mt-0.5">En qué paso del registro está cada persona hoy</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <span class="chip teal">{% ic 'check' %} {{ emb_conv }}% llega a aprobado</span>
+            {% if emb_rech %}<span class="chip mute">{{ emb_rech }} rechazado{{ emb_rech|pluralize }}</span>{% endif %}
+            <span class="chip ink">{{ emb_tot }} en total</span>
+        </div>
+    </div>
+    {% if emb_tot %}
+    <div class="mt-4 space-y-2.5">
+        {% for p in embudo %}
+        <div class="flex items-center gap-3">
+            <span class="w-[150px] sm:w-[170px] shrink-0 text-[12.5px] font-bold {% if p.clave == 'aprobado' %}text-[#00786E]{% elif p.clave == 'pendiente_revision' %}text-[#946200]{% else %}text-ink-soft{% endif %} truncate">{{ p.nombre }}</span>
+            <div class="flex-1 h-5 rounded-full bg-fondo overflow-hidden">
+                <div class="h-full rounded-full {% if p.clave == 'aprobado' %}bg-gradient-to-r from-[#5EEAD4] to-teal{% elif p.clave == 'pendiente_revision' %}bg-gradient-to-r from-[#FFD66B] to-amber{% else %}bg-gradient-to-r from-[#D6C9F5] to-violet/80{% endif %}" style="width:{{ p.pct }}%{% if p.n %};min-width:20px{% endif %}"></div>
+            </div>
+            <span class="w-9 text-right text-[13px] font-extrabold {% if not p.n %}text-ink-mute{% endif %}">{{ p.n }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] font-semibold text-ink-mute">
+        <span>Los que quedan botados a mitad de camino son oportunidades: un correo o llamada puede reactivarlos.</span>
+        <a href="{% url 'adm_superamigos' %}?estado=en_registro" class="font-bold text-brand hover:underline">Ver quiénes están en registro</a>
+    </div>
+    {% else %}
+    <div class="py-8 text-center">
+        <span class="w-12 h-12 rounded-2xl bg-fondo grid place-items-center mx-auto text-ink-mute">{% ic 'hand-heart' %}</span>
+        <p class="mt-3 text-[13.5px] font-semibold text-ink-mute">Todavía nadie ha iniciado el registro de SuperAmigo.</p>
+    </div>
+    {% endif %}
 </section>
 
 <!-- recientes -->

@@ -1,92 +1,179 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mensajes · Cuidador · ABCPet</title>
-    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
-    <style>
-        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
-        body{background:#f5f6f9;color:#181423}a{text-decoration:none}.no-sb::-webkit-scrollbar{display:none}
-        .navlink{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-weight:600;font-size:14.5px;color:#4B4658;transition:.15s}
-        .navlink i{width:20px;text-align:center;font-size:16px}.navlink:hover{background:#e9f7f5;color:#0d9488}
-        .navlink.active{background:linear-gradient(135deg,#12b3a6,#0d9488);color:#fff;box-shadow:0 10px 22px -10px rgba(13,148,136,.6)}
-        .card{background:#fff;border:1px solid #ececf1;border-radius:18px}
-        ::selection{background:#0d9488;color:#fff}
-    </style>
-</head>
-<body>
-<div class="flex min-h-screen">
-    <aside id="sidebar" class="fixed lg:static z-50 inset-y-0 left-0 w-[264px] bg-white border-r border-[#ececf1] flex flex-col -translate-x-full lg:translate-x-0 transition-transform">
-        <div class="h-16 flex items-center gap-2 px-6 border-b border-[#ececf1]"><a href="{% url 'superamigo:dashboard' %}"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a><span class="text-[10px] font-extrabold uppercase tracking-wider text-white bg-teal px-2 py-0.5 rounded-full">Cuidador</span></div>
-        <nav class="flex-1 overflow-y-auto no-sb p-4 space-y-1">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-mute px-3 pb-2 pt-1">Cuidador</div>
-            <a href="{% url 'superamigo:dashboard' %}" class="navlink"><i class="fas fa-gauge-high"></i> Panel</a>
-            <a href="{% url 'superamigo:servicios' %}" class="navlink"><i class="fas fa-hand-holding-heart"></i> Servicios</a>
-            <a href="{% url 'reservas_superamigo' %}" class="navlink"><i class="fas fa-calendar-check"></i> Solicitudes</a>
-            <a href="{% url 'superamigo:mensajes' %}" class="navlink active"><i class="fas fa-comments"></i> Mensajes</a>
-            <a href="{% url 'superamigo:finanzas' %}" class="navlink"><i class="fas fa-chart-line"></i> Finanzas</a>
-            <a href="{% url 'superamigo:configuracion' %}" class="navlink"><i class="fas fa-gear"></i> Configuración</a>
-            <a href="{% url 'perfil_superamigo' request.user.id %}" class="navlink"><i class="fas fa-id-badge"></i> Mi perfil público</a>
-        </nav>
-        <div class="p-4 border-t border-[#ececf1] space-y-1">
-            <a href="{% url 'dashboard' %}" class="navlink"><i class="fas fa-arrow-right-arrow-left"></i> Ver como usuario</a>
-            <a href="{% url 'logout' %}" class="navlink"><i class="fas fa-right-from-bracket"></i> Cerrar sesión</a>
+{% extends 'superamigo/base.html' %}
+{% load iconos %}
+{% block title %}Mensajes{% endblock %}
+{% block titulo %}Mensajes{% endblock %}
+{% block acciones %}{% if total_no_leidos %}<span class="chip brand">{{ total_no_leidos }} sin leer</span>{% endif %}{% endblock %}
+{% block extra_head %}
+<style>
+    .conv{display:flex;align-items:center;gap:13px;padding:13px 16px;width:100%;text-align:left;border-bottom:1px solid rgba(24,20,35,.05);transition:.15s;cursor:pointer}
+    .conv:hover{background:#FBFAFC}
+    .conv.on{background:rgba(0,166,153,.07)}
+    #panelChat{display:none}
+    #panelChat.abierto{display:flex;position:fixed;inset:0;z-index:80;background:#fff}
+    @media (min-width:1024px){
+        #panelChat{display:flex;position:static}
+        #panelChat.abierto{position:static;z-index:auto}
+    }
+    .burbuja{max-width:78%;padding:9px 14px;border-radius:18px;font-size:14.5px;line-height:1.45;font-weight:500;white-space:pre-wrap;word-break:break-word}
+    .burbuja.mia{background:linear-gradient(135deg,#12B3A6,#0D9488);color:#fff;border-bottom-right-radius:6px;margin-left:auto}
+    .burbuja.otra{background:#F7F6F9;color:#181423;border-bottom-left-radius:6px}
+    .hora-msg{font-size:10.5px;font-weight:700;opacity:.65;margin-top:3px}
+</style>
+{% endblock %}
+{% block contenido %}
+
+{% if conversaciones %}
+<div class="tarjeta overflow-hidden lg:grid lg:grid-cols-[360px_1fr] lg:h-[calc(100dvh-170px)] lg:min-h-[480px]">
+    <!-- lista de conversaciones -->
+    <div class="lg:border-r lg:border-black/[.06] lg:overflow-y-auto no-scrollbar">
+        <div class="px-5 pt-4 pb-2 text-[10.5px] font-extrabold uppercase tracking-[.08em] text-ink-mute">Conversaciones</div>
+        {% for c in conversaciones %}
+        <button type="button" class="conv"
+                data-id="{{ c.solicitud.id }}"
+                data-api="{% url 'reserva_mensajes' c.solicitud.id %}"
+                data-reserva="{% url 'detalle_reserva' c.solicitud.id %}"
+                data-nombre="{{ c.cliente_nombre }}"
+                data-detalle="{{ c.solicitud.get_servicio_tipo_display }} · #{{ c.solicitud.numero_reserva }}">
+            <span class="w-11 h-11 rounded-full grid place-items-center text-white text-[13px] font-extrabold shrink-0" style="background:linear-gradient(135deg,#2DD4BF,#0D9488)">{{ c.cliente_nombre|first|upper }}</span>
+            <span class="flex-1 min-w-0">
+                <span class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-[14px] truncate">{{ c.cliente_nombre }}</span>
+                    <span class="text-[11.5px] font-bold text-ink-mute shrink-0">{{ c.fecha|date:"d M · H:i" }}</span>
+                </span>
+                <span class="flex items-center justify-between gap-2 mt-0.5">
+                    <span class="text-[13px] truncate {% if c.no_leidos %}text-ink font-bold{% else %}text-ink-mute font-semibold{% endif %}">{% if c.ultimo_mio %}Tú: {% endif %}{{ c.ultimo }}</span>
+                    {% if c.no_leidos %}<span class="nl min-w-[20px] h-5 px-1.5 rounded-full bg-brand text-white text-[11px] font-extrabold grid place-items-center shrink-0">{{ c.no_leidos }}</span>{% endif %}
+                </span>
+                <span class="block text-[11.5px] font-bold text-ink-mute mt-0.5 truncate">{% ic 'ticket' 'text-[12px]' %} {{ c.solicitud.get_servicio_tipo_display }} · #{{ c.solicitud.numero_reserva }}</span>
+            </span>
+        </button>
+        {% endfor %}
+    </div>
+
+    <!-- panel de chat -->
+    <div id="panelChat" class="flex-col min-w-0">
+        <!-- vacío (escritorio, sin conversación elegida) -->
+        <div id="chatVacio" class="hidden lg:flex flex-1 flex-col items-center justify-center text-center p-8">
+            <span class="w-14 h-14 rounded-2xl bg-teal-50 grid place-items-center text-teal-dark">{% ic 'messages-square' %}</span>
+            <p class="mt-3 font-extrabold text-[15px]">Elige una conversación</p>
+            <p class="text-[13.5px] text-ink-mute mt-0.5">Acá verás el chat con tu cliente y podrás responderle.</p>
         </div>
-    </aside>
-    <div id="overlay" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden"></div>
-
-    <div class="flex-1 min-w-0 flex flex-col">
-        <header class="h-16 bg-white/90 backdrop-blur border-b border-[#ececf1] sticky top-0 z-30 flex items-center gap-3 px-4 sm:px-6">
-            <button id="menuBtn" class="lg:hidden w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1]"><i class="fas fa-bars"></i></button>
-            <div class="font-extrabold text-ink">Mensajes</div>
-            {% if total_no_leidos %}<span class="ml-auto text-sm font-bold text-brand">{{ total_no_leidos }} sin leer</span>{% endif %}
-        </header>
-
-        <main class="p-4 sm:p-6 lg:p-8 max-w-3xl w-full mx-auto">
-            <h1 class="text-2xl font-extrabold mb-1">Centro de mensajes</h1>
-            <p class="text-ink-soft mb-6">Conversaciones con tus clientes por cada solicitud.</p>
-
-            {% if conversaciones %}
-            <div class="card divide-y divide-[#f2f3f7]">
-                {% for c in conversaciones %}
-                <a href="{% url 'detalle_reserva' c.solicitud.id %}" class="flex items-center gap-4 p-4 hover:bg-[#f9fafb] transition">
-                    <div class="w-12 h-12 rounded-full bg-teal/10 text-teal grid place-items-center font-bold shrink-0">{{ c.cliente_nombre|first|upper }}</div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="font-bold truncate {% if c.no_leidos %}text-ink{% else %}text-ink{% endif %}">{{ c.cliente_nombre }}</div>
-                            <div class="text-xs text-ink-mute shrink-0">{{ c.fecha|date:"d M · H:i" }}</div>
-                        </div>
-                        <div class="flex items-center justify-between gap-2 mt-0.5">
-                            <div class="text-sm truncate {% if c.no_leidos %}text-ink font-semibold{% else %}text-ink-mute{% endif %}">{% if c.ultimo_mio %}<span class="text-ink-mute">Tú: </span>{% endif %}{{ c.ultimo }}</div>
-                            {% if c.no_leidos %}<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-brand text-white text-[11px] font-bold grid place-items-center shrink-0">{{ c.no_leidos }}</span>{% endif %}
-                        </div>
-                        <div class="text-xs text-ink-mute mt-1"><i class="fas fa-tag"></i> {{ c.solicitud.get_servicio_tipo_display }} · #{{ c.solicitud.numero_reserva }}</div>
-                    </div>
-                </a>
-                {% endfor %}
+        <!-- chat -->
+        <div id="chatUI" hidden class="flex-1 flex flex-col min-h-0">
+            <div class="h-16 shrink-0 flex items-center gap-3 px-4 sm:px-5 border-b border-black/[.06] bg-white">
+                <button type="button" id="chatVolver" class="lg:hidden w-9 h-9 rounded-full grid place-items-center text-ink-soft hover:bg-fondo" aria-label="Volver a la lista">{% ic 'arrow-left' %}</button>
+                <span id="chatAvatar" class="w-10 h-10 rounded-full grid place-items-center text-white text-[12.5px] font-extrabold shrink-0" style="background:linear-gradient(135deg,#2DD4BF,#0D9488)"></span>
+                <span class="min-w-0 flex-1">
+                    <span id="chatNombre" class="block font-extrabold text-[14.5px] truncate leading-tight"></span>
+                    <span id="chatDetalle" class="block text-[12px] font-bold text-ink-mute truncate"></span>
+                </span>
+                <a id="chatReserva" href="#" class="h-9 px-3.5 rounded-full border border-black/10 hover:border-ink transition text-[12.5px] font-extrabold inline-flex items-center gap-1.5 shrink-0">{% ic 'calendar-check' %} <span class="hidden sm:inline">Ver reserva</span></a>
             </div>
-            {% else %}
-            <div class="card p-12 text-center">
-                <div class="w-16 h-16 mx-auto grid place-items-center rounded-2xl bg-teal/10 text-teal text-2xl"><i class="fas fa-comments"></i></div>
-                <h3 class="mt-4 font-bold text-lg">No tienes mensajes</h3>
-                <p class="text-ink-soft mt-1">Cuando un cliente te escriba sobre una solicitud, la conversación aparecerá aquí.</p>
-                <a href="{% url 'reservas_superamigo' %}" class="mt-5 inline-flex items-center gap-2 border border-[#e6e8ee] font-bold px-6 py-3 rounded-xl hover:bg-white"><i class="fas fa-calendar-check"></i> Ver solicitudes</a>
-            </div>
-            {% endif %}
-            <div class="h-10"></div>
-        </main>
+            <div id="hilo" class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-2 bg-fondo/50" aria-live="polite"></div>
+            <form id="chatForm" class="shrink-0 flex items-end gap-2.5 p-3 sm:p-4 border-t border-black/[.06] bg-white">
+                {% csrf_token %}
+                <div class="flex-1 min-w-0 bg-fondo rounded-[22px] px-4 py-2.5">
+                    <textarea id="chatTexto" rows="1" maxlength="2000" class="block w-full bg-transparent text-[15px] font-medium leading-6 resize-none outline-none placeholder:text-ink-mute/70" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea>
+                </div>
+                <button type="submit" id="chatEnviar" class="w-11 h-11 shrink-0 rounded-full btn-teal grid place-items-center disabled:opacity-40" aria-label="Enviar mensaje" disabled>{% ic 'send' %}</button>
+            </form>
+        </div>
     </div>
 </div>
+{% else %}
+<div class="tarjeta p-12 text-center max-w-xl mx-auto mt-6">
+    <span class="w-14 h-14 rounded-2xl bg-teal-50 grid place-items-center mx-auto text-teal-dark">{% ic 'messages-square' %}</span>
+    <h3 class="mt-4 font-extrabold text-[16px]">No tienes mensajes</h3>
+    <p class="text-ink-soft text-[14px] mt-1">Cuando un cliente te escriba sobre una solicitud, la conversación aparecerá aquí.</p>
+    <a href="{% url 'reservas_superamigo' %}" class="mt-5 h-11 px-6 rounded-full btn-teal text-white text-[13.5px] font-extrabold inline-flex items-center gap-2">{% ic 'calendar-check' %} Ver solicitudes</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if conversaciones %}
 <script>
-    const sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');
-    document.getElementById('menuBtn').addEventListener('click',()=>{sb.classList.remove('-translate-x-full');ov.classList.remove('hidden');});
-    ov.addEventListener('click',()=>{sb.classList.add('-translate-x-full');ov.classList.add('hidden');});
+(function(){
+  const $=s=>document.querySelector(s);
+  const panel=$('#panelChat'),vacio=$('#chatVacio'),ui=$('#chatUI'),hilo=$('#hilo');
+  const form=$('#chatForm'),txt=$('#chatTexto'),btn=$('#chatEnviar');
+  const CSRF=form.querySelector('input[name=csrfmiddlewaretoken]').value;
+  let api=null,ultimo=0,ids=new Set(),timer=null,dia='',cargando=false;
+
+  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function diaTxt(iso){try{const d=new Date(iso+'T12:00:00');return d.toLocaleDateString('es-CL',{day:'numeric',month:'short'});}catch(e){return iso;}}
+  function alFinal(){hilo.scrollTop=hilo.scrollHeight;}
+
+  function pintar(m){
+    if(m.dia&&m.dia!==dia){dia=m.dia;
+      const s=document.createElement('div');s.className='text-center';
+      s.innerHTML='<span class="inline-block text-[10.5px] font-extrabold uppercase tracking-[.08em] text-ink-mute bg-white border border-black/[.05] rounded-full px-3 py-1">'+esc(diaTxt(m.dia))+'</span>';
+      hilo.appendChild(s);}
+    const w=document.createElement('div');
+    if(m.sistema){
+      w.className='flex justify-center';
+      w.innerHTML='<span class="inline-flex items-center gap-2 bg-white border border-black/[.06] rounded-2xl px-4 py-2 text-[12.5px] font-bold text-ink-soft">'+(window.IC?IC('circle-check','text-teal'):'')+esc(m.sistema.titulo)+(m.sistema.detalle?' · <span class="text-ink-mute font-semibold">'+esc(m.sistema.detalle)+'</span>':'')+'</span>';
+    }else{
+      w.className='flex '+(m.mio?'justify-end':'justify-start');
+      w.innerHTML='<div class="burbuja '+(m.mio?'mia':'otra')+'">'+esc(m.texto)+'<div class="hora-msg '+(m.mio?'text-right':'')+'">'+esc(m.hora)+'</div></div>';
+    }
+    w.dataset.id=m.id;hilo.appendChild(w);
+  }
+
+  function agregar(ms){let hubo=false;(ms||[]).forEach(m=>{if(ids.has(m.id))return;ids.add(m.id);if(m.id>ultimo)ultimo=m.id;pintar(m);hubo=true;});return hubo;}
+
+  async function sondear(inicial){
+    if(!api||cargando)return;cargando=true;
+    try{
+      const r=await fetch(api+'?desde='+ultimo,{headers:{'X-Requested-With':'XMLHttpRequest'},credentials:'same-origin'});
+      const j=await r.json();
+      if(!j.success)return;
+      const abajo=inicial||hilo.scrollHeight-hilo.scrollTop-hilo.clientHeight<140;
+      if(agregar(j.mensajes)&&abajo)alFinal();
+      if(inicial&&!hilo.children.length){
+        hilo.innerHTML='<div class="h-full flex flex-col items-center justify-center text-center py-10"><span class="w-12 h-12 rounded-2xl bg-white border border-black/[.05] grid place-items-center text-ink-mute">'+(window.IC?IC('message-circle'):'')+'</span><p class="mt-3 text-[13.5px] font-bold text-ink-mute">Aún no hay mensajes.<br>Escribe para coordinar los detalles.</p></div>';
+        hilo.dataset.vacio='1';
+      }
+    }catch(e){}finally{cargando=false;}
+  }
+
+  function abrir(b){
+    document.querySelectorAll('.conv').forEach(x=>x.classList.toggle('on',x===b));
+    const nl=b.querySelector('.nl');if(nl)nl.remove();
+    api=b.dataset.api;ultimo=0;ids=new Set();dia='';hilo.innerHTML='';delete hilo.dataset.vacio;
+    $('#chatAvatar').textContent=(b.dataset.nombre||'C').trim().charAt(0).toUpperCase();
+    $('#chatNombre').textContent=b.dataset.nombre;
+    $('#chatDetalle').textContent=b.dataset.detalle;
+    $('#chatReserva').href=b.dataset.reserva;
+    vacio.classList.add('lg:hidden');ui.hidden=false;
+    panel.classList.add('abierto');document.body.classList.add('overflow-hidden','lg:overflow-auto');
+    clearInterval(timer);sondear(true).then(alFinal);timer=setInterval(()=>sondear(false),3000);
+    if(innerWidth>=1024)txt.focus();
+  }
+
+  document.querySelectorAll('.conv').forEach(b=>b.addEventListener('click',()=>abrir(b)));
+  $('#chatVolver').addEventListener('click',()=>{panel.classList.remove('abierto');document.body.classList.remove('overflow-hidden');clearInterval(timer);timer=null;api=null;});
+
+  txt.addEventListener('input',()=>{btn.disabled=!txt.value.trim();txt.style.height='auto';txt.style.height=Math.min(txt.scrollHeight,120)+'px';});
+  txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&innerWidth>=1024){e.preventDefault();form.requestSubmit();}});
+
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const texto=txt.value.trim();
+    if(!texto||!api)return;
+    btn.disabled=true;
+    try{
+      const fd=new FormData();fd.append('mensaje',texto);
+      const r=await fetch(api,{method:'POST',body:fd,headers:{'X-CSRFToken':CSRF,'X-Requested-With':'XMLHttpRequest'},credentials:'same-origin'});
+      const j=await r.json();
+      if(!j.success){toast(j.error||'No se pudo enviar el mensaje.');return;}
+      if(hilo.dataset.vacio){hilo.innerHTML='';delete hilo.dataset.vacio;dia='';}
+      agregar([j.mensaje]);alFinal();
+      txt.value='';txt.style.height='auto';
+    }catch(err){toast('Sin conexión. Intenta de nuevo.');}
+    finally{btn.disabled=!txt.value.trim();txt.focus();}
+  });
+})();
 </script>
-</body>
-</html>
+{% endif %}
+{% endblock %}

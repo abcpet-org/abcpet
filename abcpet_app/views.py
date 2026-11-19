@@ -2776,14 +2776,20 @@ def resend_confirmation_email(request):
         # Construir el enlace de confirmación
         confirmation_link = request.build_absolute_uri(f'/confirm_email/{token.token}/')
 
-        # Enviar el correo de confirmación
-        send_mail(
-            'Confirmación de Cuenta',
+        # Enviar el correo de confirmación (plantilla de marca + texto plano)
+        from django.core.mail import EmailMultiAlternatives
+        html_content = render_to_string('emails/confirmation_email.html', {
+            'confirmation_link': confirmation_link,
+            'first_name': user.first_name,
+        })
+        correo = EmailMultiAlternatives(
+            'Confirma tu correo · ABCPet',
             f'Por favor, confirma tu cuenta haciendo clic en el siguiente enlace: {confirmation_link}',
             settings.DEFAULT_FROM_EMAIL,
             [user.email],
-            fail_silently=False,
         )
+        correo.attach_alternative(html_content, 'text/html')
+        correo.send(fail_silently=False)
         # Redirigir o mostrar un mensaje de éxito
         return redirect('dashboard')  # Ajusta esta redirección según tu flujo de usuario
     else:
@@ -5727,15 +5733,34 @@ def cerrar_ticket(request, ticket_id):
 
 # Funciones auxiliares para notificaciones
 def enviar_notificacion_ticket_creado(ticket):
-    """Enviar notificación cuando se crea un ticket"""
-    # Aquí puedes implementar el envío de emails, SMS, etc.
-    # Por ejemplo, usando Django's send_mail
-    pass
+    """Aviso interno al equipo cuando un usuario crea un ticket de soporte."""
+    from .utils.email_utils import notificar_admin
+    notificar_admin(
+        titulo=f'Ticket nuevo · {ticket.numero_ticket}',
+        intro='Un usuario acaba de abrir un ticket de soporte.',
+        filas=[('Asunto', ticket.asunto),
+               ('Usuario', f'{ticket.usuario.get_full_name() or ticket.usuario.username} · {ticket.usuario.email}'),
+               ('Categoría', getattr(ticket.categoria, 'nombre', '—')),
+               ('Prioridad', getattr(ticket.prioridad, 'nombre', '—'))],
+        cita=(ticket.descripcion or '')[:600] or None,
+        boton_path=f'/administrador/tickets/{ticket.pk}/', boton_texto='Responder el ticket',
+        etiqueta='SOPORTE')
+
 
 def enviar_notificacion_nueva_respuesta(ticket, respuesta):
-    """Enviar notificación cuando hay una nueva respuesta"""
-    # Notificar al equipo de soporte sobre nueva respuesta del usuario
-    pass
+    """Aviso interno al equipo cuando el usuario responde un ticket."""
+    from .utils.email_utils import notificar_admin
+    if getattr(respuesta, 'tipo', '') == 'agente':
+        return  # las respuestas del propio equipo no se auto-notifican
+    notificar_admin(
+        titulo=f'Respuesta del usuario · {ticket.numero_ticket}',
+        intro=f'{ticket.usuario.get_full_name() or ticket.usuario.email} respondió en su ticket.',
+        filas=[('Asunto', ticket.asunto),
+               ('Estado', getattr(ticket.estado, 'nombre', '—'))],
+        cita=(getattr(respuesta, 'contenido', '') or '')[:600] or None,
+        boton_path=f'/administrador/tickets/{ticket.pk}/', boton_texto='Ver el ticket',
+        etiqueta='SOPORTE')
+
 
 def enviar_notificacion_cambio_estado(ticket, estado_anterior, estado_nuevo):
     """Enviar notificación cuando cambia el estado del ticket"""

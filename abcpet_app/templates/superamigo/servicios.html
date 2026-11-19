@@ -1,102 +1,51 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Servicios · Cuidador · ABCPet</title>
-    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
-    <style>
-        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
-        body{background:#f5f6f9;color:#181423}a{text-decoration:none}.no-sb::-webkit-scrollbar{display:none}
-        .navlink{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-weight:600;font-size:14.5px;color:#4B4658;transition:.15s}
-        .navlink i{width:20px;text-align:center;font-size:16px}.navlink:hover{background:#e9f7f5;color:#0d9488}
-        .navlink.active{background:linear-gradient(135deg,#12b3a6,#0d9488);color:#fff;box-shadow:0 10px 22px -10px rgba(13,148,136,.6)}
-        .card{background:#fff;border:1px solid #ececf1;border-radius:18px}
-        .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;border:none;transition:.15s;text-decoration:none}
-        .btn-teal{background:linear-gradient(135deg,#12b3a6,#0d9488);color:#fff}.btn-teal:hover{filter:brightness(1.05);box-shadow:0 14px 30px -12px rgba(13,148,136,.55)}
-        .btn-outline{background:#fff;border:1.5px solid #e6e8ee;color:#4B4658}.btn-outline:hover{border-color:#0d9488;color:#0d9488}
-        .svc-card{border:1.5px solid #e6e8ee;border-radius:16px;padding:18px;display:flex;flex-direction:column;transition:.18s}
-        .svc-card.on{border-color:#0d9488;box-shadow:0 14px 30px -22px rgba(13,148,136,.5)}
-        .svc-card.off{border-style:dashed;background:#fbfcfd}
-        .svc-ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
-        .svc-ico.on{background:#e9f7f5;color:#0d9488}.svc-ico.off{background:#f0f1f5;color:#b0b6c2}
-        .badge{align-self:flex-start;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:3px 9px;border-radius:99px;margin-bottom:14px}
-        .badge.done{background:#dcfce7;color:#166534}.badge.pend{background:#fef9c3;color:#854d0e}.badge.off{background:#f0f1f5;color:#8A8598}
-        .link-mute{background:none;border:none;color:#8A8598;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;padding:6px}.link-mute:hover{color:#ef4444}
-        ::selection{background:#0d9488;color:#fff}
-    </style>
-</head>
-<body>
-<div class="flex min-h-screen">
-    <aside id="sidebar" class="fixed lg:static z-50 inset-y-0 left-0 w-[264px] bg-white border-r border-[#ececf1] flex flex-col -translate-x-full lg:translate-x-0 transition-transform">
-        <div class="h-16 flex items-center gap-2 px-6 border-b border-[#ececf1]"><a href="{% url 'superamigo:dashboard' %}"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a><span class="text-[10px] font-extrabold uppercase tracking-wider text-white bg-teal px-2 py-0.5 rounded-full">Cuidador</span></div>
-        <nav class="flex-1 overflow-y-auto no-sb p-4 space-y-1">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-mute px-3 pb-2 pt-1">Cuidador</div>
-            <a href="{% url 'superamigo:dashboard' %}" class="navlink"><i class="fas fa-gauge-high"></i> Panel</a>
-            <a href="{% url 'superamigo:servicios' %}" class="navlink active"><i class="fas fa-hand-holding-heart"></i> Servicios</a>
-            <a href="{% url 'reservas_superamigo' %}" class="navlink"><i class="fas fa-calendar-check"></i> Solicitudes</a>
-            <a href="{% url 'superamigo:mensajes' %}" class="navlink"><i class="fas fa-comments"></i> Mensajes</a>
-            <a href="{% url 'superamigo:finanzas' %}" class="navlink"><i class="fas fa-chart-line"></i> Finanzas</a>
-            <a href="{% url 'superamigo:configuracion' %}" class="navlink"><i class="fas fa-gear"></i> Configuración</a>
-            <a href="{% url 'perfil_superamigo' request.user.id %}" class="navlink"><i class="fas fa-id-badge"></i> Mi perfil público</a>
-        </nav>
-        <div class="p-4 border-t border-[#ececf1] space-y-1">
-            <a href="{% url 'dashboard' %}" class="navlink"><i class="fas fa-arrow-right-arrow-left"></i> Ver como usuario</a>
-            <a href="{% url 'logout' %}" class="navlink"><i class="fas fa-right-from-bracket"></i> Cerrar sesión</a>
-        </div>
-    </aside>
-    <div id="overlay" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden"></div>
+{% extends 'superamigo/base.html' %}
+{% load iconos %}
+{% block title %}Servicios{% endblock %}
+{% block titulo %}Servicios{% endblock %}
+{% block contenido %}
 
-    <div class="flex-1 min-w-0 flex flex-col">
-        <header class="h-16 bg-white/90 backdrop-blur border-b border-[#ececf1] sticky top-0 z-30 flex items-center gap-3 px-4 sm:px-6">
-            <button id="menuBtn" class="lg:hidden w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1]"><i class="fas fa-bars"></i></button>
-            <div class="font-extrabold text-ink">Servicios</div>
-        </header>
-
-        <main class="p-4 sm:p-6 lg:p-8 max-w-4xl w-full mx-auto">
-            {% if messages %}<div class="mb-5 space-y-2">{% for m in messages %}
-                <div class="text-sm font-medium px-4 py-3 rounded-xl {% if m.tags == 'success' %}bg-emerald-50 text-emerald-700{% elif m.tags == 'error' %}bg-brand-50 text-brand-dark{% else %}bg-amber-50 text-amber-700{% endif %}"><i class="fas fa-circle-info"></i> {{ m }}</div>
-            {% endfor %}</div>{% endif %}
-
-            <div class="flex items-end justify-between flex-wrap gap-3 mb-1">
-                <h1 class="text-2xl font-extrabold">Mis servicios</h1>
-                <div class="text-sm text-ink-mute">{{ servicios_activos }} activo{{ servicios_activos|pluralize }} · {{ servicios_configurados }} configurado{{ servicios_configurados|pluralize }}</div>
-            </div>
-            <p class="text-ink-soft mb-6">Activa los servicios que ofreces y configura sus tarifas. Los cambios se reflejan en tu perfil público y en la búsqueda.</p>
-
-            <div class="grid sm:grid-cols-2 gap-4">
-                {% for s in servicios %}
-                <div class="svc-card {% if s.activo %}on{% else %}off{% endif %}">
-                    <div class="flex items-center gap-3 mb-3">
-                        <div class="svc-ico {% if s.activo %}on{% else %}off{% endif %}"><i class="fas {{ s.icono }}"></i></div>
-                        <div class="min-w-0"><div class="font-extrabold">{{ s.nombre }}</div><div class="text-xs text-ink-mute">{{ s.descripcion }}</div></div>
-                    </div>
-                    {% if s.activo %}
-                        {% if s.completado %}<span class="badge done"><i class="fas fa-check"></i> Configurado</span>{% else %}<span class="badge pend">Pendiente de configurar</span>{% endif %}
-                        <div class="mt-auto flex items-center gap-3">
-                            <a href="{% url s.url %}" class="btn {% if s.completado %}btn-outline{% else %}btn-teal{% endif %}" style="flex:1">{% if s.completado %}<i class="fas fa-pen"></i> Editar tarifas{% else %}<i class="fas fa-sliders"></i> Configurar{% endif %}</a>
-                            <form method="post" onsubmit="return confirm('¿Desactivar {{ s.nombre }}? Podrás reactivarlo cuando quieras.');">{% csrf_token %}<input type="hidden" name="toggle_servicio" value="{{ s.tipo }}"><button type="submit" class="link-mute">Desactivar</button></form>
-                        </div>
-                    {% else %}
-                        <span class="badge off">No ofrecido</span>
-                        <form method="post" class="mt-auto">{% csrf_token %}<input type="hidden" name="toggle_servicio" value="{{ s.tipo }}"><button type="submit" class="btn btn-outline" style="width:100%"><i class="fas fa-plus"></i> Activar servicio</button></form>
-                    {% endif %}
-                </div>
-                {% endfor %}
-            </div>
-            <div class="h-10"></div>
-        </main>
+<div class="flex items-end justify-between flex-wrap gap-3">
+    <div>
+        <h1 class="text-[22px] font-extrabold">Mis servicios</h1>
+        <p class="text-ink-soft text-[14px] mt-0.5 max-w-xl">Activa los servicios que ofreces y configura sus tarifas. Los cambios se reflejan en tu perfil público y en la búsqueda.</p>
+    </div>
+    <div class="flex gap-2">
+        <span class="chip teal">{% ic 'check' %} {{ servicios_activos }} activo{{ servicios_activos|pluralize }}</span>
+        <span class="chip ink">{{ servicios_configurados }} configurado{{ servicios_configurados|pluralize }}</span>
     </div>
 </div>
-<script>
-    const sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');
-    document.getElementById('menuBtn').addEventListener('click',()=>{sb.classList.remove('-translate-x-full');ov.classList.remove('hidden');});
-    ov.addEventListener('click',()=>{sb.classList.add('-translate-x-full');ov.classList.add('hidden');});
-</script>
-</body>
-</html>
+
+<div class="mt-5 grid sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+    {% for s in servicios %}
+    <div class="tarjeta p-5 flex flex-col {% if s.activo %}border-teal/40{% else %}border-dashed bg-white/60{% endif %}">
+        <div class="flex items-center gap-3">
+            <span class="w-12 h-12 shrink-0 grid place-items-center rounded-2xl {% if s.activo %}bg-teal-50 text-teal-dark{% else %}bg-fondo text-ink-mute{% endif %}">{% ic s.ic %}</span>
+            <span class="min-w-0">
+                <span class="block font-extrabold text-[15px]">{{ s.nombre }}</span>
+                <span class="block text-[12.5px] text-ink-mute font-semibold">{{ s.descripcion }}</span>
+            </span>
+        </div>
+        <div class="mt-3.5">
+            {% if s.activo %}
+                {% if s.completado %}<span class="chip teal">{% ic 'circle-check' %} Configurado</span>
+                {% else %}<span class="chip amber">{% ic 'clock' %} Pendiente de configurar</span>{% endif %}
+            {% else %}<span class="chip mute">No ofrecido</span>{% endif %}
+        </div>
+        <div class="mt-4 pt-4 border-t border-black/[.05] flex items-center gap-2.5">
+            {% if s.activo %}
+                <a href="{% url s.url %}" class="flex-1 h-10 rounded-full inline-flex items-center justify-center gap-2 text-[13px] font-extrabold {% if s.completado %}bg-white border border-black/10 hover:border-ink transition{% else %}btn-teal text-white{% endif %}">{% if s.completado %}{% ic 'pencil' %} Editar tarifas{% else %}{% ic 'settings' %} Configurar{% endif %}</a>
+                <form method="post" onsubmit="return confirm('¿Desactivar {{ s.nombre }}? Podrás reactivarlo cuando quieras.');">{% csrf_token %}
+                    <input type="hidden" name="toggle_servicio" value="{{ s.tipo }}">
+                    <button type="submit" class="h-10 px-3.5 rounded-full text-[12.5px] font-bold text-ink-mute hover:text-brand-dark hover:bg-brand-50 transition">Desactivar</button>
+                </form>
+            {% else %}
+                <form method="post" class="w-full">{% csrf_token %}
+                    <input type="hidden" name="toggle_servicio" value="{{ s.tipo }}">
+                    <button type="submit" class="w-full h-10 rounded-full inline-flex items-center justify-center gap-2 text-[13px] font-extrabold bg-white border border-black/10 hover:border-teal hover:text-teal-dark transition">{% ic 'plus' %} Activar servicio</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

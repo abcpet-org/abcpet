@@ -1,19 +1,20 @@
 {% extends 'abcpet_app/auth/base_auth.html' %}
+{% load iconos %}
 {% block title %}Verifica tu correo{% endblock %}
 {% block foto %}photo-1592194996308-7b43878e84a6{% endblock %}
 {% block lema %}Ya casi, <span class="font-serif italic">{{ nombre|default:"bienvenido" }}.</span>{% endblock %}
 {% block contenido %}
 <div class="flex items-center gap-3 text-[13px] font-bold text-ink-mute">
-    <span class="flex items-center gap-2 text-teal"><span class="w-6 h-6 rounded-full bg-teal text-white grid place-items-center text-[11px]"><i class="fas fa-check"></i></span> Tus datos</span>
+    <span class="flex items-center gap-2 text-teal"><span class="w-6 h-6 rounded-full bg-teal text-white grid place-items-center text-[11px]">{% ic 'check' %}</span> Tus datos</span>
     <span class="h-px flex-1 bg-black/10"></span>
     <span class="flex items-center gap-2 text-ink"><span class="w-6 h-6 rounded-full btn-grad text-white grid place-items-center text-[11px]">2</span> Verificación</span>
 </div>
-<div class="mt-7 w-14 h-14 rounded-2xl bg-brand-50 text-brand grid place-items-center text-2xl"><i class="fas fa-envelope-open-text"></i></div>
+<div class="mt-7 w-14 h-14 rounded-2xl bg-brand-50 text-brand grid place-items-center text-2xl">{% ic 'mail' %}</div>
 <h1 class="mt-5 text-[2rem] sm:text-4xl font-extrabold tracking-[-0.03em]">Revisa tu correo</h1>
 <p class="mt-2 text-ink-soft text-[16px]">Enviamos un código de 6 dígitos a <strong class="text-ink">{{ email }}</strong>. Si no lo ves, revisa la carpeta de spam.</p>
 
 {% if error %}
-<div class="mt-6 flex gap-3 items-start rounded-2xl bg-brand-50 text-brand-dark px-4 py-3 text-[14.5px] font-semibold" role="alert"><i class="fas fa-circle-exclamation mt-0.5"></i><span>{{ error }}</span></div>
+<div class="mt-6 flex gap-3 items-start rounded-2xl bg-brand-50 text-brand-dark px-4 py-3 text-[14.5px] font-semibold" role="alert">{% ic 'circle-alert' 'mt-0.5 shrink-0' %}<span>{{ error }}</span></div>
 {% endif %}
 
 <form method="post" action="{% url 'login_step5' %}" id="f-codigo" class="mt-7" data-cargando="Verificando…">
@@ -27,7 +28,7 @@
         {% endfor %}
     </div>
     <p class="mt-3 text-[13px] text-ink-mute" id="expira">{% if expira_en %}El código vence en <strong id="t-expira"></strong>.{% else %}Tu código venció: pide uno nuevo.{% endif %}</p>
-    <button type="submit" class="btn-grad mt-6 w-full h-[54px] rounded-2xl text-white font-extrabold text-[16px] flex items-center justify-center gap-2 transition">Verificar y entrar <i class="fas fa-arrow-right text-sm"></i></button>
+    <button type="submit" class="btn-grad mt-6 w-full h-[54px] rounded-2xl text-white font-extrabold text-[16px] flex items-center justify-center gap-2 transition">Verificar y entrar {% ic 'arrow-right' 'text-sm' %}</button>
 </form>
 
 <form method="post" action="{% url 'resend_otp' %}" class="mt-4 text-center">

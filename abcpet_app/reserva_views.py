@@ -103,6 +103,20 @@ def _enviar_correos(request, solicitud, superamigo, mascotas, duracion):
         except Exception:
             logger.exception('No se pudo enviar %s para la solicitud %s', plantilla, solicitud.pk)
 
+    # aviso interno al equipo: nueva solicitud en el panel
+    from .utils.email_utils import notificar_admin
+    notificar_admin(
+        titulo=f'Nueva solicitud #{solicitud.numero_reserva}',
+        intro='Acaba de llegar una solicitud de reserva nueva.',
+        filas=[('Servicio', solicitud.get_servicio_tipo_display()),
+               ('Cliente', f'{request.user.get_full_name() or request.user.username} · {request.user.email}'),
+               ('SuperAmigo', f'{superamigo.get_full_name() or superamigo.username} · {superamigo.email}'),
+               ('Fechas', f'{fecha_larga(solicitud.fecha_inicio)} → {fecha_larga(solicitud.fecha_fin)}'),
+               ('Total', base['precio_total_formateado'])],
+        cita=solicitud.mensaje_cliente or None,
+        boton_path='/administrador/reservas/?estado=pendiente', boton_texto='Ver en el panel',
+        etiqueta='NUEVA RESERVA')
+
 
 def solicitar_reserva(request, user_id):
     from .archivos.models import PerfilPublicoExtra

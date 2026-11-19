@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static iconos %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -9,12 +9,16 @@
     <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',light:'#FF6B82',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699',amber:'#FFB400',violet:'#7C3AED'},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <script src="{% static 'abcpet_app/js/iconos.js' %}"></script>
     <style>
         *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
         .font-serif{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400}
+        .ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none;stroke-width:1.9}
+        .place-items-center>.ic:only-child{width:1.35em;height:1.35em}
+        .ic-fill{fill:currentColor}
+        :focus-visible{outline:3px solid rgba(255,56,92,.45);outline-offset:2px;border-radius:10px}
         body{color:#181423;-webkit-font-smoothing:antialiased;background:#fff}
         [hidden]{display:none!important}
         ::selection{background:#FF385C;color:#fff}
@@ -47,12 +51,12 @@
             <div class="max-w-md">
                 <h2 class="text-4xl xl:text-5xl font-extrabold tracking-[-0.03em] leading-[1.05]">{% block lema %}Cuidado de mascotas, <span class="font-serif italic">como en casa.</span>{% endblock %}</h2>
                 <ul class="mt-8 space-y-4 text-[15.5px] text-white/85">
-                    <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 grid place-items-center"><i class="fas fa-shield-heart"></i></span> SuperAmigos con identidad verificada</li>
-                    <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 grid place-items-center"><i class="fas fa-lock"></i></span> Pagos protegidos con WebPay</li>
-                    <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 grid place-items-center"><i class="fas fa-comments"></i></span> Chat directo con tu SuperAmigo</li>
+                    <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 grid place-items-center">{% ic 'shield-check' %}</span> SuperAmigos con identidad verificada</li>
+                    <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 grid place-items-center">{% ic 'lock' %}</span> Pagos protegidos con WebPay</li>
+                    <li class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 grid place-items-center">{% ic 'messages-square' %}</span> Chat directo con tu SuperAmigo</li>
                 </ul>
             </div>
-            <p class="text-sm text-white/50">© 2026 ABCPet · Hecho con <i class="fas fa-heart text-brand"></i> en Chile</p>
+            <p class="text-sm text-white/50">© 2026 ABCPet · Hecho con {% ic 'heart' 'text-brand ic-fill' %} en Chile</p>
         </div>
     </aside>
 
@@ -60,7 +64,7 @@
     <main class="flex flex-col min-h-screen">
         <header class="flex items-center justify-between px-5 sm:px-10 h-16 lg:h-20">
             <a href="/" class="lg:hidden" aria-label="ABCPet inicio"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
-            <a href="/" class="hidden lg:inline-flex items-center gap-2 text-sm font-semibold text-ink-mute hover:text-ink transition"><i class="fas fa-arrow-left text-xs"></i> Volver al inicio</a>
+            <a href="/" class="hidden lg:inline-flex items-center gap-2 text-sm font-semibold text-ink-mute hover:text-ink transition">{% ic 'arrow-left' 'text-xs' %} Volver al inicio</a>
             <div class="text-sm text-ink-soft">{% block arriba %}{% endblock %}</div>
         </header>
         <div class="flex-1 flex items-center justify-center px-5 sm:px-10 pb-12">
@@ -69,7 +73,7 @@
                 <div class="mb-6 space-y-2">
                     {% for m in messages %}
                     <div class="flex gap-3 items-start rounded-2xl px-4 py-3 text-[14.5px] font-semibold {% if m.tags == 'error' %}bg-brand-50 text-brand-dark{% elif m.tags == 'success' %}bg-[#E8F7F5] text-[#00786E]{% else %}bg-[#F3EEFF] text-violet{% endif %}" role="status">
-                        <i class="fas {% if m.tags == 'error' %}fa-circle-exclamation{% elif m.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %} mt-0.5"></i><span>{{ m }}</span>
+                        {% if m.tags == 'error' %}{% ic 'circle-alert' 'mt-0.5 shrink-0' %}{% elif m.tags == 'success' %}{% ic 'circle-check' 'mt-0.5 shrink-0' %}{% else %}{% ic 'info' 'mt-0.5 shrink-0' %}{% endif %}<span>{{ m }}</span>
                     </div>
                     {% endfor %}
                 </div>
@@ -80,15 +84,16 @@
     </main>
 </div>
 <script>
-// Mostrar / ocultar contraseña
+// Mostrar / ocultar contraseña (el ícono en rosado indica que está visible)
 document.querySelectorAll('[data-ojo]').forEach(b=>b.addEventListener('click',()=>{
   const i=document.getElementById(b.dataset.ojo); const ver=i.type==='password'; i.type=ver?'text':'password';
-  b.querySelector('i').className='fas '+(ver?'fa-eye-slash':'fa-eye'); b.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña');
+  const sv=b.querySelector('svg.ic'); if(sv)sv.classList.toggle('text-brand',ver);
+  b.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña'); b.setAttribute('aria-pressed',ver);
 }));
 // Estado de carga al enviar
 document.querySelectorAll('form[data-cargando]').forEach(f=>f.addEventListener('submit',()=>{
   const b=f.querySelector('button[type=submit]'); if(!b)return; b.disabled=true; b.dataset.txt=b.innerHTML;
-  b.innerHTML='<i class="fas fa-circle-notch fa-spin"></i> '+(f.dataset.cargando||'Un momento…');
+  b.innerHTML=(window.IC?IC('loader-circle','animate-spin'):'')+' '+(f.dataset.cargando||'Un momento…');
   setTimeout(()=>{b.disabled=false;b.innerHTML=b.dataset.txt;},12000);
 }));
 </script>

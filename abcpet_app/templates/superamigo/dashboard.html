@@ -1,114 +1,73 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de cuidador · ABCPet</title>
-    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:'#00A699'}},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
-    <style>
-        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}html,body{overflow-x:hidden}
-        body{background:#f5f6f9;color:#181423}a{text-decoration:none}.no-sb::-webkit-scrollbar{display:none}
-        .navlink{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-weight:600;font-size:14.5px;color:#4B4658;transition:.15s}
-        .navlink i{width:20px;text-align:center;font-size:16px}.navlink:hover{background:#e9f7f5;color:#0d9488}
-        .navlink.active{background:linear-gradient(135deg,#12b3a6,#0d9488);color:#fff;box-shadow:0 10px 22px -10px rgba(13,148,136,.6)}
-        .card{background:#fff;border:1px solid #ececf1;border-radius:18px}
-        .card-hover{transition:transform .3s,box-shadow .3s}.card-hover:hover{transform:translateY(-4px);box-shadow:0 22px 44px -26px rgba(24,20,35,.45)}
-        .reveal{opacity:0;transform:translateY(16px);animation:rv .6s cubic-bezier(.2,.8,.2,1) forwards}@keyframes rv{to{opacity:1;transform:none}}
-        ::selection{background:#0d9488;color:#fff}
-    </style>
-</head>
-<body>
-<div class="flex min-h-screen">
-    <aside id="sidebar" class="fixed lg:static z-50 inset-y-0 left-0 w-[264px] bg-white border-r border-[#ececf1] flex flex-col -translate-x-full lg:translate-x-0 transition-transform">
-        <div class="h-16 flex items-center gap-2 px-6 border-b border-[#ececf1]">
-            <a href="{% url 'superamigo:dashboard' %}"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet" class="h-7"></a>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-white bg-teal px-2 py-0.5 rounded-full">Cuidador</span>
-        </div>
-        <nav class="flex-1 overflow-y-auto no-sb p-4 space-y-1">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-mute px-3 pb-2 pt-1">Cuidador</div>
-            <a href="{% url 'superamigo:dashboard' %}" class="navlink active"><i class="fas fa-gauge-high"></i> Panel</a>
-            <a href="{% url 'superamigo:servicios' %}" class="navlink"><i class="fas fa-hand-holding-heart"></i> Servicios</a>
-            <a href="{% url 'reservas_superamigo' %}" class="navlink"><i class="fas fa-calendar-check"></i> Solicitudes</a>
-            <a href="{% url 'superamigo:mensajes' %}" class="navlink"><i class="fas fa-comments"></i> Mensajes</a>
-            <a href="{% url 'superamigo:finanzas' %}" class="navlink"><i class="fas fa-chart-line"></i> Finanzas</a>
-            <a href="{% url 'superamigo:configuracion' %}" class="navlink"><i class="fas fa-gear"></i> Configuración</a>
-            <a href="{% url 'perfil_superamigo' request.user.id %}" class="navlink"><i class="fas fa-id-badge"></i> Mi perfil público</a>
-        </nav>
-        <div class="p-4 border-t border-[#ececf1] space-y-1">
-            <a href="{% url 'dashboard' %}" class="navlink"><i class="fas fa-arrow-right-arrow-left"></i> Ver como usuario</a>
-            <a href="{% url 'logout' %}" class="navlink"><i class="fas fa-right-from-bracket"></i> Cerrar sesión</a>
-        </div>
-    </aside>
-    <div id="overlay" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden"></div>
+{% extends 'superamigo/base.html' %}
+{% load iconos %}
+{% block title %}Panel{% endblock %}
+{% block titulo %}Panel de cuidador{% endblock %}
+{% block contenido %}
 
-    <div class="flex-1 min-w-0 flex flex-col">
-        <header class="h-16 bg-white/90 backdrop-blur border-b border-[#ececf1] sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6">
-            <div class="flex items-center gap-3">
-                <button id="menuBtn" class="lg:hidden w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1]"><i class="fas fa-bars"></i></button>
-                <div class="font-extrabold text-ink">Panel de cuidador</div>
-            </div>
-            <a href="{% url 'reservas_superamigo' %}" class="relative w-10 h-10 grid place-items-center rounded-xl border border-[#ececf1] text-ink-soft hover:text-teal hover:border-teal transition">
-                <i class="fas fa-bell"></i>
-                {% if solicitudes_pendientes %}<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-white text-[10px] font-bold grid place-items-center">{{ solicitudes_pendientes }}</span>{% endif %}
-            </a>
-        </header>
-
-        <main class="p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
-            <div class="reveal">
-                <h1 class="text-2xl sm:text-3xl font-extrabold">Hola, {{ request.user.first_name|default:request.user.username }}</h1>
-                <p class="text-ink-soft mt-1">Gestiona tus solicitudes, mensajes y ganancias como cuidador.</p>
-            </div>
-
-            {% if solicitudes_pendientes %}
-            <a href="{% url 'reservas_superamigo' %}" class="reveal card card-hover mt-6 p-5 flex items-center gap-4 border-l-4" style="border-left-color:#0d9488">
-                <div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-teal/10 text-teal text-lg"><i class="fas fa-bell"></i></div>
-                <div class="flex-1"><div class="font-bold">Tienes {{ solicitudes_pendientes }} solicitud{{ solicitudes_pendientes|pluralize:"es" }} pendiente{{ solicitudes_pendientes|pluralize }}</div><div class="text-sm text-ink-soft">Revísalas y confirma para que el cliente pueda pagar.</div></div>
-                <i class="fas fa-arrow-right text-teal"></i>
-            </a>
-            {% endif %}
-
-            <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <a href="{% url 'reservas_superamigo' %}" class="card card-hover reveal p-5">
-                    <div class="w-11 h-11 grid place-items-center rounded-xl bg-amber-50 text-amber-500 text-lg"><i class="fas fa-clock"></i></div>
-                    <div class="mt-4 text-3xl font-extrabold">{{ solicitudes_pendientes }}</div><div class="text-sm text-ink-mute font-semibold">Solicitudes pendientes</div>
-                </a>
-                <a href="{% url 'reservas_superamigo' %}" class="card card-hover reveal p-5">
-                    <div class="w-11 h-11 grid place-items-center rounded-xl bg-brand-50 text-brand text-lg"><i class="fas fa-envelope"></i></div>
-                    <div class="mt-4 text-3xl font-extrabold">{{ solicitudes_no_leidas }}</div><div class="text-sm text-ink-mute font-semibold">Sin leer</div>
-                </a>
-                <a href="{% url 'superamigo:mensajes' %}" class="card card-hover reveal p-5">
-                    <div class="w-11 h-11 grid place-items-center rounded-xl bg-sky-50 text-sky-500 text-lg"><i class="fas fa-comment-dots"></i></div>
-                    <div class="mt-4 text-3xl font-extrabold">{{ mensajes_no_leidos }}</div><div class="text-sm text-ink-mute font-semibold">Mensajes nuevos</div>
-                </a>
-                <a href="{% url 'reservas_superamigo' %}" class="card card-hover reveal p-5">
-                    <div class="w-11 h-11 grid place-items-center rounded-xl bg-emerald-50 text-emerald-500 text-lg"><i class="fas fa-circle-check"></i></div>
-                    <div class="mt-4 text-3xl font-extrabold">{{ reservas_activas }}</div><div class="text-sm text-ink-mute font-semibold">Reservas activas</div>
-                </a>
-            </div>
-
-            <div class="mt-8 reveal"><h2 class="text-xl font-extrabold">Accesos rápidos</h2></div>
-            <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <a href="{% url 'reservas_superamigo' %}" class="card card-hover reveal p-5 flex items-center gap-4"><div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-teal text-white"><i class="fas fa-calendar-check"></i></div><div><div class="font-bold">Solicitudes</div><div class="text-sm text-ink-mute">Confirma y gestiona</div></div></a>
-                <a href="{% url 'superamigo:mensajes' %}" class="card card-hover reveal p-5 flex items-center gap-4"><div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-sky-500 text-white"><i class="fas fa-comments"></i></div><div><div class="font-bold">Mensajes</div><div class="text-sm text-ink-mute">Habla con clientes</div></div></a>
-                <a href="{% url 'superamigo:finanzas' %}" class="card card-hover reveal p-5 flex items-center gap-4"><div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-violet-500 text-white"><i class="fas fa-chart-line"></i></div><div><div class="font-bold">Finanzas</div><div class="text-sm text-ink-mute">Tus ganancias</div></div></a>
-                <a href="{% url 'perfil_superamigo' request.user.id %}" class="card card-hover reveal p-5 flex items-center gap-4"><div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-ink text-white"><i class="fas fa-id-badge"></i></div><div><div class="font-bold">Mi perfil público</div><div class="text-sm text-ink-mute">Como te ven</div></div></a>
-                <a href="{% url 'superamigo:configuracion' %}" class="card card-hover reveal p-5 flex items-center gap-4"><div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-brand text-white"><i class="fas fa-gear"></i></div><div><div class="font-bold">Configuración</div><div class="text-sm text-ink-mute">Servicios y precios</div></div></a>
-                <a href="{% url 'dashboard' %}" class="card card-hover reveal p-5 flex items-center gap-4"><div class="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-[#f0f1f5] text-ink"><i class="fas fa-arrow-right-arrow-left"></i></div><div><div class="font-bold">Ver como usuario</div><div class="text-sm text-ink-mute">Cambia de vista</div></div></a>
-            </div>
-            <div class="h-10"></div>
-        </main>
-    </div>
+<div class="anim-subir">
+    <h1 class="text-[26px] sm:text-[30px] font-extrabold leading-tight">Hola, {{ request.user.first_name|default:request.user.username }} <span class="font-serif italic text-teal-dark">¿cómo va el día?</span></h1>
+    <p class="text-ink-soft mt-1 text-[14.5px]">Gestiona tus solicitudes, mensajes y ganancias como cuidador.</p>
 </div>
-<script>
-    const sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');
-    document.getElementById('menuBtn').addEventListener('click',()=>{sb.classList.remove('-translate-x-full');ov.classList.remove('hidden');});
-    ov.addEventListener('click',()=>{sb.classList.add('-translate-x-full');ov.classList.add('hidden');});
-    document.querySelectorAll('.reveal').forEach((el,i)=>el.style.animationDelay=(i%6*55)+'ms');
-</script>
-</body>
-</html>
+
+{% if solicitudes_pendientes %}
+<a href="{% url 'reservas_superamigo' %}" class="mt-6 tarjeta p-5 flex items-center gap-4 hover:border-teal/50 transition anim-subir" style="border-left:4px solid #0D9488">
+    <span class="w-11 h-11 shrink-0 grid place-items-center rounded-2xl bg-teal-50 text-teal-dark">{% ic 'bell' %}</span>
+    <span class="flex-1 min-w-0">
+        <span class="block font-extrabold text-[15px]">Tienes {{ solicitudes_pendientes }} solicitud{{ solicitudes_pendientes|pluralize:"es" }} pendiente{{ solicitudes_pendientes|pluralize }}</span>
+        <span class="block text-[13.5px] text-ink-soft">Revísalas y confirma para que el cliente pueda pagar.</span>
+    </span>
+    {% ic 'arrow-right' 'text-teal-dark' %}
+</a>
+{% endif %}
+
+<div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <a href="{% url 'reservas_superamigo' %}" class="tarjeta p-5 hover:border-teal/50 transition">
+        <span class="w-11 h-11 grid place-items-center rounded-2xl bg-amber/15 text-[#946200]">{% ic 'clock' %}</span>
+        <div class="mt-4 text-3xl font-extrabold tabular-nums">{{ solicitudes_pendientes }}</div>
+        <div class="text-[12.5px] text-ink-mute font-bold">Solicitudes pendientes</div>
+    </a>
+    <a href="{% url 'reservas_superamigo' %}" class="tarjeta p-5 hover:border-teal/50 transition">
+        <span class="w-11 h-11 grid place-items-center rounded-2xl bg-brand-50 text-brand-dark">{% ic 'mail' %}</span>
+        <div class="mt-4 text-3xl font-extrabold tabular-nums">{{ solicitudes_no_leidas }}</div>
+        <div class="text-[12.5px] text-ink-mute font-bold">Sin leer</div>
+    </a>
+    <a href="{% url 'superamigo:mensajes' %}" class="tarjeta p-5 hover:border-teal/50 transition">
+        <span class="w-11 h-11 grid place-items-center rounded-2xl bg-[#E8F3FE] text-[#0369a1]">{% ic 'message-circle' %}</span>
+        <div class="mt-4 text-3xl font-extrabold tabular-nums">{{ mensajes_no_leidos }}</div>
+        <div class="text-[12.5px] text-ink-mute font-bold">Mensajes nuevos</div>
+    </a>
+    <a href="{% url 'reservas_superamigo' %}" class="tarjeta p-5 hover:border-teal/50 transition">
+        <span class="w-11 h-11 grid place-items-center rounded-2xl bg-teal-50 text-teal-dark">{% ic 'circle-check' %}</span>
+        <div class="mt-4 text-3xl font-extrabold tabular-nums">{{ reservas_activas }}</div>
+        <div class="text-[12.5px] text-ink-mute font-bold">Reservas activas</div>
+    </a>
+</div>
+
+<h2 class="mt-9 text-[18px] font-extrabold">Accesos rápidos</h2>
+<div class="mt-3.5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+    <a href="{% url 'reservas_superamigo' %}" class="tarjeta p-5 flex items-center gap-4 hover:border-teal/50 transition">
+        <span class="w-11 h-11 shrink-0 grid place-items-center rounded-2xl btn-teal text-white">{% ic 'calendar-check' %}</span>
+        <span><span class="block font-extrabold text-[14.5px]">Solicitudes</span><span class="block text-[13px] text-ink-mute font-semibold">Confirma y gestiona</span></span>
+    </a>
+    <a href="{% url 'superamigo:mensajes' %}" class="tarjeta p-5 flex items-center gap-4 hover:border-teal/50 transition">
+        <span class="w-11 h-11 shrink-0 grid place-items-center rounded-2xl bg-[#0ea5e9] text-white">{% ic 'messages-square' %}</span>
+        <span><span class="block font-extrabold text-[14.5px]">Mensajes</span><span class="block text-[13px] text-ink-mute font-semibold">Habla con clientes</span></span>
+    </a>
+    <a href="{% url 'superamigo:finanzas' %}" class="tarjeta p-5 flex items-center gap-4 hover:border-teal/50 transition">
+        <span class="w-11 h-11 shrink-0 grid place-items-center rounded-2xl bg-violet text-white">{% ic 'banknote' %}</span>
+        <span><span class="block font-extrabold text-[14.5px]">Finanzas</span><span class="block text-[13px] text-ink-mute font-semibold">Tus ganancias</span></span>
+    </a>
+    <a href="{% url 'superamigo:servicios' %}" class="tarjeta p-5 flex items-center gap-4 hover:border-teal/50 transition">
+        <span class="w-11 h-11 shrink-0 grid place-items-center rounded-2xl bg-ink text-white">{% ic 'hand-heart' %}</span>
+        <span><span class="block font-extrabold text-[14.5px]">Servicios</span><span class="block text-[13px] text-ink-mute font-semibold">Qué ofreces y a qué precio</span></span>
+    </a>
+    <a href="{% url 'perfil_superamigo' request.user.id %}" class="tarjeta p-5 flex items-center gap-4 hover:border-teal/50 transition">
+        <span class="w-11 h-11 shrink-0 grid place-items-center rounded-2xl bg-brand text-white">{% ic 'id-card' %}</span>
+        <span><span class="block font-extrabold text-[14.5px]">Mi perfil público</span><span class="block text-[13px] text-ink-mute font-semibold">Cómo te ven las familias</span></span>
+    </a>
+    <a href="{% url 'superamigo:configuracion' %}" class="tarjeta p-5 flex items-center gap-4 hover:border-teal/50 transition">
+        <span class="w-11 h-11 shrink-0 grid place-items-center rounded-2xl bg-fondo text-ink border border-black/[.06]">{% ic 'settings' %}</span>
+        <span><span class="block font-extrabold text-[14.5px]">Configuración</span><span class="block text-[13px] text-ink-mute font-semibold">Perfil, galería y pagos</span></span>
+    </a>
+</div>
+{% endblock %}

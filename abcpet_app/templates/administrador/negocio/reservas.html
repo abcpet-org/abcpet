@@ -2,27 +2,56 @@
 {% load iconos fechas_es adm_extras %}
 {% block title %}Reservas{% endblock %}
 {% block titulo %}Reservas{% endblock %}
+{% block acciones %}
+<a href="{% url 'adm_calendario' %}" class="h-10 px-4 rounded-full bg-white border border-black/[.07] text-[13px] font-bold inline-flex items-center gap-2 hover:border-ink transition">{% ic 'calendar' %} <span class="hidden sm:inline">Calendario</span></a>
+<a href="?{{ qs_base }}csv=1" class="h-10 px-4 rounded-full bg-white border border-black/[.07] text-[13px] font-bold inline-flex items-center gap-2 hover:border-ink transition">{% ic 'download' %} <span class="hidden sm:inline">Exportar</span> CSV</a>
+{% endblock %}
 {% block contenido %}
 
 <form method="get" class="flex flex-wrap items-center gap-2">
-    <div class="relative flex-1 min-w-[220px] max-w-sm">
+    <div class="relative flex-1 min-w-[200px] max-w-sm">
         <span class="absolute left-4 top-1/2 -translate-y-1/2 text-ink-mute">{% ic 'search' %}</span>
         <input name="q" value="{{ q }}" placeholder="N° de reserva, cliente o SuperAmigo…" class="campo !pl-11" autocomplete="off">
     </div>
+    <select name="serv" class="campo !w-auto !min-h-[46px] pr-9 font-bold text-[13.5px]" aria-label="Servicio">
+        <option value="">Todos los servicios</option>
+        {% for val, txt in servicios %}<option value="{{ val }}" {% if serv == val %}selected{% endif %}>{{ txt }}</option>{% endfor %}
+    </select>
+    <label class="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider text-ink-mute">Inicio
+        <input type="date" name="desde" value="{{ desde }}" class="campo !w-auto !min-h-[46px] !font-semibold !normal-case !tracking-normal text-[13.5px] text-ink" aria-label="Desde">
+    </label>
+    <span class="text-ink-mute font-bold">→</span>
+    <input type="date" name="hasta" value="{{ hasta }}" class="campo !w-auto !min-h-[46px] text-[13.5px]" aria-label="Hasta">
     {% if estado %}<input type="hidden" name="estado" value="{{ estado }}">{% endif %}
-    <button class="h-[46px] px-5 rounded-full bg-ink text-white text-[13.5px] font-bold">Buscar</button>
+    <button class="h-[46px] px-5 rounded-full bg-ink text-white text-[13.5px] font-bold">Filtrar</button>
+    {% if q or serv or desde or hasta %}<a href="{% url 'adm_reservas' %}{% if estado %}?estado={{ estado }}{% endif %}" class="text-[13px] font-bold text-ink-mute hover:text-ink inline-flex items-center gap-1">{% ic 'x' %} Limpiar</a>{% endif %}
 </form>
 <div class="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-1">
     {% for val, txt, n in filtros %}
-    <a href="?estado={{ val }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="filtro {% if estado == val %}on{% endif %}">{{ txt }} <span class="n">{{ n }}</span></a>
+    <a href="?estado={{ val }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if serv %}&serv={{ serv }}{% endif %}{% if desde %}&desde={{ desde }}{% endif %}{% if hasta %}&hasta={{ hasta }}{% endif %}" class="filtro {% if estado == val %}on{% endif %}">{{ txt }} <span class="n">{{ n }}</span></a>
     {% endfor %}
 </div>
 
+<form id="formLote" method="post" action="{% url 'adm_reservas_lote' %}">{% csrf_token %}
+    <input type="hidden" name="volver" value="{{ request.get_full_path }}">
+</form>
+
 <div class="mt-4 tarjeta overflow-hidden">
+    {% if pagina %}
+    <div class="px-4 sm:px-5 py-2.5 border-b border-black/[.05] flex items-center gap-2.5">
+        <label class="inline-flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-wider text-ink-mute cursor-pointer select-none">
+            <input type="checkbox" id="selTodo" class="w-[17px] h-[17px] rounded accent-brand"> Seleccionar todo
+        </label>
+        <span class="text-[12px] font-bold text-ink-mute ml-auto">Marca reservas para confirmar, rechazar o completar en lote</span>
+    </div>
+    {% endif %}
     {% for r in pagina %}
     <details class="fila {% if not forloop.last %}border-b border-black/[.05]{% endif %}">
         <summary class="px-4 sm:px-5 py-3.5 hover:bg-[#FBFAFC] transition">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 lg:grid lg:grid-cols-[1.1fr_1.6fr_1fr_auto_auto_24px] lg:gap-3">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 lg:grid lg:grid-cols-[auto_1.1fr_1.6fr_1fr_auto_auto_24px] lg:gap-3">
+                <span class="order-0 inline-flex" onclick="event.stopPropagation()">
+                    <input type="checkbox" form="formLote" name="ids" value="{{ r.pk }}" class="selRes w-[18px] h-[18px] rounded accent-brand cursor-pointer" aria-label="Seleccionar #{{ r.numero_reserva }}" data-estado="{{ r.estado }}">
+                </span>
                 <span class="order-1 min-w-[120px]"><span class="block font-extrabold text-[13.5px]">{{ r.get_servicio_tipo_display }}</span><span class="block text-[12px] text-ink-mute font-semibold">#{{ r.numero_reserva }}</span></span>
                 <span class="order-3 lg:order-2 w-full lg:w-auto min-w-0"><span class="block text-[13.5px] font-bold truncate">{{ r.cliente.get_full_name|default:r.cliente.email }}</span><span class="block text-[12.5px] text-ink-mute truncate">→ {{ r.superamigo.get_full_name|default:r.superamigo.email }}</span></span>
                 <span class="order-4 lg:order-3 text-[13px] font-semibold">{{ r.fecha_inicio|dia_mes }}{% if r.fecha_fin != r.fecha_inicio %} → {{ r.fecha_fin|dia_mes }}{% endif %} <span class="text-ink-mute">{{ r.fecha_fin.year }}</span></span>
@@ -51,9 +80,45 @@
     <div class="py-14 text-center">
         <span class="w-14 h-14 rounded-2xl bg-fondo grid place-items-center mx-auto text-ink-mute">{% ic 'calendar-x' %}</span>
         <p class="mt-3 text-[14px] font-semibold text-ink-mute">No hay reservas con ese filtro.</p>
-        {% if q or estado %}<a href="{% url 'adm_reservas' %}" class="mt-2 inline-block text-[13.5px] font-bold text-brand hover:underline">Ver todas las reservas</a>{% endif %}
+        {% if q or estado or serv or desde or hasta %}<a href="{% url 'adm_reservas' %}" class="mt-2 inline-block text-[13.5px] font-bold text-brand hover:underline">Ver todas las reservas</a>{% endif %}
     </div>
     {% endfor %}
     {% include 'administrador/negocio/_paginacion.html' %}
 </div>
+
+<!-- barra de acciones en lote -->
+<div id="barraLote" hidden class="fixed inset-x-3 bottom-[96px] lg:bottom-5 lg:left-[268px] lg:right-5 z-40">
+    <div class="max-w-[900px] mx-auto bg-noche text-white rounded-2xl shadow-2xl px-4 py-3 flex flex-wrap items-center gap-2 anim-subir">
+        <span class="text-[13px] font-extrabold"><span id="nLote">0</span> seleccionada<span id="sLote">s</span></span>
+        <span class="hidden sm:inline text-[11.5px] font-semibold text-white/50" id="pistaLote"></span>
+        <span class="ml-auto flex flex-wrap gap-2">
+            <button form="formLote" name="accion" value="confirmar" class="h-9 px-4 rounded-full bg-white text-ink text-[12.5px] font-extrabold inline-flex items-center gap-1.5">{% ic 'check' %} Confirmar</button>
+            <button form="formLote" name="accion" value="completar" class="h-9 px-4 rounded-full bg-teal text-white text-[12.5px] font-extrabold inline-flex items-center gap-1.5">{% ic 'check-check' %} Completar</button>
+            <button form="formLote" name="accion" value="rechazar" onclick="return confirm('¿Rechazar las reservas seleccionadas? El cliente las verá como rechazadas.')" class="h-9 px-4 rounded-full bg-brand text-white text-[12.5px] font-extrabold inline-flex items-center gap-1.5">{% ic 'x' %} Rechazar</button>
+            <button type="button" onclick="limpiarLote()" class="h-9 w-9 rounded-full bg-white/10 grid place-items-center" aria-label="Quitar selección">{% ic 'x' %}</button>
+        </span>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const cajas=()=>Array.from(document.querySelectorAll('.selRes'));
+function pintarLote(){
+    const sel=cajas().filter(c=>c.checked);
+    const barra=document.getElementById('barraLote');
+    barra.hidden=!sel.length;
+    document.getElementById('nLote').textContent=sel.length;
+    document.getElementById('sLote').textContent=sel.length===1?'':'s';
+    const p=document.getElementById('pistaLote');
+    const est=new Set(sel.map(c=>c.dataset.estado));
+    p.textContent=est.size===1?'':'Cada acción solo afecta a las reservas en el estado correcto (confirmar: pendientes · completar: pagadas · rechazar: pendientes o por pagar).';
+    const todo=document.getElementById('selTodo');
+    if(todo){todo.checked=sel.length&&sel.length===cajas().length;}
+}
+function limpiarLote(){cajas().forEach(c=>c.checked=false);pintarLote();}
+document.addEventListener('change',e=>{
+    if(e.target.id==='selTodo'){cajas().forEach(c=>c.checked=e.target.checked);pintarLote();}
+    else if(e.target.classList.contains('selRes')){pintarLote();}
+});
+</script>
 {% endblock %}

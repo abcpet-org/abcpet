@@ -1,0 +1,168 @@
+{% load static iconos adm_extras %}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}Panel de cuidador{% endblock %} · ABCPet Cuidador</title>
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:{DEFAULT:'#00A699',dark:'#0D9488',50:'#E9F7F5',100:'#CCEFEB'},amber:'#FFB400',violet:'#7C3AED',fondo:'#F7F6F9',noche:'#14101E'},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <script src="{% static 'abcpet_app/js/iconos.js' %}"></script>
+    <style>
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+        .font-serif{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400}
+        body{color:#181423;-webkit-font-smoothing:antialiased;background:#F7F6F9;overflow-x:clip}
+        [hidden]{display:none!important}
+        ::selection{background:#00A699;color:#fff}
+        :focus-visible{outline:3px solid rgba(0,166,153,.45);outline-offset:2px;border-radius:10px}
+        .ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none;stroke-width:1.9}
+        .place-items-center>.ic:only-child{width:1.35em;height:1.35em}
+        .tarjeta{background:#fff;border:1px solid rgba(24,20,35,.06);border-radius:22px}
+        .btn-teal{background:linear-gradient(135deg,#12B3A6,#0D9488);color:#fff}
+        .btn-teal:hover{filter:brightness(1.06)}
+        .campo{display:block;width:100%;min-height:46px;border:1.5px solid #E6E3EA;border-radius:14px;padding:10px 14px;font-size:14.5px;font-weight:500;background:#fff}
+        .campo:focus{outline:none;border-color:#00A699;box-shadow:0 0 0 4px rgba(0,166,153,.12)}
+        .nav-a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:13px;font-weight:700;font-size:14px;color:rgba(255,255,255,.62);transition:.15s}
+        .nav-a .ic{width:19px;height:19px;color:rgba(255,255,255,.45)}
+        .nav-a:hover{background:rgba(255,255,255,.07);color:#fff}
+        .nav-a.on{background:rgba(0,166,153,.2);color:#fff}
+        .nav-a.on .ic{color:#2DD4BF}
+        .nav-n{margin-left:auto;min-width:21px;height:21px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:800;background:#FF385C;color:#fff}
+        .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+        .chip.amber{background:rgba(255,180,0,.15);color:#946200}.chip.brand{background:#FFF1F3;color:#E11D48}
+        .chip.sky{background:#E8F3FE;color:#0369a1}.chip.teal{background:rgba(0,166,153,.12);color:#00786E}
+        .chip.ink{background:rgba(24,20,35,.07);color:#181423}.chip.mute{background:rgba(24,20,35,.05);color:#8A8598}
+        .chip.violet{background:rgba(124,58,237,.1);color:#7C3AED}
+        .filtro{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid rgba(24,20,35,.08);font-size:13px;font-weight:700;color:#4B4658;white-space:nowrap;transition:.15s;cursor:pointer}
+        .filtro:hover{border-color:rgba(24,20,35,.25)}
+        .filtro.on{background:#181423;border-color:#181423;color:#fff}
+        .filtro .n{font-size:11px;font-weight:800;background:rgba(24,20,35,.07);border-radius:999px;min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center}
+        .filtro.on .n{background:rgba(255,255,255,.18)}
+        .tabla{width:100%;border-collapse:collapse;font-size:14px}
+        .tabla th{text-align:left;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8A8598;padding:10px 14px;border-bottom:1px solid rgba(24,20,35,.07)}
+        .tabla td{padding:13px 14px;border-bottom:1px solid rgba(24,20,35,.05);vertical-align:middle}
+        .tabla tbody tr:last-child td{border-bottom:0}
+        .tabla tbody tr:hover{background:#FBFAFC}
+        .tabla .num{text-align:right;font-variant-numeric:tabular-nums}
+        /* tablas → tarjetas en el teléfono: ninguna columna queda escondida */
+        @media (max-width:767px){
+            .tabla.resp thead{display:none}
+            .tabla.resp,.tabla.resp tbody,.tabla.resp tr,.tabla.resp td,.tabla.resp tfoot{display:block;width:100%}
+            .tabla.resp tr{padding:8px 4px;border-bottom:1px solid rgba(24,20,35,.07)}
+            .tabla.resp tbody tr:last-child{border-bottom:0}
+            .tabla.resp td{border:0;padding:5px 12px;display:flex;align-items:baseline;justify-content:space-between;gap:14px;text-align:right}
+            .tabla.resp td.princ{display:block;text-align:left}
+            .tabla.resp td[data-t]::before{content:attr(data-t);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8A8598;flex:none}
+            .tabla.resp td:empty{display:none}
+            .tabla.resp .num{text-align:right}
+        }
+        #toast{transition:.3s cubic-bezier(.2,.8,.2,1)}
+        .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
+        @media (max-width:1023px){ body{padding-bottom:84px} }
+        @keyframes subir{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+        .anim-subir{animation:subir .22s cubic-bezier(.2,.8,.2,1)}
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+{% url 'superamigo:dashboard' as u_panel %}
+{% url 'superamigo:servicios' as u_servicios %}
+{% url 'reservas_superamigo' as u_solicitudes %}
+{% url 'superamigo:mensajes' as u_mensajes %}
+{% url 'superamigo:finanzas' as u_finanzas %}
+{% url 'superamigo:configuracion' as u_config %}
+<div class="lg:pl-[248px]">
+    <!-- lateral -->
+    <aside class="hidden lg:flex fixed inset-y-0 left-0 w-[248px] flex-col bg-noche z-40">
+        <a href="{{ u_panel }}" class="h-[72px] flex items-center gap-3 px-6">
+            <img src="{% static 'abcpet_app/images/iso-logo.png' %}" alt="" class="h-8 w-8 object-contain brightness-0 invert">
+            <span class="text-white font-extrabold text-[15px] leading-tight">ABCPet<span class="block text-[10.5px] font-bold tracking-[.18em] text-teal uppercase">Cuidador</span></span>
+        </a>
+        <nav class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-4 pt-2 space-y-1" aria-label="Panel de cuidador">
+            <a href="{{ u_panel }}" class="nav-a {% if request.path == u_panel %}on{% endif %}">{% ic 'layout-grid' %} Panel</a>
+            <a href="{{ u_servicios }}" class="nav-a {% if request.path == u_servicios %}on{% endif %}">{% ic 'hand-heart' %} Servicios</a>
+            <a href="{{ u_solicitudes }}" class="nav-a {% if request.path == u_solicitudes %}on{% endif %}">{% ic 'calendar-check' %} Solicitudes{% if solicitudes_pendientes %}<span class="nav-n">{{ solicitudes_pendientes }}</span>{% endif %}</a>
+            <a href="{{ u_mensajes }}" class="nav-a {% if request.path == u_mensajes %}on{% endif %}">{% ic 'messages-square' %} Mensajes{% if total_no_leidos %}<span class="nav-n">{{ total_no_leidos }}</span>{% elif mensajes_no_leidos %}<span class="nav-n">{{ mensajes_no_leidos }}</span>{% endif %}</a>
+            <a href="{{ u_finanzas }}" class="nav-a {% if request.path == u_finanzas %}on{% endif %}">{% ic 'banknote' %} Finanzas</a>
+            <a href="{{ u_config }}" class="nav-a {% if request.path == u_config %}on{% endif %}">{% ic 'settings' %} Configuración</a>
+            <div class="pt-4 mt-3 border-t border-white/10">
+                <div class="px-3.5 pb-1.5 text-[10.5px] font-extrabold tracking-[.15em] uppercase text-white/30">Tu perfil</div>
+                <a href="{% url 'perfil_superamigo' request.user.id %}" class="nav-a">{% ic 'id-card' %} Mi perfil público</a>
+                <a href="{% url 'dashboard' %}" class="nav-a">{% ic 'eye' %} Ver como usuario</a>
+            </div>
+        </nav>
+        <div class="p-3.5 border-t border-white/10">
+            <div class="flex items-center gap-3 px-2.5 py-2">
+                <span class="w-9 h-9 rounded-full grid place-items-center text-white text-[12px] font-extrabold shrink-0" style="background:linear-gradient(135deg,#2DD4BF,#0D9488)">{{ request.user.first_name|first|upper|default:"C" }}{{ request.user.last_name|first|upper }}</span>
+                <span class="min-w-0 flex-1"><span class="block text-white text-[13px] font-bold truncate">{{ request.user.get_full_name|default:request.user.email }}</span><span class="block text-white/40 text-[11.5px] font-semibold">SuperAmigo</span></span>
+                <a href="{% url 'logout' %}" class="text-white/40 hover:text-white transition" title="Cerrar sesión" aria-label="Cerrar sesión">{% ic 'log-out' %}</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- barra superior -->
+    <header class="sticky top-0 z-30 bg-fondo/85 backdrop-blur-xl border-b border-black/[.04]">
+        <div class="h-16 px-4 sm:px-6 lg:px-9 flex items-center justify-between gap-3 max-w-[1320px]">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="{% static 'abcpet_app/images/iso-logo.png' %}" alt="" class="lg:hidden h-8 w-8 object-contain">
+                <div class="min-w-0">
+                    <div class="font-extrabold text-[17px] truncate">{% block titulo %}Panel de cuidador{% endblock %}</div>
+                    <div class="lg:hidden text-[10.5px] font-extrabold tracking-[.14em] uppercase text-teal-dark leading-none">Cuidador</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                {% block acciones %}{% endblock %}
+            </div>
+        </div>
+    </header>
+
+    <main class="px-4 sm:px-6 lg:px-9 py-6 max-w-[1320px]">
+        {% block contenido %}{% endblock %}
+    </main>
+</div>
+
+<!-- inferior (móvil) -->
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-noche text-white pb-[env(safe-area-inset-bottom)]" aria-label="Panel de cuidador">
+    <div class="grid grid-cols-5 h-[66px] text-[10px] font-bold text-white/55">
+        <a href="{{ u_panel }}" class="flex flex-col items-center justify-center gap-1 {% if request.path == u_panel %}text-teal{% endif %}">{% ic 'layout-grid' 'text-[18px]' %}Panel</a>
+        <a href="{{ u_solicitudes }}" class="relative flex flex-col items-center justify-center gap-1 {% if request.path == u_solicitudes %}text-teal{% endif %}">{% ic 'calendar-check' 'text-[18px]' %}Solicitudes{% if solicitudes_pendientes %}<span class="absolute top-2 right-[18%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center">{{ solicitudes_pendientes }}</span>{% endif %}</a>
+        <a href="{{ u_mensajes }}" class="relative flex flex-col items-center justify-center gap-1 {% if request.path == u_mensajes %}text-teal{% endif %}">{% ic 'messages-square' 'text-[18px]' %}Mensajes{% if total_no_leidos %}<span class="absolute top-2 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center">{{ total_no_leidos }}</span>{% endif %}</a>
+        <a href="{{ u_finanzas }}" class="flex flex-col items-center justify-center gap-1 {% if request.path == u_finanzas %}text-teal{% endif %}">{% ic 'banknote' 'text-[18px]' %}Finanzas</a>
+        <button type="button" onclick="document.getElementById('hojaMas').hidden=false" class="flex flex-col items-center justify-center gap-1 {% if request.path == u_servicios or request.path == u_config %}text-teal{% endif %}">{% ic 'settings' 'text-[18px]' %}Más</button>
+    </div>
+</nav>
+
+<!-- hoja "Más" (móvil) -->
+<div id="hojaMas" hidden class="lg:hidden fixed inset-0 z-[95]">
+    <div class="absolute inset-0 bg-noche/50 backdrop-blur-sm" onclick="document.getElementById('hojaMas').hidden=true"></div>
+    <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-[26px] p-5 pb-[max(20px,env(safe-area-inset-bottom))] anim-subir">
+        <div class="w-10 h-1.5 rounded-full bg-black/10 mx-auto"></div>
+        <div class="mt-4 flex items-center gap-3 pb-4 border-b border-black/[.06]">
+            <span class="w-11 h-11 rounded-full grid place-items-center text-white text-[13px] font-extrabold shrink-0" style="background:linear-gradient(135deg,#2DD4BF,#0D9488)">{{ request.user.first_name|first|upper|default:"C" }}{{ request.user.last_name|first|upper }}</span>
+            <span class="min-w-0 flex-1"><span class="block text-[14.5px] font-extrabold truncate">{{ request.user.get_full_name|default:request.user.email }}</span><span class="block text-[12px] font-bold text-ink-mute">SuperAmigo</span></span>
+            <a href="{% url 'logout' %}" class="h-10 px-4 rounded-full border border-black/10 text-[13px] font-bold inline-flex items-center gap-1.5">{% ic 'log-out' %} Salir</a>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-2.5 text-[13.5px] font-bold">
+            <a href="{{ u_servicios }}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'hand-heart' 'text-teal-dark' %} Servicios</a>
+            <a href="{{ u_config }}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'settings' 'text-ink-mute' %} Configuración</a>
+            <a href="{% url 'perfil_superamigo' request.user.id %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'id-card' 'text-violet' %} Mi perfil público</a>
+            <a href="{% url 'dashboard' %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'eye' 'text-ink-mute' %} Ver como usuario</a>
+        </div>
+    </div>
+</div>
+
+<div id="toast" role="status" class="fixed left-1/2 bottom-24 lg:bottom-8 z-[110] -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none bg-ink text-white text-sm font-semibold px-5 py-3 rounded-full shadow-2xl max-w-[90vw] text-center"></div>
+{% if messages %}<script id="msgs-data" type="application/json">[{% for m in messages %}"{{ m|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]</script>{% endif %}
+<script>
+(function(){
+  window.toast=function(m){const t=document.getElementById('toast');t.textContent=m;t.style.opacity='1';t.style.transform='translate(-50%,0)';clearTimeout(t._h);t._h=setTimeout(()=>{t.style.opacity='0';t.style.transform='translate(-50%,24px)';},3800);};
+  const md=document.getElementById('msgs-data');if(md){try{JSON.parse(md.textContent).forEach((m,i)=>setTimeout(()=>toast(m),300+i*3800));}catch(e){}}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const h=document.getElementById('hojaMas');if(h&&!h.hidden)h.hidden=true;}});
+})();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

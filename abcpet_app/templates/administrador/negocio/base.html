@@ -90,13 +90,13 @@
         <nav class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-4 space-y-1" aria-label="Administración">
             <a href="{% url 'admin_dashboard' %}" class="nav-a {% if seccion == 'inicio' %}on{% endif %}">{% ic 'trending-up' %} Resumen</a>
             <a href="{% url 'adm_ingresos' %}" class="nav-a {% if seccion == 'ingresos' %}on{% endif %}">{% ic 'banknote' %} Ingresos</a>
-            <a href="{% url 'adm_reservas' %}" class="nav-a {% if seccion == 'reservas' %}on{% endif %}">{% ic 'calendar-check' %} Reservas{% if pend.reservas %}<span class="nav-n">{{ pend.reservas }}</span>{% endif %}</a>
-            <a href="{% url 'adm_superamigos' %}" class="nav-a {% if seccion == 'superamigos' %}on{% endif %}">{% ic 'hand-heart' %} SuperAmigos{% if pend.hosts %}<span class="nav-n">{{ pend.hosts }}</span>{% endif %}</a>
-            <a href="{% url 'adm_tickets' %}" class="nav-a {% if seccion == 'tickets' %}on{% endif %}">{% ic 'life-buoy' %} Soporte{% if pend.tickets %}<span class="nav-n">{{ pend.tickets }}</span>{% endif %}</a>
+            <a href="{% url 'adm_reservas' %}" class="nav-a {% if seccion == 'reservas' %}on{% endif %}">{% ic 'calendar-check' %} Reservas<span class="nav-n" data-pend="reservas" {% if not pend.reservas %}hidden{% endif %}>{{ pend.reservas }}</span></a>
+            <a href="{% url 'adm_superamigos' %}" class="nav-a {% if seccion == 'superamigos' %}on{% endif %}">{% ic 'hand-heart' %} SuperAmigos<span class="nav-n" data-pend="hosts" {% if not pend.hosts %}hidden{% endif %}>{{ pend.hosts }}</span></a>
+            <a href="{% url 'adm_tickets' %}" class="nav-a {% if seccion == 'tickets' %}on{% endif %}">{% ic 'life-buoy' %} Soporte<span class="nav-n" data-pend="tickets" {% if not pend.tickets %}hidden{% endif %}>{{ pend.tickets }}</span></a>
             <a href="{% url 'adm_usuarios' %}" class="nav-a {% if seccion == 'usuarios' %}on{% endif %}">{% ic 'users' %} Usuarios</a>
             <div class="pt-4 mt-3 border-t border-white/10">
                 <div class="px-3.5 pb-1.5 text-[10.5px] font-extrabold tracking-[.15em] uppercase text-white/30">Avanzado</div>
-                <a href="{% url 'panel_index' %}" class="nav-a">{% ic 'database' %} Todos los modelos</a>
+                <a href="{% url 'panel_index' %}" class="nav-a {% if seccion == 'modelos' %}on{% endif %}">{% ic 'database' %} Todos los modelos</a>
                 <a href="/" target="_blank" rel="noopener" class="nav-a">{% ic 'external-link' %} Ver el sitio</a>
             </div>
         </nav>
@@ -132,10 +132,10 @@
 <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-noche text-white pb-[env(safe-area-inset-bottom)]" aria-label="Administración">
     <div class="grid grid-cols-5 h-[66px] text-[10px] font-bold text-white/55">
         <a href="{% url 'admin_dashboard' %}" class="flex flex-col items-center justify-center gap-1 {% if seccion == 'inicio' %}text-white{% endif %}">{% ic 'trending-up' 'text-[18px]' %}Resumen</a>
-        <a href="{% url 'adm_reservas' %}" class="relative flex flex-col items-center justify-center gap-1 {% if seccion == 'reservas' %}text-white{% endif %}">{% ic 'calendar-check' 'text-[18px]' %}Reservas{% if pend.reservas %}<span class="absolute top-2 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center">{{ pend.reservas }}</span>{% endif %}</a>
+        <a href="{% url 'adm_reservas' %}" class="relative flex flex-col items-center justify-center gap-1 {% if seccion == 'reservas' %}text-white{% endif %}">{% ic 'calendar-check' 'text-[18px]' %}Reservas<span class="absolute top-2 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center" data-pend="reservas" {% if not pend.reservas %}hidden{% endif %}>{{ pend.reservas }}</span></a>
         <button type="button" onclick="abrirPal()" class="flex flex-col items-center justify-center" aria-label="Buscar en el panel"><span class="w-12 h-12 -mt-6 rounded-full btn-grad grid place-items-center text-white shadow-xl shadow-brand/40">{% ic 'search' 'text-[19px]' %}</span><span class="mt-0.5">Buscar</span></button>
-        <a href="{% url 'adm_tickets' %}" class="relative flex flex-col items-center justify-center gap-1 {% if seccion == 'tickets' %}text-white{% endif %}">{% ic 'life-buoy' 'text-[18px]' %}Soporte{% if pend.tickets %}<span class="absolute top-2 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center">{{ pend.tickets }}</span>{% endif %}</a>
-        <button type="button" onclick="document.getElementById('hojaMas').hidden=false" class="relative flex flex-col items-center justify-center gap-1 {% if seccion == 'ingresos' or seccion == 'superamigos' or seccion == 'usuarios' %}text-white{% endif %}">{% ic 'layout-grid' 'text-[18px]' %}Más{% if pend.hosts %}<span class="absolute top-2 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center">{{ pend.hosts }}</span>{% endif %}</button>
+        <a href="{% url 'adm_tickets' %}" class="relative flex flex-col items-center justify-center gap-1 {% if seccion == 'tickets' %}text-white{% endif %}">{% ic 'life-buoy' 'text-[18px]' %}Soporte<span class="absolute top-2 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center" data-pend="tickets" {% if not pend.tickets %}hidden{% endif %}>{{ pend.tickets }}</span></a>
+        <button type="button" onclick="document.getElementById('hojaMas').hidden=false" class="relative flex flex-col items-center justify-center gap-1 {% if seccion == 'ingresos' or seccion == 'superamigos' or seccion == 'usuarios' %}text-white{% endif %}">{% ic 'layout-grid' 'text-[18px]' %}Más<span class="absolute top-2 right-[22%] min-w-[17px] h-[17px] px-1 rounded-full bg-brand text-white text-[9.5px] font-extrabold grid place-items-center" data-pend="hosts" {% if not pend.hosts %}hidden{% endif %}>{{ pend.hosts }}</span></button>
     </div>
 </nav>
 
@@ -151,7 +151,7 @@
         </div>
         <div class="mt-3 grid grid-cols-2 gap-2.5 text-[13.5px] font-bold">
             <a href="{% url 'adm_ingresos' %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'banknote' 'text-brand' %} Ingresos</a>
-            <a href="{% url 'adm_superamigos' %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'hand-heart' 'text-violet' %} SuperAmigos{% if pend.hosts %}<span class="ml-auto min-w-[21px] h-[21px] px-1.5 rounded-full bg-brand text-white text-[11px] font-extrabold grid place-items-center">{{ pend.hosts }}</span>{% endif %}</a>
+            <a href="{% url 'adm_superamigos' %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'hand-heart' 'text-violet' %} SuperAmigos<span class="ml-auto min-w-[21px] h-[21px] px-1.5 rounded-full bg-brand text-white text-[11px] font-extrabold grid place-items-center" data-pend="hosts" {% if not pend.hosts %}hidden{% endif %}>{{ pend.hosts }}</span></a>
             <a href="{% url 'adm_usuarios' %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'users' 'text-teal' %} Usuarios</a>
             <a href="{% url 'panel_index' %}" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4">{% ic 'database' 'text-ink-mute' %} Modelos</a>
             <a href="/" target="_blank" rel="noopener" class="h-[52px] rounded-2xl bg-fondo flex items-center gap-2.5 px-4 col-span-2">{% ic 'external-link' 'text-ink-mute' %} Ver el sitio</a>
@@ -226,6 +226,25 @@
     if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();abrirPal();}
     if(e.key==='Escape'){const h=document.getElementById('hojaMas');if(h&&!h.hidden)h.hidden=true;}
   });
+})();
+</script>
+<script>
+/* badges en vivo: refresca los contadores del menú cada 60 s sin recargar */
+(function(){
+  async function refrescarPend(){
+    try{
+      const r=await fetch('{% url "adm_pendientes" %}',{headers:{'Accept':'application/json'}});
+      if(!r.ok)return;
+      const d=await r.json();
+      for(const k of ['reservas','hosts','tickets']){
+        document.querySelectorAll('[data-pend="'+k+'"]').forEach(el=>{
+          el.textContent=d[k];el.hidden=!d[k];
+        });
+      }
+    }catch(e){}
+  }
+  setInterval(refrescarPend,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refrescarPend();});
 })();
 </script>
 {% block extra_js %}{% endblock %}

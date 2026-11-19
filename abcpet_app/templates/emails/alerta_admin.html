@@ -1,0 +1,26 @@
+{% extends 'emails/base.html' %}{% load correo %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block preheader %}{{ intro }}{% endblock %}
+{% block contenido %}
+<span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#F3EEFB;color:#7C3AED;font-size:12px;font-weight:800;letter-spacing:0.2px;">{{ etiqueta|default:"AVISO DEL PANEL" }}</span>
+<h1 class="titulo" style="margin:16px 0 12px;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-0.3px;color:#181423;">{{ titulo }}</h1>
+<p style="margin:0;font-size:15.5px;line-height:1.65;color:#4B4658;">{{ intro }}</p>
+{% if filas %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 0;border:1px solid #ECEAF0;border-radius:16px;border-collapse:separate;">
+  <tr><td style="padding:16px 20px 4px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      {% for etiqueta_f, valor in filas %}
+      <tr><td style="padding:0 0 12px;font-size:13.5px;color:#8A8598;width:36%;vertical-align:top;">{{ etiqueta_f }}</td><td style="padding:0 0 12px;font-size:14.5px;font-weight:700;color:#181423;">{{ valor }}</td></tr>
+      {% endfor %}
+    </table>
+  </td></tr>
+</table>
+{% endif %}
+{% if cita %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 0;">
+  <tr><td style="border-left:3px solid #7C3AED;background:#FAF9FB;border-radius:0 12px 12px 0;padding:14px 16px;font-size:14.5px;line-height:1.6;color:#4B4658;">{{ cita|linebreaksbr }}</td></tr>
+</table>
+{% endif %}
+{% include 'emails/_boton.html' with url=boton_url texto=boton_texto color='#181423' %}
+<p style="margin:14px 0 0;font-size:12.5px;line-height:1.6;color:#8A8598;">Este aviso interno se envía al equipo de ABCPet cada vez que pasa algo que requiere atención en el panel.</p>
+{% endblock %}

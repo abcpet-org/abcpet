@@ -40,6 +40,13 @@ def mes_corto(v):
 
 
 @register.filter
+def mes_anio(v):
+    """noviembre 2026"""
+    v = _local(v)
+    return f'{MESES[v.month - 1]} {v.year}' if v else ''
+
+
+@register.filter
 def dia_semana(v):
     """jue"""
     v = _local(v)
