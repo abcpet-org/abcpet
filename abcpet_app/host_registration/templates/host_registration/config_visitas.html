@@ -1,118 +1,54 @@
 {% extends "host_registration/base.html" %}
+{% load iconos adm_extras %}
 
-{% block title %}Configurar Visitas - ABCPet{% endblock %}
+{% block title %}Configurar visitas · ABCPet{% endblock %}
 
-{% block page_title %}Configuración de Visitas{% endblock %}
-{% block header_title %}Configuración de Visitas{% endblock %}
-{% block header_subtitle %}Configura las tarifas y disponibilidad de este servicio.{% endblock %}
+{% block page_title %}Configuración de visitas{% endblock %}
+{% block header_title %}Configuración de visitas{% endblock %}
+{% block header_subtitle %}Define las tarifas, la duración y las zonas donde harás visitas.{% endblock %}
+
 {% block registration_content %}
-<style>
-    .back-link {
-        display: inline-flex;
-        align-items: center;
-        color: #007bff;
-        text-decoration: none;
-        margin-bottom: 2rem;
-        font-size: 0.9rem;
-    }
-    
-    .form-title {
-        font-size: 2rem;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-        color: #2c3e50;
-    }
-    
-    .form-section {
-        background: white;
-        padding: 2rem;
-        border-radius: 12px;
-        margin-bottom: 1.5rem;
-    }
-    
-    .section-title {
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin-bottom: 1.5rem;
-        color: #2c3e50;
-    }
-    
-    .form-group {
-        margin-bottom: 1.5rem;
-    }
-    
-    .form-label {
-        display: block;
-        font-weight: 500;
-        margin-bottom: 0.5rem;
-        color: #2c3e50;
-    }
-    
-    .form-control {
-        width: 100%;
-        padding: 0.75rem 1rem;
-        border: 2px solid #e9ecef;
-        border-radius: 8px;
-        font-size: 1rem;
-    }
-    
-    .form-control:focus {
-        outline: none;
-        border-color: #007bff;
-    }
-    
-    .actions {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-</style>
-
-<a href="{% url 'host_registration:configuracion_servicios' %}" class="back-link">← Volver a servicios</a>
+<a href="{% url 'host_registration:configuracion_servicios' %}" class="inline-flex items-center gap-1.5 text-[13px] font-bold text-ink-soft hover:text-teal-dark transition mb-4">{% ic 'arrow-left' %} Volver a servicios</a>
 
 <form method="post">
     {% csrf_token %}
-    
-    <div class="form-section">
-        <h2 class="section-title">Tarifas y Horarios</h2>
-        
-        <div class="form-group">
-            <label class="form-label">Tarifa por visita (CLP)</label>
-            <input type="number" name="tarifa_visita" class="form-control" value="{{ config.tarifa_por_visita }}" min="0" step="1000" required>
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'banknote' 'text-teal-dark' %} Tarifas y horarios</div>
+
+        <div class="mb-5">
+            <label class="etiqueta req">Tarifa por visita (CLP)</label>
+            <input type="number" name="tarifa_visita" class="campo" value="{{ config.tarifa_por_visita }}" min="0" step="1000" required inputmode="numeric">
+            <p class="text-[12px] text-ink-mute font-semibold mt-1.5">Referencia en tu zona: {{ 15000|clp }} por visita.</p>
         </div>
-        
-        <div class="form-group">
-            <label class="form-label">Duración de cada visita (minutos)</label>
-            <input type="number" name="duracion_visita" class="form-control" value="{{ config.duracion_visita }}" min="15" max="120" required>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Máximo de visitas por día</label>
-            <input type="number" name="max_visitas_dia" class="form-control" value="{{ config.max_visitas_dia }}" min="1" max="10" required>
-        </div>
-    </div>
-    
-    <div class="form-section">
-        <h2 class="section-title">Servicios Incluidos</h2>
-        
-        <div class="form-group">
-            <label class="form-label">¿Qué incluyen tus visitas?</label>
-            <textarea name="servicios_visita" class="form-control" rows="3" placeholder="Ej: Alimentación, agua fresca, juegos, limpieza básica">{{ config.servicios_visita }}</textarea>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+                <label class="etiqueta req">Duración de cada visita (minutos)</label>
+                <input type="number" name="duracion_visita" class="campo" value="{{ config.duracion_visita }}" min="15" max="120" required inputmode="numeric">
+            </div>
+            <div>
+                <label class="etiqueta req">Máximo de visitas por día</label>
+                <input type="number" name="max_visitas_dia" class="campo" value="{{ config.max_visitas_dia }}" min="1" max="10" required inputmode="numeric">
+            </div>
         </div>
     </div>
-    
-    <div class="form-section">
-        <h2 class="section-title">Zona de Cobertura</h2>
-        
-        <div class="form-group">
-            <label class="form-label">Comunas o sectores donde ofreces el servicio</label>
-            <textarea name="zonas_cobertura" class="form-control" rows="2" placeholder="Ej: Providencia, Las Condes, Ñuñoa">{{ config.zonas_cobertura }}</textarea>
-        </div>
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'hand-heart' 'text-teal-dark' %} Servicios incluidos</div>
+        <label class="etiqueta">¿Qué incluyen tus visitas?</label>
+        <textarea name="servicios_visita" class="campo" rows="3" placeholder="Ej: Alimentación, agua fresca, juegos, limpieza básica">{{ config.servicios_visita }}</textarea>
     </div>
-    
-    <div class="actions">
-        <a href="{% url 'host_registration:configuracion_servicios' %}" class="btn btn-secondary">Cancelar</a>
-        <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+
+    <div class="tarjeta p-5 sm:p-7">
+        <div class="micro mb-4">{% ic 'map-pin' 'text-teal-dark' %} Zona de cobertura</div>
+        <label class="etiqueta">Comunas o sectores donde ofreces el servicio</label>
+        <textarea name="zonas_cobertura" class="campo" rows="2" placeholder="Ej: Providencia, Las Condes, Ñuñoa">{{ config.zonas_cobertura }}</textarea>
+    </div>
+
+    <div class="accion-fija">
+        <a href="{% url 'host_registration:configuracion_servicios' %}" class="btn-s">Cancelar</a>
+        <button type="submit" class="btn-p">{% ic 'check' %} Guardar configuración</button>
     </div>
 </form>
 {% endblock %}

@@ -1,386 +1,116 @@
 {% extends "host_registration/base.html" %}
-{% load static %}
+{% load static iconos %}
 
-{% block title %}Perfil Básico - ABCPet{% endblock %}
+{% block title %}Perfil básico · ABCPet{% endblock %}
 
 {% block extra_head %}
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDHNE7LTR2dQjmo-tXOYxLw-0sAX3v7aHI&libraries=places&language=es"></script>
 {% endblock %}
 
-{% block header_title %}Perfil Básico{% endblock %}
-{% block header_subtitle %}Completa tu información para que los dueños de mascotas te conozcan mejor{% endblock %}
+{% block header_title %}Perfil básico{% endblock %}
+{% block header_subtitle %}Completa tu información para que los dueños de mascotas te conozcan mejor.{% endblock %}
 
 {% block registration_content %}
 <style>
-body {
-    background: #f9fafb;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-}
-
-.perfil-container {
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-.form-section {
-    background: white;
-    border-radius: 12px;
-    padding: 28px;
-    margin-bottom: 16px;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-
-.section-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: #111827;
-    margin: 0 0 20px 0;
-    letter-spacing: -0.2px;
-}
-
-.form-group {
-    margin-bottom: 20px;
-}
-
-.form-group:last-child {
-    margin-bottom: 0;
-}
-
-.form-label {
-    display: block;
-    font-size: 14px;
-    font-weight: 500;
-    color: #374151;
-    margin-bottom: 8px;
-}
-
-.form-label.required::after {
-    content: "*";
-    color: #ef4444;
-    margin-left: 4px;
-}
-
-.form-control {
-    width: 100%;
-    padding: 11px 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    font-size: 14px;
-    color: #111827;
-    background: white;
-    transition: all 0.2s ease;
-    font-family: inherit;
-}
-
-.form-control:focus {
-    outline: none;
-    border-color: #111827;
-    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
-}
-
-.form-control::placeholder {
-    color: #9ca3af;
-}
-
-textarea.form-control {
-    resize: vertical;
-    min-height: 100px;
-    line-height: 1.5;
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-}
-
-.checkbox-group {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.checkbox-label {
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    font-size: 14px;
-    color: #374151;
-    user-select: none;
-}
-
-.checkbox-label input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    margin-right: 10px;
-    cursor: pointer;
-    border-radius: 4px;
-}
-
-.user-data-display {
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 12px 14px;
-    font-size: 14px;
-    color: #6b7280;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.user-data-value {
-    color: #111827;
-    font-weight: 500;
-}
-
-.change-link {
-    color: #111827;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    transition: color 0.2s;
-}
-
-.change-link:hover {
-    color: #374151;
-}
-
-.map-container {
-    width: 100%;
-    height: 300px;
-    border-radius: 8px;
-    overflow: hidden;
-    margin-top: 12px;
-    border: 1px solid #e5e7eb;
-}
-
-.address-autocomplete-container {
-    position: relative;
-}
-
-.address-suggestions {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-top: none;
-    border-radius: 0 0 8px 8px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    max-height: 200px;
-    overflow-y: auto;
-    z-index: 1000;
-    display: none;
-}
-
-.address-suggestion-item {
-    padding: 12px 14px;
-    cursor: pointer;
-    font-size: 14px;
-    color: #374151;
-    transition: background 0.15s;
-}
-
-.address-suggestion-item:hover {
-    background: #f9fafb;
-}
-
-.form-actions {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 24px;
-}
-
-.btn {
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    border: none;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.btn-primary {
-    background: #111827;
-    color: white;
-}
-
-.btn-primary:hover {
-    background: #1f2937;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.btn-secondary {
-    background: white;
-    color: #6b7280;
-    border: 1px solid #d1d5db;
-}
-
-.btn-secondary:hover {
-    background: #f9fafb;
-    border-color: #9ca3af;
-    color: #374151;
-}
-
-.info-message {
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-radius: 8px;
-    padding: 12px 14px;
-    font-size: 13px;
-    color: #0369a1;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 20px;
-}
-
-.info-message i {
-    margin-top: 2px;
-    flex-shrink: 0;
-}
-
-@media (max-width: 768px) {
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .form-actions {
-        flex-direction: column;
-    }
-    
-    .btn {
-        width: 100%;
-    }
-}
+    .map-container{width:100%;height:300px;border-radius:16px;overflow:hidden;margin-top:12px;border:1px solid #E6E3EA}
+    .address-autocomplete-container{position:relative}
+    .address-suggestions{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #E6E3EA;border-top:none;border-radius:0 0 14px 14px;box-shadow:0 10px 24px -12px rgba(24,20,35,.25);max-height:200px;overflow-y:auto;z-index:1000;display:none}
+    .address-suggestion-item{padding:12px 14px;cursor:pointer;font-size:14px;color:#39354A}
+    .address-suggestion-item:hover{background:#F7F6F9}
+    .pac-container{border-radius:14px;border:1px solid #E6E3EA;box-shadow:0 14px 30px -16px rgba(24,20,35,.3);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
 </style>
 
-<div class="perfil-container">
-    <form method="post" id="perfilForm">
-        {% csrf_token %}
-        
-        <div class="form-section">
-            <h2 class="section-title">Información Básica</h2>
-            
-            <div class="form-group">
-                <label class="form-label required">Título de tu perfil</label>
-                <input type="text" name="titulo_perfil" class="form-control" value="{{ info_basica.titulo_perfil }}" placeholder="Ej: Amante de los perros en Providencia" required maxlength="100">
+<form method="post" id="perfilForm">
+    {% csrf_token %}
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'id-card' 'text-teal-dark' %} Información básica</div>
+
+        <div class="mb-5">
+            <label class="etiqueta req">Título de tu perfil</label>
+            <input type="text" name="titulo_perfil" class="campo" value="{{ info_basica.titulo_perfil }}" placeholder="Ej: Amante de los perros en Providencia" required maxlength="100">
+        </div>
+
+        <div class="mb-5">
+            <label class="etiqueta req">Descripción</label>
+            <textarea name="descripcion" class="campo" placeholder="Cuéntanos sobre ti, tu experiencia con mascotas y por qué quieres ser SuperAmigo..." required>{{ info_basica.descripcion }}</textarea>
+        </div>
+
+        <label class="etiqueta req">Años de experiencia con mascotas</label>
+        <input type="number" name="anos_experiencia" class="campo" value="{{ info_basica.anos_experiencia }}" min="0" max="50" placeholder="0" required inputmode="numeric">
+    </div>
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'map-pin' 'text-teal-dark' %} Ubicación</div>
+
+        <div class="alerta info">{% ic 'info' %}<span>Validaremos tu dirección con Google Maps para garantizar la precisión.</span></div>
+
+        <div class="mb-5 address-autocomplete-container">
+            <label class="etiqueta req">Dirección completa</label>
+            <input type="text" id="address-input" name="direccion" class="campo"
+                   value="{% if info_basica.direccion %}{{ info_basica.direccion }}{% elif user.userprofile.calle_numero %}{{ user.userprofile.calle_numero }}, {{ user.userprofile.comuna }}, Chile{% endif %}"
+                   placeholder="Ej: Avenida Providencia 1234, Providencia" required>
+            <div id="address-suggestions" class="address-suggestions"></div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+                <label class="etiqueta req">Comuna</label>
+                <input type="text" id="comuna-input" name="comuna" class="campo"
+                       value="{% if info_basica.comuna %}{{ info_basica.comuna }}{% else %}{{ user.userprofile.comuna }}{% endif %}"
+                       readonly>
             </div>
-            
-            <div class="form-group">
-                <label class="form-label required">Descripción</label>
-                <textarea name="descripcion" class="form-control" placeholder="Cuéntanos sobre ti, tu experiencia con mascotas y por qué quieres ser SuperAmigo..." required>{{ info_basica.descripcion }}</textarea>
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label required">Años de experiencia con mascotas</label>
-                <input type="number" name="anos_experiencia" class="form-control" value="{{ info_basica.anos_experiencia }}" min="0" max="50" placeholder="0" required>
+            <div>
+                <label class="etiqueta req">Región</label>
+                <input type="text" id="region-input" name="region" class="campo"
+                       value="{% if info_basica.region %}{{ info_basica.region }}{% else %}{{ user.userprofile.region }}{% endif %}"
+                       readonly>
             </div>
         </div>
-    
-        <div class="form-section">
-            <h2 class="section-title">Ubicación</h2>
-            
-            <div class="info-message">
-                <i class="fas fa-info-circle"></i>
-                <span>Validaremos tu dirección con Google Maps para garantizar la precisión</span>
+
+        <input type="hidden" id="latitude" name="latitude" value="{{ info_basica.latitude }}">
+        <input type="hidden" id="longitude" name="longitude" value="{{ info_basica.longitude }}">
+
+        <div id="map" class="map-container"></div>
+    </div>
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'phone' 'text-teal-dark' %} Contacto</div>
+
+        <div class="grid sm:grid-cols-2 gap-4 mb-5">
+            <div>
+                <label class="etiqueta req">Tu teléfono</label>
+                <input type="tel" name="telefono" class="campo"
+                       value="{% if info_basica.telefono %}{{ info_basica.telefono }}{% else %}{{ user.userprofile.phone_number }}{% endif %}"
+                       placeholder="+56 9 1234 5678" required>
             </div>
-            
-            <div class="form-group address-autocomplete-container">
-                <label class="form-label required">Dirección completa</label>
-                <input type="text" id="address-input" name="direccion" class="form-control" 
-                       value="{% if info_basica.direccion %}{{ info_basica.direccion }}{% elif user.userprofile.calle_numero %}{{ user.userprofile.calle_numero }}, {{ user.userprofile.comuna }}, Chile{% endif %}" 
-                       placeholder="Ej: Avenida Providencia 1234, Providencia" required>
-                <div id="address-suggestions" class="address-suggestions"></div>
-            </div>
-            
-            <div class="form-grid">
-                <div class="form-group">
-                    <label class="form-label required">Comuna</label>
-                    <input type="text" id="comuna-input" name="comuna" class="form-control" 
-                           value="{% if info_basica.comuna %}{{ info_basica.comuna }}{% else %}{{ user.userprofile.comuna }}{% endif %}" 
-                           readonly style="background: #f9fafb;">
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label required">Región</label>
-                    <input type="text" id="region-input" name="region" class="form-control" 
-                           value="{% if info_basica.region %}{{ info_basica.region }}{% else %}{{ user.userprofile.region }}{% endif %}" 
-                           readonly style="background: #f9fafb;">
-                </div>
-            </div>
-            
-            <input type="hidden" id="latitude" name="latitude" value="{{ info_basica.latitude }}">
-            <input type="hidden" id="longitude" name="longitude" value="{{ info_basica.longitude }}">
-            
-            <div id="map" class="map-container"></div>
-        </div>
-    
-        <div class="form-section">
-            <h2 class="section-title">Contacto</h2>
-            
-            <div class="form-grid">
-                <div class="form-group">
-                    <label class="form-label required">Tu teléfono</label>
-                    <input type="tel" name="telefono" class="form-control" 
-                           value="{% if info_basica.telefono %}{{ info_basica.telefono }}{% else %}{{ user.userprofile.phone_number }}{% endif %}" 
-                           placeholder="+56 9 1234 5678" required>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label required">Teléfono de emergencia</label>
-                    <input type="tel" name="telefono_emergencia" class="form-control" 
-                           value="{{ info_basica.telefono_emergencia }}" 
-                           placeholder="+56 9 8765 4321" required>
-                </div>
-            </div>
-            
-            <div class="form-group">
-                <label class="form-label required">Nombre contacto de emergencia</label>
-                <input type="text" name="contacto_emergencia_nombre" class="form-control" 
-                       value="{{ info_basica.contacto_emergencia_nombre }}" 
-                       placeholder="Ej: María González" required>
+            <div>
+                <label class="etiqueta req">Teléfono de emergencia</label>
+                <input type="tel" name="telefono_emergencia" class="campo"
+                       value="{{ info_basica.telefono_emergencia }}"
+                       placeholder="+56 9 8765 4321" required>
             </div>
         </div>
-        
-        <div class="form-section">
-            <h2 class="section-title">Disponibilidad</h2>
-            
-            <div class="checkbox-group">
-                <label class="checkbox-label">
-                    <input type="checkbox" name="disponible_fines_semana" {% if info_basica.disponible_fines_semana %}checked{% endif %}>
-                    Disponible fines de semana
-                </label>
-                
-                <label class="checkbox-label">
-                    <input type="checkbox" name="disponible_festivos" {% if info_basica.disponible_festivos %}checked{% endif %}>
-                    Disponible días festivos
-                </label>
-            </div>
+
+        <label class="etiqueta req">Nombre contacto de emergencia</label>
+        <input type="text" name="contacto_emergencia_nombre" class="campo"
+               value="{{ info_basica.contacto_emergencia_nombre }}"
+               placeholder="Ej: María González" required>
+    </div>
+
+    <div class="tarjeta p-5 sm:p-7">
+        <div class="micro mb-4">{% ic 'calendar-check' 'text-teal-dark' %} Disponibilidad</div>
+        <div class="grid sm:grid-cols-2 gap-2.5">
+            <label class="check-card"><input type="checkbox" name="disponible_fines_semana" {% if info_basica.disponible_fines_semana %}checked{% endif %}> Disponible fines de semana</label>
+            <label class="check-card"><input type="checkbox" name="disponible_festivos" {% if info_basica.disponible_festivos %}checked{% endif %}> Disponible días festivos</label>
         </div>
-        
-        <div class="form-actions">
-            <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>
-                Cancelar
-            </a>
-            <button type="submit" class="btn btn-primary">
-                Guardar y Continuar
-                <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
-            </button>
-        </div>
-    </form>
-</div>
+    </div>
+
+    <div class="accion-fija">
+        <a href="{% url 'host_registration:centro_progreso' %}" class="btn-s">{% ic 'arrow-left' %} Cancelar</a>
+        <button type="submit" class="btn-p">Guardar y continuar {% ic 'arrow-right' %}</button>
+    </div>
+</form>
 
 <script>
 let map;
@@ -391,9 +121,9 @@ let geocoder;
 // Inicializar mapa
 function initMap() {
     const defaultLocation = { lat: -33.4489, lng: -70.6693 }; // Santiago, Chile
-    
+
     geocoder = new google.maps.Geocoder();
-    
+
     map = new google.maps.Map(document.getElementById('map'), {
         center: defaultLocation,
         zoom: 15,
@@ -408,48 +138,48 @@ function initMap() {
             }
         ]
     });
-    
+
     marker = new google.maps.Marker({
         map: map,
         draggable: true,
         animation: google.maps.Animation.DROP
     });
-    
+
     // Si hay coordenadas guardadas, usar esas
     const lat = document.getElementById('latitude').value;
     const lng = document.getElementById('longitude').value;
-    
+
     if (lat && lng) {
         const savedLocation = { lat: parseFloat(lat), lng: parseFloat(lng) };
         map.setCenter(savedLocation);
         marker.setPosition(savedLocation);
     }
-    
+
     // Autocomplete para direcciones
     const addressInput = document.getElementById('address-input');
     autocomplete = new google.maps.places.Autocomplete(addressInput, {
         componentRestrictions: { country: 'cl' },
         fields: ['address_components', 'geometry', 'formatted_address']
     });
-    
+
     autocomplete.addListener('place_changed', function() {
         const place = autocomplete.getPlace();
-        
+
         if (!place.geometry) {
             return;
         }
-        
+
         updateMapAndForm(place);
     });
-    
+
     // Actualizar coordenadas cuando se mueva el marcador
     marker.addListener('dragend', function(event) {
         const lat = event.latLng.lat();
         const lng = event.latLng.lng();
-        
+
         document.getElementById('latitude').value = lat;
         document.getElementById('longitude').value = lng;
-        
+
         // Reverse geocoding para actualizar la dirección
         geocoder.geocode({ location: { lat: lat, lng: lng } }, function(results, status) {
             if (status === 'OK' && results[0]) {
@@ -458,7 +188,7 @@ function initMap() {
             }
         });
     });
-    
+
     // Geocodificar dirección inicial si existe
     const initialAddress = addressInput.value;
     if (initialAddress && !lat) {
@@ -468,22 +198,22 @@ function initMap() {
 
 function updateMapAndForm(place) {
     const location = place.geometry.location;
-    
+
     map.setCenter(location);
     map.setZoom(17);
     marker.setPosition(location);
-    
+
     document.getElementById('latitude').value = location.lat();
     document.getElementById('longitude').value = location.lng();
     document.getElementById('address-input').value = place.formatted_address;
-    
+
     parseAddressComponents(place.address_components);
 }
 
 function parseAddressComponents(components) {
     let comuna = '';
     let region = '';
-    
+
     components.forEach(component => {
         if (component.types.includes('locality') || component.types.includes('administrative_area_level_3')) {
             comuna = component.long_name;
@@ -492,7 +222,7 @@ function parseAddressComponents(components) {
             region = component.long_name;
         }
     });
-    
+
     if (comuna) document.getElementById('comuna-input').value = comuna;
     if (region) document.getElementById('region-input').value = region;
 }
@@ -509,7 +239,7 @@ function geocodeAddress(address) {
 document.getElementById('perfilForm').addEventListener('submit', function(e) {
     const lat = document.getElementById('latitude').value;
     const lng = document.getElementById('longitude').value;
-    
+
     if (!lat || !lng) {
         e.preventDefault();
         alert('Por favor, selecciona una dirección válida del mapa');

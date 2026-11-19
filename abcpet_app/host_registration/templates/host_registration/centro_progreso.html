@@ -1,54 +1,58 @@
 {% extends 'host_registration/base.html' %}
+{% load iconos %}
 
 {% block page_title %}Centro de progreso{% endblock %}
 {% block header_title %}Centro de progreso{% endblock %}
-{% block header_subtitle %}Completa cada paso para activar tu perfil de cuidador.{% endblock %}
+{% block header_subtitle %}Completa cada paso para activar tu perfil de cuidador. Puedes hacerlo en el orden que prefieras.{% endblock %}
 
 {% block registration_content %}
-<style>
-    .prog-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
-    .prog-stat{background:#fff;border:1px solid var(--neutral-200);border-radius:16px;padding:18px;text-align:center}
-    .prog-stat .n{font-size:28px;font-weight:800;line-height:1}
-    .prog-stat .l{font-size:12.5px;color:var(--neutral-500);font-weight:600;margin-top:6px}
-    .step-item{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--neutral-200);border-radius:16px;padding:16px 18px;margin-bottom:12px;transition:.18s}
-    .step-item:hover{border-color:var(--primary);box-shadow:0 14px 30px -22px rgba(13,148,136,.5)}
-    .step-ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:19px;flex-shrink:0}
-    .step-ico.done{background:#dcfce7;color:#166534}.step-ico.pend{background:var(--neutral-100);color:var(--neutral-500)}
-    .step-badge{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:3px 9px;border-radius:99px}
-    .step-badge.done{background:#dcfce7;color:#166534}.step-badge.pend{background:#fef9c3;color:#854d0e}
-    @media(max-width:640px){.prog-stats{grid-template-columns:1fr 1fr}.step-item{flex-wrap:wrap}}
-</style>
-
-<div class="prog-stats">
-    <div class="prog-stat"><div class="n" style="color:var(--primary)">{{ pasos_completados }}</div><div class="l">Completados</div></div>
-    <div class="prog-stat"><div class="n" style="color:#d97706">{{ pasos_pendientes }}</div><div class="l">Pendientes</div></div>
-    <div class="prog-stat"><div class="n">{{ servicios_activos }}</div><div class="l">Servicios activos</div></div>
-</div>
-
-<div class="host-reg-card">
-    <div class="section-title">Pasos del registro</div>
-    <div class="section-subtitle">Puedes completarlos en el orden que prefieras.</div>
-
-    {% for paso in pasos %}
-    <div class="step-item">
-        <div class="step-ico {% if paso.completado %}done{% else %}pend{% endif %}">
-            {% if paso.completado %}<i class="fas fa-check"></i>{% else %}<span style="font-weight:800">{{ forloop.counter }}</span>{% endif %}
-        </div>
-        <div style="flex:1;min-width:0">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                <span style="font-weight:800;font-size:15.5px">{{ paso.titulo }}</span>
-                <span class="step-badge {% if paso.completado %}done{% else %}pend{% endif %}">{% if paso.completado %}Completado{% else %}Pendiente{% endif %}</span>
-            </div>
-            <div style="font-size:13.5px;color:var(--neutral-500);margin-top:2px">{{ paso.descripcion }}</div>
-        </div>
-        <a href="{% url paso.url %}" class="btn {% if paso.completado %}btn-outline{% else %}btn-primary{% endif %}">
-            {% if paso.completado %}<i class="fas fa-pen"></i> Editar{% else %}Comenzar <i class="fas fa-arrow-right"></i>{% endif %}
-        </a>
+<div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 mb-5">
+    <div class="tarjeta px-4 py-4 text-center">
+        <div class="text-[26px] font-extrabold leading-none text-teal-dark">{{ pasos_completados }}</div>
+        <div class="micro mt-2">Completados</div>
     </div>
-    {% endfor %}
+    <div class="tarjeta px-4 py-4 text-center">
+        <div class="text-[26px] font-extrabold leading-none" style="color:#946200">{{ pasos_pendientes }}</div>
+        <div class="micro mt-2">Pendientes</div>
+    </div>
+    <div class="tarjeta px-4 py-4 text-center">
+        <div class="text-[26px] font-extrabold leading-none">{{ servicios_activos }}</div>
+        <div class="micro mt-2">Servicios</div>
+    </div>
 </div>
 
 {% if pasos_pendientes == 0 %}
-<div class="alert alert-success"><i class="fas fa-circle-check"></i> ¡Completaste todos los pasos! Tu perfil está listo para revisión.</div>
+<div class="alerta exito" role="status">{% ic 'party-popper' %}<span>¡Completaste todos los pasos! Tu perfil está listo para revisión.</span></div>
 {% endif %}
+
+<div class="tarjeta p-4 sm:p-6">
+    <div class="micro mb-3">Pasos del registro</div>
+    <div class="space-y-2.5">
+        {% for paso in pasos %}
+        <div class="flex items-center gap-3.5 rounded-2xl border px-3.5 py-3.5 sm:px-4 {% if paso.completado %}border-teal/30 bg-teal-50/40{% else %}border-black/[.07] bg-white{% endif %}">
+            <span class="w-11 h-11 rounded-2xl grid place-items-center shrink-0 {% if paso.completado %}text-white{% else %}bg-fondo text-ink-mute{% endif %}" {% if paso.completado %}style="background:linear-gradient(135deg,#12B3A6,#0D9488)"{% endif %}>
+                {% if 'configuracion_servicios' in paso.url %}{% ic 'settings' %}
+                {% elif 'perfil_basico' in paso.url %}{% ic 'id-card' %}
+                {% elif 'galeria' in paso.url %}{% ic 'camera' %}
+                {% elif 'mascotas' in paso.url %}{% ic 'paw-print' %}
+                {% elif 'testimonios' in paso.url %}{% ic 'heart-handshake' %}
+                {% elif 'verificacion' in paso.url %}{% ic 'shield-check' %}
+                {% else %}{% ic 'circle' %}{% endif %}
+            </span>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-extrabold text-[14.5px] leading-tight">{{ paso.titulo }}</span>
+                    {% if paso.completado %}<span class="chip teal">{% ic 'check' %} Listo</span>{% else %}<span class="chip amber">Pendiente</span>{% endif %}
+                </div>
+                <div class="text-[12.5px] text-ink-mute font-semibold mt-0.5 truncate">{{ paso.descripcion }}</div>
+            </div>
+            {% if paso.completado %}
+            <a href="{% url paso.url %}" class="btn-s !min-h-[44px] !px-4 shrink-0" aria-label="Editar {{ paso.titulo }}">{% ic 'pencil' %}<span class="hidden sm:inline">Editar</span></a>
+            {% else %}
+            <a href="{% url paso.url %}" class="btn-p !min-h-[44px] !px-4 shrink-0" aria-label="Comenzar {{ paso.titulo }}"><span class="hidden sm:inline">Comenzar</span>{% ic 'arrow-right' %}</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
 {% endblock %}

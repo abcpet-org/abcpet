@@ -1,64 +1,54 @@
 {% extends "host_registration/base.html" %}
+{% load iconos adm_extras %}
 
-{% block title %}Configurar Entrenamiento - ABCPet{% endblock %}
+{% block title %}Configurar entrenamiento · ABCPet{% endblock %}
 
-{% block page_title %}Configuración de Entrenamiento{% endblock %}
-{% block header_title %}Configuración de Entrenamiento{% endblock %}
-{% block header_subtitle %}Configura las tarifas y disponibilidad de este servicio.{% endblock %}
+{% block page_title %}Configuración de entrenamiento{% endblock %}
+{% block header_title %}Configuración de entrenamiento{% endblock %}
+{% block header_subtitle %}Define tus tarifas por sesión y cuéntanos de tu experiencia como entrenador.{% endblock %}
+
 {% block registration_content %}
-<style>
-    .back-link { display: inline-flex; align-items: center; color: #007bff; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; }
-    .form-title { font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem; color: #2c3e50; }
-    .form-section { background: white; padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem; }
-    .section-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem; color: #2c3e50; }
-    .form-group { margin-bottom: 1.5rem; }
-    .form-label { display: block; font-weight: 500; margin-bottom: 0.5rem; color: #2c3e50; }
-    .form-control { width: 100%; padding: 0.75rem 1rem; border: 2px solid #e9ecef; border-radius: 8px; font-size: 1rem; }
-    .form-control:focus { outline: none; border-color: #007bff; }
-    .actions { display: flex; justify-content: space-between; gap: 1rem; }
-</style>
-
-<a href="{% url 'host_registration:configuracion_servicios' %}" class="back-link">← Volver a servicios</a>
+<a href="{% url 'host_registration:configuracion_servicios' %}" class="inline-flex items-center gap-1.5 text-[13px] font-bold text-ink-soft hover:text-teal-dark transition mb-4">{% ic 'arrow-left' %} Volver a servicios</a>
 
 <form method="post">
     {% csrf_token %}
-    
-    <div class="form-section">
-        <h2 class="section-title">Tarifas</h2>
-        
-        <div class="form-group">
-            <label class="form-label">Tarifa base por sesión (CLP)</label>
-            <input type="number" name="tarifa_base_sesion" class="form-control" value="{{ config.tarifa_base_sesion }}" min="0" step="1000" required>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Duración de cada sesión (minutos)</label>
-            <input type="number" name="duracion_sesion" class="form-control" value="{{ config.duracion_sesion }}" min="30" max="180" required>
-        </div>
-    </div>
-    
-    <div class="form-section">
-        <h2 class="section-title">Tu Experiencia</h2>
-        
-        <div class="form-group">
-            <label class="form-label">Años de experiencia</label>
-            <input type="number" name="anos_experiencia" class="form-control" value="{{ config.anos_experiencia }}" min="0" max="50" required>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Tipos de entrenamiento que ofreces</label>
-            <textarea name="tipo_entrenamiento" class="form-control" rows="3" placeholder="Ej: Obediencia básica, trucos, corrección de conductas">{{ config.tipo_entrenamiento }}</textarea>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Certificaciones (opcional)</label>
-            <textarea name="certificaciones" class="form-control" rows="2" placeholder="Ej: Certificado en adiestramiento canino, curso de etología">{{ config.certificaciones }}</textarea>
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'banknote' 'text-teal-dark' %} Tarifas</div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+                <label class="etiqueta req">Tarifa base por sesión (CLP)</label>
+                <input type="number" name="tarifa_base_sesion" class="campo" value="{{ config.tarifa_base_sesion }}" min="0" step="1000" required inputmode="numeric">
+                <p class="text-[12px] text-ink-mute font-semibold mt-1.5">Referencia en tu zona: {{ 35000|clp }} por sesión.</p>
+            </div>
+            <div>
+                <label class="etiqueta req">Duración de cada sesión (minutos)</label>
+                <input type="number" name="duracion_sesion" class="campo" value="{{ config.duracion_sesion }}" min="30" max="180" required inputmode="numeric">
+            </div>
         </div>
     </div>
-    
-    <div class="actions">
-        <a href="{% url 'host_registration:configuracion_servicios' %}" class="btn btn-secondary">Cancelar</a>
-        <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+
+    <div class="tarjeta p-5 sm:p-7">
+        <div class="micro mb-4">{% ic 'graduation-cap' 'text-teal-dark' %} Tu experiencia</div>
+
+        <div class="mb-5">
+            <label class="etiqueta req">Años de experiencia</label>
+            <input type="number" name="anos_experiencia" class="campo" value="{{ config.anos_experiencia }}" min="0" max="50" required inputmode="numeric">
+        </div>
+
+        <div class="mb-5">
+            <label class="etiqueta">Tipos de entrenamiento que ofreces</label>
+            <textarea name="tipo_entrenamiento" class="campo" rows="3" placeholder="Ej: Obediencia básica, trucos, corrección de conductas">{{ config.tipo_entrenamiento }}</textarea>
+        </div>
+
+        <label class="etiqueta">Certificaciones (opcional)</label>
+        <textarea name="certificaciones" class="campo" rows="2" placeholder="Ej: Certificado en adiestramiento canino, curso de etología">{{ config.certificaciones }}</textarea>
+    </div>
+
+    <div class="accion-fija">
+        <a href="{% url 'host_registration:configuracion_servicios' %}" class="btn-s">Cancelar</a>
+        <button type="submit" class="btn-p">{% ic 'check' %} Guardar configuración</button>
     </div>
 </form>
 {% endblock %}

@@ -1,259 +1,199 @@
 {% extends "host_registration/base.html" %}
-{% load static %}
+{% load static iconos %}
 
-{% block title %}Galería de Fotos - ABCPet{% endblock %}
+{% block title %}Galería de fotos · ABCPet{% endblock %}
 
-{% block header_title %}Galería de Fotos{% endblock %}
-{% block header_subtitle %}Muestra tu espacio y entorno donde cuidarás a las mascotas{% endblock %}
+{% block header_title %}Galería de fotos{% endblock %}
+{% block header_subtitle %}Muestra tu espacio y el entorno donde cuidarás a las mascotas. Mínimo 3 fotos.{% endblock %}
 
 {% block registration_content %}
 <style>
-body { background: #f9fafb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; }
-.galeria-container { max-width: 800px; margin: 0 auto; }
-.form-section { background: white; border-radius: 12px; padding: 28px; margin-bottom: 16px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
-.section-title { font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 20px 0; letter-spacing: -0.2px; }
-.info-message { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #0369a1; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
-.alert-warning { background: #fef3c7; border: 1px solid #fbbf24; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #92400e; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
-.form-group { margin-bottom: 20px; }
-.form-label { display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px; }
-.form-label.required::after { content: "*"; color: #ef4444; margin-left: 4px; }
-.form-control { width: 100%; padding: 11px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; background: white; transition: all 0.2s ease; font-family: inherit; }
-.form-control:focus { outline: none; border-color: #111827; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1); }
-.checkbox-label { display: flex; align-items: center; cursor: pointer; font-size: 14px; color: #374151; user-select: none; }
-.checkbox-label input[type="checkbox"] { width: 18px; height: 18px; margin-right: 10px; cursor: pointer; border-radius: 4px; }
-.photos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-.photo-card { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 2px solid #e5e7eb; transition: all 0.2s ease; }
-.photo-card:hover { border-color: #111827; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
-.photo-card.principal { border-color: #10b981; border-width: 3px; }
-.photo-card img { width: 100%; height: 100%; object-fit: cover; }
-.photo-badge { position: absolute; top: 12px; right: 12px; background: #10b981; color: white; padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
-.photo-actions { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent); padding: 12px; display: flex; gap: 8px; justify-content: center; opacity: 0; transition: opacity 0.2s ease; }
-.photo-card:hover .photo-actions { opacity: 1; }
-.btn-icon { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: none; background: white; color: #111827; }
-.btn-icon:hover { transform: translateY(-1px); }
-.form-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
-.btn { padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-.btn-primary { background: #111827; color: white; }
-.btn-primary:hover { background: #1f2937; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
-.btn-secondary { background: white; color: #6b7280; border: 1px solid #d1d5db; }
-.btn-secondary:hover { background: #f9fafb; border-color: #9ca3af; color: #374151; }
-.photos-count { font-size: 18px; font-weight: 600; color: #111827; margin-bottom: 16px; letter-spacing: -0.3px; }
-.upload-zone { border: 2px dashed #d1d5db; border-radius: 12px; padding: 40px 20px; text-align: center; cursor: pointer; transition: all 0.2s ease; background: white; }
-.upload-zone:hover { border-color: #111827; background: #f9fafb; }
-@media (max-width: 768px) {
-    .photos-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-    .form-actions { flex-direction: column; }
-    .btn { width: 100%; }
-}
+    .zona-subida{border:2px dashed #D7D3DE;border-radius:18px;padding:38px 20px;text-align:center;cursor:pointer;transition:.15s;background:#fff}
+    .zona-subida:hover{border-color:#00A699;background:#F2FBFA}
+    .foto-mini{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;border:1.5px solid #E6E3EA;background:#F7F6F9}
+    .foto-mini img{width:100%;height:100%;object-fit:cover}
 </style>
 
-<div class="galeria-container">
-    {% if not tiene_minimo %}
-    <div class="alert-warning">
-        <i class="fas fa-exclamation-triangle"></i>
-        <span>Necesitas subir al menos 3 fotos para continuar con tu registro</span>
-    </div>
-    {% endif %}
-    
-    <div class="form-section">
-        <div class="info-message">
-            <i class="fas fa-info-circle"></i>
-            <span>Muestra tu espacio y entorno. Las fotos ayudan a que los dueños de mascotas confíen en tu servicio.</span>
-        </div>
-        
-        {% if fotos %}
-        <p class="photos-count">Fotos Subidas: {{ fotos.count }}</p>
-        
+{% if not tiene_minimo %}
+<div class="alerta aviso">{% ic 'triangle-alert' %}<span>Necesitas subir al menos 3 fotos para continuar con tu registro.</span></div>
+{% endif %}
+
+<div class="tarjeta p-5 sm:p-7 mb-4">
+    <div class="micro mb-4">{% ic 'camera' 'text-teal-dark' %} Tus fotos{% if fotos %} · {{ fotos.count }}{% endif %}</div>
+
+    {% if fotos %}
+    <div class="space-y-3">
         {% for foto in fotos %}
-        <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; {% if foto.es_foto_principal %}border-color: #10b981; border-width: 2px;{% endif %}">
-            <div style="display: flex; gap: 16px; align-items: flex-start;">
-                <div style="position: relative; width: 200px; height: 200px; border-radius: 8px; overflow: hidden; flex-shrink: 0;">
-                    <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}" style="width: 100%; height: 100%; object-fit: cover;">
-                    {% if foto.es_foto_principal %}
-                    <span class="photo-badge" style="position: absolute; top: 10px; right: 10px;">Principal</span>
-                    {% endif %}
+        <div class="rounded-2xl border p-3.5 sm:p-4 flex gap-4 items-start {% if foto.es_foto_principal %}border-teal/40 bg-teal-50/40{% else %}border-black/[.07]{% endif %}">
+            <div class="relative w-24 h-24 sm:w-32 sm:h-32 rounded-xl overflow-hidden shrink-0 bg-fondo">
+                <img src="{{ foto.imagen.url }}" alt="{{ foto.titulo }}" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-extrabold text-[14.5px] leading-tight truncate">{{ foto.titulo|default:"Sin título" }}</span>
+                    {% if foto.es_foto_principal %}<span class="chip teal">{% ic 'star' %} Principal</span>{% endif %}
                 </div>
-                
-                <div style="flex: 1; min-width: 0;">
-                    <h3 style="font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 8px 0;">
-                        {{ foto.titulo }}
-                    </h3>
-                    <p style="font-size: 14px; color: #6b7280; margin: 0 0 16px 0; line-height: 1.5;">
-                        {{ foto.descripcion }}
-                    </p>
-                    
-                    <div style="display: flex; gap: 8px;">
-                        {% if not foto.es_foto_principal %}
-                        <form method="post" style="display:inline;">
-                            {% csrf_token %}
-                            <input type="hidden" name="foto_id" value="{{ foto.id }}">
-                            <button type="submit" name="marcar_principal" class="btn-icon" style="background: white; border: 1px solid #d1d5db;">
-                                <i class="fas fa-star"></i> Marcar como principal
-                            </button>
-                        </form>
-                        {% endif %}
-                        <form method="post" style="display:inline;">
-                            {% csrf_token %}
-                            <input type="hidden" name="foto_id" value="{{ foto.id }}">
-                            <button type="submit" name="eliminar_foto" class="btn-icon" style="background: white; border: 1px solid #ef4444; color: #ef4444;" onclick="return confirm('¿Eliminar esta foto?')">
-                                <i class="fas fa-trash"></i> Eliminar
-                            </button>
-                        </form>
-                    </div>
+                {% if foto.descripcion %}<p class="text-[13px] text-ink-mute font-medium mt-1 leading-relaxed">{{ foto.descripcion }}</p>{% endif %}
+                <div class="flex gap-2 mt-3 flex-wrap">
+                    {% if not foto.es_foto_principal %}
+                    <form method="post" class="inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="foto_id" value="{{ foto.id }}">
+                        <button type="submit" name="marcar_principal" class="btn-s !min-h-[44px] !px-3.5 !text-[12.5px]">{% ic 'star' %} Hacer principal</button>
+                    </form>
+                    {% endif %}
+                    <form method="post" class="inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="foto_id" value="{{ foto.id }}">
+                        <button type="submit" name="eliminar_foto" class="btn-rojo !min-h-[44px] !px-3.5 !text-[12.5px]" onclick="return confirm('¿Eliminar esta foto?')">{% ic 'trash-2' %} Eliminar</button>
+                    </form>
                 </div>
             </div>
         </div>
         {% endfor %}
-        
-        {% else %}
-        <p style="color: #6b7280; text-align: center; padding: 32px; font-size: 14px;">Aún no has subido fotos</p>
-        {% endif %}
     </div>
-
-    <div class="form-section">
-        <h2 class="section-title">Subir Nuevas Fotos</h2>
-        <form method="post" enctype="multipart/form-data" id="upload-form">
-            {% csrf_token %}
-            
-            <div class="form-group">
-                <label class="form-label required">Selecciona 3 imágenes</label>
-                <div class="upload-zone" id="upload-zone">
-                    <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: #9ca3af; margin-bottom: 12px;"></i>
-                    <p style="font-size: 14px; color: #6b7280; margin: 0;">Haz clic o arrastra 3 fotos aquí</p>
-                    <p style="font-size: 12px; color: #9ca3af; margin: 8px 0 0 0;">PNG, JPG o WEBP (máx. 10MB cada una)</p>
-                </div>
-                <input type="file" id="file-input" name="imagenes" class="form-control" accept="image/*" multiple required style="display: none;">
-            </div>
-            
-            <div id="preview-container" style="display: none;">
-                <div class="photos-grid" id="preview-grid"></div>
-            </div>
-            
-            <div id="details-container" style="display: none; margin-top: 20px;">
-                <!-- Aquí se generarán los campos de título y descripción para cada foto -->
-            </div>
-            
-            <button type="submit" name="agregar_fotos" class="btn btn-primary" id="submit-btn" style="display: none;">
-                <i class="fas fa-upload"></i> Subir Fotos
-            </button>
-        </form>
+    {% else %}
+    <div class="vacio">
+        <span class="v-ico">{% ic 'camera' %}</span>
+        <p class="font-extrabold text-[15px]">Aún no has subido fotos</p>
+        <p class="text-[13px] text-ink-mute font-semibold mt-1">Las fotos ayudan a que los dueños confíen en tu espacio.</p>
     </div>
-    
-    <script>
-    const uploadZone = document.getElementById('upload-zone');
-    const fileInput = document.getElementById('file-input');
-    const previewContainer = document.getElementById('preview-container');
-    const previewGrid = document.getElementById('preview-grid');
-    const detailsContainer = document.getElementById('details-container');
-    const submitBtn = document.getElementById('submit-btn');
-    let selectedFiles = [];
-    
-    uploadZone.addEventListener('click', () => fileInput.click());
-    
-    uploadZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        uploadZone.style.borderColor = '#111827';
-        uploadZone.style.background = '#f9fafb';
-    });
-    
-    uploadZone.addEventListener('dragleave', () => {
-        uploadZone.style.borderColor = '#d1d5db';
-        uploadZone.style.background = 'white';
-    });
-    
-    uploadZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        uploadZone.style.borderColor = '#d1d5db';
-        uploadZone.style.background = 'white';
-        const files = Array.from(e.dataTransfer.files);
-        handleFiles(files);
-    });
-    
-    fileInput.addEventListener('change', (e) => {
-        const files = Array.from(e.target.files);
-        handleFiles(files);
-    });
-    
-    function handleFiles(files) {
-        if (files.length !== 3) {
-            alert('Debes seleccionar exactamente 3 fotos');
-            return;
-        }
-        
-        selectedFiles = files;
-        previewGrid.innerHTML = '';
-        detailsContainer.innerHTML = '';
-        
-        files.forEach((file, index) => {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                // Preview
-                const previewCard = document.createElement('div');
-                previewCard.className = 'photo-card';
-                previewCard.innerHTML = `
-                    <img src="${e.target.result}" alt="Preview ${index + 1}">
-                    <div style="position: absolute; top: 10px; left: 10px; background: #111827; color: white; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">
-                        Foto ${index + 1}
-                    </div>
-                `;
-                previewGrid.appendChild(previewCard);
-                
-                // Details form
-                const detailsSection = document.createElement('div');
-                detailsSection.style.marginBottom = '24px';
-                detailsSection.style.padding = '20px';
-                detailsSection.style.background = '#f9fafb';
-                detailsSection.style.borderRadius = '8px';
-                detailsSection.style.border = '1px solid #e5e7eb';
-                detailsSection.innerHTML = `
-                    <h3 style="font-size: 14px; font-weight: 600; color: #111827; margin: 0 0 16px 0;">
-                        <i class="fas fa-image"></i> Detalles de Foto ${index + 1}
-                    </h3>
-                    <div class="form-group" style="margin-bottom: 16px;">
-                        <label class="form-label required">Título</label>
-                        <input type="text" name="titulo_${index}" class="form-control" placeholder="Ej: Mi jardín, Espacio interior, Zona de juego" required>
-                    </div>
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <label class="form-label required">Descripción</label>
-                        <textarea name="descripcion_${index}" class="form-control" placeholder="Describe brevemente este espacio" required style="min-height: 60px;"></textarea>
-                    </div>
-                    ${index === 0 ? `
-                    <div class="form-group" style="margin-top: 16px; margin-bottom: 0;">
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="es_principal" value="0" checked>
-                            Marcar como foto principal
-                        </label>
-                    </div>
-                    ` : ''}
-                `;
-                detailsContainer.appendChild(detailsSection);
-            };
-            reader.readAsDataURL(file);
-        });
-        
-        previewContainer.style.display = 'block';
-        detailsContainer.style.display = 'block';
-        submitBtn.style.display = 'inline-flex';
-        uploadZone.style.display = 'none';
-    }
-    </script>
+    {% endif %}
+</div>
 
-    <div class="form-actions">
-        <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Volver
-        </a>
-        {% if tiene_minimo %}
-        <form method="post" style="display: inline;">
-            {% csrf_token %}
-            <button type="submit" name="completar_galeria" class="btn btn-primary">
-                Continuar <i class="fas fa-arrow-right"></i>
-            </button>
-        </form>
-        {% else %}
-        <button class="btn btn-secondary" disabled style="opacity: 0.5; cursor: not-allowed;">
-            Continuar <i class="fas fa-arrow-right"></i>
+<div class="tarjeta p-5 sm:p-7">
+    <div class="micro mb-4">{% ic 'image-plus' 'text-teal-dark' %} Subir nuevas fotos</div>
+    <form method="post" enctype="multipart/form-data" id="upload-form">
+        {% csrf_token %}
+
+        <div class="mb-4">
+            <label class="etiqueta req">Selecciona 3 imágenes</label>
+            <div class="zona-subida" id="upload-zone">
+                <span class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-dark grid place-items-center mb-3">{% ic 'image-plus' 'w-6 h-6' %}</span>
+                <p class="text-[14px] font-bold">Haz clic o arrastra 3 fotos aquí</p>
+                <p class="text-[12px] text-ink-mute font-semibold mt-1.5">PNG, JPG o WEBP (máx. 10&nbsp;MB cada una)</p>
+            </div>
+            <input type="file" id="file-input" name="imagenes" accept="image/*" multiple required style="display: none;">
+        </div>
+
+        <div id="preview-container" style="display: none;">
+            <div class="grid grid-cols-3 gap-3" id="preview-grid"></div>
+        </div>
+
+        <div id="details-container" style="display: none; margin-top: 20px;">
+            <!-- Aquí se generan los campos de título y descripción para cada foto -->
+        </div>
+
+        <button type="submit" name="agregar_fotos" class="btn-p mt-4" id="submit-btn" style="display: none;">
+            {% ic 'image-plus' %} Subir fotos
         </button>
-        {% endif %}
-    </div>
+    </form>
+</div>
+
+<script>
+const uploadZone = document.getElementById('upload-zone');
+const fileInput = document.getElementById('file-input');
+const previewContainer = document.getElementById('preview-container');
+const previewGrid = document.getElementById('preview-grid');
+const detailsContainer = document.getElementById('details-container');
+const submitBtn = document.getElementById('submit-btn');
+let selectedFiles = [];
+
+uploadZone.addEventListener('click', () => fileInput.click());
+
+uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.style.borderColor = '#00A699';
+    uploadZone.style.background = '#F2FBFA';
+});
+
+uploadZone.addEventListener('dragleave', () => {
+    uploadZone.style.borderColor = '#D7D3DE';
+    uploadZone.style.background = '#fff';
+});
+
+uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.style.borderColor = '#D7D3DE';
+    uploadZone.style.background = '#fff';
+    const files = Array.from(e.dataTransfer.files);
+    handleFiles(files);
+});
+
+fileInput.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files);
+    handleFiles(files);
+});
+
+function handleFiles(files) {
+    if (files.length !== 3) {
+        alert('Debes seleccionar exactamente 3 fotos');
+        return;
+    }
+
+    selectedFiles = files;
+    previewGrid.innerHTML = '';
+    detailsContainer.innerHTML = '';
+
+    files.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            // Preview
+            const previewCard = document.createElement('div');
+            previewCard.className = 'foto-mini';
+            previewCard.innerHTML = `
+                <img src="${e.target.result}" alt="Vista previa ${index + 1}">
+                <div style="position:absolute;top:8px;left:8px;background:rgba(24,20,35,.85);color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;">
+                    Foto ${index + 1}
+                </div>
+            `;
+            previewGrid.appendChild(previewCard);
+
+            // Details form
+            const detailsSection = document.createElement('div');
+            detailsSection.style.cssText = 'margin-bottom:16px;padding:16px;background:#F7F6F9;border-radius:16px;border:1px solid rgba(24,20,35,.06);';
+            detailsSection.innerHTML = `
+                <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#8A8598;margin:0 0 14px 0;">
+                    ${IC('camera','')} Detalles de la foto ${index + 1}
+                </h3>
+                <div style="margin-bottom:14px;">
+                    <label class="etiqueta req">Título</label>
+                    <input type="text" name="titulo_${index}" class="campo" placeholder="Ej: Mi jardín, Espacio interior, Zona de juego" required>
+                </div>
+                <div>
+                    <label class="etiqueta req">Descripción</label>
+                    <textarea name="descripcion_${index}" class="campo" placeholder="Describe brevemente este espacio" required style="min-height:60px;"></textarea>
+                </div>
+                ${index === 0 ? `
+                <div style="margin-top:14px;">
+                    <label class="check-card" style="background:#fff;">
+                        <input type="checkbox" name="es_principal" value="0" checked>
+                        Marcar como foto principal
+                    </label>
+                </div>
+                ` : ''}
+            `;
+            detailsContainer.appendChild(detailsSection);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    previewContainer.style.display = 'block';
+    detailsContainer.style.display = 'block';
+    submitBtn.style.display = 'inline-flex';
+    uploadZone.style.display = 'none';
+}
+</script>
+
+<div class="accion-fija">
+    <a href="{% url 'host_registration:centro_progreso' %}" class="btn-s">{% ic 'arrow-left' %} Volver</a>
+    {% if tiene_minimo %}
+    <form method="post" class="inline flex-1 sm:flex-none flex">
+        {% csrf_token %}
+        <button type="submit" name="completar_galeria" class="btn-p w-full">Continuar {% ic 'arrow-right' %}</button>
+    </form>
+    {% else %}
+    <button class="btn-p" disabled>Continuar {% ic 'arrow-right' %}</button>
+    {% endif %}
 </div>
 {% endblock %}

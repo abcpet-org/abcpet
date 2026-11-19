@@ -6,14 +6,15 @@ URLs para el sistema de registro de hosts ABCPet.
 """
 
 from django.urls import path
+from django.views.generic import RedirectView
 from . import views
 
 app_name = 'host_registration'
 
 urlpatterns = [
-    # Rutas principales
-    path('', views.register_host, name='register_host'),
-    path('register/', views.register_host, name='register'),
+    # Rutas principales (el formulario antiguo redirige al flujo modular nuevo)
+    path('', RedirectView.as_view(pattern_name='host_registration:centro_progreso'), name='register_host'),
+    path('register/', RedirectView.as_view(pattern_name='host_registration:centro_progreso'), name='register'),
     path('success/', views.register_host_success, name='register_host_success'),
     
     # Registro multi-paso

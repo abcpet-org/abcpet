@@ -1,198 +1,35 @@
 {% extends 'host_registration/base.html' %}
+{% load iconos %}
 
 {% block page_title %}Bienvenida{% endblock %}
 
-{% block header_icon %}<i class="fas fa-sparkles"></i>{% endblock %}
-{% block header_title %}¡Bienvenido a ABCPet!{% endblock %}
-{% block header_subtitle %}Estás a punto de unirte a nuestra comunidad de SuperAmigos{% endblock %}
-
-{% block registration_css %}
-<style>
-/* Animaciones suaves */
-@keyframes fade-in {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.cta-section {
-    background: #ffffff !important;
-    border-radius: 16px !important;
-    padding: 80px 48px !important;
-    text-align: center !important;
-    border: 1px solid #e5e7eb !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    position: relative !important;
-    animation: fade-in 0.6s ease-out !important;
-}
-
-.cta-section h3 {
-    font-size: 32px !important;
-    font-weight: 600 !important;
-    color: #111827 !important;
-    margin-bottom: 16px !important;
-    letter-spacing: -0.5px !important;
-}
-
-.cta-section p {
-    font-size: 16px !important;
-    color: #6b7280 !important;
-    margin-bottom: 40px !important;
-    max-width: 600px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    line-height: 1.6 !important;
-    font-weight: 400 !important;
-}
-
-.cta-buttons {
-    display: flex !important;
-    gap: 16px !important;
-    justify-content: center !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-}
-
-.btn-primary.btn-lg {
-    font-size: 16px !important;
-    padding: 14px 32px !important;
-    font-weight: 500 !important;
-    min-width: 200px !important;
-    box-shadow: none !important;
-    transition: all 0.2s ease !important;
-    background: #111827 !important;
-    color: white !important;
-    border-radius: 8px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    text-decoration: none !important;
-    border: 1px solid #111827 !important;
-}
-
-.btn-primary.btn-lg:hover {
-    background: #1f2937 !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
-}
-
-.btn-primary.btn-lg i {
-    font-size: 16px;
-}
-
-.btn-outline {
-    transition: all 0.2s ease !important;
-    padding: 14px 32px !important;
-    border: 1px solid #d1d5db !important;
-    background: white !important;
-    color: #6b7280 !important;
-    border-radius: 8px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    text-decoration: none !important;
-    font-size: 16px !important;
-    font-weight: 500 !important;
-    min-width: 200px !important;
-}
-
-.btn-outline:hover {
-    border-color: #9ca3af !important;
-    background: #f9fafb !important;
-    color: #374151 !important;
-    transform: translateY(-1px) !important;
-}
-
-/* Mejorar la experiencia de scroll */
-html {
-    scroll-behavior: smooth;
-}
-
-/* Responsive Design */
-@media (max-width: 968px) {
-    .cta-section {
-        padding: 60px 32px !important;
-    }
-    
-    .cta-section h3 {
-        font-size: 28px !important;
-    }
-    
-    .cta-buttons {
-        flex-direction: column !important;
-        gap: 12px !important;
-    }
-    
-    .cta-buttons .btn {
-        width: 100% !important;
-        justify-content: center !important;
-    }
-    
-    .btn-primary.btn-lg,
-    .btn-outline {
-        min-width: 100% !important;
-    }
-}
-
-@media (max-width: 768px) {
-    .cta-section {
-        padding: 50px 24px !important;
-        border-radius: 12px !important;
-    }
-    
-    .cta-section h3 {
-        font-size: 26px !important;
-    }
-    
-    .cta-section p {
-        font-size: 15px !important;
-        margin-bottom: 32px !important;
-    }
-}
-
-@media (max-width: 480px) {
-    .cta-section {
-        padding: 40px 20px !important;
-        border-radius: 12px !important;
-    }
-    
-    .cta-section h3 {
-        font-size: 24px !important;
-        line-height: 1.3 !important;
-    }
-    
-    .cta-section p {
-        font-size: 14px !important;
-        margin-bottom: 28px !important;
-    }
-    
-    .btn-primary.btn-lg,
-    .btn-outline {
-        padding: 12px 24px !important;
-        font-size: 15px !important;
-    }
-}
-</style>
-{% endblock %}
+{% block header_title %}¡Ya eres parte del camino!{% endblock %}
+{% block header_subtitle %}Guardamos los servicios que elegiste. Ahora completa tu perfil paso a paso.{% endblock %}
 
 {% block registration_content %}
-<div class="cta-section">
-    <h3>Completa tu Registro como Host</h3>
-    <p>Configura tu perfil en 15-20 minutos. Puedes guardar tu progreso en cualquier momento y continuar más tarde.</p>
-    <div class="cta-buttons">
-        <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-primary btn-lg">
-            Comenzar Registro
-        </a>
-        <a href="{% url 'dashboard' %}" class="btn btn-outline">
-            Continuar Más Tarde
-        </a>
+<div class="tarjeta anim-aparecer px-6 py-10 sm:px-12 sm:py-14 text-center">
+    <div class="w-16 h-16 mx-auto rounded-[20px] grid place-items-center text-white" style="background:linear-gradient(135deg,#12B3A6,#0D9488)">{% ic 'sparkles' 'w-7 h-7' %}</div>
+    <h2 class="mt-5 text-[24px] sm:text-[28px] font-extrabold tracking-tight leading-tight">Completa tu registro<br class="hidden sm:block"> de SuperAmigo</h2>
+    <p class="mt-3 text-[14.5px] text-ink-soft font-medium max-w-[460px] mx-auto leading-relaxed">Toma entre 15 y 20 minutos. Puedes guardar tu avance en cualquier momento y seguir más tarde desde donde quedaste.</p>
+
+    <div class="mt-7 grid grid-cols-3 gap-2.5 max-w-[460px] mx-auto text-left">
+        <div class="rounded-2xl bg-fondo px-3.5 py-3">
+            <span class="block text-teal-dark">{% ic 'clock' %}</span>
+            <span class="block mt-1.5 text-[11.5px] font-extrabold leading-tight">15–20 min en total</span>
+        </div>
+        <div class="rounded-2xl bg-fondo px-3.5 py-3">
+            <span class="block text-teal-dark">{% ic 'shield-check' %}</span>
+            <span class="block mt-1.5 text-[11.5px] font-extrabold leading-tight">Avance guardado</span>
+        </div>
+        <div class="rounded-2xl bg-fondo px-3.5 py-3">
+            <span class="block text-teal-dark">{% ic 'hand-heart' %}</span>
+            <span class="block mt-1.5 text-[11.5px] font-extrabold leading-tight">Te acompañamos</span>
+        </div>
+    </div>
+
+    <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="{% url 'host_registration:centro_progreso' %}" class="btn-p sm:min-w-[220px]">Comenzar registro {% ic 'arrow-right' %}</a>
+        <a href="{% url 'dashboard' %}" class="btn-s sm:min-w-[180px]">Continuar más tarde</a>
     </div>
 </div>
 {% endblock %}

@@ -1,193 +1,132 @@
 {% extends "host_registration/base.html" %}
+{% load iconos %}
 
-{% block title %}Referencias Personales - ABCPet{% endblock %}
+{% block title %}Referencias personales · ABCPet{% endblock %}
 
-{% block header_title %}Referencias Personales{% endblock %}
-{% block header_subtitle %}Agrega al menos 2 referencias de personas que puedan dar testimonio de tu cuidado con mascotas{% endblock %}
+{% block header_title %}Referencias personales{% endblock %}
+{% block header_subtitle %}Agrega al menos 2 personas que puedan dar testimonio de tu cuidado con mascotas.{% endblock %}
 
 {% block registration_content %}
-<style>
-body { background: #f9fafb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; }
-.testimonios-container { max-width: 800px; margin: 0 auto; }
-.form-section { background: white; border-radius: 12px; padding: 28px; margin-bottom: 16px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
-.section-title { font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 20px 0; letter-spacing: -0.2px; }
-.info-message { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #0369a1; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
-.alert-warning { background: #fef3c7; border: 1px solid #fbbf24; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #92400e; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
-.form-group { margin-bottom: 20px; }
-.form-label { display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px; }
-.form-label.required::after { content: "*"; color: #ef4444; margin-left: 4px; }
-.form-control, select.form-control, textarea.form-control { width: 100%; padding: 11px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; color: #111827; background: white; transition: all 0.2s ease; font-family: inherit; }
-.form-control:focus, select.form-control:focus, textarea.form-control:focus { outline: none; border-color: #111827; box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1); }
-textarea.form-control { resize: vertical; min-height: 100px; }
-.testimonio-card { background: white; border: 1px solid #e5e7eb; padding: 20px; border-radius: 12px; margin-bottom: 12px; transition: all 0.2s ease; }
-.testimonio-card:hover { border-color: #111827; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
-.testimonio-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 16px; }
-.testimonio-info { flex: 1; min-width: 0; }
-.testimonio-nombre { font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 4px 0; letter-spacing: -0.2px; }
-.testimonio-relacion { font-size: 13px; color: #6b7280; margin-bottom: 4px; }
-.testimonio-texto { font-size: 14px; color: #374151; line-height: 1.6; margin-bottom: 12px; padding: 12px; background: #f9fafb; border-radius: 6px; }
-.testimonio-contacto { font-size: 13px; color: #6b7280; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.btn-delete { padding: 8px 14px; background: white; color: #ef4444; border: 1px solid #ef4444; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s ease; flex-shrink: 0; }
-.btn-delete:hover { background: #ef4444; color: white; }
-.form-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
-.btn { padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; border: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-.btn-primary { background: #111827; color: white; }
-.btn-primary:hover { background: #1f2937; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
-.btn-secondary { background: white; color: #6b7280; border: 1px solid #d1d5db; }
-.btn-secondary:hover { background: #f9fafb; border-color: #9ca3af; color: #374151; }
-.testimonios-count { font-size: 18px; font-weight: 600; color: #111827; margin-bottom: 16px; letter-spacing: -0.3px; }
-@media (max-width: 768px) {
-    .testimonio-header { flex-direction: column; }
-    .testimonio-contacto { flex-direction: column; align-items: flex-start; }
-    .form-actions { flex-direction: column; }
-    .btn { width: 100%; }
-}
-</style>
+{% if not tiene_minimo %}
+<div class="alerta aviso">{% ic 'triangle-alert' %}<span>Necesitas agregar al menos 2 referencias para continuar con tu registro.</span></div>
+{% else %}
+<div class="alerta exito">{% ic 'circle-check' %}<span>¡Excelente! Ya tienes {{ testimonios.count }} referencias agregadas. Puedes sumar más si quieres.</span></div>
+{% endif %}
 
-<div class="testimonios-container">
-    {% if not tiene_minimo %}
-    <div class="alert-warning">
-        <i class="fas fa-exclamation-triangle"></i>
-        <span>Necesitas agregar al menos 2 referencias para continuar con tu registro</span>
-    </div>
-    {% else %}
-    <div class="alert-success">
-        <i class="fas fa-check-circle"></i>
-        <span>¡Excelente! Ya tienes {{ testimonios.count }} referencias agregadas. Puedes agregar más si lo deseas.</span>
-    </div>
-    {% endif %}
-    
-    <div class="form-section">
-        <div class="info-message">
-            <i class="fas fa-user-friends"></i>
-            <span>Agrega al menos 2 referencias personales. Las referencias ayudan a validar tu experiencia y generar confianza.</span>
-        </div>
-        
-        <h2 class="section-title">{% if tiene_minimo %}Agregar Más Referencias (Opcional){% else %}Agregar Referencias (Mínimo 2){% endif %}</h2>
-    
-        <form method="post">
-            {% csrf_token %}
-            
-            <!-- Referencia 1 -->
-            <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; margin-bottom: 20px;">
-                <h3 style="font-size: 15px; font-weight: 600; color: #111827; margin: 0 0 16px 0;">
-                    <i class="fas fa-user"></i> Referencia #1
-                </h3>
-                
-                <div class="form-group">
-                    <label class="form-label required">Nombre completo</label>
-                    <input type="text" name="nombre_referencia_1" class="form-control" placeholder="Nombre completo" required>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label required">Teléfono</label>
-                    <input type="tel" name="telefono_referencia_1" class="form-control" placeholder="+56 9 1234 5678" required>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label required">Email</label>
-                    <input type="email" name="email_referencia_1" class="form-control" placeholder="correo@ejemplo.com" required>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label required">Relación contigo</label>
-                    <input type="text" name="relacion_1" class="form-control" placeholder="Ej: Cliente anterior, vecino, amigo" required>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label required">Testimonio</label>
-                    <textarea name="testimonio_1" class="form-control" placeholder="¿Qué puede decir esta persona sobre tu experiencia y cuidado con mascotas?" required></textarea>
-                </div>
-            </div>
-            
-            <!-- Referencia 2 -->
-            <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; margin-bottom: 20px;">
-                <h3 style="font-size: 15px; font-weight: 600; color: #111827; margin: 0 0 16px 0;">
-                    <i class="fas fa-user"></i> Referencia #2
-                </h3>
-                
-                <div class="form-group">
-                    <label class="form-label required">Nombre completo</label>
-                    <input type="text" name="nombre_referencia_2" class="form-control" placeholder="Nombre completo" required>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label required">Teléfono</label>
-                    <input type="tel" name="telefono_referencia_2" class="form-control" placeholder="+56 9 1234 5678" required>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label required">Email</label>
-                    <input type="email" name="email_referencia_2" class="form-control" placeholder="correo@ejemplo.com" required>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label required">Relación contigo</label>
-                    <input type="text" name="relacion_2" class="form-control" placeholder="Ej: Familiar, conocido, colega" required>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label required">Testimonio</label>
-                    <textarea name="testimonio_2" class="form-control" placeholder="¿Qué puede decir esta persona sobre tu experiencia y cuidado con mascotas?" required></textarea>
-                </div>
-            </div>
-            
-            <button type="submit" name="agregar_testimonios_multiples" class="btn btn-primary" style="width: 100%;">
-                <i class="fas fa-check"></i> Guardar 2 Referencias
-            </button>
-        </form>
-    </div>
-
-    {% if testimonios %}
-    <div class="form-section">
-        <p class="testimonios-count">Referencias Agregadas: {{ testimonios.count }}</p>
+{% if testimonios %}
+<div class="tarjeta p-5 sm:p-7 mb-4">
+    <div class="micro mb-4">{% ic 'heart-handshake' 'text-teal-dark' %} Referencias agregadas · {{ testimonios.count }}</div>
+    <div class="space-y-3">
         {% for testimonio in testimonios %}
-        <div class="testimonio-card">
-            <div class="testimonio-header">
-                <div class="testimonio-info">
-                    <div class="testimonio-nombre">{{ testimonio.nombre_referencia }}</div>
-                    <div class="testimonio-relacion"><i class="fas fa-tag"></i> {{ testimonio.relacion }}</div>
+        <div class="rounded-2xl border border-black/[.07] p-4">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="font-extrabold text-[14.5px] leading-tight">{{ testimonio.nombre_referencia }}</div>
+                    <div class="text-[12.5px] text-ink-mute font-semibold mt-0.5">{{ testimonio.relacion }}</div>
                 </div>
-        
-                <form method="post">
+                <form method="post" class="shrink-0">
                     {% csrf_token %}
                     <input type="hidden" name="testimonio_id" value="{{ testimonio.id }}">
-                    <button type="submit" name="eliminar_testimonio" class="btn-delete" onclick="return confirm('¿Eliminar esta referencia?')">
-                        <i class="fas fa-trash"></i> Eliminar
-                    </button>
+                    <button type="submit" name="eliminar_testimonio" class="btn-rojo !min-h-[44px] !px-3.5 !text-[12.5px]" onclick="return confirm('¿Eliminar esta referencia?')">{% ic 'trash-2' %} Eliminar</button>
                 </form>
             </div>
-            
-            <div class="testimonio-texto">
-                <i class="fas fa-quote-left" style="color: #d1d5db; font-size: 12px;"></i>
-                {{ testimonio.testimonio }}
-                <i class="fas fa-quote-right" style="color: #d1d5db; font-size: 12px;"></i>
-            </div>
-            <div class="testimonio-contacto">
-                <span><i class="fas fa-phone"></i> {{ testimonio.telefono_referencia }}</span>
-                <span><i class="fas fa-envelope"></i> {{ testimonio.email_referencia }}</span>
+            <p class="text-[13.5px] text-ink-soft font-medium leading-relaxed mt-3 bg-fondo rounded-xl px-4 py-3">“{{ testimonio.testimonio }}”</p>
+            <div class="flex items-center gap-4 flex-wrap mt-3 text-[12.5px] text-ink-mute font-semibold">
+                <span class="inline-flex items-center gap-1.5">{% ic 'phone' %} {{ testimonio.telefono_referencia }}</span>
+                <span class="inline-flex items-center gap-1.5">{% ic 'mail' %} {{ testimonio.email_referencia }}</span>
             </div>
         </div>
         {% endfor %}
     </div>
-    {% endif %}
+</div>
+{% endif %}
 
-    <div class="form-actions">
-        <a href="{% url 'host_registration:centro_progreso' %}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Volver
-        </a>
-        {% if tiene_minimo %}
-        <form method="post" style="display: inline;">
-            {% csrf_token %}
-            <button type="submit" name="completar_testimonios" class="btn btn-primary">
-                Continuar <i class="fas fa-arrow-right"></i>
-            </button>
-        </form>
-        {% else %}
-        <button class="btn btn-secondary" disabled style="opacity: 0.5; cursor: not-allowed;">
-            Continuar <i class="fas fa-arrow-right"></i>
-        </button>
-        {% endif %}
-    </div>
+<div class="tarjeta p-5 sm:p-7">
+    <div class="micro mb-2">{% ic 'users' 'text-teal-dark' %} {% if tiene_minimo %}Agregar más referencias (opcional){% else %}Agregar referencias (mínimo 2){% endif %}</div>
+    <p class="text-[13px] text-ink-mute font-semibold mb-5">Las referencias validan tu experiencia y generan confianza en los dueños.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- Referencia 1 -->
+        <div class="rounded-2xl bg-fondo border border-black/[.05] p-4 sm:p-5 mb-4">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-dark grid place-items-center">{% ic 'user' %}</span>
+                <span class="font-extrabold text-[14px]">Referencia 1</span>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="etiqueta req">Nombre completo</label>
+                    <input type="text" name="nombre_referencia_1" class="campo" placeholder="Nombre completo" required>
+                </div>
+                <div>
+                    <label class="etiqueta req">Teléfono</label>
+                    <input type="tel" name="telefono_referencia_1" class="campo" placeholder="+56 9 1234 5678" required>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="etiqueta req">Email</label>
+                    <input type="email" name="email_referencia_1" class="campo" placeholder="correo@ejemplo.com" required>
+                </div>
+                <div>
+                    <label class="etiqueta req">Relación contigo</label>
+                    <input type="text" name="relacion_1" class="campo" placeholder="Ej: Cliente anterior, vecino, amigo" required>
+                </div>
+            </div>
+
+            <label class="etiqueta req">Testimonio</label>
+            <textarea name="testimonio_1" class="campo" placeholder="¿Qué puede decir esta persona sobre tu experiencia y cuidado con mascotas?" required></textarea>
+        </div>
+
+        <!-- Referencia 2 -->
+        <div class="rounded-2xl bg-fondo border border-black/[.05] p-4 sm:p-5 mb-5">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-dark grid place-items-center">{% ic 'user' %}</span>
+                <span class="font-extrabold text-[14px]">Referencia 2</span>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="etiqueta req">Nombre completo</label>
+                    <input type="text" name="nombre_referencia_2" class="campo" placeholder="Nombre completo" required>
+                </div>
+                <div>
+                    <label class="etiqueta req">Teléfono</label>
+                    <input type="tel" name="telefono_referencia_2" class="campo" placeholder="+56 9 1234 5678" required>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="etiqueta req">Email</label>
+                    <input type="email" name="email_referencia_2" class="campo" placeholder="correo@ejemplo.com" required>
+                </div>
+                <div>
+                    <label class="etiqueta req">Relación contigo</label>
+                    <input type="text" name="relacion_2" class="campo" placeholder="Ej: Familiar, conocido, colega" required>
+                </div>
+            </div>
+
+            <label class="etiqueta req">Testimonio</label>
+            <textarea name="testimonio_2" class="campo" placeholder="¿Qué puede decir esta persona sobre tu experiencia y cuidado con mascotas?" required></textarea>
+        </div>
+
+        <button type="submit" name="agregar_testimonios_multiples" class="btn-p w-full">{% ic 'check' %} Guardar 2 referencias</button>
+    </form>
+</div>
+
+<div class="accion-fija">
+    <a href="{% url 'host_registration:centro_progreso' %}" class="btn-s">{% ic 'arrow-left' %} Volver</a>
+    {% if tiene_minimo %}
+    <form method="post" class="inline flex-1 sm:flex-none flex">
+        {% csrf_token %}
+        <button type="submit" name="completar_testimonios" class="btn-p w-full">Continuar {% ic 'arrow-right' %}</button>
+    </form>
+    {% else %}
+    <button class="btn-p" disabled>Continuar {% ic 'arrow-right' %}</button>
+    {% endif %}
 </div>
 {% endblock %}

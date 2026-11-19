@@ -1,187 +1,135 @@
 {% extends "host_registration/base.html" %}
+{% load iconos %}
 
-{% block title %}Verificación Final - ABCPet{% endblock %}
+{% block title %}Verificación final · ABCPet{% endblock %}
 
-{% block header_title %}Verificación Final{% endblock %}
-{% block header_subtitle %}Revisa tu información y completa la verificación de identidad{% endblock %}
+{% block header_title %}Verificación final{% endblock %}
+{% block header_subtitle %}Revisa tu información y completa la verificación de identidad. Es el último paso.{% endblock %}
 
 {% block registration_content %}
 <style>
-body { background: #f9fafb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif; }
-.verificacion-container { max-width: 800px; margin: 0 auto; }
-.card, .form-section { background: white; border-radius: 12px; padding: 28px; margin-bottom: 16px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
-.card h2, .section-title { font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 20px 0; letter-spacing: -0.2px; }
-.info-message { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #0369a1; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
-.alert-success { background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #047857; display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
-.status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
-.status-pill { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; transition: all 0.2s ease; }
-.status-pill:hover { border-color: #111827; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
-.status-pill .label { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 8px; }
-.status-pill .value { font-size: 16px; font-weight: 600; color: #111827; margin-bottom: 8px; }
-.badge { align-self: flex-start; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; }
-.badge-success { background: #ecfdf5; color: #047857; }
-.badge-pending { background: #fef3c7; color: #92400e; }
-.badge-info { background: #f0f9ff; color: #0369a1; }
-.upload-zone { border: 2px dashed #d1d5db; border-radius: 12px; padding: 40px 24px; text-align: center; background: #f9fafb; margin-top: 16px; transition: all 0.2s ease; cursor: pointer; }
-.upload-zone:hover { border-color: #111827; background: #fff; }
-.upload-zone input { display: none; }
-.upload-zone label { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; color: #374151; }
-.upload-zone i { font-size: 36px; color: #9ca3af; }
-.upload-zone .upload-text { font-size: 14px; font-weight: 500; color: #111827; }
-.upload-zone .upload-hint { font-size: 13px; color: #6b7280; }
-.document-meta { margin-top: 16px; padding: 16px; border-radius: 12px; background: #f9fafb; border: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-.document-name { font-weight: 500; color: #111827; display: flex; align-items: center; gap: 8px; }
-.btn-remove { padding: 6px 12px; background: white; color: #ef4444; border: 1px solid #ef4444; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s ease; }
-.btn-remove:hover { background: #ef4444; color: white; }
-.fee-banner { background: #111827; color: white; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
-.fee-banner .fee-label { font-size: 14px; opacity: 0.8; margin-bottom: 8px; }
-.fee-banner .regular { font-size: 18px; text-decoration: line-through; opacity: 0.6; margin-bottom: 4px; }
-.fee-banner .promo { font-size: 32px; font-weight: 700; letter-spacing: -1px; }
-.fee-banner .promo-note { font-size: 13px; opacity: 0.8; margin-top: 8px; }
-.submit-card { border: 1px solid #bae6fd; background: #f0f9ff; }
-.actions, .form-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
-.btn, .btn-primary, .btn-secondary { padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; border: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.btn-primary { background: linear-gradient(135deg,#12b3a6,#0d9488); color: white; }
-.btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(13,148,136,.55); }
-.btn-primary:disabled { background: #d1d5db; cursor: not-allowed; transform: none; box-shadow: none; }
-.btn-secondary { background: white; color: #6b7280; border: 1px solid #d1d5db; }
-.btn-secondary:hover { background: #f9fafb; border-color: #9ca3af; color: #374151; }
-.btn-link { color: #6b7280; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s ease; }
-.btn-link:hover { color: #111827; }
-@media (max-width: 768px) {
-    .status-grid { grid-template-columns: 1fr; }
-    .form-actions, .actions { flex-direction: column; }
-    .btn, .btn-primary { width: 100%; }
-}
+    .upload-zone{border:2px dashed #D7D3DE;border-radius:18px;padding:36px 22px;text-align:center;background:#fff;transition:.15s;cursor:pointer;margin-top:16px}
+    .upload-zone:hover{border-color:#00A699;background:#F2FBFA}
+    .upload-zone input{display:none}
+    .upload-zone label{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer}
 </style>
 
-<div class="verificacion-container">
-    <div class="info-message">
-        <i class="fas fa-info-circle"></i>
-        <span>Este es el último paso para activar tu perfil como SuperAmigo. Revisaremos tu documento en menos de 24 horas.</span>
-    </div>
+<div class="alerta info">{% ic 'info' %}<span>Este es el último paso para activar tu perfil de SuperAmigo. Revisaremos tu documento en menos de 24 horas.</span></div>
 
-    <div class="card">
-        <h2>Estado general</h2>
-        <div class="status-grid">
-            <div class="status-pill">
-                <span class="label">Documento cargado</span>
-                <span class="value">
-                    {% if verificacion.documento_identidad_archivo %}
-                        {{ verificacion.get_documento_identidad_tipo_display }}
-                    {% else %}
-                        Pendiente
-                    {% endif %}
-                </span>
-                <span class="badge {% if verificacion.verificacion_identidad_estado == 'aprobado' %}badge-success{% elif verificacion.documento_identidad_archivo %}badge-info{% else %}badge-pending{% endif %}">
-                    {{ verificacion.get_verificacion_identidad_estado_display }}
-                </span>
+<div class="tarjeta p-5 sm:p-7 mb-4">
+    <div class="micro mb-4">{% ic 'shield-check' 'text-teal-dark' %} Estado general</div>
+    <div class="grid sm:grid-cols-2 gap-3">
+        <div class="rounded-2xl border border-black/[.07] p-4">
+            <div class="micro">Documento cargado</div>
+            <div class="font-extrabold text-[15px] mt-1.5 mb-2">
+                {% if verificacion.documento_identidad_archivo %}
+                    {{ verificacion.get_documento_identidad_tipo_display }}
+                {% else %}
+                    Pendiente
+                {% endif %}
             </div>
-            <div class="status-pill">
-                <span class="label">Revisión ABCPet</span>
-                <span class="value">
-                    {% if verificacion.solicitud_enviada %}
-                        Pendiente de aprobación
-                    {% else %}
-                        Aún no enviada
-                    {% endif %}
-                </span>
-                <span class="badge {% if verificacion.verificacion_identidad_estado == 'aprobado' %}badge-success{% elif verificacion.solicitud_enviada %}badge-info{% else %}badge-pending{% endif %}">
-                    {% if verificacion.solicitud_enviada %}
-                        En revisión
-                    {% else %}
-                        Pendiente
-                    {% endif %}
-                </span>
+            <span class="chip {% if verificacion.verificacion_identidad_estado == 'aprobado' %}teal{% elif verificacion.documento_identidad_archivo %}sky{% else %}amber{% endif %}">
+                {% if verificacion.verificacion_identidad_estado == 'aprobado' %}{% ic 'check' %}{% elif verificacion.documento_identidad_archivo %}{% ic 'hourglass' %}{% else %}{% ic 'clock' %}{% endif %}
+                {{ verificacion.get_verificacion_identidad_estado_display }}
+            </span>
+        </div>
+        <div class="rounded-2xl border border-black/[.07] p-4">
+            <div class="micro">Revisión ABCPet</div>
+            <div class="font-extrabold text-[15px] mt-1.5 mb-2">
+                {% if verificacion.solicitud_enviada %}
+                    Pendiente de aprobación
+                {% else %}
+                    Aún no enviada
+                {% endif %}
             </div>
+            <span class="chip {% if verificacion.verificacion_identidad_estado == 'aprobado' %}teal{% elif verificacion.solicitud_enviada %}sky{% else %}amber{% endif %}">
+                {% if verificacion.solicitud_enviada %}{% ic 'hourglass' %} En revisión{% else %}{% ic 'clock' %} Pendiente{% endif %}
+            </span>
         </div>
     </div>
+</div>
 
-    <div class="card">
-        <h2>Sube tu documento</h2>
-        <p style="color: var(--neutral-600); margin-bottom: 16px;">Aceptamos cédula o pasaporte. Solo necesitamos un documento legible para validar tu identidad.</p>
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
-                <label class="label">Tipo de documento</label>
-                <select name="documento_identidad_tipo" style="border-radius: 10px; padding: 10px 12px; border: 1px solid var(--neutral-300);">
-                    <option value="cedula" {% if verificacion.documento_identidad_tipo == 'cedula' %}selected{% endif %}>Cédula de identidad</option>
-                    <option value="pasaporte" {% if verificacion.documento_identidad_tipo == 'pasaporte' %}selected{% endif %}>Pasaporte</option>
-                </select>
-            </div>
+<div class="tarjeta p-5 sm:p-7 mb-4">
+    <div class="micro mb-2">{% ic 'id-card' 'text-teal-dark' %} Sube tu documento</div>
+    <p class="text-[13.5px] text-ink-soft font-medium mb-4">Aceptamos cédula o pasaporte. Solo necesitamos un documento legible para validar tu identidad.</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="max-w-[320px]">
+            <label class="etiqueta">Tipo de documento</label>
+            <select name="documento_identidad_tipo" class="campo">
+                <option value="cedula" {% if verificacion.documento_identidad_tipo == 'cedula' %}selected{% endif %}>Cédula de identidad</option>
+                <option value="pasaporte" {% if verificacion.documento_identidad_tipo == 'pasaporte' %}selected{% endif %}>Pasaporte</option>
+            </select>
+        </div>
 
-            <div class="upload-zone" id="upload-zone">
-                <label for="documento_identidad" id="upload-label">
-                    <i class="fas fa-cloud-upload-alt" style="font-size: 36px; color: #9ca3af;"></i>
-                    <span style="font-weight: 600; color: #111827;">Haz click para seleccionar tu documento</span>
-                    <span style="font-size: 13px; color: #6b7280;">Formatos permitidos: PDF, JPG, PNG, JPEG (máx. 10MB)</span>
-                </label>
-                <input type="file" id="documento_identidad" name="documento_identidad" accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf" required>
-            </div>
-            
-            <div id="file-preview" style="display: none; margin-top: 16px; padding: 16px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px;">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <i class="fas fa-file-alt" style="font-size: 24px; color: #0369a1;"></i>
-                    <div style="flex: 1;">
-                        <div id="file-name" style="font-weight: 600; color: #111827; font-size: 14px;"></div>
-                        <div id="file-size" style="font-size: 13px; color: #6b7280;"></div>
-                    </div>
-                    <button type="button" onclick="clearFile()" style="padding: 6px 12px; background: white; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; color: #6b7280; font-size: 13px;">
-                        <i class="fas fa-times"></i> Cambiar
-                    </button>
+        <div class="upload-zone" id="upload-zone">
+            <label for="documento_identidad" id="upload-label">
+                <span class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-dark grid place-items-center">{% ic 'file-text' 'w-6 h-6' %}</span>
+                <span class="text-[14px] font-bold">Haz clic para seleccionar tu documento</span>
+                <span class="text-[12.5px] text-ink-mute font-semibold">Formatos permitidos: PDF, JPG, PNG, JPEG (máx. 10&nbsp;MB)</span>
+            </label>
+            <input type="file" id="documento_identidad" name="documento_identidad" accept=".pdf,.jpg,.jpeg,.png,image/jpeg,image/png,application/pdf" required>
+        </div>
+
+        <div id="file-preview" style="display: none;" class="mt-4 p-4 rounded-2xl bg-teal-50/60 border border-teal/25">
+            <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-white text-teal-dark grid place-items-center shrink-0">{% ic 'file-text' %}</span>
+                <div class="flex-1 min-w-0">
+                    <div id="file-name" class="font-bold text-[14px] truncate"></div>
+                    <div id="file-size" class="text-[12.5px] text-ink-mute font-semibold"></div>
                 </div>
+                <button type="button" onclick="clearFile()" class="btn-s !min-h-[44px] !px-3.5 !text-[12.5px]">{% ic 'x' %} Cambiar</button>
             </div>
+        </div>
 
-            {% if verificacion.documento_identidad_archivo %}
-            <div class="document-meta">
-                <div>
-                    <strong>Documento cargado:</strong>
-                    <a href="{{ verificacion.documento_identidad_archivo.url }}" target="_blank" class="btn-link">Ver archivo</a>
-                </div>
-                <div>
-                    {% if verificacion.documento_identidad_fecha %}
-                        Subido el {{ verificacion.documento_identidad_fecha|date:"d/m/Y H:i" }}
-                    {% endif %}
-                </div>
+        {% if verificacion.documento_identidad_archivo %}
+        <div class="mt-4 p-4 rounded-2xl bg-fondo border border-black/[.06] flex items-center justify-between gap-3 flex-wrap text-[13px] font-semibold">
+            <div class="flex items-center gap-2">
+                {% ic 'circle-check' 'text-teal-dark' %}
+                <span>Documento cargado:</span>
+                <a href="{{ verificacion.documento_identidad_archivo.url }}" target="_blank" class="inline-flex items-center gap-1 font-bold text-teal-dark hover:underline">Ver archivo {% ic 'external-link' %}</a>
             </div>
-            {% endif %}
-
-            <div class="actions" style="margin-top: 16px;">
-                <button type="submit" name="subir_documento" class="btn-primary" style="flex: 1;">
-                    {% if verificacion.documento_identidad_archivo %}
-                        Actualizar documento
-                    {% else %}
-                        Subir documento
-                    {% endif %}
-                </button>
+            <div class="text-ink-mute">
+                {% if verificacion.documento_identidad_fecha %}
+                    Subido el {{ verificacion.documento_identidad_fecha|date:"d/m/Y H:i" }}
+                {% endif %}
             </div>
-        </form>
-    </div>
-
-    <div class="card submit-card">
-        <h2>Enviar solicitud</h2>
-        {% if verificacion.solicitud_enviada %}
-            <p style="margin-bottom: 16px; color: var(--neutral-700);">Tu perfil está pendiente de aprobación. Te avisaremos apenas un administrador valide tu identidad.</p>
-        {% else %}
-            <p style="margin-bottom: 16px; color: var(--neutral-700);">Revisa que tu documento sea legible y envía la solicitud. El equipo ABCPet tarda menos de 24h en aprobarla.</p>
-            <form method="post">
-                {% csrf_token %}
-                <button type="submit" name="enviar_revision" class="btn-primary" style="width: 100%;" {% if not puede_enviar_revision %}disabled{% endif %}>
-                    {% if not puede_enviar_revision %}
-                        Sube tu documento para continuar
-                    {% else %}
-                        Enviar solicitud para aprobación
-                    {% endif %}
-                </button>
-            </form>
+        </div>
         {% endif %}
-    </div>
 
-    <div class="actions">
-        <a href="{% url 'host_registration:centro_progreso' %}" class="btn-link">
-            <i class="fas fa-arrow-left"></i> Volver al progreso
-        </a>
-    </div>
+        <div class="mt-4">
+            <button type="submit" name="subir_documento" class="btn-p w-full">
+                {% if verificacion.documento_identidad_archivo %}
+                    Actualizar documento
+                {% else %}
+                    Subir documento
+                {% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="tarjeta p-5 sm:p-7" style="border-color:rgba(0,166,153,.35);background:linear-gradient(180deg,#fff 40%,#F2FBFA)">
+    <div class="micro mb-2">{% ic 'send' 'text-teal-dark' %} Enviar solicitud</div>
+    {% if verificacion.solicitud_enviada %}
+        <p class="text-[13.5px] text-ink-soft font-medium">Tu perfil está pendiente de aprobación. Te avisaremos apenas un administrador valide tu identidad.</p>
+    {% else %}
+        <p class="text-[13.5px] text-ink-soft font-medium mb-4">Revisa que tu documento sea legible y envía la solicitud. El equipo ABCPet tarda menos de 24 horas en aprobarla.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" name="enviar_revision" class="btn-p w-full" {% if not puede_enviar_revision %}disabled{% endif %}>
+                {% if not puede_enviar_revision %}
+                    Sube tu documento para continuar
+                {% else %}
+                    Enviar solicitud para aprobación
+                {% endif %}
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+<div class="accion-fija">
+    <a href="{% url 'host_registration:centro_progreso' %}" class="btn-s">{% ic 'arrow-left' %} Volver al progreso</a>
 </div>
 
 <script>
@@ -190,52 +138,52 @@ document.addEventListener('DOMContentLoaded', function() {
     const uploadZone = document.getElementById('upload-zone');
     const filePreview = document.getElementById('file-preview');
     const uploadLabel = document.getElementById('upload-label');
-    
+
     // Prevenir comportamiento por defecto en drag & drop
     ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
         uploadZone.addEventListener(eventName, preventDefaults, false);
         document.body.addEventListener(eventName, preventDefaults, false);
     });
-    
+
     function preventDefaults(e) {
         e.preventDefault();
         e.stopPropagation();
     }
-    
-    // Highlight en drag over
+
+    // Resaltar al arrastrar encima
     ['dragenter', 'dragover'].forEach(eventName => {
         uploadZone.addEventListener(eventName, () => {
-            uploadZone.style.borderColor = '#111827';
+            uploadZone.style.borderColor = '#00A699';
+            uploadZone.style.background = '#F2FBFA';
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        uploadZone.addEventListener(eventName, () => {
+            uploadZone.style.borderColor = '#D7D3DE';
             uploadZone.style.background = '#fff';
         });
     });
-    
-    ['dragleave', 'drop'].forEach(eventName => {
-        uploadZone.addEventListener(eventName, () => {
-            uploadZone.style.borderColor = '#d1d5db';
-            uploadZone.style.background = '#f9fafb';
-        });
-    });
-    
+
     // Handle drop
     uploadZone.addEventListener('drop', function(e) {
         const dt = e.dataTransfer;
         const files = dt.files;
-        
+
         if (files.length > 0) {
             fileInput.files = files;
             handleFileSelect();
         }
     });
-    
+
     // Handle file select
     fileInput.addEventListener('change', handleFileSelect);
-    
+
     function handleFileSelect() {
         const file = fileInput.files[0];
-        
+
         if (!file) return;
-        
+
         // Validar tipo de archivo
         const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
         if (!validTypes.includes(file.type)) {
@@ -243,7 +191,7 @@ document.addEventListener('DOMContentLoaded', function() {
             fileInput.value = '';
             return;
         }
-        
+
         // Validar tamaño (10MB máximo)
         const maxSize = 10 * 1024 * 1024; // 10MB en bytes
         if (file.size > maxSize) {
@@ -251,25 +199,25 @@ document.addEventListener('DOMContentLoaded', function() {
             fileInput.value = '';
             return;
         }
-        
+
         // Mostrar preview
         const fileName = file.name;
         const fileSize = formatFileSize(file.size);
-        
+
         document.getElementById('file-name').textContent = fileName;
         document.getElementById('file-size').textContent = fileSize;
-        
+
         uploadZone.style.display = 'none';
         filePreview.style.display = 'block';
     }
-    
+
     // Función para limpiar archivo seleccionado
     window.clearFile = function() {
         fileInput.value = '';
         filePreview.style.display = 'none';
         uploadZone.style.display = 'block';
     };
-    
+
     // Formatear tamaño de archivo
     function formatFileSize(bytes) {
         if (bytes === 0) return '0 Bytes';
@@ -280,5 +228,4 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
-
 {% endblock %}

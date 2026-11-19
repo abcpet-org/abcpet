@@ -1,142 +1,52 @@
 {% extends "host_registration/base.html" %}
+{% load iconos adm_extras %}
 
-{% block title %}Pago Fee - ABCPet{% endblock %}
+{% block title %}Pago de verificación · ABCPet{% endblock %}
 
-{% block content %}
-<style>
-    .payment-container {
-        max-width: 600px;
-        margin: 2rem auto;
-    }
-    
-    .page-title {
-        font-size: 2rem;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-        color: #2c3e50;
-    }
-    
-    .page-subtitle {
-        font-size: 1rem;
-        color: #6c757d;
-        margin-bottom: 2rem;
-    }
-    
-    .payment-card {
-        background: white;
-        padding: 2rem;
-        border-radius: 12px;
-        border: 2px solid #e9ecef;
-    }
-    
-    .amount-display {
-        text-align: center;
-        padding: 2rem;
-        background: #f0f8ff;
-        border-radius: 8px;
-        margin-bottom: 2rem;
-    }
-    
-    .amount {
-        font-size: 3rem;
-        font-weight: 600;
-        color: #007bff;
-        margin-bottom: 0.5rem;
-    }
-    
-    .amount-desc {
-        color: #6c757d;
-    }
-    
-    .payment-info {
-        margin-bottom: 2rem;
-    }
-    
-    .info-item {
-        display: flex;
-        align-items: start;
-        margin-bottom: 1rem;
-        padding: 1rem;
-        background: #f8f9fa;
-        border-radius: 8px;
-    }
-    
-    .info-icon {
-        font-size: 1.5rem;
-        margin-right: 1rem;
-    }
-    
-    .info-text {
-        flex: 1;
-        font-size: 0.9rem;
-        line-height: 1.6;
-    }
-    
-    .actions {
-        display: flex;
-        gap: 1rem;
-    }
-</style>
+{% block page_title %}Pago de verificación{% endblock %}
+{% block header_title %}Pago del fee de verificación{% endblock %}
+{% block header_subtitle %}Pago único para activar tu perfil de SuperAmigo.{% endblock %}
 
-<div class="payment-container">
-    <h1 class="page-title">Pago del Fee de Verificación</h1>
-    <p class="page-subtitle">Pago único para activar tu perfil de SuperAmigo</p>
-    
-    <div class="payment-card">
-        <div class="amount-display">
-            <div class="amount">${{ verificacion.fee_monto|floatformat:0 }}</div>
-            <div class="amount-desc">CLP (Pago único)</div>
+{% block registration_content %}
+<div class="tarjeta p-5 sm:p-7 max-w-[560px] mx-auto">
+    <div class="rounded-2xl bg-fondo text-center px-6 py-8 mb-6">
+        <div class="micro mb-2">Pago único</div>
+        <div class="text-[40px] font-extrabold tracking-tight leading-none text-teal-dark">{{ verificacion.fee_monto|clp }}</div>
+        <div class="text-[13px] text-ink-mute font-semibold mt-2">CLP · se paga una sola vez</div>
+    </div>
+
+    <div class="micro mb-3">¿Qué incluye?</div>
+    <div class="space-y-2.5 mb-6">
+        <div class="flex items-start gap-3 rounded-2xl bg-fondo px-4 py-3.5">
+            <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-dark grid place-items-center shrink-0">{% ic 'shield-check' %}</span>
+            <div class="text-[13.5px] leading-snug"><strong class="font-extrabold">Verificación de antecedentes</strong><br><span class="text-ink-mute font-medium">Certificado del Registro Civil</span></div>
         </div>
-        
-        <div class="payment-info">
-            <h3 style="font-weight: 600; margin-bottom: 1rem;">¿Qué incluye?</h3>
-            
-            <div class="info-item">
-                <div class="info-icon">✓</div>
-                <div class="info-text">
-                    <strong>Verificación de antecedentes</strong><br>
-                    Certificado del Registro Civil
-                </div>
-            </div>
-            
-            <div class="info-item">
-                <div class="info-icon">✓</div>
-                <div class="info-text">
-                    <strong>Revisión de perfil</strong><br>
-                    Validación de tu información y documentos
-                </div>
-            </div>
-            
-            <div class="info-item">
-                <div class="info-icon">✓</div>
-                <div class="info-text">
-                    <strong>Activación de perfil</strong><br>
-                    Acceso completo a la plataforma para recibir reservas
-                </div>
-            </div>
+        <div class="flex items-start gap-3 rounded-2xl bg-fondo px-4 py-3.5">
+            <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-dark grid place-items-center shrink-0">{% ic 'scan-search' %}</span>
+            <div class="text-[13.5px] leading-snug"><strong class="font-extrabold">Revisión de perfil</strong><br><span class="text-ink-mute font-medium">Validación de tu información y documentos</span></div>
         </div>
-        
-        <form method="post">
-            {% csrf_token %}
-            
-            <div style="margin-bottom: 1.5rem;">
-                <label style="display: block; font-weight: 500; margin-bottom: 0.5rem;">
-                    ID de Transacción (simulado para desarrollo)
-                </label>
-                <input type="text" name="transaccion_id" class="form-control" placeholder="Generado automáticamente" value="TEST-{{ progreso.user.id }}-{{ progreso.fecha_actualizacion|date:'YmdHis' }}">
-            </div>
-            
-            <div class="actions">
-                <a href="{% url 'host_registration:verificacion' %}" class="btn btn-secondary">Cancelar</a>
-                <button type="submit" class="btn btn-primary" style="flex: 1;">
-                    Confirmar Pago
-                </button>
-            </div>
-        </form>
-        
-        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e9ecef; font-size: 0.875rem; color: #6c757d; text-align: center;">
-            🔒 Pago seguro procesado por Transbank
+        <div class="flex items-start gap-3 rounded-2xl bg-fondo px-4 py-3.5">
+            <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-dark grid place-items-center shrink-0">{% ic 'zap' %}</span>
+            <div class="text-[13.5px] leading-snug"><strong class="font-extrabold">Activación de perfil</strong><br><span class="text-ink-mute font-medium">Acceso completo a la plataforma para recibir reservas</span></div>
         </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-5">
+            <label class="etiqueta">ID de transacción (simulado para desarrollo)</label>
+            <input type="text" name="transaccion_id" class="campo" placeholder="Generado automáticamente" value="TEST-{{ progreso.user.id }}-{{ progreso.fecha_actualizacion|date:'YmdHis' }}">
+        </div>
+
+        <div class="accion-fija !mt-0">
+            <a href="{% url 'host_registration:verificacion' %}" class="btn-s">Cancelar</a>
+            <button type="submit" class="btn-p flex-1">Confirmar pago</button>
+        </div>
+    </form>
+
+    <div class="mt-6 pt-5 border-t border-black/[.06] text-center text-[12.5px] text-ink-mute font-semibold flex items-center justify-center gap-1.5">
+        {% ic 'lock' %} Pago seguro procesado por Transbank
     </div>
 </div>
 {% endblock %}

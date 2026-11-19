@@ -120,7 +120,8 @@ urlpatterns = [
     path('api/search-hosts/', views.search_hosts, name='search-hosts'),
     
     # Gestión de anfitriones/proveedores
-    path('register_host/', register_host_view, name='register_host'),
+    # El formulario legacy quedó fuera: todo el registro de cuidadores pasa por el flujo nuevo.
+    path('register_host/', lambda r: redirect('host_registration:centro_progreso'), name='register_host'),
     path('register_host/success/', views.register_host_success, name='register_host_success'),
     path('host-account/', host_account_dashboard, name='host_account_dashboard'),
     path('host-account/toggle-disponibilidad/', views.toggle_disponibilidad_reservas, name='toggle_disponibilidad_reservas'),

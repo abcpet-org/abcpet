@@ -1,111 +1,200 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+{% load static iconos %}<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% block page_title %}Conviértete en cuidador{% endblock %} · ABCPet{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}{% block page_title %}Conviértete en SuperAmigo{% endblock %} · ABCPet{% endblock %}</title>
+    <meta name="robots" content="noindex,nofollow">
     <link rel="icon" href="{% static 'abcpet_app/images/iso-logo.png' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF385C',dark:'#E11D48',50:'#FFF1F3',100:'#FFE0E6'},ink:{DEFAULT:'#181423',soft:'#4B4658',mute:'#8A8598'},teal:{DEFAULT:'#00A699',dark:'#0D9488',50:'#E9F7F5',100:'#CCEFEB'},amber:'#FFB400',violet:'#7C3AED',fondo:'#F7F6F9',noche:'#14101E'},fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']}}}}</script>
+    <script src="{% static 'abcpet_app/js/iconos.js' %}"></script>
     <style>
-        :root{
-            --primary:#0d9488;--primary-dark:#0b7d72;--primary-light:#12b3a6;
-            --neutral-50:#f7f8fb;--neutral-100:#f0f1f5;--neutral-200:#e6e8ee;--neutral-300:#d7dae2;
-            --neutral-400:#b0b6c2;--neutral-500:#8A8598;--neutral-600:#4B4658;--neutral-700:#39354a;
-            --neutral-800:#24202f;--neutral-900:#181423;--header-height:64px;
+        *{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+        .font-serif{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400}
+        body{color:#181423;-webkit-font-smoothing:antialiased;background:#F7F6F9;overflow-x:clip}
+        [hidden]{display:none!important}
+        ::selection{background:#00A699;color:#fff}
+        :focus-visible{outline:3px solid rgba(0,166,153,.45);outline-offset:2px;border-radius:10px}
+        .ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none;stroke-width:1.9}
+        .tarjeta{background:#fff;border:1px solid rgba(24,20,35,.06);border-radius:22px}
+        .micro{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:#8A8598}
+        /* botones */
+        .btn-p{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 24px;border-radius:999px;background:linear-gradient(135deg,#12B3A6,#0D9488);color:#fff;font-weight:800;font-size:14px;border:0;cursor:pointer;transition:.15s;text-decoration:none}
+        .btn-p:hover{filter:brightness(1.06);box-shadow:0 14px 30px -14px rgba(13,148,136,.55)}
+        .btn-p:disabled,.btn-p[aria-disabled="true"]{background:#E6E3EA;color:#8A8598;cursor:not-allowed;filter:none;box-shadow:none}
+        .btn-s{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:999px;background:#fff;border:1px solid rgba(24,20,35,.12);color:#181423;font-weight:700;font-size:13.5px;cursor:pointer;transition:.15s;text-decoration:none}
+        .btn-s:hover{border-color:#181423}
+        .btn-rojo{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 16px;border-radius:999px;background:#fff;border:1px solid rgba(225,29,72,.3);color:#E11D48;font-weight:700;font-size:13px;cursor:pointer;transition:.15s;text-decoration:none}
+        .btn-rojo:hover{background:#FFF1F3;border-color:#E11D48}
+        /* formularios */
+        .campo{display:block;width:100%;min-height:46px;border:1.5px solid #E6E3EA;border-radius:14px;padding:10px 14px;font-size:14.5px;font-weight:500;background:#fff;color:#181423;transition:border-color .15s,box-shadow .15s}
+        .campo:focus{outline:none;border-color:#00A699;box-shadow:0 0 0 4px rgba(0,166,153,.12)}
+        .campo[readonly]{background:#F7F6F9;color:#4B4658}
+        .campo::placeholder{color:#B4B0BE;font-weight:500}
+        textarea.campo{min-height:110px;resize:vertical;line-height:1.55}
+        .etiqueta{display:block;font-size:13px;font-weight:700;color:#39354A;margin-bottom:7px}
+        .etiqueta.req::after{content:" *";color:#E11D48}
+        .check-card{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border:1.5px solid #E6E3EA;border-radius:14px;font-size:14px;font-weight:600;color:#39354A;cursor:pointer;transition:.15s;background:#fff;user-select:none}
+        .check-card:hover{border-color:#8FD8D1}
+        .check-card:has(input:checked){border-color:#00A699;background:#E9F7F5;color:#0B5F58}
+        .check-card input[type=checkbox]{width:19px;height:19px;accent-color:#0D9488;flex:none;cursor:pointer}
+        /* chips */
+        .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+        .chip.amber{background:rgba(255,180,0,.15);color:#946200}.chip.brand{background:#FFF1F3;color:#E11D48}
+        .chip.sky{background:#E8F3FE;color:#0369A1}.chip.teal{background:rgba(0,166,153,.12);color:#00786E}
+        .chip.ink{background:rgba(24,20,35,.07);color:#181423}.chip.mute{background:rgba(24,20,35,.05);color:#8A8598}
+        .chip.violet{background:rgba(124,58,237,.1);color:#7C3AED}
+        /* alertas (mensajes Django) */
+        .alerta{display:flex;align-items:flex-start;gap:10px;padding:13px 16px;border-radius:16px;font-size:13.5px;font-weight:600;margin-bottom:12px}
+        .alerta .ic{width:18px;height:18px;margin-top:1px}
+        .alerta.exito,.alerta.success{background:#E9F7F5;color:#0B5F58}
+        .alerta.error,.alerta.danger{background:#FFF1F3;color:#B3123E}
+        .alerta.aviso,.alerta.warning{background:rgba(255,180,0,.14);color:#8A5B00}
+        .alerta.info{background:#E8F3FE;color:#0369A1}
+        .alerta button{margin-left:auto;background:none;border:0;cursor:pointer;color:inherit;opacity:.55;padding:2px;display:grid;place-items:center}
+        .alerta button:hover{opacity:1}
+        /* estados vacíos */
+        .vacio{display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 20px}
+        .vacio .v-ico{width:52px;height:52px;border-radius:16px;background:#E9F7F5;color:#0D9488;display:grid;place-items:center;margin-bottom:12px}
+        .vacio .v-ico .ic{width:24px;height:24px}
+        /* barra de pasos */
+        .pasos{padding:16px 14px 13px;margin-bottom:22px}
+        .pasos ol{display:flex;list-style:none;margin:0;padding:0}
+        .pasos li{flex:1;position:relative;min-width:0}
+        .pasos li:not(:first-child)::before{content:"";position:absolute;top:13px;left:calc(-50% + 17px);right:calc(50% + 17px);height:2px;border-radius:2px;background:#E6E3EA}
+        .pasos li.ok + li::before{background:#5EC9BF}
+        .pasos a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;position:relative;z-index:1;min-height:44px;padding:0 2px;border-radius:12px}
+        .p-dot{width:27px;height:27px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:800;background:#fff;border:2px solid #E6E3EA;color:#8A8598;transition:.15s}
+        .p-dot .ic{width:14px;height:14px;stroke-width:3}
+        .pasos li.ok .p-dot{background:#0D9488;border-color:#0D9488;color:#fff}
+        .pasos li.act .p-dot{border-color:#0D9488;color:#0A7C71;box-shadow:0 0 0 4px rgba(0,166,153,.14)}
+        .p-lab{font-size:10.5px;font-weight:800;letter-spacing:.02em;color:#9B96A8;text-align:center;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+        .pasos li.ok .p-lab{color:#0A7C71}
+        .pasos li.act .p-lab{color:#181423}
+        .p-barra{height:7px;border-radius:999px;background:#ECEAF0;overflow:hidden;margin-top:7px}
+        .p-barra i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#12B3A6,#0D9488);transition:width .4s ease}
+        .p-mini{display:none}
+        @media (max-width:639px){
+            .pasos ol{display:none}
+            .p-mini{display:block}
         }
-        *{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
-        html,body{overflow-x:hidden}
-        body{background:#f5f6f9;color:var(--neutral-900)}
-        a{text-decoration:none}
-        /* topbar */
-        .hr-top{height:var(--header-height);background:#fff;border-bottom:1px solid var(--neutral-200);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:40}
-        .hr-top .brand{display:flex;align-items:center;gap:10px}
-        .hr-top .brand img{height:28px}
-        .hr-top .badge{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#fff;background:var(--primary);padding:3px 9px;border-radius:99px}
-        .hr-back{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--neutral-600);border:1px solid var(--neutral-200);padding:8px 14px;border-radius:99px}
-        .hr-back:hover{border-color:var(--primary);color:var(--primary)}
-        /* layout */
-        .host-registration-container{max-width:900px;margin:0 auto;padding:28px 20px 60px}
-        .host-reg-header{background:#fff;border:1px solid var(--neutral-200);border-radius:20px;padding:28px 32px;margin-bottom:24px}
-        .host-reg-title{font-size:26px;font-weight:800;color:var(--neutral-900);margin-bottom:6px}
-        .host-reg-subtitle{font-size:15px;color:var(--neutral-600)}
-        .progress-section{margin-top:22px;padding-top:22px;border-top:1px solid var(--neutral-200)}
-        .progress-label{font-size:13px;font-weight:700;color:var(--neutral-700);margin-bottom:8px;display:flex;justify-content:space-between}
-        .progress-bar-container{height:8px;background:var(--neutral-200);border-radius:99px;overflow:hidden}
-        .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--primary-light),var(--primary));border-radius:99px;transition:width .5s ease}
-        .host-reg-card{background:#fff;border:1px solid var(--neutral-200);border-radius:20px;padding:28px 32px;margin-bottom:22px}
-        /* section titles */
-        .section-title{font-size:20px;font-weight:800;color:var(--neutral-900);margin-bottom:6px}
-        .section-subtitle{font-size:14px;color:var(--neutral-600);margin-bottom:22px}
-        /* alerts */
-        .alert{padding:13px 16px;border-radius:12px;margin-bottom:18px;display:flex;align-items:center;gap:11px;font-size:14px;font-weight:500}
-        .alert-success{background:#dcfce7;color:#166534}
-        .alert-error,.alert-danger{background:#fee2e2;color:#991b1b}
-        .alert-warning{background:#fef9c3;color:#854d0e}
-        .alert-info{background:#e0f2fe;color:#075985}
-        /* buttons */
-        .btn{padding:12px 22px;border-radius:12px;border:none;font-weight:700;font-size:14.5px;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:9px;text-decoration:none}
-        .btn-primary{background:linear-gradient(135deg,var(--primary-light),var(--primary));color:#fff}
-        .btn-primary:hover{filter:brightness(1.05);box-shadow:0 14px 30px -12px rgba(13,148,136,.55)}
-        .btn-secondary{background:var(--neutral-900);color:#fff}.btn-secondary:hover{filter:brightness(1.15)}
-        .btn-outline{background:#fff;border:1.5px solid var(--neutral-200);color:var(--neutral-700)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
-        .btn-lg{padding:14px 28px;font-size:15px}
-        /* forms (genérico para los pasos) */
-        .host-registration-container input[type=text],.host-registration-container input[type=email],
-        .host-registration-container input[type=number],.host-registration-container input[type=tel],
-        .host-registration-container input[type=password],.host-registration-container input[type=date],
-        .host-registration-container input[type=time],.host-registration-container input[type=url],
-        .host-registration-container select,.host-registration-container textarea{
-            width:100%;padding:12px 14px;border:1.5px solid var(--neutral-200);border-radius:12px;font-size:14.5px;background:#fff;color:var(--neutral-900);transition:.15s}
-        .host-registration-container input:focus,.host-registration-container select:focus,.host-registration-container textarea:focus{
-            outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
-        .host-registration-container textarea{min-height:110px;resize:vertical}
-        .host-registration-container label{font-size:13.5px;font-weight:700;color:var(--neutral-800)}
-        ::selection{background:var(--primary);color:#fff}
-        @media(max-width:768px){.host-registration-container{padding:20px 14px 40px}.host-reg-header,.host-reg-card{padding:22px}.host-reg-title{font-size:22px}.hr-back span{display:none}}
-        {% block registration_css %}{% endblock %}
-        {% block extra_css %}{% endblock %}
+        /* acciones al pie (sticky en móvil) */
+        .accion-fija{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px}
+        @media (max-width:767px){
+            .accion-fija{position:sticky;bottom:0;z-index:30;margin-left:-16px;margin-right:-16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,#F7F6F9 78%,rgba(247,246,249,0))}
+            .accion-fija .btn-p{flex:1 1 auto}
+        }
+        @keyframes aparecer{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+        .anim-aparecer{animation:aparecer .25s cubic-bezier(.2,.8,.2,1)}
     </style>
+    {% block registration_css %}{% endblock %}
+    {% block extra_css %}{% endblock %}
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
-    <header class="hr-top">
-        <a href="/" class="brand"><img src="{% static 'abcpet_app/images/logo.png' %}" alt="ABCPet"><span class="badge">Cuidador</span></a>
-        <a href="{% url 'dashboard' %}" class="hr-back"><i class="fas fa-arrow-left"></i><span>Volver al inicio</span></a>
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-black/[.05]">
+        <div class="h-16 max-w-[1040px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
+            <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5 min-w-0" aria-label="ABCPet, volver al inicio">
+                <img src="{% static 'abcpet_app/images/iso-logo.png' %}" alt="" class="h-8 w-8 object-contain">
+                <span class="font-extrabold text-[16px] tracking-tight">ABCPet</span>
+                <span class="chip teal">Cuidador</span>
+            </a>
+            <a href="{% url 'dashboard' %}" class="btn-s !min-h-[44px]">{% ic 'arrow-left' %}<span class="hidden sm:inline">Volver al inicio</span><span class="sm:hidden">Volver</span></a>
+        </div>
     </header>
 
     {% block content %}
-    <div class="host-registration-container">
+    <main class="max-w-[780px] mx-auto px-4 sm:px-6 pt-7 pb-14">
         {% block header_section %}
-        <div class="host-reg-header">
-            <h1 class="host-reg-title">{% block header_title %}Conviértete en cuidador{% endblock %}</h1>
-            <p class="host-reg-subtitle">{% block header_subtitle %}Ofrece tus servicios y gana dinero cuidando mascotas.{% endblock %}</p>
-            {% if progreso %}
-            <div class="progress-section">
-                <div class="progress-label"><span>Progreso de tu registro</span><span>{{ progreso.porcentaje_completado }}%</span></div>
-                <div class="progress-bar-container"><div class="progress-bar-fill" style="width: {{ progreso.porcentaje_completado }}%;"></div></div>
-            </div>
-            {% endif %}
+        <div class="mb-5">
+            <div class="micro">Registro de cuidador</div>
+            <h1 class="text-[25px] sm:text-[28px] font-extrabold tracking-tight leading-tight mt-1">{% block header_title %}Conviértete en SuperAmigo{% endblock %}</h1>
+            <p class="text-[14.5px] text-ink-soft font-medium mt-1.5 max-w-[560px]">{% block header_subtitle %}Completa tu registro y empieza a recibir reservas.{% endblock %}</p>
         </div>
+
+        {% if progreso %}{% with un=request.resolver_match.url_name %}
+        <nav class="pasos tarjeta" aria-label="Pasos del registro">
+            <ol>
+                <li class="{% if progreso.servicios_completado %}ok{% endif %} {% if un == 'seleccion_servicios' %}act{% endif %}">
+                    <a href="{% url 'host_registration:seleccion_servicios' %}" {% if un == 'seleccion_servicios' %}aria-current="step"{% endif %}>
+                        <span class="p-dot">{% if progreso.servicios_completado %}{% ic 'check' %}{% else %}1{% endif %}</span><span class="p-lab">Servicios</span>
+                    </a>
+                </li>
+                <li class="{% if progreso.configuracion_completado %}ok{% endif %} {% if 'config' in un %}act{% endif %}">
+                    <a href="{% url 'host_registration:configuracion_servicios' %}" {% if 'config' in un %}aria-current="step"{% endif %}>
+                        <span class="p-dot">{% if progreso.configuracion_completado %}{% ic 'check' %}{% else %}2{% endif %}</span><span class="p-lab">Configuración</span>
+                    </a>
+                </li>
+                <li class="{% if progreso.perfil_basico_completado %}ok{% endif %} {% if un == 'perfil_basico' %}act{% endif %}">
+                    <a href="{% url 'host_registration:perfil_basico' %}" {% if un == 'perfil_basico' %}aria-current="step"{% endif %}>
+                        <span class="p-dot">{% if progreso.perfil_basico_completado %}{% ic 'check' %}{% else %}3{% endif %}</span><span class="p-lab">Perfil</span>
+                    </a>
+                </li>
+                <li class="{% if progreso.fotos_completado %}ok{% endif %} {% if un == 'galeria_fotos' %}act{% endif %}">
+                    <a href="{% url 'host_registration:galeria_fotos' %}" {% if un == 'galeria_fotos' %}aria-current="step"{% endif %}>
+                        <span class="p-dot">{% if progreso.fotos_completado %}{% ic 'check' %}{% else %}4{% endif %}</span><span class="p-lab">Fotos</span>
+                    </a>
+                </li>
+                <li class="{% if progreso.mascotas_completado %}ok{% endif %} {% if un == 'mis_mascotas' %}act{% endif %}">
+                    <a href="{% url 'host_registration:mis_mascotas' %}" {% if un == 'mis_mascotas' %}aria-current="step"{% endif %}>
+                        <span class="p-dot">{% if progreso.mascotas_completado %}{% ic 'check' %}{% else %}5{% endif %}</span><span class="p-lab">Mascotas</span>
+                    </a>
+                </li>
+                <li class="{% if progreso.testimonios_completado %}ok{% endif %} {% if un == 'testimonios' %}act{% endif %}">
+                    <a href="{% url 'host_registration:testimonios' %}" {% if un == 'testimonios' %}aria-current="step"{% endif %}>
+                        <span class="p-dot">{% if progreso.testimonios_completado %}{% ic 'check' %}{% else %}6{% endif %}</span><span class="p-lab">Testimonios</span>
+                    </a>
+                </li>
+                <li class="{% if progreso.verificacion_completado %}ok{% endif %} {% if un == 'verificacion' or un == 'pago_fee' or un == 'confirmacion' %}act{% endif %}">
+                    <a href="{% url 'host_registration:verificacion' %}" {% if un == 'verificacion' or un == 'pago_fee' or un == 'confirmacion' %}aria-current="step"{% endif %}>
+                        <span class="p-dot">{% if progreso.verificacion_completado %}{% ic 'check' %}{% else %}7{% endif %}</span><span class="p-lab">Verificación</span>
+                    </a>
+                </li>
+            </ol>
+            <div class="p-mini">
+                <div class="flex items-baseline justify-between gap-3">
+                    <span class="text-[12.5px] font-extrabold">
+                        {% if un == 'seleccion_servicios' %}Paso 1 de 7 · Servicios
+                        {% elif 'config' in un %}Paso 2 de 7 · Configuración
+                        {% elif un == 'perfil_basico' %}Paso 3 de 7 · Perfil
+                        {% elif un == 'galeria_fotos' %}Paso 4 de 7 · Fotos
+                        {% elif un == 'mis_mascotas' %}Paso 5 de 7 · Mascotas
+                        {% elif un == 'testimonios' %}Paso 6 de 7 · Testimonios
+                        {% elif un == 'verificacion' or un == 'pago_fee' or un == 'confirmacion' %}Paso 7 de 7 · Verificación
+                        {% else %}Tu avance{% endif %}
+                    </span>
+                    <span class="text-[11.5px] font-extrabold text-ink-mute">{{ progreso.porcentaje_completado }}%</span>
+                </div>
+                <div class="p-barra"><i style="width:{{ progreso.porcentaje_completado }}%"></i></div>
+            </div>
+        </nav>
+        {% endwith %}{% endif %}
         {% endblock %}
 
         {% if messages %}
+        <div class="anim-aparecer">
             {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">
-                <i class="fas fa-{% if message.tags == 'success' %}circle-check{% elif message.tags == 'error' or message.tags == 'danger' %}circle-exclamation{% elif message.tags == 'warning' %}triangle-exclamation{% else %}circle-info{% endif %}"></i>
+            <div class="alerta {{ message.tags|default:'info' }}" role="status">
+                {% if message.tags == 'success' %}{% ic 'circle-check' %}{% elif message.tags == 'error' or message.tags == 'danger' %}{% ic 'circle-alert' %}{% elif message.tags == 'warning' %}{% ic 'triangle-alert' %}{% else %}{% ic 'info' %}{% endif %}
                 <span>{{ message }}</span>
+                <button type="button" onclick="this.closest('.alerta').remove()" aria-label="Cerrar aviso">{% ic 'x' %}</button>
             </div>
             {% endfor %}
+        </div>
         {% endif %}
 
         {% block registration_content %}{% endblock %}
-    </div>
+    </main>
     {% endblock %}
 
     <script>
         document.addEventListener('DOMContentLoaded',function(){
-            document.querySelectorAll('.alert').forEach(a=>{setTimeout(()=>{a.style.transition='opacity .3s';a.style.opacity='0';setTimeout(()=>a.remove(),300);},5000);});
+            document.querySelectorAll('.alerta.exito,.alerta.success').forEach(function(a){
+                setTimeout(function(){a.style.transition='opacity .35s';a.style.opacity='0';setTimeout(function(){a.remove();},380);},6000);
+            });
         });
     </script>
     {% block extra_js %}{% endblock %}

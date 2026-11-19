@@ -1,206 +1,81 @@
 {% extends "host_registration/base.html" %}
+{% load iconos adm_extras %}
 
-{% block title %}Configurar Hospedaje - ABCPet{% endblock %}
+{% block title %}Configurar hospedaje · ABCPet{% endblock %}
 
-{% block page_title %}Configurar Hospedaje{% endblock %}
-{% block header_title %}Configuración de Hospedaje{% endblock %}
-{% block header_subtitle %}Define cómo funcionará tu servicio de hospedaje.{% endblock %}
+{% block page_title %}Configurar hospedaje{% endblock %}
+{% block header_title %}Configuración de hospedaje{% endblock %}
+{% block header_subtitle %}Define cómo funcionará el hospedaje en tu casa: tarifas, capacidad y tu espacio.{% endblock %}
+
 {% block registration_content %}
-<style>
-    .back-link {
-        display: inline-flex;
-        align-items: center;
-        color: #007bff;
-        text-decoration: none;
-        margin-bottom: 2rem;
-        font-size: 0.9rem;
-    }
-    
-    .back-link:hover {
-        text-decoration: underline;
-    }
-    
-    .form-title {
-        font-size: 2rem;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-        color: #2c3e50;
-    }
-    
-    .form-subtitle {
-        font-size: 1rem;
-        color: #6c757d;
-        margin-bottom: 2rem;
-    }
-    
-    .form-section {
-        background: white;
-        padding: 2rem;
-        border-radius: 12px;
-        margin-bottom: 1.5rem;
-    }
-    
-    .section-title {
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin-bottom: 1.5rem;
-        color: #2c3e50;
-    }
-    
-    .form-group {
-        margin-bottom: 1.5rem;
-    }
-    
-    .form-label {
-        display: block;
-        font-weight: 500;
-        margin-bottom: 0.5rem;
-        color: #2c3e50;
-    }
-    
-    .form-control {
-        width: 100%;
-        padding: 0.75rem 1rem;
-        border: 2px solid #e9ecef;
-        border-radius: 8px;
-        font-size: 1rem;
-        transition: border-color 0.2s;
-    }
-    
-    .form-control:focus {
-        outline: none;
-        border-color: #007bff;
-    }
-    
-    .checkbox-group {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 1rem;
-    }
-    
-    .checkbox-label {
-        display: flex;
-        align-items: center;
-        cursor: pointer;
-    }
-    
-    .checkbox-label input {
-        margin-right: 0.5rem;
-        width: 20px;
-        height: 20px;
-        cursor: pointer;
-    }
-    
-    .actions {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-</style>
-
-<a href="{% url 'host_registration:configuracion_servicios' %}" class="back-link">← Volver a servicios</a>
+<a href="{% url 'host_registration:configuracion_servicios' %}" class="inline-flex items-center gap-1.5 text-[13px] font-bold text-ink-soft hover:text-teal-dark transition mb-4">{% ic 'arrow-left' %} Volver a servicios</a>
 
 <form method="post">
     {% csrf_token %}
-    
-    <div class="form-section">
-        <h2 class="section-title">Tarifas</h2>
-        
-        <div class="form-group">
-            <label class="form-label">Tarifa base por noche (CLP)</label>
-            <input type="number" name="tarifa_base_noche" class="form-control" value="{{ config.tarifa_base_noche }}" min="0" step="1000" required>
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'banknote' 'text-teal-dark' %} Tarifas</div>
+
+        <div class="mb-5">
+            <label class="etiqueta req">Tarifa base por noche (CLP)</label>
+            <input type="number" name="tarifa_base_noche" class="campo" value="{{ config.tarifa_base_noche }}" min="0" step="1000" required inputmode="numeric">
+            <p class="text-[12px] text-ink-mute font-semibold mt-1.5">Referencia en tu zona: {{ 28000|clp }} por noche.</p>
         </div>
-        
-        <div class="form-group">
-            <label class="form-label">Tarifa por mascota adicional (CLP)</label>
-            <input type="number" name="tarifa_mascota_adicional" class="form-control" value="{{ config.tarifa_mascota_adicional }}" min="0" step="1000" required>
-        </div>
-    </div>
-    
-    <div class="form-section">
-        <h2 class="section-title">Capacidad</h2>
-        
-        <div class="form-group">
-            <label class="form-label">Máximo de mascotas al mismo tiempo</label>
-            <input type="number" name="max_mascotas" class="form-control" value="{{ config.max_mascotas }}" min="1" max="10" required>
+
+        <div>
+            <label class="etiqueta req">Tarifa por mascota adicional (CLP)</label>
+            <input type="number" name="tarifa_mascota_adicional" class="campo" value="{{ config.tarifa_mascota_adicional }}" min="0" step="1000" required inputmode="numeric">
+            <p class="text-[12px] text-ink-mute font-semibold mt-1.5">Referencia: {{ 5000|clp }} por mascota extra.</p>
         </div>
     </div>
-    
-    <div class="form-section">
-        <h2 class="section-title">Tamaños Aceptados</h2>
-        
-        <div class="checkbox-group">
-            <label class="checkbox-label">
-                <input type="checkbox" name="pequeno" {% if config.tamano_aceptado_pequeno %}checked{% endif %}>
-                Pequeño (0-10kg)
-            </label>
-            
-            <label class="checkbox-label">
-                <input type="checkbox" name="mediano" {% if config.tamano_aceptado_mediano %}checked{% endif %}>
-                Mediano (11-25kg)
-            </label>
-            
-            <label class="checkbox-label">
-                <input type="checkbox" name="grande" {% if config.tamano_aceptado_grande %}checked{% endif %}>
-                Grande (26-40kg)
-            </label>
-            
-            <label class="checkbox-label">
-                <input type="checkbox" name="gigante" {% if config.tamano_aceptado_gigante %}checked{% endif %}>
-                Gigante (41kg+)
-            </label>
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'paw-print' 'text-teal-dark' %} Capacidad</div>
+        <label class="etiqueta req">Máximo de mascotas al mismo tiempo</label>
+        <input type="number" name="max_mascotas" class="campo" value="{{ config.max_mascotas }}" min="1" max="10" required inputmode="numeric">
+    </div>
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'ruler' 'text-teal-dark' %} Tamaños que aceptas</div>
+        <div class="grid grid-cols-2 gap-2.5">
+            <label class="check-card"><input type="checkbox" name="pequeno" {% if config.tamano_aceptado_pequeno %}checked{% endif %}> Pequeño (0–10 kg)</label>
+            <label class="check-card"><input type="checkbox" name="mediano" {% if config.tamano_aceptado_mediano %}checked{% endif %}> Mediano (11–25 kg)</label>
+            <label class="check-card"><input type="checkbox" name="grande" {% if config.tamano_aceptado_grande %}checked{% endif %}> Grande (26–40 kg)</label>
+            <label class="check-card"><input type="checkbox" name="gigante" {% if config.tamano_aceptado_gigante %}checked{% endif %}> Gigante (41 kg o más)</label>
         </div>
     </div>
-    
-    <div class="form-section">
-        <h2 class="section-title">Mascotas Aceptadas</h2>
-        
-        <div class="checkbox-group">
-            <label class="checkbox-label">
-                <input type="checkbox" name="cachorros" {% if config.acepta_cachorros %}checked{% endif %}>
-                Acepto cachorros
-            </label>
-            
-            <label class="checkbox-label">
-                <input type="checkbox" name="gatos" {% if config.acepta_gatos %}checked{% endif %}>
-                Acepto gatos
-            </label>
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'heart' 'text-teal-dark' %} Mascotas que aceptas</div>
+        <div class="grid grid-cols-2 gap-2.5">
+            <label class="check-card"><input type="checkbox" name="cachorros" {% if config.acepta_cachorros %}checked{% endif %}> {% ic 'baby' 'text-ink-mute' %} Cachorros</label>
+            <label class="check-card"><input type="checkbox" name="gatos" {% if config.acepta_gatos %}checked{% endif %}> {% ic 'cat' 'text-ink-mute' %} Gatos</label>
         </div>
     </div>
-    
-    <div class="form-section">
-        <h2 class="section-title">Tu Espacio</h2>
-        
-        <div class="form-group">
-            <label class="form-label">Tipo de vivienda</label>
-            <input type="text" name="tipo_vivienda" class="form-control" value="{{ config.tipo_vivienda }}" placeholder="Ej: Casa, Departamento">
+
+    <div class="tarjeta p-5 sm:p-7 mb-4">
+        <div class="micro mb-4">{% ic 'house' 'text-teal-dark' %} Tu espacio</div>
+
+        <div class="mb-5">
+            <label class="etiqueta">Tipo de vivienda</label>
+            <input type="text" name="tipo_vivienda" class="campo" value="{{ config.tipo_vivienda }}" placeholder="Ej: Casa, Departamento">
         </div>
-        
-        <div class="checkbox-group">
-            <label class="checkbox-label">
-                <input type="checkbox" name="jardin_patio" {% if config.tiene_jardin_patio %}checked{% endif %}>
-                Tengo jardín o patio
-            </label>
-            
-            <label class="checkbox-label">
-                <input type="checkbox" name="jardin_cercado" {% if config.jardin_cercado %}checked{% endif %}>
-                Jardín cercado
-            </label>
+
+        <div class="grid grid-cols-2 gap-2.5">
+            <label class="check-card"><input type="checkbox" name="jardin_patio" {% if config.tiene_jardin_patio %}checked{% endif %}> Tengo jardín o patio</label>
+            <label class="check-card"><input type="checkbox" name="jardin_cercado" {% if config.jardin_cercado %}checked{% endif %}> Jardín cercado</label>
         </div>
     </div>
-    
-    <div class="form-section">
-        <h2 class="section-title">Instrucciones Especiales</h2>
-        
-        <div class="form-group">
-            <label class="form-label">Información adicional (opcional)</label>
-            <textarea name="instrucciones" class="form-control" rows="4" placeholder="Ej: Horarios de check-in, reglas de la casa, etc.">{{ config.instrucciones_especiales }}</textarea>
-        </div>
+
+    <div class="tarjeta p-5 sm:p-7">
+        <div class="micro mb-4">{% ic 'file-text' 'text-teal-dark' %} Instrucciones especiales</div>
+        <label class="etiqueta">Información adicional (opcional)</label>
+        <textarea name="instrucciones" class="campo" rows="4" placeholder="Ej: Horarios de llegada, reglas de la casa, etc.">{{ config.instrucciones_especiales }}</textarea>
     </div>
-    
-    <div class="actions">
-        <a href="{% url 'host_registration:configuracion_servicios' %}" class="btn btn-secondary">Cancelar</a>
-        <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+
+    <div class="accion-fija">
+        <a href="{% url 'host_registration:configuracion_servicios' %}" class="btn-s">Cancelar</a>
+        <button type="submit" class="btn-p">{% ic 'check' %} Guardar configuración</button>
     </div>
 </form>
 {% endblock %}

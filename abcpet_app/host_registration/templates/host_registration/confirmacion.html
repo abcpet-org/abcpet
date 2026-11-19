@@ -1,96 +1,51 @@
 {% extends "host_registration/base.html" %}
+{% load iconos %}
 
-{% block title %}Confirmación - ABCPet{% endblock %}
+{% block title %}Solicitud enviada · ABCPet{% endblock %}
 
 {% block page_title %}Solicitud enviada{% endblock %}
 {% block header_section %}{% endblock %}
-{% block registration_content %}
-<style>
-    .confirmation-container {
-        text-align: center;
-        max-width: 600px;
-        margin: 4rem auto;
-    }
-    
-    .success-icon {
-        font-size: 4rem;
-        margin-bottom: 2rem;
-    }
-    
-    .confirmation-title {
-        font-size: 2.5rem;
-        font-weight: 600;
-        margin-bottom: 1.5rem;
-        color: #28a745;
-    }
-    
-    .confirmation-text {
-        font-size: 1.125rem;
-        color: #6c757d;
-        margin-bottom: 2rem;
-        line-height: 1.8;
-    }
-    
-    .info-box {
-        background: white;
-        padding: 2rem;
-        border-radius: 12px;
-        margin-bottom: 2rem;
-        text-align: left;
-    }
-    
-    .info-title {
-        font-weight: 600;
-        margin-bottom: 1rem;
-        color: #2c3e50;
-    }
-    
-    .info-item {
-        padding: 0.75rem 0;
-        border-bottom: 1px solid #e9ecef;
-    }
-    
-    .info-item:last-child {
-        border-bottom: none;
-    }
-</style>
 
-<div class="confirmation-container">
-    <div class="success-icon"><i class="fas fa-circle-check" style="color:#0d9488"></i></div>
-    <h1 class="confirmation-title" style="color:#0d9488">¡Solicitud enviada!</h1>
-    <p class="confirmation-text">
-        Tu solicitud para convertirte en SuperAmigo ha sido enviada exitosamente.
-        Nuestro equipo la revisará en las próximas 24-48 horas.
+{% block registration_content %}
+<div class="max-w-[560px] mx-auto text-center pt-6 anim-aparecer">
+    <div class="w-20 h-20 mx-auto rounded-full grid place-items-center text-white" style="background:linear-gradient(135deg,#12B3A6,#0D9488)">{% ic 'check' 'w-9 h-9' %}</div>
+    <h1 class="mt-5 text-[28px] sm:text-[32px] font-extrabold tracking-tight leading-tight">¡Solicitud enviada!</h1>
+    <p class="mt-3 text-[15px] text-ink-soft font-medium leading-relaxed">
+        Tu solicitud para convertirte en SuperAmigo fue enviada con éxito.
+        Nuestro equipo la revisará en las próximas 24 a 48 horas.
     </p>
-    
-    <div class="info-box">
-        <div class="info-title">¿Qué sigue?</div>
-        
-        <div class="info-item">
-            <strong>1. Revisión</strong><br>
-            <span style="font-size: 0.9rem; color: #6c757d;">Verificaremos tu información y documentos</span>
-        </div>
-        
-        <div class="info-item">
-            <strong>2. Notificación</strong><br>
-            <span style="font-size: 0.9rem; color: #6c757d;">Te enviaremos un email con el resultado</span>
-        </div>
-        
-        <div class="info-item">
-            <strong>3. Activación</strong><br>
-            <span style="font-size: 0.9rem; color: #6c757d;">Una vez aprobado, tu perfil será visible para clientes</span>
+
+    <div class="tarjeta p-5 sm:p-7 mt-7 text-left">
+        <div class="micro mb-4">¿Qué sigue?</div>
+
+        <div class="space-y-4">
+            <div class="flex items-start gap-3.5">
+                <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-dark grid place-items-center shrink-0">{% ic 'scan-search' %}</span>
+                <div class="text-[13.5px] leading-snug"><strong class="font-extrabold">1. Revisión</strong><br><span class="text-ink-mute font-medium">Verificaremos tu información y documentos</span></div>
+            </div>
+            <div class="flex items-start gap-3.5">
+                <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-dark grid place-items-center shrink-0">{% ic 'mail' %}</span>
+                <div class="text-[13.5px] leading-snug"><strong class="font-extrabold">2. Notificación</strong><br><span class="text-ink-mute font-medium">Te enviaremos un email con el resultado</span></div>
+            </div>
+            <div class="flex items-start gap-3.5">
+                <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-dark grid place-items-center shrink-0">{% ic 'party-popper' %}</span>
+                <div class="text-[13.5px] leading-snug"><strong class="font-extrabold">3. Activación</strong><br><span class="text-ink-mute font-medium">Una vez aprobado, tu perfil será visible para clientes</span></div>
+            </div>
         </div>
     </div>
-    
+
     {% if progreso.estado_actual == 'aprobado' %}
-    <div class="info-box" style="border: 2px solid #28a745; background: #f0fff4;">
-        <div class="info-title" style="color: #28a745;">✓ Perfil Aprobado</div>
-        <p style="margin: 0; color: #155724;">
-            ¡Tu perfil ha sido aprobado! Ya puedes comenzar a recibir reservas.
-        </p>
+    <div class="tarjeta p-5 sm:p-6 mt-4 text-left" style="border-color:rgba(0,166,153,.4);background:linear-gradient(180deg,#fff 30%,#F2FBFA)">
+        <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl text-white grid place-items-center shrink-0" style="background:linear-gradient(135deg,#12B3A6,#0D9488)">{% ic 'check' %}</span>
+            <div>
+                <div class="font-extrabold text-[15px]">Perfil aprobado</div>
+                <p class="text-[13px] text-ink-mute font-medium mt-0.5">¡Tu perfil fue aprobado! Ya puedes comenzar a recibir reservas.</p>
+            </div>
+        </div>
     </div>
     {% endif %}
-    
-    <a href="{% url 'dashboard' %}" class="btn btn-primary">Ir al Dashboard</a>
+
+    <a href="{% url 'dashboard' %}" class="btn-p mt-7 w-full sm:w-auto sm:min-w-[240px]">Ir al panel {% ic 'arrow-right' %}</a>
 </div>
 {% endblock %}
