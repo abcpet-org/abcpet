@@ -503,8 +503,8 @@
                 <div class="mt-5 flex items-center justify-between gap-3 text-sm font-semibold"><span>Noches de hospedaje al mes</span><span id="calc-n" class="text-2xl font-extrabold">8</span></div>
                 <input id="calc" type="range" min="1" max="30" value="8" class="w-full mt-3" aria-label="Noches de hospedaje al mes">
                 <div class="mt-6 text-white/80 text-sm">Ingreso bruto estimado</div>
-                <div id="calc-out" class="text-5xl sm:text-6xl font-extrabold tracking-tight">$0</div>
-                <p class="mt-3 text-xs text-white/70">Estimación con el precio promedio por noche de los SuperAmigos de hospedaje (<span id="calc-avg"></span>). No incluye comisiones.</p>
+                <div id="calc-out" class="text-5xl sm:text-6xl font-extrabold tracking-tight">&mdash;</div>
+                <p class="mt-3 text-xs text-white/70">Estimación con el precio promedio por noche de los SuperAmigos de hospedaje<span id="calc-avg-wrap" hidden> (<span id="calc-avg"></span>)</span>. No incluye comisiones.</p>
             </div>
         </div>
     </div>
@@ -518,10 +518,10 @@
                 <img src="{% static 'abcpet_app/images/logo_white.png' %}" onerror="this.onerror=null;this.src='{% static 'abcpet_app/images/logo.png' %}'" alt="ABCPet" class="h-8 mb-4">
                 <p class="max-w-xs text-sm">La plataforma chilena que conecta a tu mascota con cuidadores de confianza. Con amor, en todo Chile.</p>
                 <div class="flex gap-3 mt-5">
-                    <a href="#" aria-label="Instagram" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand hover:text-white transition text-[11px] font-extrabold tracking-wide text-white/80">IG</a>
-                    <a href="#" aria-label="Facebook" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand hover:text-white transition text-[11px] font-extrabold tracking-wide text-white/80">FB</a>
-                    <a href="#" aria-label="TikTok" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand hover:text-white transition text-[11px] font-extrabold tracking-wide text-white/80">TK</a>
-                    <a href="#" aria-label="WhatsApp" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand hover:text-white transition text-[11px] font-extrabold tracking-wide text-white/80">WA</a>
+                    <a href="https://www.instagram.com/abcpet.chile/" target="_blank" rel="noopener" aria-label="Instagram" class="w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-brand hover:text-white transition text-[11px] font-extrabold tracking-wide text-white/80">IG</a>
+                    {# TODO: agregar enlace de Facebook cuando exista la URL real #}
+                    {# TODO: agregar enlace de TikTok cuando exista la URL real #}
+                    {# TODO: agregar enlace de WhatsApp cuando exista la URL real #}
                 </div>
             </div>
             <div>
@@ -546,9 +546,9 @@
                 <h3 class="text-white font-bold mb-4">Soporte</h3>
                 <ul class="space-y-2.5 text-sm">
                     <li><a href="{% url 'login' %}" class="hover:text-white transition">Iniciar sesión</a></li>
-                    <li><a href="#" class="hover:text-white transition">Centro de ayuda</a></li>
-                    <li><a href="#" class="hover:text-white transition">Contáctanos</a></li>
-                    <li><a href="#" class="hover:text-white transition">Términos y privacidad</a></li>
+                    {# TODO: enlazar Centro de ayuda cuando tenga preguntas frecuentes cargadas (hoy muestra "Aún no hay preguntas") #}
+                    {# TODO: enlazar Contáctanos cuando /contacto/ tenga datos reales (hoy muestra teléfono y dirección de ejemplo) #}
+                    {# TODO: publicar página de Términos y privacidad y enlazarla aquí #}
                 </ul>
             </div>
         </div>
@@ -797,7 +797,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-comuna]');
 /* ---------- calculadora ---------- */
 const hp=SA.flatMap(h=>h.servicios.filter(s=>s.tipo==='hospedaje').map(s=>s.precio));
 const avg=hp.length?hp.reduce((a,b)=>a+b,0)/hp.length:28000;
-$('#calc-avg').textContent=clp(avg)+' por noche';
+$('#calc-avg').textContent=clp(avg)+' por noche';$('#calc-avg-wrap').hidden=false;
 function calc(){const n=Number($('#calc').value);$('#calc-n').textContent=n;$('#calc-out').textContent=clp(n*avg);}
 $('#calc').addEventListener('input',calc);calc();
 
