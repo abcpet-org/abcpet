@@ -76,6 +76,9 @@ def construir_superamigos(comuna='', servicio='', precio_min='', precio_max=''):
     except Exception:  # la app de archivos aún sin migrar
         extras = {}
 
+    certificados = set(hm.VerificacionHost.objects.filter(user_id__in=ids, hogar_certificado_veterinaria=True)
+                       .values_list('user_id', flat=True))
+
     configs = {}
     for tipo, _n, _i, _flag, modelo, _campo, _u in SERVICIOS:
         configs[tipo] = {c.user_id: c for c in getattr(hm, modelo).objects.filter(user_id__in=ids)}
@@ -142,6 +145,7 @@ def construir_superamigos(comuna='', servicio='', precio_min='', precio_max=''):
             'tiene_jardin': bool(hosp and hosp.tiene_jardin_patio),
             'tamanos': sorted(tamanos, key=['pequeno', 'mediano', 'grande', 'gigante'].index),
             'fines_semana': info.disponible_fines_semana,
+            'hogar_certificado': p.user_id in certificados,
             'es_ejemplo': bool(extras.get(p.user_id) and extras[p.user_id].es_ejemplo),
             'portada_url': (extras[p.user_id].portada.url
                             if extras.get(p.user_id) and extras[p.user_id].portada else None),

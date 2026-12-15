@@ -412,3 +412,6 @@ GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')  # solo por variable de en
 
 #páginas de error personalizadas
 handler403 = 'django.views.defaults.permission_denied'
+
+# Aprobación automática de SuperAmigos (apagada por defecto; ver host_registration/utils/auto_aprobacion.py)
+AUTO_APROBAR_SUPERAMIGOS = os.environ.get('AUTO_APROBAR_SUPERAMIGOS', '0') == '1'

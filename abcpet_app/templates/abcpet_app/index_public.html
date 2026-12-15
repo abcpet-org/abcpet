@@ -654,7 +654,7 @@ function cardHtml(h,opt){
   return `<article class="sa-card group ${opt.compact?'':'reveal in'}" data-id="${h.user_id}">
     <a href="/host/${h.user_id}/" class="block">
       <div class="ph">${ini}${foto}
-        ${h.es_ejemplo?`<span class="absolute left-3 top-3 bg-ink/80 text-white backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow-sm" title="Perfil de demostración: aún no recibe reservas">${IC('flask-conical')} Perfil de ejemplo</span>`:`<span class="absolute left-3 top-3 bg-white/90 backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">${IC('shield-check','text-brand')} Verificado</span>`}
+        ${h.es_ejemplo?`<span class="absolute left-3 top-3 bg-ink/80 text-white backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow-sm" title="Perfil de demostración: aún no recibe reservas">${IC('flask-conical')} Perfil de ejemplo</span>`:`<span class="absolute left-3 top-3 bg-white/90 backdrop-blur text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">${h.hogar_certificado?`${IC('shield-check','text-brand')} Hogar certificado por veterinaria`:`${IC('shield-check','text-brand')} Aprobado por ABCPet`}</span>`}
         ${opt.rank?`<span class="absolute left-3 bottom-3 ai-grad text-white text-[11.5px] font-extrabold px-2.5 py-1 rounded-full shadow">#${opt.rank} para ti</span>`:''}
       </div>
     </a>

@@ -92,13 +92,15 @@ class VerificacionHostAdmin(admin.ModelAdmin):
         'solicitud_enviada',
         'fee_promocion_activa',
         'calificacion_riesgo',
+        'hogar_certificado_veterinaria',
         'verificacion_completa'
     ]
     list_filter = [
         'verificacion_identidad_estado',
         'solicitud_enviada',
         'fee_promocion_activa',
-        'calificacion_riesgo'
+        'calificacion_riesgo',
+        'hogar_certificado_veterinaria'
     ]
     search_fields = ['user__email', 'user__first_name', 'user__last_name']
     readonly_fields = ['fecha_creacion', 'fecha_actualizacion', 'verificacion_completa']

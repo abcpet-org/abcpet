@@ -25,6 +25,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <a href="{% url 'adm_usuario' p.user_id %}" class="font-extrabold text-[15px] hover:text-brand transition">{{ p.user.get_full_name|default:p.user.email }}</a>
                     <span class="chip {{ p.ui.1 }}">{{ p.ui.0 }}</span>
+                    {% if p.cert %}<span class="chip teal" title="Certificó: {{ p.cert.veterinaria_certificadora }}{% if p.cert.fecha_certificacion_hogar %} · {{ p.cert.fecha_certificacion_hogar|date:'d-m-Y' }}{% endif %}">{% ic 'shield-check' %} Hogar certificado · {{ p.cert.veterinaria_certificadora }}</span>{% endif %}
                 </div>
                 <div class="text-[13px] text-ink-mute mt-0.5 truncate">{{ p.user.email }}{% if p.info.comuna %} · {% ic 'map-pin' %} {{ p.info.comuna }}{% endif %}{% if p.info.anos_experiencia %} · {{ p.info.anos_experiencia }} años exp.{% endif %}</div>
                 <div class="mt-2 flex flex-wrap gap-1.5">{% for s in p.servicios %}<span class="chip mute">{{ s }}</span>{% empty %}<span class="text-[12.5px] text-ink-mute">Sin servicios marcados</span>{% endfor %}</div>
@@ -39,6 +40,14 @@
                 <a href="{% url 'perfil_superamigo' p.user_id %}" target="_blank" rel="noopener" class="h-10 px-4 rounded-full border border-black/10 bg-white text-[13px] font-bold inline-flex items-center gap-1.5 hover:border-ink transition">{% ic 'external-link' %} Perfil</a>
                 <form method="post" action="{% url 'adm_superamigo_estado' p.user_id %}" onsubmit="return confirm('¿Pausar a {{ p.user.first_name|default:"este SuperAmigo" }}? Dejará de aparecer en la búsqueda.')">{% csrf_token %}<input type="hidden" name="accion" value="pausar"><input type="hidden" name="volver" value="{{ request.get_full_path }}">
                     <button class="h-10 px-4 rounded-full border border-black/10 bg-white text-[13px] font-bold hover:border-amber transition">Pausar</button></form>
+                {% if p.cert %}
+                <form method="post" action="{% url 'adm_superamigo_estado' p.user_id %}" onsubmit="return confirm('¿Retirar la certificación del hogar?')">{% csrf_token %}<input type="hidden" name="accion" value="quitar_certificacion"><input type="hidden" name="volver" value="{{ request.get_full_path }}">
+                    <button class="h-10 px-4 rounded-full border border-black/10 bg-white text-[13px] font-bold hover:border-brand transition">Quitar certificación</button></form>
+                {% else %}
+                <form method="post" action="{% url 'adm_superamigo_estado' p.user_id %}" class="flex gap-2">{% csrf_token %}<input type="hidden" name="accion" value="certificar"><input type="hidden" name="volver" value="{{ request.get_full_path }}">
+                    <input type="text" name="veterinaria" required maxlength="150" placeholder="Veterinaria que certificó" aria-label="Veterinaria que certificó" class="h-10 px-4 rounded-full border border-black/10 bg-white text-[13px] w-48">
+                    <button class="h-10 px-4 rounded-full btn-grad text-white text-[13px] font-extrabold inline-flex items-center gap-1.5">{% ic 'shield-check' %} Certificar hogar</button></form>
+                {% endif %}
                 {% else %}
                 <form method="post" action="{% url 'adm_superamigo_estado' p.user_id %}">{% csrf_token %}<input type="hidden" name="accion" value="aprobar"><input type="hidden" name="volver" value="{{ request.get_full_path }}">
                     <button class="h-10 px-4 rounded-full btn-grad text-white text-[13px] font-extrabold inline-flex items-center gap-1.5">{% ic 'check' %} Aprobar</button></form>

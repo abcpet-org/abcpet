@@ -104,6 +104,11 @@ class VerificacionHost(models.Model):
     )
     
     notas_admin = models.TextField(blank=True, verbose_name='Notas del administrador')
+
+    # Segundo nivel: hogar certificado por una veterinaria aliada (se marca a mano desde el admin)
+    hogar_certificado_veterinaria = models.BooleanField(default=False, verbose_name='Hogar certificado por veterinaria')
+    veterinaria_certificadora = models.CharField(max_length=150, blank=True, verbose_name='Veterinaria que certificó')
+    fecha_certificacion_hogar = models.DateField(null=True, blank=True, verbose_name='Fecha de certificación del hogar')
     solicitud_enviada = models.BooleanField(default=False, verbose_name='Solicitud enviada')
     solicitud_fecha_envio = models.DateTimeField(null=True, blank=True, verbose_name='Fecha envío solicitud')
     

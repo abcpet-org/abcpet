@@ -71,7 +71,11 @@ def verificacion_view(request):
                 verificacion.verificacion_identidad_estado = 'en_proceso'
             verificacion.save()
             
-            messages.success(request, 'Tu solicitud fue enviada y está pendiente de aprobación del equipo ABCPet')
+            from ..utils.auto_aprobacion import intentar_auto_aprobar
+            if intentar_auto_aprobar(request.user, progreso, verificacion):
+                messages.success(request, '¡Tu solicitud fue aprobada! Ya eres SuperAmigo de ABCPet')
+            else:
+                messages.success(request, 'Tu solicitud fue enviada y está pendiente de aprobación del equipo ABCPet')
             return redirect('host_registration:centro_progreso')
     
     context = {

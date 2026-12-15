@@ -484,8 +484,11 @@ def superamigos(request):
     infos = {i.user_id: i for i in InformacionBasicaHost.objects.filter(user_id__in=ids)}
     stats = {r['superamigo']: r for r in (SolicitudReserva.objects.filter(superamigo_id__in=ids, estado__in=PAGADAS)
              .values('superamigo').annotate(n=Count('id'), total=Sum('precio_base')))}
+    from .host_registration.models import VerificacionHost
+    certs = {v.user_id: v for v in VerificacionHost.objects.filter(user_id__in=ids, hogar_certificado_veterinaria=True)}
     for p in pagina:
         p.info = infos.get(p.user_id)
+        p.cert = certs.get(p.user_id)
         st = stats.get(p.user_id, {})
         p.n_pagadas = st.get('n', 0)
         p.ganado = int(Decimal(str(st.get('total') or 0)) * (1 - COMISION))
@@ -516,6 +519,31 @@ def superamigo_estado(request, user_id):
         p.estado_actual = 'rechazado'
         p.save(update_fields=['estado_actual', 'fecha_actualizacion'])
         messages.info(request, f'{p.user.get_full_name() or p.user.email} quedó rechazado.')
+    elif accion in ('certificar', 'quitar_certificacion'):
+        from .host_registration.models import VerificacionHost
+        v, _ = VerificacionHost.objects.get_or_create(user_id=user_id)
+        nombre_usuario = p.user.get_full_name() or p.user.email
+        if accion == 'certificar':
+            vet = (request.POST.get('veterinaria') or '').strip()[:150]
+            if p.estado_actual != 'aprobado':
+                messages.error(request, 'Primero hay que aprobar al SuperAmigo para certificar su hogar.')
+            elif not vet:
+                messages.error(request, 'Escribe el nombre de la veterinaria que certificó el hogar.')
+            else:
+                v.hogar_certificado_veterinaria = True
+                v.veterinaria_certificadora = vet
+                v.fecha_certificacion_hogar = timezone.localdate()
+                v.notas_admin = (v.notas_admin + '\n' if v.notas_admin else '') + \
+                    f"[{timezone.localtime():%Y-%m-%d %H:%M}] Hogar certificado por {vet} (marcado por {request.user.email})."
+                v.save(update_fields=['hogar_certificado_veterinaria', 'veterinaria_certificadora',
+                                      'fecha_certificacion_hogar', 'notas_admin'])
+                messages.success(request, f'El hogar de {nombre_usuario} quedó certificado por {vet}.')
+        else:
+            v.hogar_certificado_veterinaria = False
+            v.notas_admin = (v.notas_admin + '\n' if v.notas_admin else '') + \
+                f"[{timezone.localtime():%Y-%m-%d %H:%M}] Certificación de hogar retirada por {request.user.email}."
+            v.save(update_fields=['hogar_certificado_veterinaria', 'notas_admin'])
+            messages.info(request, f'Se retiró la certificación del hogar de {nombre_usuario}.')
     elif accion == 'pausar':
         p.estado_actual = 'pendiente_revision'
         p.save(update_fields=['estado_actual', 'fecha_actualizacion'])
