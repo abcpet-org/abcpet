@@ -250,7 +250,7 @@
                 <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 reveal">
                     <div id="avatars" class="flex -space-x-3"></div>
                     <div class="text-sm text-ink-soft leading-snug">
-                        <div class="flex items-center gap-2 font-bold text-ink"><span class="relative flex w-2.5 h-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal opacity-60"></span><span class="relative inline-flex rounded-full w-2.5 h-2.5 bg-teal"></span></span> {{ stats.total }} SuperAmigos en {{ stats.total_comunas }} comunas</div>
+                        <div class="flex items-center gap-2 font-bold text-ink"><span class="relative flex w-2.5 h-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal opacity-60"></span><span class="relative inline-flex rounded-full w-2.5 h-2.5 bg-teal"></span></span> {{ stats.total }} perfiles en {{ stats.total_comunas }} comunas{% if stats.ejemplos %} · {{ stats.verificados }} verificado{{ stats.verificados|pluralize }}, {{ stats.ejemplos }} de ejemplo{% endif %}</div>
                         <div>{% if stats.precio_min %}Desde <strong class="text-ink" data-clp="{{ stats.precio_min|floatformat:0 }}"></strong> · {% endif %}pago seguro WebPay</div>
                     </div>
                 </div>
@@ -304,7 +304,7 @@
 <!-- ============ STATS ============ -->
 <div class="border-y border-black/5 bg-white">
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-7 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-        <div class="reveal"><div class="text-3xl sm:text-4xl font-extrabold tracking-tight"><span data-count="{{ stats.total }}">{{ stats.total }}</span></div><div class="text-sm text-ink-mute mt-1">SuperAmigos</div></div>
+        <div class="reveal"><div class="text-3xl sm:text-4xl font-extrabold tracking-tight"><span data-count="{{ stats.total }}">{{ stats.total }}</span></div><div class="text-sm text-ink-mute mt-1">Perfiles{% if stats.ejemplos %} ({{ stats.verificados }} verificado{{ stats.verificados|pluralize }}, {{ stats.ejemplos }} de ejemplo){% endif %}</div></div>
         <div class="reveal"><div class="text-3xl sm:text-4xl font-extrabold tracking-tight"><span data-count="{{ stats.total_comunas }}">{{ stats.total_comunas }}</span></div><div class="text-sm text-ink-mute mt-1">Comunas con cobertura</div></div>
         <div class="reveal"><div class="text-3xl sm:text-4xl font-extrabold tracking-tight"><span data-count="{{ stats.experiencia_total }}">{{ stats.experiencia_total }}</span><span class="text-brand">+</span></div><div class="text-sm text-ink-mute mt-1">Años de experiencia sumados</div></div>
         <div class="reveal"><div class="text-3xl sm:text-4xl font-extrabold tracking-tight">100%</div><div class="text-sm text-ink-mute mt-1">Pago protegido WebPay</div></div>
@@ -454,6 +454,8 @@
     </div>
 </section>
 
+{# Opiniones ocultas: eran textos y fotos de ejemplo, no de clientes reales. Restaurar solo con opiniones verificadas. #}
+{% comment %}
 <!-- ============ OPINIONES ============ -->
 <section id="opiniones" class="py-20 lg:py-28 overflow-hidden">
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 text-center reveal">
@@ -484,6 +486,8 @@
         </div>
     </div>
 </section>
+
+{% endcomment %}
 
 <!-- ============ SER SUPERAMIGO + CALCULADORA ============ -->
 <section id="ser-amigo" class="pb-20 lg:pb-28">
@@ -538,7 +542,7 @@
                 <ul class="space-y-2.5 text-sm">
                     <li><a href="#como" class="hover:text-white transition">Cómo funciona</a></li>
                     <li><a href="{% url 'host_registration:centro_progreso' %}" class="hover:text-white transition">Ser cuidador</a></li>
-                    <li><a href="#opiniones" class="hover:text-white transition">Opiniones</a></li>
+                    {# link a Opiniones oculto junto con la sección #}
                     <li><a href="{% url 'signup' %}" class="hover:text-white transition">Crear cuenta</a></li>
                 </ul>
             </div>
