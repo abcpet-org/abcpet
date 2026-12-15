@@ -97,3 +97,8 @@ myenv/
 nuevo_env/
 abcpetproject_env/
 abcpet_app/nuevo_env/
+
+# Archivos con posibles secretos: no versionar
+cookies.txt
+render_env_vars.txt
+render-manual-config.json

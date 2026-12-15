@@ -408,10 +408,7 @@ STATICFILES_DIRS = [
 # ========================================
 # CONFIGURACIÓN DE GEMINI AI
 # ========================================
-GEMINI_API_KEY = os.environ.get(
-    'GEMINI_API_KEY', 
-    'AIzaSyBGFJ5t890XijPDUHW8GF6mJMOCPR93MGA'  # Fallback para desarrollo local
-)
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')  # solo por variable de entorno; nunca en el código
 
 #páginas de error personalizadas
 handler403 = 'django.views.defaults.permission_denied'

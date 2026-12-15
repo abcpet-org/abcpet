@@ -20,7 +20,7 @@ Haz clic en **"Add Environment Variable"** y agrega:
 **Variable 1: GEMINI_API_KEY**
 ```
 Key:   GEMINI_API_KEY
-Value: AIzaSyBGFJ5t890XijPDUHW8GF6mJMOCPR93MGA
+Value: <tu clave de Gemini, solo en las variables de entorno del servidor>
 ```
 
 ### 5️⃣ Guarda los Cambios

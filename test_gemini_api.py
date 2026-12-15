@@ -4,7 +4,8 @@ Script de prueba para verificar la conexión con Gemini API
 import google.generativeai as genai
 
 # API Key de ABCPet
-GEMINI_API_KEY = "AIzaSyBGFJ5t890XijPDUHW8GF6mJMOCPR93MGA"
+import os
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")  # definir en el entorno, no en el código
 
 print("=" * 60)
 print("PRUEBA DE CONEXIÓN CON GEMINI API")
